@@ -6,4 +6,8 @@ internal sealed record UserAdministration(bool CanManageRoles)
     public bool CanInvite { get; init; }
 
     public bool CanResetTwoFactor { get; init; }
+
+    public bool CanRemoveLogins { get; init; }
+
+    public bool CanMerge { get; init; }
 }

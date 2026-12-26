@@ -50,5 +50,11 @@
   "identity.profile-read-only": "Le profil de cet utilisateur appartient au fournisseur d'identité. Modifiez-le là-bas.",
   "identity.no-local-account": "Cet utilisateur se connecte avec un fournisseur d'identité et n'a pas de mot de passe ici.",
   "identity.own-password": "Vous ne pouvez pas donner un mot de passe à usage unique à votre propre compte. Modifiez plutôt votre mot de passe.",
-  "identity.roles-external": "Les rôles viennent de l'extérieur de cette application, par exemple du fournisseur d'identité. Modifiez-les là-bas."
+  "identity.roles-external": "Les rôles viennent de l'extérieur de cette application, par exemple du fournisseur d'identité. Modifiez-les là-bas.",
+  "identity.login-not-found": "Cette méthode de connexion n’existe plus.",
+  "identity.last-login": "C’est la dernière méthode de connexion. Ajoutez-en d’abord une autre.",
+  "identity.merge-with-itself": "Choisissez un autre utilisateur.",
+  "identity.merge-own-account": "Vous ne pouvez pas fusionner votre propre compte ici. Ajoutez la connexion sur la page de votre compte.",
+  "identity.merge-blocked-user": "L’un des deux utilisateurs est bloqué. Débloquez-le d’abord.",
+  "identity.merge-local-account": "L’autre utilisateur a un mot de passe de cette application, qui ne peut pas être transféré. Fusionnez dans l’autre sens."
 }

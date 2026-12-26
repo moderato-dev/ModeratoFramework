@@ -49,14 +49,25 @@ internal sealed class InvitationApp(
     public static async Task<InvitationApp> StartAsync(
         string connectionString,
         InvitationAcceptance acceptedBy = InvitationAcceptance.OnlyInvitedAddress,
-        bool hasProviderRoles = false)
+        bool hasProviderRoles = false,
+        Action<IdentityModuleBuilder>? configure = null,
+        IReadOnlyDictionary<string, string?>? settings = null)
     {
         var mail = new OpenedMail();
         var log = new LogLines();
+        var all = new Dictionary<string, string?>
+        {
+            [$"Moderato:Identity:Schemes:{BffDefaults.OpenIdConnectScheme}:SignIn"] = "InviteOnly",
+            ["Moderato:Mail:AppName"] = "Test",
+            ["Moderato:Mail:AppUrl"] = "https://app.test",
+            ["Moderato:Mail:System:Address"] = "noreply@app.test",
+        };
+        foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
+            all[key] = value;
         var app = await IdentityApp.StartAsync(
-            all =>
+            identity =>
             {
-                all.AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All, IdentityApp.ReadAccounts])
+                identity.AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All, IdentityApp.ReadAccounts])
                     .AddRole("inviter", RoleLevels.Tenant, IdentityPermissions.UsersInvite)
                     .AddRole("auditor", RoleLevels.Tenant | RoleLevels.Unit, IdentityApp.ReadAccounts)
                     .AddRole("teller", RoleLevels.Tenant)
@@ -67,15 +78,9 @@ internal sealed class InvitationApp(
                         IdentityPermissions.RoleAssignmentsAssign,
                         IdentityApp.ReadAccounts);
                 if (hasProviderRoles)
-                    all.UseProviderManagedUsers(ProviderRoles);
+                    identity.UseProviderManagedUsers(ProviderRoles);
             },
-            new Dictionary<string, string?>
-            {
-                [$"Moderato:Identity:Schemes:{BffDefaults.OpenIdConnectScheme}:SignIn"] = "InviteOnly",
-                ["Moderato:Mail:AppName"] = "Test",
-                ["Moderato:Mail:AppUrl"] = "https://app.test",
-                ["Moderato:Mail:System:Address"] = "noreply@app.test",
-            },
+            all,
             store: builder =>
             {
                 builder.Logging.ClearProviders().SetMinimumLevel(LogLevel.Trace).AddProvider(log);
@@ -94,6 +99,7 @@ internal sealed class InvitationApp(
                         module.ManageUsers();
                     else
                         module.ManageRoles(roles => roles.UseTenantAdminRole("admin"));
+                    configure?.Invoke(module);
                 });
                 builder.Services.AddSingleton<IMailVault>(mail);
                 builder.Services.AddSingleton<IMailTransport, NoTransport>();
@@ -147,8 +153,11 @@ internal sealed class InvitationApp(
 
     public Uri LinkTo(string email) => new(ModelOf(email).GetProperty("Link").GetString()!);
 
-    public JsonElement ModelOf(string email) => mail.Models
-        .Last(model => model.Address == email).Model;
+    public JsonElement ModelOf(string email) => MailsTo(email).Last();
+
+    public IEnumerable<JsonElement> MailsTo(string email) => mail.Models
+        .Where(model => model.Address == email)
+        .Select(model => model.Model);
 
     public static async Task<IReadOnlyList<InvitationItem>> ListAsync(Browser admin)
     {

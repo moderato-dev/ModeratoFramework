@@ -56,4 +56,14 @@ internal sealed class ManageOwnAvatar(
         await accounts.FindAsync(reader.UserId, cancellationToken) is { Profile.AvatarFileId: { } fileId }
             ? await files.DownloadAsync(AccountPage.OwnerOf(reader.UserId), fileId, cancellationToken)
             : null;
+
+    // Null until the thumbnail is made: the screen shows a placeholder.
+    public async Task<DeliveredFile?> DownloadThumbnailAsync(CancellationToken cancellationToken) =>
+        await accounts.FindAsync(reader.UserId, cancellationToken) is { Profile.AvatarFileId: { } fileId }
+            ? await files.DownloadVariantAsync(
+                AccountPage.OwnerOf(reader.UserId),
+                fileId,
+                AccountPage.ThumbnailVariant,
+                cancellationToken)
+            : null;
 }

@@ -45,6 +45,8 @@ export interface OwnAccountResponse {
   avatar?: null | OwnAvatar;
   /** The ways this user signs in with an account somewhere else. */
   logins: OwnLogin[];
+  /** Whether the user can add and remove logins here. */
+  canChangeLogins: boolean;
   password?: null | OwnPasswordRules;
   /** The version to send as `If-Match`; 0 before the first change. */
   version: number;

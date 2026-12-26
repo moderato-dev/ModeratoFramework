@@ -34,6 +34,9 @@ internal sealed class ReadUsers(
                 cancellationToken) is null or { Count: > 0 },
             CanResetTwoFactor = administration.CanResetTwoFactor
                 && await CanAsync(IdentityPermissions.UsersResetTwoFactor, cancellationToken),
+            CanRemoveLogins = administration.CanRemoveLogins
+                && await CanAsync(IdentityPermissions.UsersRemoveLogin, cancellationToken),
+            CanMerge = administration.CanMerge && await CanAsync(IdentityPermissions.UsersMerge, cancellationToken),
             CanReadRoles = await CanAsync(IdentityPermissions.RoleAssignmentsRead, cancellationToken),
             CanReadSessions = catalog.IsHeld(IdentityPermissions.SessionsRead),
             CanEndSessions = catalog.IsHeld(IdentityPermissions.SessionsEnd),

@@ -50,5 +50,11 @@
   "identity.profile-read-only": "Das Profil dieses Benutzers gehört dem Identitätsanbieter. Ändern Sie es dort.",
   "identity.no-local-account": "Dieser Benutzer meldet sich mit einem Identitätsanbieter an und hat hier kein Passwort.",
   "identity.own-password": "Sie können Ihrem eigenen Konto kein Einmalpasswort geben. Ändern Sie stattdessen Ihr Passwort.",
-  "identity.roles-external": "Die Rollen kommen von außerhalb dieser App, zum Beispiel vom Identitätsanbieter. Ändern Sie sie dort."
+  "identity.roles-external": "Die Rollen kommen von außerhalb dieser App, zum Beispiel vom Identitätsanbieter. Ändern Sie sie dort.",
+  "identity.login-not-found": "Diese Art der Anmeldung gibt es nicht mehr.",
+  "identity.last-login": "Das ist die letzte Art der Anmeldung. Füge zuerst eine andere hinzu.",
+  "identity.merge-with-itself": "Wähle einen anderen Benutzer.",
+  "identity.merge-own-account": "Du kannst dein eigenes Konto hier nicht zusammenführen. Füge die Anmeldung auf deiner Kontoseite hinzu.",
+  "identity.merge-blocked-user": "Einer der beiden Benutzer ist gesperrt. Entsperre ihn zuerst.",
+  "identity.merge-local-account": "Der andere Benutzer hat ein Passwort dieser App, das nicht umziehen kann. Führe andersherum zusammen."
 }

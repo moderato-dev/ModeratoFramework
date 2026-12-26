@@ -24,6 +24,12 @@ internal sealed class OwnAvatarEndpoints : IEndpoint
            .WithName("DownloadOwnAvatar")
            .WithSummary("The avatar of the signed-in user.")
            .RequireAuthorization();
+        app.MapGet($"{Path}/thumbnail",
+            async ([FromServices] ManageOwnAvatar handler, CancellationToken cancellationToken) =>
+                await handler.DownloadThumbnailAsync(cancellationToken).ToFileResult())
+           .WithName("DownloadOwnAvatarThumbnail")
+           .WithSummary("The small avatar of the signed-in user; 404 until it is made.")
+           .RequireAuthorization();
         app.MapPut(Path,
             ([FromBody] SetOwnAvatarRequest request, [FromServices] ManageOwnAvatar handler,
              CancellationToken cancellationToken) =>

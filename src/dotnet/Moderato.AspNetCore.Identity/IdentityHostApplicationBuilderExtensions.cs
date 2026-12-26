@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -52,6 +53,20 @@ public static class IdentityHostApplicationBuilderExtensions
             provider.GetServices<CodeRoleProvider>(),
             provider.GetRequiredService<IOptionsMonitor<ModeratoIdentityOptions>>()));
         services.TryAddScoped<IRolePermissions, RolePermissions>();
+        if (services.All(service => service.ImplementationType != typeof(InMemoryAppUserStore)))
+        {
+            services.TryAddEnumerable(
+                ServiceDescriptor.Singleton<IValidateOptions<ModeratoIdentityOptions>, KnownEmailValidator>());
+        }
+
+        services.TryAddScoped<KnownEmails>();
+        services.TryAddSingleton(provider => new PendingLoginStore(
+            BffHostApplicationBuilderExtensions.SessionCache(provider),
+            provider.GetRequiredService<IDataProtectionProvider>(),
+            provider.GetRequiredService<IOptions<BffOptions>>().Value));
+        services.TryAddSingleton<LoginLinks>();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IBffEndpoints, OtherLogins>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IReturnStep, LinkLoginStep>());
         services.TryAddScoped<AppUserSignIn>();
         services.TryAddScoped<IAppUserPermissions>(provider => provider.GetRequiredService<AppUserSignIn>());
         services.TryAddSingleton<AppUserSessions>();
@@ -75,6 +90,9 @@ public static class IdentityHostApplicationBuilderExtensions
         oidc.Events.OnTokenValidated = async context =>
         {
             var idToken = context.Principal!;
+            if (await OtherLogins.TryHandleAsync(context, idToken))
+                return;
+
             var invitation = InvitationSignIn.TakeFrom(context.Properties);
             InvitationClaim.Set(idToken, invitation);
             await bffMapping(context);
@@ -91,25 +109,49 @@ public static class IdentityHostApplicationBuilderExtensions
             var displayName = context.Principal.Identity?.Name ?? login.ProviderKey;
 
             var appUsers = context.HttpContext.RequestServices.GetRequiredService<AppUserSessions>();
-            if (await appUsers.SignInAsync(
+            var outcome = await appUsers.SignInAsync(
                 context.Principal,
                 scheme,
                 login,
                 displayName,
                 idToken,
                 null,
-                context.HttpContext.RequestAborted) is not { } session)
+                context.HttpContext.RequestAborted);
+            if (outcome.Question is { } question)
+            {
+                var links = context.HttpContext.RequestServices.GetRequiredService<LoginLinks>();
+                context.Response.Redirect(await links.AskAsync(
+                    context.HttpContext,
+                    new AuthenticationTicket(context.Principal, context.Properties, scheme),
+                    idToken,
+                    login,
+                    displayName,
+                    question));
+                context.HandleResponse();
+                return;
+            }
+
+            if (outcome.Session is not { } session)
             {
                 context.Response.Redirect(
                     await InTenantAsync(
                         context,
-                        invitation is null ? BffDefaults.SignInRefusedPath : InvitationSignIn.RefusedPath));
+                        outcome.IsEmailKnown ? BffDefaults.EmailKnownPath
+                        : invitation is null ? BffDefaults.SignInRefusedPath
+                        : InvitationSignIn.RefusedPath));
                 context.HandleResponse();
                 return;
             }
 
             context.Principal = session;
             AppUserSignIn.Mark(context.Properties!);
+        };
+
+        var bffDenied = oidc.Events.OnAccessDenied;
+        oidc.Events.OnAccessDenied = async context =>
+        {
+            if (!await OtherLogins.TryCancelAsync(context))
+                await bffDenied(context);
         };
     }
 

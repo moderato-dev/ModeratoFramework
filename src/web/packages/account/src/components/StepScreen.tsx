@@ -3,6 +3,8 @@ import type { SignInStep } from '../step.js';
 import type { SignIn } from '../useSignIn.js';
 import { ChangePasswordStep } from './ChangePasswordStep.js';
 import { IdentifierStep } from './IdentifierStep.js';
+import { LinkLoginStep } from './LinkLoginStep.js';
+import { MergeUsersStep } from './MergeUsersStep.js';
 import { PasswordStep } from './PasswordStep.js';
 import { ProblemAlert } from './ProblemAlert.js';
 
@@ -13,7 +15,11 @@ export interface StepScreenProps extends Pick<SignIn, 'isPending' | 'send'> {
   onLeave: (url: string) => void;
 }
 
-const ownSteps: Readonly<Record<string, SignInStep>> = { 'change-password': ChangePasswordStep };
+const ownSteps: Readonly<Record<string, SignInStep>> = {
+  'change-password': ChangePasswordStep,
+  'link-login': LinkLoginStep,
+  'merge-users': MergeUsersStep,
+};
 
 /** The screen of the step; a step whose package is not in this build cannot be shown, so nobody gets past it. */
 export function StepScreen({ state, problem, isPending, steps, send, onLeave }: StepScreenProps) {
@@ -64,6 +70,7 @@ export function StepScreen({ state, problem, isPending, steps, send, onLeave }: 
       onPasskey={(use) => {
         send((flow) => flow.completeWithPasskey(state.step, use));
       }}
+      onLeave={onLeave}
     />
   ) : (
     <ProblemAlert problem={{ code: 'unknown-step' }} />

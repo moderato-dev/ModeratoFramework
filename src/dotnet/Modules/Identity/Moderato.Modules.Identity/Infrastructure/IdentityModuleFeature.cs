@@ -24,6 +24,11 @@ public abstract class IdentityModuleFeature
     // The sign-in then asks for the second step.
     internal virtual bool HasSecondStep => false;
 
+    // The account page and the page of a user then offer it.
+    internal virtual bool CanChangeLogins => false;
+
+    internal virtual bool CanMerge => false;
+
     /// <summary>Registers the services of the feature.</summary>
     /// <param name="services">The services of the host.</param>
     /// <param name="configuration">The configuration of the host.</param>

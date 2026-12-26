@@ -491,6 +491,54 @@ export const acceptInvitation = async (acceptInvitationRequest: AcceptInvitation
 );}
 
 
+export const getRemoveOwnLoginUrl = (loginId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/account/logins/${encodeURIComponent(String(loginId))}`
+}
+
+/**
+ * @summary Takes a login from the own account, never the last one; the other own sessions end.
+ */
+export const removeOwnLogin = async (loginId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getRemoveOwnLoginUrl(loginId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getRemoveUserLoginUrl = (userId: string,
+    loginId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/logins/${encodeURIComponent(String(loginId))}`
+}
+
+/**
+ * @summary Takes a login from a user, never the last one; all sessions of the user end.
+ */
+export const removeUserLogin = async (userId: string,
+    loginId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getRemoveUserLoginUrl(userId,loginId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
 export const getSearchUsersUrl = () => {
 
 

@@ -100,5 +100,17 @@
   "identity.own-password": "You cannot give your own account a one-time password. Change your password instead.",
   "@identity.own-password": { "description": "OwnPasswordError: an administrator asks a one-time password for themselves." },
   "identity.roles-external": "The roles come from outside this app, such as the identity provider. Change them there.",
-  "@identity.roles-external": { "description": "ExternalRolesError: giving or taking away a role for the whole tenant or app." }
+  "@identity.roles-external": { "description": "ExternalRolesError: giving or taking away a role for the whole tenant or app." },
+  "identity.login-not-found": "This way to sign in is no longer there.",
+  "@identity.login-not-found": { "description": "LoginNotFoundError." },
+  "identity.last-login": "This is the last way to sign in. Add another one first.",
+  "@identity.last-login": { "description": "LastLoginError: nobody could sign in as the user any more." },
+  "identity.merge-with-itself": "Choose another user.",
+  "@identity.merge-with-itself": { "description": "MergeWithItselfError." },
+  "identity.merge-own-account": "You cannot merge your own account here. Add the login on your account page instead.",
+  "@identity.merge-own-account": { "description": "MergeOwnAccountError: an administrator merges a user with their own account." },
+  "identity.merge-blocked-user": "One of the two users is blocked. Unblock the user first.",
+  "@identity.merge-blocked-user": { "description": "MergeBlockedUserError." },
+  "identity.merge-local-account": "The other user has a password of this app, which cannot move. Merge the other way round.",
+  "@identity.merge-local-account": { "description": "MergeLocalAccountError: a password cannot move to another user." }
 }

@@ -58,6 +58,10 @@ public sealed record UserResponse
 /// <summary>An account at an identity provider.</summary>
 public sealed record UserLoginItem
 {
+    /// <summary>The login, to remove it.</summary>
+    /// <example>9f86d081884c7d659a2feaa0c55ad015</example>
+    public required string LoginId { get; init; }
+
     /// <summary>The sign-in scheme.</summary>
     /// <example>Moderato.Bff.OpenIdConnect</example>
     public required string Scheme { get; init; }
@@ -69,6 +73,15 @@ public sealed record UserLoginItem
     /// <summary>The name of the scheme on the sign-in page.</summary>
     /// <example>Company account</example>
     public string? DisplayName { get; init; }
+}
+
+/// <summary>Makes one user of two.</summary>
+public sealed record MergeUsersRequest
+{
+    /// <summary>The user that goes: its logins and roles move, and it is retired for good.</summary>
+    /// <example>0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48</example>
+    [Required]
+    public required Guid MergedAppUserId { get; init; }
 }
 
 /// <summary>Changes the profile of a local account.</summary>

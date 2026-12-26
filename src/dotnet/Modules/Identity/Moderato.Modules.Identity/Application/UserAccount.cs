@@ -29,4 +29,4 @@ internal sealed record UserAccount
     public bool IsExternal => !HasPassword && Logins.Count > 0;
 }
 
-internal sealed record UserAccountLogin(string Provider, string? DisplayName);
+internal sealed record UserAccountLogin(string Provider, string Key, string? DisplayName);

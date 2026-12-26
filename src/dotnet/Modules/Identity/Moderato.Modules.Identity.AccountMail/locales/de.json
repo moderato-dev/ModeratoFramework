@@ -13,5 +13,9 @@
   "identity.invitation-without-role": "Wähle mindestens eine Rolle für die Einheit.",
   "identity.invitation-local-in-tenant": "Personen mit einem Passwort dieser App können nicht in einen Tenant eingeladen werden.",
   "mail.identity.invitation.name": "Einladung",
-  "mail.identity.invitation.description": "Wird an eine Person gesendet, die ein Administrator einlädt."
+  "mail.identity.invitation.description": "Wird an eine Person gesendet, die ein Administrator einlädt.",
+  "mail.identity.login-code.name": "Code zum Hinzufügen einer Anmeldung",
+  "mail.identity.login-code.description": "Gesendet, wenn sich jemand mit einer neuen Anmeldung anmeldet, die die Adresse eines Benutzers hat.",
+  "mail.identity.login-added.name": "Anmeldung hinzugefügt",
+  "mail.identity.login-added.description": "Gesendet an einen Benutzer, der sich mit einer weiteren Anmeldung anmelden kann."
 }

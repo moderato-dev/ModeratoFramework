@@ -24,8 +24,7 @@ internal sealed class AppUserSessions(
     IOptions<PermissionOptions> permissions
 )
 {
-    // Null: the sign-in is refused.
-    public async Task<ClaimsPrincipal?> SignInAsync(
+    public async Task<SessionOutcome> SignInAsync(
         ClaimsPrincipal session,
         string scheme,
         UserLoginInfo login,
@@ -45,10 +44,10 @@ internal sealed class AppUserSessions(
                 tenant: null,
                 user: null,
                 ct);
-            return null;
+            return new SessionOutcome();
         }
 
-        var signedIn = await scope.ServiceProvider.GetRequiredService<AppUserSignIn>().SignInAsync(
+        var outcome = await scope.ServiceProvider.GetRequiredService<AppUserSignIn>().SignInAsync(
             scheme,
             login,
             displayName,
@@ -56,13 +55,18 @@ internal sealed class AppUserSessions(
             TenantOf(session),
             fixedRoles,
             ct);
-        return signedIn is null
-            ? null
-            : SessionClaims.ForAppUser(
-                session,
-                signedIn.User.Id,
-                signedIn.Permissions,
-                permissions.Value.ClaimType);
+        return new SessionOutcome
+        {
+            Session = outcome.SignedIn is { } signedIn
+                ? SessionClaims.ForAppUser(
+                    session,
+                    signedIn.User.Id,
+                    signedIn.Permissions,
+                    permissions.Value.ClaimType)
+                : null,
+            Question = outcome.Question,
+            IsEmailKnown = outcome.IsEmailKnown,
+        };
     }
 
     // Null: the app user is gone or disabled.
@@ -76,6 +80,29 @@ internal sealed class AppUserSessions(
         return await TryEnterTenantAsync(scope.ServiceProvider, session, ct)
             ? await scope.ServiceProvider.GetRequiredService<AppUserSignIn>().RefreshAsync(session, signIn, ct)
             : null;
+    }
+
+    // User: who does it, for the audit; null: nobody is signed in yet.
+    public async Task<TResult> InTenantAsync<TResult>(
+        TenantId? tenant,
+        AppUserId? user,
+        string? sessionId,
+        Func<IServiceProvider, Task<TResult>> work,
+        CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        SetOrigin(services, sessionId);
+        if (tenant is { } id)
+        {
+            services.GetRequiredService<TenantContextAccessor>().Set(
+                await services.GetRequiredService<ITenantCatalog>().FindAsync(id, ct)
+                    ?? throw new InvalidOperationException($"Tenant {id} does not exist."));
+        }
+
+        if (user is { } known)
+            services.GetService<CurrentUserAccessor>()?.Set(known.ToString());
+        return await work(services);
     }
 
     private static void SetOrigin(IServiceProvider services, string? sessionId) =>
@@ -102,4 +129,14 @@ internal sealed class AppUserSessions(
         accessor.Set(tenant);
         return true;
     }
+}
+
+// Nothing: the sign-in is refused.
+internal sealed record SessionOutcome
+{
+    public ClaimsPrincipal? Session { get; init; }
+
+    public KnownEmail? Question { get; init; }
+
+    public bool IsEmailKnown { get; init; }
 }

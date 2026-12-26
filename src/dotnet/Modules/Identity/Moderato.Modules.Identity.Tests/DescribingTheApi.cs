@@ -96,9 +96,11 @@ public sealed class DescribingTheApi
             .AddTwoFactor("Test", ways => ways.UseRecoveryCodes().UseAdministratorReset().UseMailReset())
             .AddPasskeys(PasskeyUse.SignIn)
             .AddInvitations(InvitationAcceptance.OnlyInvitedAddress)
+            .AddLoginLinks(links => links.AllowMerging())
             .ManageRoles(roles => roles.UseTenantAdminRole("admin").AllowOwnRoles(RoleLevels.Tenant)));
-        builder.AddModeratoIdentity(
-            identity => identity.AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All]));
+        builder.AddModeratoIdentity(identity => identity
+            .WhenEmailIsKnown(BffDefaults.OpenIdConnectScheme, KnownEmailLinking.Refuse)
+            .AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All]));
         var app = builder.Build();
         app.MapModules();
         return app;

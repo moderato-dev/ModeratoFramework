@@ -25,6 +25,29 @@ public sealed record FileUpload(string Purpose)
 
     /// <summary>How the browser sends the file.</summary>
     public FileTransfer Transfer { get; init; } = FileTransfer.ThroughApp;
+
+    /// <summary>The smaller copies of an image that are made once the file is clean (<c>thumbnail</c>,
+    /// <c>card</c>); empty = none. Only names from this list can be asked for, so nobody can make the server create
+    /// endless versions.</summary>
+    public IReadOnlyList<FileVariant> Variants { get; init; } = [];
+}
+
+/// <summary>A named size of an image: it fits in the box and keeps its proportions, never grows. It is re-encoded as
+/// WebP without metadata (location, camera), so the content is no longer the uploaded content.</summary>
+/// <param name="Name">The name, lowercase letters, digits and inner hyphens (<c>thumbnail</c>).</param>
+/// <param name="MaxWidth">The widest the variant gets, in pixels.</param>
+/// <param name="MaxHeight">The highest the variant gets, in pixels.</param>
+public sealed record FileVariant(string Name, int MaxWidth, int MaxHeight)
+{
+    /// <summary>The largest side of a variant, in pixels.</summary>
+    public const int MaxSide = 4096;
+
+    /// <summary>The media type of every variant.</summary>
+    public const string ContentType = "image/webp";
+
+    /// <summary>The folder a variant lies in: the folder of the upload, two hyphens and the name.</summary>
+    /// <param name="folder">The folder of the upload.</param>
+    public string FolderOf(string folder) => $"{folder}--{Name}";
 }
 
 /// <summary>How the browser sends a file.</summary>

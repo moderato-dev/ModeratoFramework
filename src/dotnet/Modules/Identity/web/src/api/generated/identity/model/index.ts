@@ -43,6 +43,7 @@ export * from './listOwnSessionsParams.js';
 export * from './listUnitMembersParams.js';
 export * from './listUserSessionsParams.js';
 export * from './makeRoleDefaultRequest.js';
+export * from './mergeUsersRequest.js';
 export * from './newAuthenticatorResponse.js';
 export * from './newPasskeyResponse.js';
 export * from './oneTimePasswordResponse.js';

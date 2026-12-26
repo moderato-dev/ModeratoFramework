@@ -53,6 +53,9 @@ public static class BffDefaults
     // The page then says that signing in failed, not that the account has no access.
     internal const string SignInFailedPath = SignInRefusedPath + "?reason=failed";
 
+    // The page then says that there is a user with this address already, and what to do.
+    internal const string EmailKnownPath = SignInRefusedPath + "?reason=email-known";
+
     /// <summary>
     /// The steps of the sign-in page: <c>GET</c> tells the current one; every request needs <c>X-CSRF: 1</c>.
     /// </summary>

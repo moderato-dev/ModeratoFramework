@@ -17,7 +17,7 @@ services.AddMessaging(LessonsNames.Module, m => m
 |`AppUserCreatedIntegrationEvent`|`identity.app-user-created.v1`|`AppUserId`|
 |`LoginAddedIntegrationEvent` · `LoginRemovedIntegrationEvent`|`identity.login-added.v1` · `identity.login-removed.v1`|`AppUserId`, `LoginProvider` (scheme and issuer, never the key)|
 |`AppUserRolesChangedIntegrationEvent`|`identity.app-user-roles-changed.v1`|`AppUserId`, `Roles` (all roles for the whole tenant or app after the change, sorted; an own role by its id)|
-|`AppUsersMergedIntegrationEvent`|`identity.app-users-merged.v1`|`SurvivingAppUserId`, `MergedAppUserId`; not published yet (#231)|
+|`AppUsersMergedIntegrationEvent`|`identity.app-users-merged.v1`|`SurvivingAppUserId`, `MergedAppUserId`; once per merge (`AllowMerging()`). No `LoginAdded` or `LoginRemoved` for the logins that move|
 
 |Type|What|
 |-|-|
