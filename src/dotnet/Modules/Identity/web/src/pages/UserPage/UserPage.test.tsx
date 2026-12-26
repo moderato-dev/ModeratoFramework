@@ -166,6 +166,13 @@ describe('The logins of a user', () => {
     expect(screen.queryByTestId('remove-login-l1')).not.toBeInTheDocument();
   });
 
+  it('names a user without a name by the e-mail address in the merge dialog', async () => {
+    await open('sign-in-methods', { user: { ...externalAda, displayName: '' } });
+
+    await userEvent.click(screen.getByTestId('merge-users'));
+    expect(await screen.findByTestId('merge-users-dialog')).toHaveTextContent('ada@example.com');
+  });
+
   it('move to this user when another one is merged into it', async () => {
     const { changes } = await open('sign-in-methods', { user: externalAda });
 

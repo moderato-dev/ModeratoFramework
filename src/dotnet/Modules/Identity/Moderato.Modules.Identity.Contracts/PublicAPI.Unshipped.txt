@@ -499,6 +499,8 @@ Moderato.Modules.Identity.Contracts.UserListItem.IsEnabled.init -> void
 Moderato.Modules.Identity.Contracts.UserListItem.LastSignInAt.get -> System.DateTimeOffset?
 Moderato.Modules.Identity.Contracts.UserListItem.LastSignInAt.init -> void
 Moderato.Modules.Identity.Contracts.UserListItem.UserListItem() -> void
+Moderato.Modules.Identity.Contracts.UserListItem.UserName.get -> string?
+Moderato.Modules.Identity.Contracts.UserListItem.UserName.init -> void
 Moderato.Modules.Identity.Contracts.UserLoginItem.LoginId.get -> string!
 Moderato.Modules.Identity.Contracts.UserLoginItem.LoginId.init -> void
 Moderato.Modules.Identity.Contracts.UserNotFoundError

@@ -62,6 +62,7 @@ internal sealed class UserStore(
                     AppUserId = user.Id,
                     DisplayName = user.DisplayName,
                     Email = user.Email,
+                    UserName = user.UserName,
                     IsEnabled = user.IsEnabled,
                     LastSignInAt = user.LastSignInAt,
                 },

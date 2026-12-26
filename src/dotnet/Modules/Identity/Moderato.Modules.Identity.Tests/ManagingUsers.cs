@@ -1,7 +1,9 @@
 using System.Net;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Context;
+using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 
@@ -46,6 +48,37 @@ public sealed class ManagingUsers(
 
         Assert.Equal([new(jos.Id.ToString(), "names-jos")], found);
         Assert.Equal([new UserName(jos.Id.ToString(), "names-jos")], searched);
+    }
+
+    [Fact]
+    public async Task A_user_without_a_name_is_named_by_the_email_address_else_the_user_name()
+    {
+        await using var app = await StartAsync();
+        using var byEmail = await app.SignInAsync("label-email");
+        using var byUserName = await app.SignInAsync("label-user");
+        await using var scope = app.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(TestTenants.Acme, null));
+        var db = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
+        await db.Users.Where(user => user.Id == byEmail.Id)
+            .ExecuteUpdateAsync(
+                update => update.SetProperty(user => user.DisplayName, "").SetProperty(user => user.Email, "ada@example.com"),
+                TestContext.Current.CancellationToken);
+        await db.Users.Where(user => user.Id == byUserName.Id)
+            .ExecuteUpdateAsync(
+                update => update.SetProperty(user => user.DisplayName, "").SetProperty(user => user.Email, (string?)null),
+                TestContext.Current.CancellationToken);
+        var names = scope.ServiceProvider.GetRequiredService<IUserNames>();
+
+        var found = await names.FindAsync(
+            [byEmail.Id.ToString(), byUserName.Id.ToString()],
+            TestContext.Current.CancellationToken);
+        var searched = await names.SearchAsync("", 10, TestContext.Current.CancellationToken);
+
+        Assert.Equal("ada@example.com", found[byEmail.Id.ToString()]);
+        Assert.Equal(
+            await db.Users.Where(user => user.Id == byUserName.Id).Select(user => user.UserName).SingleAsync(TestContext.Current.CancellationToken),
+            found[byUserName.Id.ToString()]);
+        Assert.Equal(found.Values.Order(), searched.Where(user => found.ContainsKey(user.UserId)).Select(user => user.Name).Order());
     }
 
     [Fact]

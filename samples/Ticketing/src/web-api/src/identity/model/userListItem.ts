@@ -18,6 +18,11 @@ export interface UserListItem {
      * @nullable
      */
   email?: string | null;
+  /**
+     * The user name: the last name to show when there is no display name or email address.
+     * @nullable
+     */
+  userName?: string | null;
   /** Whether the user can sign in. */
   isEnabled: boolean;
   /**
