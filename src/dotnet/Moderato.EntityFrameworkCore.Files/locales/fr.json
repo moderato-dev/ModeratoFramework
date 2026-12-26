@@ -8,6 +8,7 @@
   "files.already-uploaded": "Le contenu de ce fichier est déjà envoyé. Démarrez un nouvel envoi pour une nouvelle version.",
   "files.content-mismatch": "Le contenu de ce fichier n'est pas du type {extension}. Choisissez le fichier d'origine.",
   "files.empty": "Ce fichier est vide.",
+  "files.image-too-large": "Cette image est trop grande : {maxPixels} millions de pixels au maximum (par exemple 7 000 × 7 000). Choisissez une image plus petite.",
   "files.name-invalid": "Ce nom de fichier n'est pas valide. Utilisez au maximum {maximum} caractères, sans barres obliques.",
   "files.not-clean": "{state, select, infected {Ce fichier est refusé : il contient un logiciel malveillant.} scanFailed {Ce fichier n''a pas pu être contrôlé. Envoyez-le de nouveau.} other {Ce fichier ne peut pas être utilisé : il n''est pas encore contrôlé ou le contrôle a trouvé un problème.}}",
   "files.not-found": "Cet envoi n'existe pas ou a expiré. Envoyez de nouveau le fichier.",

@@ -43,6 +43,11 @@ public static class FileErrors
     /// <param name="Extension">The extension of the file.</param>
     public sealed record ContentMismatch(string Extension) : InvalidError("files.content-mismatch");
 
+    /// <summary>The image has too many pixels to make smaller versions of: a small
+    /// file can hold a huge image.</summary>
+    /// <param name="MaxPixels">The most pixels (width times height).</param>
+    public sealed record ImageTooLarge(long MaxPixels) : InvalidError("files.image-too-large");
+
     /// <summary>The upload is completed, but the storage has no content.</summary>
     public sealed record NotUploaded() : StateConflictError("files.not-uploaded");
 
@@ -65,5 +70,6 @@ public union FileContentError(
     FileErrors.NotFound,
     FileErrors.SizeMismatch,
     FileErrors.ContentMismatch,
+    FileErrors.ImageTooLarge,
     FileErrors.NotUploaded,
     FileErrors.AlreadyUploaded);

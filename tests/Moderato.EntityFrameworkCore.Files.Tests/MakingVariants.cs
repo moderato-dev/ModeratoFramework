@@ -27,6 +27,28 @@ public sealed class MakingVariants(
     }
 
     [Fact]
+    public async Task An_image_with_too_many_pixels_is_refused_when_its_content_arrives()
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+        using var client = app.CreateClient();
+        var png = ResizingAnImage.Webp(8000, 8000);
+        var started = await EventsApp.StartUploadAsync(client, "photo.webp", png.Length, "photo");
+        using var content = new ByteArrayContent(png);
+
+        using var response = await client.PutAsync(
+            EventsApp.Url($"photo/upload/{started.FileId}/content"),
+            content,
+            Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains(
+            "files.image-too-large",
+            await response.Content.ReadAsStringAsync(Token),
+            StringComparison.Ordinal);
+        Assert.Empty(app.Store.Blobs);
+    }
+
+    [Fact]
     public async Task An_unknown_variant_name_gives_nothing_and_makes_nothing()
     {
         await using var app = await EventsApp.StartAsync(database.ConnectionString);

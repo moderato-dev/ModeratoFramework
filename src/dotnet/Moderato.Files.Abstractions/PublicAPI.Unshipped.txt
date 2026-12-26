@@ -21,6 +21,7 @@ Moderato.Files.Abstractions.FileContentError
 Moderato.Files.Abstractions.FileContentError.FileContentError() -> void
 Moderato.Files.Abstractions.FileContentError.FileContentError(Moderato.Files.Abstractions.FileErrors.AlreadyUploaded! value) -> void
 Moderato.Files.Abstractions.FileContentError.FileContentError(Moderato.Files.Abstractions.FileErrors.ContentMismatch! value) -> void
+Moderato.Files.Abstractions.FileContentError.FileContentError(Moderato.Files.Abstractions.FileErrors.ImageTooLarge! value) -> void
 Moderato.Files.Abstractions.FileContentError.FileContentError(Moderato.Files.Abstractions.FileErrors.NotFound! value) -> void
 Moderato.Files.Abstractions.FileContentError.FileContentError(Moderato.Files.Abstractions.FileErrors.NotUploaded! value) -> void
 Moderato.Files.Abstractions.FileContentError.FileContentError(Moderato.Files.Abstractions.FileErrors.SizeMismatch! value) -> void
@@ -44,6 +45,12 @@ Moderato.Files.Abstractions.FileErrors.ContentMismatch.Extension.init -> void
 Moderato.Files.Abstractions.FileErrors.Empty
 Moderato.Files.Abstractions.FileErrors.Empty.Empty() -> void
 Moderato.Files.Abstractions.FileErrors.Empty.Equals(Moderato.Files.Abstractions.FileErrors.Empty? other) -> bool
+Moderato.Files.Abstractions.FileErrors.ImageTooLarge
+Moderato.Files.Abstractions.FileErrors.ImageTooLarge.Deconstruct(out long MaxPixels) -> void
+Moderato.Files.Abstractions.FileErrors.ImageTooLarge.Equals(Moderato.Files.Abstractions.FileErrors.ImageTooLarge? other) -> bool
+Moderato.Files.Abstractions.FileErrors.ImageTooLarge.ImageTooLarge(long MaxPixels) -> void
+Moderato.Files.Abstractions.FileErrors.ImageTooLarge.MaxPixels.get -> long
+Moderato.Files.Abstractions.FileErrors.ImageTooLarge.MaxPixels.init -> void
 Moderato.Files.Abstractions.FileErrors.InvalidName
 Moderato.Files.Abstractions.FileErrors.InvalidName.Deconstruct(out int Maximum) -> void
 Moderato.Files.Abstractions.FileErrors.InvalidName.Equals(Moderato.Files.Abstractions.FileErrors.InvalidName? other) -> bool
@@ -257,6 +264,10 @@ override Moderato.Files.Abstractions.FileErrors.Empty.<Clone>$() -> Moderato.Fil
 override Moderato.Files.Abstractions.FileErrors.Empty.Equals(object? obj) -> bool
 override Moderato.Files.Abstractions.FileErrors.Empty.GetHashCode() -> int
 override Moderato.Files.Abstractions.FileErrors.Empty.ToString() -> string!
+override Moderato.Files.Abstractions.FileErrors.ImageTooLarge.<Clone>$() -> Moderato.Files.Abstractions.FileErrors.ImageTooLarge!
+override Moderato.Files.Abstractions.FileErrors.ImageTooLarge.Equals(object? obj) -> bool
+override Moderato.Files.Abstractions.FileErrors.ImageTooLarge.GetHashCode() -> int
+override Moderato.Files.Abstractions.FileErrors.ImageTooLarge.ToString() -> string!
 override Moderato.Files.Abstractions.FileErrors.InvalidName.<Clone>$() -> Moderato.Files.Abstractions.FileErrors.InvalidName!
 override Moderato.Files.Abstractions.FileErrors.InvalidName.Equals(object? obj) -> bool
 override Moderato.Files.Abstractions.FileErrors.InvalidName.GetHashCode() -> int
@@ -319,6 +330,7 @@ override Moderato.Files.Abstractions.StoredFile.ToString() -> string!
 override sealed Moderato.Files.Abstractions.FileErrors.AlreadyUploaded.Equals(Moderato.Results.StateConflictError? other) -> bool
 override sealed Moderato.Files.Abstractions.FileErrors.ContentMismatch.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Files.Abstractions.FileErrors.Empty.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Files.Abstractions.FileErrors.ImageTooLarge.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Files.Abstractions.FileErrors.InvalidName.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Files.Abstractions.FileErrors.NotClean.Equals(Moderato.Results.StateConflictError? other) -> bool
 override sealed Moderato.Files.Abstractions.FileErrors.NotFound.Equals(Moderato.Results.NotFoundError? other) -> bool
@@ -337,6 +349,8 @@ static Moderato.Files.Abstractions.FileErrors.ContentMismatch.operator !=(Modera
 static Moderato.Files.Abstractions.FileErrors.ContentMismatch.operator ==(Moderato.Files.Abstractions.FileErrors.ContentMismatch? left, Moderato.Files.Abstractions.FileErrors.ContentMismatch? right) -> bool
 static Moderato.Files.Abstractions.FileErrors.Empty.operator !=(Moderato.Files.Abstractions.FileErrors.Empty? left, Moderato.Files.Abstractions.FileErrors.Empty? right) -> bool
 static Moderato.Files.Abstractions.FileErrors.Empty.operator ==(Moderato.Files.Abstractions.FileErrors.Empty? left, Moderato.Files.Abstractions.FileErrors.Empty? right) -> bool
+static Moderato.Files.Abstractions.FileErrors.ImageTooLarge.operator !=(Moderato.Files.Abstractions.FileErrors.ImageTooLarge? left, Moderato.Files.Abstractions.FileErrors.ImageTooLarge? right) -> bool
+static Moderato.Files.Abstractions.FileErrors.ImageTooLarge.operator ==(Moderato.Files.Abstractions.FileErrors.ImageTooLarge? left, Moderato.Files.Abstractions.FileErrors.ImageTooLarge? right) -> bool
 static Moderato.Files.Abstractions.FileErrors.InvalidName.operator !=(Moderato.Files.Abstractions.FileErrors.InvalidName? left, Moderato.Files.Abstractions.FileErrors.InvalidName? right) -> bool
 static Moderato.Files.Abstractions.FileErrors.InvalidName.operator ==(Moderato.Files.Abstractions.FileErrors.InvalidName? left, Moderato.Files.Abstractions.FileErrors.InvalidName? right) -> bool
 static Moderato.Files.Abstractions.FileErrors.NotClean.operator !=(Moderato.Files.Abstractions.FileErrors.NotClean? left, Moderato.Files.Abstractions.FileErrors.NotClean? right) -> bool
