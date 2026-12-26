@@ -8,6 +8,8 @@ public static class IdentityModuleTables
     /// <summary>The module's schema, and its name for the audit module: <c>AuditedModules(...)</c>.</summary>
     public const string Schema = "identity";
 
+    internal const string Unbounded = "nvarchar(max)";
+
     /// <summary>
     /// Login provider and token name length (ASP.NET Core's <c>MaxLengthForKeys</c> of its templates).
     /// </summary>

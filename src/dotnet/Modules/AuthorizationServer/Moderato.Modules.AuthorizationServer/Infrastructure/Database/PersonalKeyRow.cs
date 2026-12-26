@@ -1,4 +1,3 @@
-using Moderato.Modules.AuthorizationServer;
 using Moderato.Units.Primitives;
 
 namespace Moderato.Modules.AuthorizationServer.Infrastructure.Database;

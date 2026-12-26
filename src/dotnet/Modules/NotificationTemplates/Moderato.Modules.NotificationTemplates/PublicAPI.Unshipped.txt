@@ -8,7 +8,7 @@ Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModul
 Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder.OthersEditableBy(Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors editors) -> Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder!
 Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder.UseLanguages(params System.Collections.Generic.IEnumerable<string!>! languages) -> Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder!
 Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder!
-Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesTables
+Moderato.Modules.NotificationTemplates.Infrastructure.Database.NotificationTemplatesTables
 Moderato.Modules.NotificationTemplates.NotificationTemplatesModule
 Moderato.Modules.NotificationTemplates.NotificationTemplatesModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
 Moderato.Modules.NotificationTemplates.NotificationTemplatesModule.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> void
@@ -16,8 +16,8 @@ Moderato.Modules.NotificationTemplates.NotificationTemplatesModule.Name.get -> s
 Moderato.Modules.NotificationTemplates.NotificationTemplatesModule.NotificationTemplatesModule() -> void
 Moderato.Modules.NotificationTemplates.NotificationTemplatesModuleHostApplicationBuilderExtensions
 Moderato.Modules.NotificationTemplates.NotificationTemplatesPermissions
-const Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesTables.Schema = "notificationTemplates" -> string!
-const Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesTables.TemplateTextVersionsTableName = "TemplateTextVersions" -> string!
+const Moderato.Modules.NotificationTemplates.Infrastructure.Database.NotificationTemplatesTables.Schema = "notificationTemplates" -> string!
+const Moderato.Modules.NotificationTemplates.Infrastructure.Database.NotificationTemplatesTables.TemplateTextVersionsTableName = "TemplateTextVersions" -> string!
 const Moderato.Modules.NotificationTemplates.NotificationTemplatesModule.ModuleName = "notificationTemplates" -> string!
 const Moderato.Modules.NotificationTemplates.NotificationTemplatesPermissions.ManagePlatform = "notification-templates.texts.manage-platform" -> string!
 const Moderato.Modules.NotificationTemplates.NotificationTemplatesPermissions.ManageTenant = "notification-templates.texts.manage-tenant" -> string!

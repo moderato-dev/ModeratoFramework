@@ -22,7 +22,7 @@ public sealed class AccountRepository(
 }
 ```
 
-<!-- snippet: banking-db-context -->
+<!-- snippet: banking-db-context account-entity-type-configuration -->
 ```csharp
 // Banking.Infrastructure.Database/BankingDbContext.cs
 public sealed partial class BankingDbContext(
@@ -49,19 +49,25 @@ public sealed partial class BankingDbContext(
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
         // … units (units.md); Customer (PrimaryAccount as a complex property), Transfer: the same shape
-        modelBuilder.Entity<Account>(account =>
-        {
-            account.ToTable("Accounts");
-            account.Property(a => a.Name).HasMaxLength(StringLengths.Name)
-                .HasConversion(name => name.Value, value => AccountName.FromStorage(value));
-            account.Property(a => a.Balance).HasPrecision(19, 2);
-            account.Property(a => a.WithdrawalLimit).HasPrecision(19, 2)
-                .HasConversion(limit => limit.Value, value => WithdrawalLimit.FromStorage(value));
-            account.HasIndex(a => a.CustomerId);
-            account.HasVersion();               // AggregateRoot.Version: application-incremented bigint
-            account.IsTenantOwned();            // TenantId column, query filter, save guard
-            account.HasAuditColumns();
-        });
+        modelBuilder.ApplyConfiguration(new AccountEntityTypeConfiguration());
+    }
+}
+
+// Banking.Infrastructure.Database/Configurations/AccountEntityTypeConfiguration.cs
+internal sealed class AccountEntityTypeConfiguration : IEntityTypeConfiguration<Account>
+{
+    public void Configure(EntityTypeBuilder<Account> builder)
+    {
+        builder.ToTable("Accounts");
+        builder.Property(a => a.Name).HasMaxLength(StringLengths.Name)
+            .HasConversion(name => name.Value, value => AccountName.FromStorage(value));
+        builder.Property(a => a.Balance).HasPrecision(19, 2);
+        builder.Property(a => a.WithdrawalLimit).HasPrecision(19, 2)
+            .HasConversion(limit => limit.Value, value => WithdrawalLimit.FromStorage(value));
+        builder.HasIndex(a => a.CustomerId);
+        builder.HasVersion();               // AggregateRoot.Version: application-incremented bigint
+        builder.IsTenantOwned();            // TenantId column, query filter, save guard
+        builder.HasAuditColumns();
     }
 }
 ```

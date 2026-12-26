@@ -2,19 +2,16 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Contracts;
-using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Modules.Identity.Domain;
+using Moderato.Modules.Identity.Infrastructure.Database.Configurations;
 
 namespace Moderato.Modules.Identity.Infrastructure.Database;
 
 // ADR-0036: no Identity roles, roles come from the app's one role source. Login keys fit a SQL Server index key.
 internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser, Guid>
 {
-    private const string Unbounded = "nvarchar(max)";
-
     public IdentityModuleDbContext(DbContextOptions<IdentityModuleDbContext> options)
         : base(options)
     {
@@ -80,107 +77,16 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
         builder.HasDefaultSchema(IdentityModuleTables.Schema);
         builder.ApplyModeratoOutbox();
         // The sizes of the frozen migration, where they differ from the default length.
-        builder.Entity<IdentityModuleUser>(user =>
-        {
-            user.Property(u => u.PasswordHash).HasColumnType(Unbounded);
-            user.Property(u => u.SecurityStamp).HasColumnType(Unbounded);
-            user.Property(u => u.ConcurrencyStamp).HasColumnType(Unbounded);
-            user.Property(u => u.PhoneNumber).HasColumnType(Unbounded);
-            user.Property<Guid>(IdentityModuleTables.SessionStampColumn);
-        });
-        builder.Entity<IdentityUserClaim<Guid>>(claim =>
-        {
-            claim.Property(c => c.ClaimType).HasColumnType(Unbounded);
-            claim.Property(c => c.ClaimValue).HasColumnType(Unbounded);
-        });
-        builder.Entity<IdentityUserLogin<Guid>>(login =>
-        {
-            login.Property(l => l.ProviderDisplayName).HasColumnType(Unbounded);
-            login.Property(l => l.LoginProvider)
-                .HasMaxLength(IdentityModuleTables.LoginProviderMaxLength)
-                .UseCollation(IdentityModuleTables.KeyCollation);
-            login.Property(l => l.ProviderKey)
-                .HasMaxLength(IdentityModuleTables.ProviderKeyMaxLength)
-                .UseCollation(IdentityModuleTables.KeyCollation);
-        });
-        builder.Entity<IdentityUserToken<Guid>>(token =>
-        {
-            token.Property(t => t.Value).HasColumnType(Unbounded);
-            token.Property(t => t.LoginProvider).HasMaxLength(IdentityModuleTables.LoginProviderMaxLength);
-            token.Property(t => t.Name).HasMaxLength(IdentityModuleTables.LoginProviderMaxLength);
-        });
-        builder.Entity<AppUserRoleRow>(role =>
-        {
-            role.ToTable(IdentityModuleTables.RolesTableName);
-            role.HasKey(r => r.Id).IsClustered(false);
-            role.HasIndex(r => new { r.UserId, r.UnitId, r.Role }).IsUnique().IsClustered().HasFilter(null);
-            role.HasIndex(r => r.Role);
-            role.HasIndex(r => r.UnitId).HasFilter("[UnitId] IS NOT NULL");
-            role.Property(r => r.Role)
-                .HasMaxLength(StringLengths.Default)
-                .UseCollation(IdentityModuleTables.KeyCollation);
-            role.HasOne<IdentityModuleUser>().WithMany().HasForeignKey(r => r.UserId);
-        });
-        builder.Entity<UserSessionRow>(session =>
-        {
-            session.ToTable(IdentityModuleTables.UserSessionsTableName);
-            session.Property(s => s.Id).ValueGeneratedNever();
-            session.Property(s => s.SessionId).HasMaxLength(64).UseCollation(IdentityModuleTables.KeyCollation);
-            session.Property(s => s.Scheme).HasMaxLength(IdentityModuleTables.LoginProviderMaxLength);
-            session.Property(s => s.UserAgent).HasMaxLength(512);
-            session.Property(s => s.IpAddress).HasMaxLength(64);
-            session.HasIndex(s => s.SessionId).IsUnique();
-            session.HasIndex(s => new { s.UserId, s.SignedInAt });
-            session.HasIndex(s => s.SignedInAt);
-            session.HasOne<IdentityModuleUser>().WithMany().HasForeignKey(s => s.UserId);
-        });
-        builder.Entity<SecondStepRow>(step =>
-        {
-            step.ToTable(IdentityModuleTables.SecondStepsTableName);
-            step.HasKey(s => s.UserId);
-            step.Property(s => s.UserId).ValueGeneratedNever();
-            step.Property(s => s.AuthenticatorKey).HasColumnType(Unbounded);
-            step.Property(s => s.RecoveryCodeHashes).HasColumnType(Unbounded);
-            step.HasOne<IdentityModuleUser>().WithOne().HasForeignKey<SecondStepRow>(s => s.UserId);
-        });
-        builder.Entity<UserProfile>(profile =>
-        {
-            profile.ToTable(IdentityModuleTables.UserProfilesTableName);
-            profile.HasKey(p => p.UserId).HasName(IdentityModuleTables.UserProfileKey);
-            profile.Property(p => p.UserId).ValueGeneratedNever();
-            profile.Property(p => p.Language).HasMaxLength(StringLengths.Code);
-            profile.Property(p => p.TimeZone).HasMaxLength(StringLengths.Code);
-            profile.Property(p => p.FieldValues).HasColumnType(Unbounded);
-            profile.Ignore(p => p.Fields);
-            profile.HasOne<IdentityModuleUser>().WithOne().HasForeignKey<UserProfile>(p => p.UserId);
-            profile.HasVersion();
-        });
-        builder.Entity<Invitation>(invitation =>
-        {
-            invitation.ToTable(IdentityModuleTables.InvitationsTableName);
-            invitation.Property(i => i.Id).ValueGeneratedNever();
-            invitation.Property(i => i.TokenHash)
-                .HasMaxLength(64)
-                .UseCollation(IdentityModuleTables.KeyCollation)
-                .IsConcurrencyToken();
-            invitation.Property(i => i.RoleList).HasColumnType(Unbounded);
-            invitation.Ignore(i => i.Roles);
-            invitation.HasIndex(i => i.TokenHash).IsUnique();
-            invitation.HasIndex(i => i.Email, IdentityModuleTables.InvitationEmailIndex).IsUnique();
-        });
-        builder.Entity<Role>(role =>
-        {
-            role.ToTable(IdentityModuleTables.ManagedRolesTableName);
-            role.Property(r => r.Id).ValueGeneratedNever();
-            role.Property(r => r.Key).UseCollation(IdentityModuleTables.KeyCollation);
-            role.Property(r => r.Name).HasMaxLength(StringLengths.Name);
-            role.Property(r => r.PermissionList).HasColumnType(Unbounded);
-            role.Ignore(r => r.Permissions);
-            role.HasIndex(r => r.Key, IdentityModuleTables.RoleKeyIndex).IsUnique();
-            role.HasIndex(r => r.Name, IdentityModuleTables.RoleNameIndex).IsUnique().HasFilter("[Name] IS NOT NULL");
-            role.HasVersion();
-            role.HasAuditColumns();
-        });
+        builder.ApplyConfiguration(new IdentityModuleUserEntityTypeConfiguration());
+        builder.ApplyConfiguration(new IdentityUserClaimEntityTypeConfiguration());
+        builder.ApplyConfiguration(new IdentityUserLoginEntityTypeConfiguration());
+        builder.ApplyConfiguration(new IdentityUserTokenEntityTypeConfiguration());
+        builder.ApplyConfiguration(new AppUserRoleEntityTypeConfiguration());
+        builder.ApplyConfiguration(new UserSessionEntityTypeConfiguration());
+        builder.ApplyConfiguration(new SecondStepEntityTypeConfiguration());
+        builder.ApplyConfiguration(new UserProfileEntityTypeConfiguration());
+        builder.ApplyConfiguration(new InvitationEntityTypeConfiguration());
+        builder.ApplyConfiguration(new RoleEntityTypeConfiguration());
     }
 
     // Here: a change with UserManager counts too (another password = another security stamp). A change of a role itself

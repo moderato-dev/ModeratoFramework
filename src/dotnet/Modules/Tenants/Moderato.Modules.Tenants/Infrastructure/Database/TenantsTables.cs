@@ -12,4 +12,6 @@ public static class TenantsTables
 
     /// <summary>The slugs the tenants hold, current and former.</summary>
     public const string SlugsTableName = "TenantSlugs";
+
+    internal const int SlugMaxLength = 63;
 }

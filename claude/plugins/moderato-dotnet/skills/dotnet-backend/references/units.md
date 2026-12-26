@@ -18,7 +18,7 @@ public sealed class Branch : Unit<Region>;
 |The whole tenant (or app): the same in every unit|`IsSharedAcrossUnits()`|
 |(a unit type itself)|`IsUnit()`|
 
-<!-- snippet: unit-mapping -->
+<!-- snippet: unit-mapping unit-type-mapping unit-owned-mapping -->
 ```csharp
 // Banking.Infrastructure.Database/BankingDbContext.Units.cs
 public sealed partial class BankingDbContext : IUnitIsolatedDbContext
@@ -27,19 +27,32 @@ public sealed partial class BankingDbContext : IUnitIsolatedDbContext
 
     private static void MapUnits(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Region>().ToTable("Regions").IsUnit().IsTenantOwned();
-        modelBuilder.Entity<Branch>().ToTable("Branches").IsUnit().IsTenantOwned();
-        modelBuilder.Entity<SafeDepositBox>(box =>
-        {
-            box.ToTable("SafeDepositBoxes");
-            box.IsTenantOwned();
-            box.IsOwnedBy<Branch>()                 // BranchId column, query filter, save guard
-                .WithHigherUnitsUpTo<Region>();     // optional: RegionId too, for lists over a region
-            box.HasVersion();
-            box.HasAuditColumns();
-        });
+        modelBuilder.ApplyConfiguration(new RegionEntityTypeConfiguration());
+        modelBuilder.ApplyConfiguration(new BranchEntityTypeConfiguration());
+        modelBuilder.ApplyConfiguration(new SafeDepositBoxEntityTypeConfiguration());
         modelBuilder.Entity<Customer>().IsSharedAcrossUnits();   // the same in every branch
         // … Account, Transfer: the same
+    }
+}
+
+// Banking.Infrastructure.Database/Configurations/BranchEntityTypeConfiguration.cs
+internal sealed class BranchEntityTypeConfiguration : IEntityTypeConfiguration<Branch>
+{
+    public void Configure(EntityTypeBuilder<Branch> builder) =>
+        builder.ToTable("Branches").IsUnit().IsTenantOwned();   // a unit type itself
+}
+
+// Banking.Infrastructure.Database/Configurations/SafeDepositBoxEntityTypeConfiguration.cs
+internal sealed class SafeDepositBoxEntityTypeConfiguration : IEntityTypeConfiguration<SafeDepositBox>
+{
+    public void Configure(EntityTypeBuilder<SafeDepositBox> builder)
+    {
+        builder.ToTable("SafeDepositBoxes");
+        builder.IsTenantOwned();
+        builder.IsOwnedBy<Branch>()                 // BranchId column, query filter, save guard
+            .WithHigherUnitsUpTo<Region>();     // optional: RegionId too, for lists over a region
+        builder.HasVersion();
+        builder.HasAuditColumns();
     }
 }
 ```

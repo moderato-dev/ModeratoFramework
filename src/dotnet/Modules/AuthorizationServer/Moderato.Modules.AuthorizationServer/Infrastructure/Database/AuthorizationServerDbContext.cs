@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.Modules.AuthorizationServer;
+using Moderato.Modules.AuthorizationServer.Infrastructure.Database.Configurations;
 
 namespace Moderato.Modules.AuthorizationServer.Infrastructure.Database;
 
@@ -18,16 +18,6 @@ internal sealed class AuthorizationServerDbContext(
         modelBuilder.HasDefaultSchema(AuthorizationServerDefaults.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.UseOpenIddict<Guid>();
-        modelBuilder.Entity<PersonalKeyRow>(key =>
-        {
-            key.ToTable("PersonalKeys");
-            key.HasKey(row => row.Id);
-            key.Property(row => row.UserId).HasMaxLength(PersonalKeyRow.UserIdMaxLength);
-            key.Property(row => row.Scheme).HasMaxLength(PersonalKeyRow.SchemeMaxLength);
-            key.Property(row => row.Name).HasMaxLength(PersonalKeyRow.NameMaxLength);
-            key.Property(row => row.Prefix).HasMaxLength(PersonalKeyRow.PrefixMaxLength);
-            key.Property(row => row.SecretHash).HasMaxLength(PersonalKeyRow.HashLength).IsFixedLength();
-            key.HasIndex(row => row.UserId);
-        });
+        modelBuilder.ApplyConfiguration(new PersonalKeyEntityTypeConfiguration());
     }
 }
