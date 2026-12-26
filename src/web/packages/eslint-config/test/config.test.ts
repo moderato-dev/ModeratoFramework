@@ -91,6 +91,8 @@ describe('the sign-in pages', () => {
     ['app', 'account/main.tsx', '@moderato-dev/shell'],
     ['app', 'account/main.tsx', '@acme/features-customers'],
     ['app', 'account/main.tsx', '../src/router.js'],
+    ['account', 'src/start.tsx', '../../features/customers/src/index.js'],
+    ['app', 'account/main.tsx', '../features/customers/src/index.js'],
   ] as const)('as %s: %s may not import %s', async (role, file, source) => {
     const rules = await lint(role, 'features-accounts', file, `import '${source}';\n`);
     expect(rules).toContain('no-restricted-imports');
@@ -113,7 +115,7 @@ describe('a UI adapter package', () => {
     ['@moderato-dev/api', "export { createApiClient } from '@moderato-dev/api';\n"],
     ['@moderato-dev/shell', "export { useAuth } from '@moderato-dev/shell';\n"],
     ['a feature', "export { X } from '@acme/features-accounts';\n"],
-    ['a feature folder', "export { X } from '../../web/features/accounts/src/index.js';\n"],
+    ['a feature folder', "export { X } from '../../features/accounts/src/index.js';\n"],
   ])('may not import business code: %s', async (_, code) => {
     expect(await lint('ui-adapter', 'ui-acme', 'src/index.ts', code)).toContain(
       'no-restricted-imports',
