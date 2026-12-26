@@ -22,7 +22,7 @@ internal sealed class RoleAssignmentStore(
         Guid userId,
         CancellationToken cancellationToken)
     {
-        if (!await db.Users.AnyAsync(user => user.Id == userId, cancellationToken))
+        if (!await db.Users.AnyAsync(user => user.Id == userId && user.MergedIntoId == null, cancellationToken))
             return null;
 
         var rows = await db.RolesGiven(known).Where(row => row.UserId == userId).ToListAsync(cancellationToken);
@@ -84,7 +84,9 @@ internal sealed class RoleAssignmentStore(
         {
             try
             {
-                if (await db.Users.SingleOrDefaultAsync(row => row.Id == userId, ct) is not { } user)
+                if (await db.Users.SingleOrDefaultAsync(
+                    row => row.Id == userId && row.MergedIntoId == null,
+                    ct) is not { } user)
                     return (SaveAssignmentError)new UserNotFoundError(userId);
 
                 // The limit counts per level: all units together, or the tenant.

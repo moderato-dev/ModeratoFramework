@@ -74,6 +74,10 @@ public sealed record UserListItem
     /// <example>Ada Lovelace</example>
     public required string DisplayName { get; init; }
 
+    /// <summary>The email address: two users can have one name.</summary>
+    /// <example>ada@example.com</example>
+    public string? Email { get; init; }
+
     /// <summary>Whether the user can sign in.</summary>
     /// <example>true</example>
     public required bool IsEnabled { get; init; }
@@ -110,6 +114,14 @@ public sealed record UserAccessResponse
     /// invitations.</summary>
     /// <example>true</example>
     public required bool CanInvite { get; init; }
+
+    /// <summary>Whether the caller may take logins from users; false in an app without <c>AddLoginLinks</c>.</summary>
+    /// <example>true</example>
+    public required bool CanRemoveLogins { get; init; }
+
+    /// <summary>Whether the caller may make one user of two; false in an app that does not allow it.</summary>
+    /// <example>true</example>
+    public required bool CanMerge { get; init; }
 
     /// <summary>Whether the caller may see the roles and permissions of users.</summary>
     /// <example>true</example>

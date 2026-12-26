@@ -22,4 +22,15 @@ public static class IdentityProblemCodes
 
     /// <summary>400: <c>/bff/login?scheme=persona</c> names no persona of <c>personas.json</c>.</summary>
     public const string UnknownPersona = "identity.unknown-persona";
+
+    /// <summary>400: the code of the mail is wrong or too old.</summary>
+    public const string LoginCodeWrong = "identity.login-code-wrong";
+
+    /// <summary>429: too many codes were asked or tried for this user; <c>Retry-After</c> says when it can go
+    /// on.</summary>
+    public const string LoginCodeLimited = "identity.login-code-limited";
+
+    /// <summary>409: the two users cannot become one: one of them is blocked, has a password of this app, or together
+    /// they have too many roles.</summary>
+    public const string MergeRefused = "identity.merge-refused";
 }

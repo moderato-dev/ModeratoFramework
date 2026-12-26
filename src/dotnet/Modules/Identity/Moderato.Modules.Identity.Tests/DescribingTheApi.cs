@@ -92,9 +92,11 @@ public sealed class DescribingTheApi
             .AddAccountPage(account => account.AllowAvatars())
             .AddAccountMails()
             .AddInvitations(InvitationAcceptance.OnlyInvitedAddress)
+            .AddLoginLinks(links => links.AllowMerging())
             .ManageRoles(roles => roles.UseTenantAdminRole("admin").AllowOwnRoles(RoleLevels.Tenant)));
-        builder.AddModeratoIdentity(
-            identity => identity.AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All]));
+        builder.AddModeratoIdentity(identity => identity
+            .WhenEmailIsKnown(BffDefaults.OpenIdConnectScheme, KnownEmailLinking.Refuse)
+            .AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All]));
         var app = builder.Build();
         app.MapModules();
         return app;

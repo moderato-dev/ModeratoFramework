@@ -231,6 +231,7 @@ describe('an own password', () => {
       refused('bff.password-refused', 400, {
         reasons: [
           { code: 'PasswordUnchanged', description: '' },
+          { code: 'PasswordBreached', description: '' },
           { code: 'AppRule', description: 'Not the name of the app.' },
         ],
       }),
@@ -241,7 +242,7 @@ describe('an own password', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('new-password')).toHaveAccessibleDescription(
-        /Choose another password .* Not the name of the app\./,
+        /Choose another password .* known from a data leak.* Not the name of the app\./,
       );
     });
     expect(screen.queryByTestId('sign-in-problem')).not.toBeInTheDocument();

@@ -4,19 +4,25 @@ import { AccountLayout } from '../components/AccountLayout.js';
 
 export interface RefusedPageProps {
   appName: string;
-  /** Signing in broke down on the way; nobody refused the user. */
-  hasFailed?: boolean;
+  /** The `reason` of the address: `failed` (it broke down on the way, nobody refused the user), or `email-known`. */
+  reason?: string | null;
   onStartAgain: () => void;
 }
 
-/** `/sign-in-refused`: the app does not let the user in, or (`?reason=failed`) the sign-in broke down. */
-export function RefusedPage({ appName, hasFailed = false, onStartAgain }: RefusedPageProps) {
+const bodies: Partial<Record<string, 'emailKnownBody' | 'failedBody'>> = {
+  failed: 'failedBody',
+  'email-known': 'emailKnownBody',
+};
+
+/** `/sign-in-refused`: the app does not let the user in, or the sign-in broke down. */
+export function RefusedPage({ appName, reason, onStartAgain }: RefusedPageProps) {
   const { t } = useTranslation('account');
+  const hasFailed = reason === 'failed';
   return (
     <AccountLayout appName={appName} title={t(hasFailed ? 'refused.failedTitle' : 'refused.title')}>
       <Stack gap="lg">
         <Text testId={hasFailed ? 'sign-in-failed' : 'sign-in-refused'}>
-          {t(hasFailed ? 'refused.failedBody' : 'refused.body')}
+          {t(`refused.${bodies[reason ?? ''] ?? 'body'}`)}
         </Text>
         <Button testId="start-again" onPress={onStartAgain}>
           {t(hasFailed ? 'refused.signInAgain' : 'startAgain')}

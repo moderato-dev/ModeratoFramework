@@ -116,6 +116,25 @@ internal sealed class FileStorage(
         }
     }
 
+    public async IAsyncEnumerable<ListedFile> ListFoldersAsync(
+        string container,
+        string folderPrefix,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var tenantId = tenant?.TenantId;
+        var location = await containers.LocateAsync(container, tenantId, cancellationToken).ConfigureAwait(false);
+        var prefix = tenantId is { } id ? $"{id}/{folderPrefix}" : folderPrefix;
+        await foreach (var blob in store.ListAsync(location, prefix, cancellationToken).ConfigureAwait(false))
+        {
+            if (FilePath.TryParse(blob.Key, null, out var path)
+                && path.TenantId == tenantId
+                && path.Folder.StartsWith(folderPrefix, StringComparison.Ordinal))
+            {
+                yield return new ListedFile(path, blob.LastModified);
+            }
+        }
+    }
+
     private async Task<BlobLocation> LocateAsync(
         string container,
         FilePath path,

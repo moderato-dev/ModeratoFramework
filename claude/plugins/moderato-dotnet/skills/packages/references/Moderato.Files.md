@@ -37,6 +37,7 @@ return download switch
 |`DownloadAsync`|Union: content or redirect, by the container's `Delivery`, or `FileMissing` (a redirect does not check)|
 |`CreateUploadLinkAsync`|A signed link for one new file, never replaces one; `null` = this storage has no links|
 |`ListAsync`|The files in a folder of the tenant, with the time they were written|
+|`ListFoldersAsync`|The same for every folder whose name starts with a prefix (the variant folders `<folder>--<name>`)|
 |`ScanAsync`|Asks the scanner once; for file packages|
 |`DeleteAsync`|No error when already gone|
 |Path of another tenant, or a tenant's path in host scope|`InvalidOperationException`|

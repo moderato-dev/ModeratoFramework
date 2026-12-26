@@ -41,8 +41,11 @@ builder.AddIdentityModule(identity => identity
     .UseUsersPerTenant()
     .AddAccountPage()
     .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin))
-    .AddInvitations(InvitationAcceptance.OnlyInvitedAddress));
-builder.AddModeratoIdentity(identity => identity.AddAppRoles());
+    .AddInvitations(InvitationAcceptance.OnlyInvitedAddress)
+    .AddLoginLinks());
+builder.AddModeratoIdentity(identity => identity
+    .AddAppRoles()
+    .WhenEmailIsKnown(BffDefaults.OpenIdConnectScheme, KnownEmailLinking.CodeByMail));
 // AI clients (Claude, Codex) use the app as one of its users, who gives consent on the sign-in pages.
 builder.AddAuthorizationServerModule(server => server
     .UseSqlServerConnectionString(

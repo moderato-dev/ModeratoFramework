@@ -104,7 +104,7 @@ var authorization = provider.Authorize(loginRedirect, new FakeOidcUser("u-1", "J
 ## Host
 |`ModeratoWebApplicationFactory<TEntryPoint>`|Meaning|
 |-|-|
-|`WithConnectionString(name, value)`, `WithSetting(key, value)`|Overrides configuration before `Program` reads it|
+|`WithConnectionString(name, value)`, `WithSetting(key, value)`|Overrides configuration before `Program` reads it. Set already: a new password pepper per run (`Moderato:Identity:Passwords:Peppers:v1`)|
 |`Time`|`FakeTimeProvider` replacing `TimeProvider`; shared by a class's tests, so `SetUtcNow` in each test that needs it|
 |`ReplaceService<T>(fake)`, `ConfigureServices(...)`|Fakes for ports, after the app's registrations|
 |`RelayAsync(ct)`|One relay pass (`OutboxRelay.RelayOnceAsync`): every module's outbox to its subscribers; returns the count. Run with `Moderato:Messaging:Relay:IsEnabled` = `false`. No messaging → `InvalidOperationException`|

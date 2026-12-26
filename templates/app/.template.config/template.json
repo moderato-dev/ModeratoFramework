@@ -599,6 +599,23 @@
         }
       ]
     },
+    "**/*.bicep": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "actionableIf": [
+              "//#if"
+            ],
+            "endif": [
+              "//#endif"
+            ],
+            "trim": "true",
+            "wholeLine": "true"
+          }
+        }
+      ]
+    },
     "**/*.ts*": {
       "operations": [
         {

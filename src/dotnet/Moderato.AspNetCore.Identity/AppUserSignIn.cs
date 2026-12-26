@@ -18,6 +18,7 @@ internal sealed class AppUserSignIn(
     IAppUserStore store,
     IRoleSource roleSource,
     IRolePermissions rolePermissions,
+    KnownEmails knownEmails,
     IServiceProvider services,
     IOptionsMonitor<ModeratoIdentityOptions> options,
     IOptions<PermissionOptions> permissions,
@@ -29,7 +30,7 @@ internal sealed class AppUserSignIn(
 
     public static void Mark(AuthenticationProperties properties) => properties.Items[SignedInItem] = "1";
 
-    public async Task<SignedIn?> SignInAsync(
+    public async Task<SignInOutcome> SignInAsync(
         string scheme,
         UserLoginInfo login,
         string displayName,
@@ -41,6 +42,23 @@ internal sealed class AppUserSignIn(
         var firstAdmin = fixedRoles is null ? services.GetService<IFirstTenantAdmin>() : null;
         var isFirstAdmin = firstAdmin is not null && await firstAdmin.IsNamedAsync(signIn, ct);
         var user = await FindByLoginAsync(login, ct) ?? await ResolveAsync(login, signIn, ct);
+        if (user is null
+            && fixedRoles is null
+            && await knownEmails.FindAsync(scheme, signIn, ct) is { } known)
+        {
+            if (known.Linking == KnownEmailLinking.Refuse)
+            {
+                await IdentitySecurityEvents.SignInFailedAsync(services, scheme, "email-known", tenant, user: null, ct);
+                return new SignInOutcome { IsEmailKnown = true };
+            }
+
+            if (known.Linking != KnownEmailLinking.Automatic)
+                return new SignInOutcome { Question = known };
+
+            await store.AddLoginAsync(known.User!.Value, login, ct);
+            user = await FindByLoginAsync(login, ct);
+        }
+
         if (InvitationClaim.Of(signIn) is { } invitation)
         {
             // Refused whatever the sign-in policy says: who opens a used link must not get in without its roles.
@@ -54,7 +72,7 @@ internal sealed class AppUserSignIn(
                     tenant,
                     user?.Id,
                     ct);
-                return null;
+                return new SignInOutcome();
             }
 
             user = await FindByLoginAsync(login, ct);
@@ -70,7 +88,7 @@ internal sealed class AppUserSignIn(
                 tenant,
                 user?.Id,
                 ct);
-            return null;
+            return new SignInOutcome();
         }
 
         await store.KeepProviderProfileAsync(user.Id, ProviderProfile.Of(signIn), ct);
@@ -83,7 +101,10 @@ internal sealed class AppUserSignIn(
         user = fixedRoles is null
             ? await WithSourceRolesAsync(user, scheme, signIn, store.SetRolesAsync, ct)
             : await CopyRolesAsync(user, fixedRoles, store.SetRolesAsync, ct);
-        return new SignedIn(user, await rolePermissions.GetAsync(user.Roles, ct));
+        return new SignInOutcome
+        {
+            SignedIn = new SignedIn(user, await rolePermissions.GetAsync(user.Roles, ct)),
+        };
     }
 
     // signIn: what the provider or the directory says now; null: it was not asked.
@@ -200,6 +221,17 @@ internal sealed class AppUserSignIn(
 
     private static string[] Normalize(IEnumerable<string> roles) =>
         [.. roles.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+}
+
+// Nothing: refused.
+internal sealed record SignInOutcome
+{
+    public SignedIn? SignedIn { get; init; }
+
+    // The person first proves that the user with this address is theirs.
+    public KnownEmail? Question { get; init; }
+
+    public bool IsEmailKnown { get; init; }
 }
 
 internal sealed record SignedIn(AppUser User, IReadOnlyList<string> Permissions);

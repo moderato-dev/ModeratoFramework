@@ -25,6 +25,7 @@ internal static class UserMappings
         var parts = login.Provider.Split('|', 2);
         return new UserLoginItem
         {
+            LoginId = LoginId.Of(login.Provider, login.Key),
             Scheme = parts[0],
             Issuer = parts.ElementAtOrDefault(1),
             DisplayName = login.DisplayName,

@@ -10,7 +10,7 @@ Accepted · security · 2026-12-23
 ## Decision
 **One store**
 - ASP.NET Core Identity stores the app users of every scheme (`oidc`, `windows`, `local`) in the identity module's schema. One record per app user; its id is the app user id.
-- A sign-in through a provider is a `UserLoginInfo` (provider = scheme + issuer, key = subject). Email alone never links a login.
+- A sign-in through a provider is a `UserLoginInfo` (provider = scheme + issuer, key = subject). Email alone never links a login, unless the app chooses that for a provider (amended 2026-12-26, #231: ADR-0036).
 - The client app chooses the user scope in code, no default:
 
 |Scope|One person in two tenants|Fits|Built|
@@ -18,6 +18,7 @@ Accepted · security · 2026-12-23
 |Per tenant|Two app users, own profile and roles each; user names, logins and merging stay within a tenant|Business SaaS|First|
 |Across tenants|One app user with a membership and roles per tenant|One profile everywhere, such as a parent with children in several schools|Designed, later|
 
+- Merging two users stays within a tenant; there is no merge over tenants (amended 2026-12-26, #231).
 - Tables, events and sessions carry user and tenant apart, so the second scope fits without a new design. A running app that switches needs a data migration.
 - Works without the tenant module: no tenant column and no scope to choose.
 

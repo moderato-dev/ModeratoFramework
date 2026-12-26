@@ -71,6 +71,8 @@ internal static class SignInFlowEndpoints
         string? returnUrl,
         string? tenant)
     {
+        foreach (var step in context.RequestServices.GetServices<IReturnStep>())
+            await step.ForgetAsync(context);
         var flow = await flows.ReadAsync(context, context.RequestAborted);
         await flows.RemoveAsync(context, context.RequestAborted);
         return TypedResults.Ok(

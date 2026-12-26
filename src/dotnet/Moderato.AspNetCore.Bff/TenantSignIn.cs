@@ -5,7 +5,8 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Bff;
 
-// The last part of a sign-in the BFF does itself (local, Windows): the session, unless the tenant refuses the user.
+// The last part of a sign-in outside the callback of a provider (local, Windows, a linked login): the session, unless
+// the tenant refuses the user.
 internal static class TenantSignIn
 {
     // Returns the page to go to.
@@ -13,7 +14,8 @@ internal static class TenantSignIn
         HttpContext context,
         ClaimsPrincipal session,
         TenantId? requested,
-        string target)
+        string target,
+        AuthenticationProperties? properties = null)
     {
         var scheme = session.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value ?? "";
         var userId = session.FindFirst(BffClaims.Subject)?.Value;
@@ -43,7 +45,7 @@ internal static class TenantSignIn
         await context.SignInAsync(
             BffDefaults.CookieScheme,
             session,
-            ScreenLock.Mark(new AuthenticationProperties(), target));
+            ScreenLock.Mark(properties ?? new AuthenticationProperties(), target));
         return await SessionTenants.UrlInTenantAsync(context, tenant, target);
     }
 }

@@ -90,7 +90,7 @@ public sealed class SigningInWithStoredAppUsers(
     }
 
     [Fact]
-    public async Task An_unknown_login_with_a_known_email_creates_a_new_app_user_without_a_link()
+    public async Task An_unknown_login_with_a_known_email_makes_no_second_app_user_when_the_app_refuses()
     {
         await using var app = await StartAsync();
         var account = new IdentityModuleUser("an@contoso.test") { Email = "an@contoso.test" };
@@ -98,11 +98,13 @@ public sealed class SigningInWithStoredAppUsers(
             Assert.True(
                 (await scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>().CreateAsync(
                     account)).Succeeded);
+        using var browser = app.CreateBrowser();
 
-        var first = await SignInAsync(app, new FakeOidcUser("an-1", "An") { Email = "an@contoso.test" });
-        var second = await SignInAsync(app, new FakeOidcUser("an-2", "An") { Email = "an@contoso.test" });
+        using var callback = await app.SignInAsync(
+            browser,
+            new FakeOidcUser("an-1", "An") { Email = "an@contoso.test" });
 
-        Assert.Equal(3, new[] { account.Id.ToString(), first, second }.Distinct().Count());
+        Assert.Equal("/sign-in-refused?reason=email-known", callback.Headers.Location?.ToString());
         Assert.Empty(
             await InStoreAsync(app, store => store.GetLoginsAsync(AppUserId.From(account.Id), Cancel)));
     }

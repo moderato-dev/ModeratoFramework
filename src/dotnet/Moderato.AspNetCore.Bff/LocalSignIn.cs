@@ -52,7 +52,6 @@ internal sealed class LocalSignIn<TUser>(
     where TUser : class
 {
     private const string UnchangedPassword = "PasswordUnchanged";
-    private static string? _unknownUserHash;
 
     public override string NormalizeUserName(string userName) => signIn.UserManager.NormalizeName(userName) ?? "";
 
@@ -127,10 +126,7 @@ internal sealed class LocalSignIn<TUser>(
     {
         var hasher = signIn.UserManager.PasswordHasher;
         var stranger = (TUser)RuntimeHelpers.GetUninitializedObject(typeof(TUser));
-        _ = hasher.VerifyHashedPassword(
-            stranger,
-            _unknownUserHash ??= hasher.HashPassword(stranger, Guid.NewGuid().ToString("N")),
-            password);
+        _ = hasher.HashPassword(stranger, password);
     }
 
     private async Task<LocalAccount> AccountAsync(TUser user)

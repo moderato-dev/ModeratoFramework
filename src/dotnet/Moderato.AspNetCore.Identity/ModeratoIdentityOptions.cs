@@ -14,6 +14,12 @@ public sealed class ModeratoIdentityOptions
     public IDictionary<string, SignInSchemeOptions> Schemes { get; } =
         new Dictionary<string, SignInSchemeOptions>(StringComparer.Ordinal);
 
+    /// <summary>Per sign-in scheme: what happens when a new login has the email address of an existing user of the
+    /// tenant. No default: an app that stores its users does not start until it chose for each identity
+    /// provider.</summary>
+    public IDictionary<string, KnownEmailLinking> KnownEmail { get; } =
+        new Dictionary<string, KnownEmailLinking>(StringComparer.Ordinal);
+
     /// <summary>The one role source of the app/environment.</summary>
     public RoleSourceOptions RoleSource { get; } = new();
 

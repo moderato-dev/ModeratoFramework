@@ -140,6 +140,28 @@ Moderato.Modules.Identity.AccountMail.InviteUserRequest.UnitId.init -> void
 Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError
 Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.Equals(Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError? other) -> bool
 Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.LocalInvitationInTenantError() -> void
+Moderato.Modules.Identity.AccountMail.LoginAddedMail
+Moderato.Modules.Identity.AccountMail.LoginAddedMail.<Clone>$() -> Moderato.Modules.Identity.AccountMail.LoginAddedMail!
+Moderato.Modules.Identity.AccountMail.LoginAddedMail.Deconstruct(out string! Name, out string! Login) -> void
+Moderato.Modules.Identity.AccountMail.LoginAddedMail.Equals(Moderato.Modules.Identity.AccountMail.LoginAddedMail? other) -> bool
+Moderato.Modules.Identity.AccountMail.LoginAddedMail.Login.get -> string!
+Moderato.Modules.Identity.AccountMail.LoginAddedMail.Login.init -> void
+Moderato.Modules.Identity.AccountMail.LoginAddedMail.LoginAddedMail(string! Name, string! Login) -> void
+Moderato.Modules.Identity.AccountMail.LoginAddedMail.Name.get -> string!
+Moderato.Modules.Identity.AccountMail.LoginAddedMail.Name.init -> void
+Moderato.Modules.Identity.AccountMail.LoginCodeMail
+Moderato.Modules.Identity.AccountMail.LoginCodeMail.<Clone>$() -> Moderato.Modules.Identity.AccountMail.LoginCodeMail!
+Moderato.Modules.Identity.AccountMail.LoginCodeMail.Code.get -> string!
+Moderato.Modules.Identity.AccountMail.LoginCodeMail.Code.init -> void
+Moderato.Modules.Identity.AccountMail.LoginCodeMail.Deconstruct(out string! Name, out string! Code) -> void
+Moderato.Modules.Identity.AccountMail.LoginCodeMail.Equals(Moderato.Modules.Identity.AccountMail.LoginCodeMail? other) -> bool
+Moderato.Modules.Identity.AccountMail.LoginCodeMail.LoginCodeMail(string! Name, string! Code) -> void
+Moderato.Modules.Identity.AccountMail.LoginCodeMail.Name.get -> string!
+Moderato.Modules.Identity.AccountMail.LoginCodeMail.Name.init -> void
+Moderato.Modules.Identity.AccountMail.LoginLinkOptions
+Moderato.Modules.Identity.AccountMail.LoginLinkOptions.AllowMerging() -> Moderato.Modules.Identity.AccountMail.LoginLinkOptions!
+Moderato.Modules.Identity.AccountMail.LoginLinkOptions.LoginLinkOptions() -> void
+Moderato.Modules.Identity.AccountMail.LoginLinksExtensions
 Moderato.Modules.Identity.AccountMail.OpenInvitationRequest
 Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.<Clone>$() -> Moderato.Modules.Identity.AccountMail.OpenInvitationRequest!
 Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.Equals(Moderato.Modules.Identity.AccountMail.OpenInvitationRequest? other) -> bool
@@ -240,6 +262,12 @@ override Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.<Clo
 override Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.GetHashCode() -> int
 override Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.LoginAddedMail.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.LoginAddedMail.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.LoginAddedMail.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.LoginCodeMail.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.LoginCodeMail.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.LoginCodeMail.ToString() -> string!
 override Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.GetHashCode() -> int
 override Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.ToString() -> string!
@@ -301,6 +329,13 @@ static Moderato.Modules.Identity.AccountMail.InviteUserRequest.operator !=(Moder
 static Moderato.Modules.Identity.AccountMail.InviteUserRequest.operator ==(Moderato.Modules.Identity.AccountMail.InviteUserRequest? left, Moderato.Modules.Identity.AccountMail.InviteUserRequest? right) -> bool
 static Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.operator !=(Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError? left, Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError? right) -> bool
 static Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.operator ==(Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError? left, Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.LoginAddedMail.Description.get -> string!
+static Moderato.Modules.Identity.AccountMail.LoginAddedMail.operator !=(Moderato.Modules.Identity.AccountMail.LoginAddedMail? left, Moderato.Modules.Identity.AccountMail.LoginAddedMail? right) -> bool
+static Moderato.Modules.Identity.AccountMail.LoginAddedMail.operator ==(Moderato.Modules.Identity.AccountMail.LoginAddedMail? left, Moderato.Modules.Identity.AccountMail.LoginAddedMail? right) -> bool
+static Moderato.Modules.Identity.AccountMail.LoginCodeMail.Description.get -> string!
+static Moderato.Modules.Identity.AccountMail.LoginCodeMail.operator !=(Moderato.Modules.Identity.AccountMail.LoginCodeMail? left, Moderato.Modules.Identity.AccountMail.LoginCodeMail? right) -> bool
+static Moderato.Modules.Identity.AccountMail.LoginCodeMail.operator ==(Moderato.Modules.Identity.AccountMail.LoginCodeMail? left, Moderato.Modules.Identity.AccountMail.LoginCodeMail? right) -> bool
+static Moderato.Modules.Identity.AccountMail.LoginLinksExtensions.AddLoginLinks(this Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder! identity, System.Action<Moderato.Modules.Identity.AccountMail.LoginLinkOptions!>? configure = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
 static Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.operator !=(Moderato.Modules.Identity.AccountMail.OpenInvitationRequest? left, Moderato.Modules.Identity.AccountMail.OpenInvitationRequest? right) -> bool
 static Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.operator ==(Moderato.Modules.Identity.AccountMail.OpenInvitationRequest? left, Moderato.Modules.Identity.AccountMail.OpenInvitationRequest? right) -> bool
 static Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.operator !=(Moderato.Modules.Identity.AccountMail.OpenInvitationResponse? left, Moderato.Modules.Identity.AccountMail.OpenInvitationResponse? right) -> bool

@@ -60,6 +60,8 @@ export interface AccountMessages {
   'rule.symbol': NoParameters;
   /** Choose another password than the one you were given. */
   'rule.unchanged': NoParameters;
+  /** This password is known from a data leak. Choose another one. */
+  'rule.breached': NoParameters;
   /** Forgot your password? */
   'forgotPassword.link': NoParameters;
   /** Forgot your password? */
@@ -218,6 +220,44 @@ export interface AccountMessages {
   'refused.failedBody': NoParameters;
   /** Sign in again */
   'refused.signInAgain': NoParameters;
+  /** You already have an account */
+  'linkLogin.title': NoParameters;
+  /** There is already an account with {email}. We sent a code to that address; it works for 10 minutes. */
+  'linkLogin.code': { email: string | number | boolean | null };
+  /** Code from the mail */
+  'linkLogin.codeLabel': NoParameters;
+  /** Enter the code from the mail. */
+  'linkLogin.codeRequired': NoParameters;
+  /** Continue */
+  'linkLogin.submit': NoParameters;
+  /** Send a new code */
+  'linkLogin.newCode': NoParameters;
+  /** There is already an account with {email}. Sign in once the way you did before; after that both ways work. */
+  'linkLogin.oldSignIn': { email: string | number | boolean | null };
+  /** Sign in the old way */
+  'linkLogin.oldSignInButton': NoParameters;
+  /** That was another account. Sign in with the account of {email}. */
+  'linkLogin.otherAccount': { email: string | number | boolean | null };
+  /** Make one account of two */
+  'mergeUsers.title': NoParameters;
+  /** This login already belongs to your other account here ({name}). Its logins and roles move to the account you are signed in with. Connected applications must connect again. */
+  'mergeUsers.body': { name: string | number | boolean | null };
+  /** You cannot undo this. */
+  'mergeUsers.forGood': NoParameters;
+  /** Make one account */
+  'mergeUsers.submit': NoParameters;
+  /** Keep two accounts */
+  'mergeUsers.no': NoParameters;
+  /** This code is wrong or too old. Check the mail, or send a new code. */
+  'problem.codeWrong': NoParameters;
+  /** Too many codes. Wait {count, plural, one {# second} other {# seconds}} and try again. */
+  'problem.tooManyCodesSeconds': { count: number };
+  /** Too many codes. Wait {count, plural, one {# minute} other {# minutes}} and try again. */
+  'problem.tooManyCodesMinutes': { count: number };
+  /** These two accounts cannot become one. Ask your administrator. */
+  'problem.mergeRefused': NoParameters;
+  /** There is already an account with your email address. Sign in the way you did before, or ask your administrator for help. */
+  'refused.emailKnownBody': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

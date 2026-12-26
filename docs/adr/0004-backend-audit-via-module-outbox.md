@@ -20,6 +20,8 @@ Accepted · backend · 2026-12-07
 - Rights are per module: one for its changes and custom events, one for who read what. Security events belong to the identity module with their own right, within the tenant. A view for the platform and one for the user's own events exist only when the app adds them.
 - A failed sign-in stores a known user by ID; for an unknown name only that it failed: people type passwords in the name field.
 - A module depends on `Moderato.Auditing` and its `.Primitives`, never on the audit module, not even its contracts (MOD0502): it can move to another process.
+- Append-only by database permissions (#318): `DENY UPDATE, DELETE … TO public`, so no app names its identity and none can forget it. Adding a period goes through a procedure with the owner's rights; the app itself may alter nothing.
+- Split by month on the time of the change (#318): partitions in the same table, the last one open-ended so writing never stops. Cold storage later (#508).
 - Privacy: restricted access, configurable retention, per-field value exclusion.
 
 ## Rejected
@@ -27,6 +29,8 @@ Accepted · backend · 2026-12-07
 |-|-|
 |Central audit table in same transaction|Breaks with separate databases|
 |One right for all records|Whoever may see changes of one module would also see who read a file and every sign-in|
+|A table per period|The search would need a view over all of them, a missing table stops writing|
+|Append-only only in code|A script or a bug with the identity of the app could still change records|
 |Log-based audit|No transactional guarantee|
 
 ## Consequences

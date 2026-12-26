@@ -6,7 +6,7 @@ using Moderato.Messaging.Abstractions;
 namespace Moderato.Messaging.AzureServiceBus;
 
 // The $DeadLetterQueue of every subscription; ID = <topic>/<subscription>/<sequence number>. Replay resends the message
-// under a new broker MessageId (duplicate detection); the envelope ID stays in OriginalIdProperty, so inboxes drop duplicates.
+// under a new broker MessageId; the envelope ID stays in OriginalIdProperty, so inboxes drop duplicates.
 internal sealed class ServiceBusDeadLetters(
     ServiceBusConnection connection,
     ServiceBusTopology topology

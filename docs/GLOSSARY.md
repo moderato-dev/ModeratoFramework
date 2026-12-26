@@ -36,6 +36,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Sign-in pages|The bundle at `/account` where a user signs in: first page, password, steps, refused, forgotten password|-|ADR-0069 (`@moderato-dev/account`)|
 |Sign-in step|What a user must do between the password and the session, e.g. choose an own password; the server decides which|-|ADR-0069 (`/bff/sign-in`)|
 |One-time password|A password someone else chose for the user: works until the user chose an own one at the next sign-in|-|ADR-0036 (`HasOneTimePassword`)|
+|Pepper|A secret of one app and environment that is part of every stored password hash and never in the database; has a version|Secret key of Argon2 (RFC 9106)|ADR-0036, `Moderato.Modules.Identity.Passwords.md`|
 |First admin|The administrator the Migrator adds to an app with local accounts while there is none|-|ADR-0036 (`AddFirstAdmin`)|
 |Recheck|The BFF asks the provider (refresh token) or the Windows directory again whether the user of an open session may still sign in, and with which roles|OIDC refresh token|ADR-0047 (`Moderato:Bff:Session:RecheckInterval`)|
 |Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|
@@ -47,7 +48,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |App shell (offline)|The precached `index.html` + build assets an installed PWA starts from without network; data still comes from the API|Service worker (Workbox, `vite-plugin-pwa`), web app manifest|ADR-0047|
 |Sign-in policy|Who may sign in per scheme: `Open`, `InviteOnly`, `Rule`, own|-|ADR-0036 (`ISignInPolicy`)|
 |Invitation|A mailed link that works once and lets one person in as an app user, with the roles it carries|-|ADR-0036 (`AddInvitations`)|
-|Merge (surviving user, merged user, alias)|Two app users of one person become one: the surviving user keeps everything; the merged user is retired and its id stays an alias that resolves to the surviving user|-|ADR-0036 (`AppUsersMerged`)|
+|Merge (surviving user, merged user)|Two app users of one person, in one tenant, become one: the surviving user gets the logins and roles; the merged user is blocked for good and its id stays only for old records|-|ADR-0036 (`AppUsersMerged`)|
+|Known email|A new login has the email address of an existing user of the tenant; the app chooses what happens (`KnownEmailLinking`)|-|ADR-0036|
 |Application (client)|What calls the app: the web application, an MCP client or an API client (`ApplicationKind`); all but the app's own web application use an access token|OAuth client; OpenIddict application|ADR-0066 (`IApplications`)|
 |Client metadata document (CIMD)|The document an AI product publishes at its client ID, an `https` address; the app registers the product from it|OAuth Client ID Metadata Document|ADR-0066 (`KnownMcpClients`)|
 |Dynamic client registration (DCR)|A client registers itself with a call to `/connect/register`; never verified|RFC 7591|ADR-0066|
@@ -94,6 +96,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Channel (`WorkChannels`)|How work comes in: `web`, `api`, `mobile` or `mcp`; none for system work|-|ADR-0004, #314|
 |Child row (audit)|A row of an owned child table (`OwnsMany`: an order line) in the audit record of its aggregate (`AuditChildRow`)|Owned entity type|ADR-0004, #226|
 |Audit category (`AuditCategory`)|Why an audit record exists, which decides who may read it: `change`, `read`, `security` or `custom` (the app's own events)|-|ADR-0004, #315|
+|Audit period|One month (UTC) of audit records, a partition of the audit table; a search on a time range reads only its periods|Table partition|ADR-0004, #318|
 |Security event|Something that happened to an account or its access: sign-in, roles, keys, consent, tenant suspended; an audit record of the identity module (`ISecurityEventRecorder`)|-|ADR-0004, #315|
 |Audit extensions|App-specific data on an audit record (`IAuditScope.Extend("aiModel", …)`), where the framework has no field|-|ADR-0004, #314|
 |Module (module name)|Vertical slice with own schema, wired explicitly; lowercase name prefixes routes, tables, wire names|-|ADR-0001, `new-module`|

@@ -42,7 +42,8 @@ public sealed class ReadingAnAccountOfAnIdentityProvider(
     public async Task The_time_zone_is_still_the_choice_of_the_user()
     {
         await using var app = await StartAsync();
-        using var browser = await app.SignedInBrowserAsync(Ada with { Id = "provider-language" });
+        using var browser = await app.SignedInBrowserAsync(
+            Ada with { Id = "provider-language", Email = "language@contoso.test" });
 
         using var saved = await AccountApp.SaveAsync(browser, 0, Ada.Name, timeZone: "Europe/Brussels");
 
@@ -54,7 +55,8 @@ public sealed class ReadingAnAccountOfAnIdentityProvider(
     public async Task There_is_no_password_to_change()
     {
         await using var app = await StartAsync();
-        using var browser = await app.SignedInBrowserAsync(Ada with { Id = "provider-password" });
+        using var browser = await app.SignedInBrowserAsync(
+            Ada with { Id = "provider-password", Email = "password@contoso.test" });
 
         using var refused = await AccountApp.SendAsync(
             browser,

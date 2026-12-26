@@ -77,6 +77,7 @@ internal sealed class EventsApp : IAsyncDisposable
             ["Moderato:Files:Uploads:MaxSize"] = "1000000",
             ["Moderato:Files:Uploads:AllowedExtensions:0"] = "pdf",
             ["Moderato:Files:Uploads:AllowedExtensions:1"] = "mp4",
+            ["Moderato:Files:Uploads:AllowedExtensions:2"] = "webp",
         });
         builder.Configuration.AddInMemoryCollection(
             settings.Select(setting => KeyValuePair.Create(setting.Key, (string?)setting.Value)));
@@ -164,6 +165,20 @@ internal sealed class EventsApp : IAsyncDisposable
         response.EnsureSuccessStatusCode();
         await RelayAsync();
         return await response.Content.ReadFromJsonAsync<long>(Token);
+    }
+
+    // Uploads a photo, scans it and picks it up for a new event; the variants are made when the relay has run.
+    public async Task<(long EventId, Guid FileId)> CreateEventWithPhotoAsync(HttpClient client, byte[] webp)
+    {
+        var started = await StartUploadAsync(client, "photo.webp", webp.Length, "photo");
+        using var content = new ByteArrayContent(webp);
+        using var sent = await client.PutAsync(Url($"photo/upload/{started.FileId}/content"), content, Token);
+        sent.EnsureSuccessStatusCode();
+        await ScanAsync();
+        using var response = await client.PostAsync(Url($"photo?photoId={started.FileId}"), null, Token);
+        response.EnsureSuccessStatusCode();
+        await RelayAsync();
+        return (await response.Content.ReadFromJsonAsync<long>(Token), started.FileId);
     }
 
     // One pass over the files that are due now.

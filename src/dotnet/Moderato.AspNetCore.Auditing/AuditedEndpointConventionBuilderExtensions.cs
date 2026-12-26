@@ -81,8 +81,9 @@ public static class AuditedEndpointConventionBuilderExtensions
 
     /// <summary>The same, and the record names the ids that were shown (<c>shownIds</c>, also when a list shows
     /// many): <c>.AuditedRead(..., (StatementPage page) => page.Items.Select(i => i.Id.ToString()))</c>. The handler's
-    /// result (the value of <c>Results.Ok(value)</c>, or the returned object, also inside a <c>Results&lt;...&gt;</c>) must
-    /// be a <typeparamref name="TResult"/>; an error result (not 2xx) is returned as it is, with no ids shown.</summary>
+    /// result (the value of <c>Results.Ok(value)</c>, or the returned object, also inside a <c>Results&lt;...&gt;</c>)
+    /// must be a <typeparamref name="TResult"/>; an error result (not 2xx) is returned as it is, with no ids
+    /// shown.</summary>
     public static RouteHandlerBuilder AuditedRead<TArgument, TResult>(
         this RouteHandlerBuilder builder,
         string key,
@@ -201,7 +202,9 @@ public static class AuditedEndpointConventionBuilderExtensions
                     or RedirectToRouteHttpResult)
                     return result;
 
-                var shown = audit.Shown(unwrapped is IValueHttpResult { Value: { } value } ? value : unwrapped).ToList();
+                var shown = audit
+                    .Shown(unwrapped is IValueHttpResult { Value: { } value } ? value : unwrapped)
+                    .ToList();
                 if (shown.Count > 0)
                     scope.Extend(ShownIds, AuditValue.FromString(string.Join(',', shown)));
 

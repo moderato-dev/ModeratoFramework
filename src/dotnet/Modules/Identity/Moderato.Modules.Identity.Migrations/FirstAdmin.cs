@@ -4,6 +4,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moderato.Modules.Identity.Infrastructure;
 
 namespace Moderato.Modules.Identity.Migrations;
 
@@ -47,9 +48,18 @@ internal static partial class FirstAdmin
             throw new InvalidOperationException($"{PasswordKey} needs at least {MinPasswordLength} characters.");
 
         var id = Guid.CreateVersion7();
-        await InsertAsync(connection, transaction, id, email, password, role, hasUsersPerTenant, ct);
+        var hash = Hash(configuration, password);
+        await InsertAsync(connection, transaction, id, email, hash, role, hasUsersPerTenant, ct);
         await transaction.CommitAsync(ct);
         LogSeeded(logger, id);
+    }
+
+    private static string Hash(IConfiguration configuration, string password)
+    {
+        var options = new PasswordHashingOptions();
+        configuration.GetSection(PasswordHashingOptions.Section).Bind(options);
+        using var hashes = new PasswordHashes(options);
+        return hashes.Hash(password);
     }
 
     private static async Task LockAsync(SqlConnection connection, SqlTransaction transaction, CancellationToken ct)
@@ -91,7 +101,7 @@ internal static partial class FirstAdmin
         SqlTransaction transaction,
         Guid id,
         string email,
-        string password,
+        string passwordHash,
         string role,
         bool hasUsersPerTenant,
         CancellationToken ct)
@@ -106,7 +116,7 @@ internal static partial class FirstAdmin
         command.Parameters.AddWithValue("@id", id);
         command.Parameters.AddWithValue("@email", email);
         command.Parameters.AddWithValue("@normalized", new UpperInvariantLookupNormalizer().NormalizeName(email));
-        command.Parameters.AddWithValue("@hash", new PasswordHasher<object>().HashPassword(new object(), password));
+        command.Parameters.AddWithValue("@hash", passwordHash);
         command.Parameters.AddWithValue("@stamp", Guid.NewGuid().ToString());
         command.Parameters.AddWithValue("@roleClaim", ClaimTypes.Role);
         command.Parameters.AddWithValue("@role", role);

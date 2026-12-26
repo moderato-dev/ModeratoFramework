@@ -28,6 +28,8 @@ rule:
     - Azure.AppService.PlanInstanceCount
     # Reason: log replication to a second region is a project choice (cost). Expires 2027-06-30.
     - Azure.Log.Replication
+    # Reason: the web app reaches Key Vault with its managed identity over the public endpoint until the project adds a private one (--auth local only). Expires 2027-06-30.
+    - Azure.KeyVault.Firewall
 # suppression:
 #   # Reason: public by design (the web app). Expires 2027-03-31.
 #   Azure.AppService.HTTPS: [app-web]

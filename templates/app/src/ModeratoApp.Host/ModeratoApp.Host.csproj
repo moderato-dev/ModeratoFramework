@@ -30,6 +30,10 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <!--#if (authLocal) -->
+    <PackageReference Include="Azure.Extensions.AspNetCore.Configuration.Secrets" />
+    <PackageReference Include="Azure.Identity" />
+    <!--#endif -->
     <PackageReference Include="Moderato.Layer.Api" />
     <!--#if (bff) -->
     <PackageReference Include="Moderato.AspNetCore.Bff" />

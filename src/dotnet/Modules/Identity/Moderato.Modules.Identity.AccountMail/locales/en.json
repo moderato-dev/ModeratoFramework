@@ -52,5 +52,13 @@
   "mail.identity.invitation.description": "Sent to a person whom an administrator invites.",
   "@mail.identity.invitation.description": {
     "description": "Shown to admins who change the text of the mail."
-  }
+  },
+  "mail.identity.login-code.name": "Code to add a login",
+  "@mail.identity.login-code.name": { "description": "Shown to admins who change the text of the mail." },
+  "mail.identity.login-code.description": "Sent when somebody signs in with a new login that has the address of a user.",
+  "@mail.identity.login-code.description": { "description": "Shown to admins who change the text of the mail." },
+  "mail.identity.login-added.name": "Login added",
+  "@mail.identity.login-added.name": { "description": "Shown to admins who change the text of the mail." },
+  "mail.identity.login-added.description": "Sent to a user who can sign in with one more login.",
+  "@mail.identity.login-added.description": { "description": "Shown to admins who change the text of the mail." }
 }
