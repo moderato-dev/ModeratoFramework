@@ -55,6 +55,7 @@ internal sealed partial class ServiceBusProcessorHost(
             settings.RetryMaxDelay,
             topology.Settings.MaxDeliveryCount);
         var consumerLogger = loggers.CreateLogger<SubscriptionConsumer>();
+        var maxConcurrentSessions = connection.SessionsPerSubscription(topology.Subscriptions.Count);
         foreach (var subscription in topology.Subscriptions)
         {
             var consumer = new SubscriptionConsumer(subscription, pump, retry, time, metrics, consumerLogger);
@@ -65,7 +66,7 @@ internal sealed partial class ServiceBusProcessorHost(
                 {
                     AutoCompleteMessages = false,
                     ReceiveMode = ServiceBusReceiveMode.PeekLock,
-                    MaxConcurrentSessions = settings.MaxConcurrentSessions,
+                    MaxConcurrentSessions = maxConcurrentSessions,
                     MaxConcurrentCallsPerSession = 1,
                     PrefetchCount = settings.PrefetchCount,
                     SessionIdleTimeout = settings.SessionIdleTimeout,
