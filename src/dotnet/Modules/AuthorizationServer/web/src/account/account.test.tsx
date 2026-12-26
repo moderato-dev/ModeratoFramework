@@ -44,6 +44,39 @@ describe('The applications and keys on the account page', () => {
     expect(table).toHaveTextContent('Every unit');
   });
 
+  it('makes a key limited to a unit and shows its secret once', async () => {
+    const { fetch, changes } = backend();
+    render((await renderAt('/my-account', { fetch, permissions: [] })).element);
+
+    await userEvent.click(await screen.findByTestId('new-personal-key'));
+    await userEvent.type(await screen.findByTestId('personal-key-name'), 'Factory');
+    await userEvent.click(await screen.findByTestId('personal-key-group-read'));
+    await userEvent.click(screen.getByTestId('personal-key-unit-u-core'));
+    await userEvent.click(screen.getByTestId('personal-key-save'));
+
+    expect(await screen.findByTestId('new-key-secret')).toHaveTextContent('mod_pk_secret');
+    expect(changes()).toMatchObject([
+      {
+        method: 'POST',
+        path: '/account/personal-keys',
+        body: { name: 'Factory', permissionGroups: ['read'], unitIds: ['u-core'] },
+      },
+    ]);
+  });
+
+  it('duplicates a key with a new expiry and shows the new secret', async () => {
+    const { fetch, changes } = backend();
+    render((await renderAt('/my-account', { fetch, permissions: [] })).element);
+
+    await userEvent.click(await screen.findByTestId('duplicate-k1'));
+    await userEvent.click(await screen.findByTestId('personal-key-save'));
+
+    expect(await screen.findByTestId('new-key-secret')).toHaveTextContent('mod_pk_secret');
+    expect(changes()).toMatchObject([
+      { method: 'POST', path: '/account/personal-keys/k1/duplicate' },
+    ]);
+  });
+
   it('shows why a connection could not be ended', async () => {
     const { fetch } = backend({ isRefused: true });
     render((await renderAt('/my-account', { fetch, permissions: [] })).element);

@@ -55,5 +55,16 @@
   "settings.namedHelp": "Uniquement pour « Uniquement les produits nommés » : ID client figurant aussi dans la liste autorisée, un par ligne.",
   "settings.clientId": "Un ID client compte au plus 100 caractères et aucun espace.",
   "settings.save": "Enregistrer",
-  "settings.useDefault": "Utiliser la valeur par défaut"
+  "settings.useDefault": "Utiliser la valeur par défaut",
+  "keys.new": "Nouvelle clé",
+  "keys.create": "Créer la clé",
+  "keys.created": "Clé créée",
+  "keys.done": "Terminé",
+  "keys.name": "Nom",
+  "keys.days": "Valable (jours)",
+  "keys.duplicate": "Dupliquer",
+  "keys.duplicateNamed": "Dupliquer la clé {name}",
+  "keys.duplicateHelp": "Une copie avec le même nom, les mêmes droits, locataires et unités, un nouveau secret et une nouvelle échéance. L'ancienne clé continue de fonctionner.",
+  "keys.unitsHelp": "Limiter la clé à ces unités, avec tout ce qui est en dessous. Aucune : toutes les unités.",
+  "keys.secretOnce": "Copiez le secret maintenant : il ne sera plus jamais affiché."
 }

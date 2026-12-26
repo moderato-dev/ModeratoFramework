@@ -66,5 +66,16 @@
   "settings.namedHelp": "Only for “Only the named products”: client IDs that are on the allow-list too, one per line.",
   "settings.clientId": "A client ID has at most 100 characters and no spaces.",
   "settings.save": "Save",
-  "settings.useDefault": "Use the default"
+  "settings.useDefault": "Use the default",
+  "keys.new": "New key",
+  "keys.create": "Create key",
+  "keys.created": "Key created",
+  "keys.done": "Done",
+  "keys.name": "Name",
+  "keys.days": "Valid for (days)",
+  "keys.duplicate": "Duplicate",
+  "keys.duplicateNamed": "Duplicate the key {name}",
+  "keys.duplicateHelp": "A copy with the same name, permissions, tenants and units, a new secret and a new expiry. The old key keeps working.",
+  "keys.unitsHelp": "Limit the key to these units, with everything below them. None: every unit.",
+  "keys.secretOnce": "Copy the secret now: it is never shown again."
 }

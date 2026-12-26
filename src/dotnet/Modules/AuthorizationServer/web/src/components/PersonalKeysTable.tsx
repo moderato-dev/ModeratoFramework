@@ -9,6 +9,7 @@ import {
 } from '../api/generated/authorization-server/index.js';
 import { revokeKeyOf, useCanEnd, type Reach } from '../lib/reach.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
+import { PersonalKeyDialog } from './PersonalKeyDialog.js';
 
 interface PersonalKeysTableProps {
   reach: Reach;
@@ -20,6 +21,7 @@ export function PersonalKeysTable({ reach, keys, isLoading }: PersonalKeysTableP
   const { t } = useTranslation('authorization-server');
   const canEnd = useCanEnd(reach);
   const [asked, setAsked] = useState<PersonalKeyItem | null>(null);
+  const [copied, setCopied] = useState<PersonalKeyItem | null>(null);
   const revoke = useApiMutation(({ id }: { id: string }, init) => revokeKeyOf[reach](id, init), {
     invalidates: [authorizationServerQueries.all()],
   });
@@ -80,17 +82,32 @@ export function PersonalKeysTable({ reach, keys, isLoading }: PersonalKeysTableP
       id: 'action',
       header: t('column.action'),
       cell: (key) => (
-        <Button
-          size="sm"
-          variant="secondary"
-          testId={`revoke-${key.personalKeyId}`}
-          aria-label={t('keys.revokeNamed', { name: key.name })}
-          onPress={() => {
-            setAsked(key);
-          }}
-        >
-          {t('keys.revoke')}
-        </Button>
+        <>
+          {reach === 'own' ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              testId={`duplicate-${key.personalKeyId}`}
+              aria-label={t('keys.duplicateNamed', { name: key.name })}
+              onPress={() => {
+                setCopied(key);
+              }}
+            >
+              {t('keys.duplicate')}
+            </Button>
+          ) : null}
+          <Button
+            size="sm"
+            variant="secondary"
+            testId={`revoke-${key.personalKeyId}`}
+            aria-label={t('keys.revokeNamed', { name: key.name })}
+            onPress={() => {
+              setAsked(key);
+            }}
+          >
+            {t('keys.revoke')}
+          </Button>
+        </>
       ),
     });
   }
@@ -106,6 +123,14 @@ export function PersonalKeysTable({ reach, keys, isLoading }: PersonalKeysTableP
         selectionMode="none"
         emptyState={<EmptyState title={t('keys.empty')} />}
       />
+      {copied ? (
+        <PersonalKeyDialog
+          source={copied}
+          onClose={() => {
+            setCopied(null);
+          }}
+        />
+      ) : null}
       {asked ? (
         <ConfirmDialog
           title={t('keys.revokeNamed', { name: asked.name })}
