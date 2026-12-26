@@ -5,7 +5,7 @@ import { InvitationsPage } from './pages/InvitationsPage.js';
 
 test.describe('Inviting a colleague', { tag: '@backoffice' }, () => {
   test('a click on a role counts when leaving the address shows a message', async ({ page }) => {
-    await signIn(page, grace, '/admin/users/invitations');
+    await signIn(page, grace, '/users/invitations');
     const invitations = new InvitationsPage(page);
     await invitations.invite.click();
     await invitations.email.fill('bad');
