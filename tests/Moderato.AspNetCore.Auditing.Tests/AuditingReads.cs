@@ -100,7 +100,8 @@ public sealed class AuditingReads
     [Fact]
     public async Task Finds_an_endpoint_that_returns_a_read_audited_entity_without_AuditedRead()
     {
-        await using var app = await TestApp.StartAsync(MapStatements, services => ReadsOf(services, new ReadRecorder()));
+        await using var app = await TestApp.StartAsync(
+            MapStatements, services => ReadsOf(services, new ReadRecorder()));
 
         var offenders = AuditedReadConvention.FindUnaudited(
             app.Endpoints,
@@ -181,7 +182,8 @@ public sealed class AuditingReads
     [Fact]
     public async Task Finds_a_read_audited_entity_held_in_a_property_of_the_response()
     {
-        await using var app = await TestApp.StartAsync(MapShowingResults, services => ReadsOf(services, new ReadRecorder()));
+        await using var app = await TestApp.StartAsync(
+            MapShowingResults, services => ReadsOf(services, new ReadRecorder()));
 
         var offenders = AuditedReadConvention.FindUnaudited(
             app.Endpoints,

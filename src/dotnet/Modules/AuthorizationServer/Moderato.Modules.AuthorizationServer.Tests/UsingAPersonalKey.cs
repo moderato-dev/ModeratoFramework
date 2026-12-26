@@ -424,7 +424,8 @@ public sealed class UsingAPersonalKey(
         using var response = await CallAsync(app, created.Secret, address);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-        Assert.Contains("units.credential-not-allowed", await response.Content.ReadAsStringAsync(Cancel));
+        Assert.Contains(
+            "units.credential-not-allowed", await response.Content.ReadAsStringAsync(Cancel), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -473,9 +474,9 @@ public sealed class UsingAPersonalKey(
         },
         map: routes => routes.MapGet("/where", () => "here").RequireAccessToken());
 
-    public sealed class Workspace : Unit;
+    internal sealed class Workspace : Unit;
 
-    public sealed class Project : Unit<Workspace>;
+    internal sealed class Project : Unit<Workspace>;
 
     private sealed class Board : IUnitTree
     {

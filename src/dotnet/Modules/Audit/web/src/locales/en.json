@@ -168,6 +168,8 @@
   "audit.tenants.user-enabled": "Unblocked a user of the tenant",
   "audit.authorization-server.connection-ended": "Ended the connection of an application",
   "audit.authorization-server.connections-ended": "Ended every connection of an application",
+  "audit.authorization-server.personal-key-created": "Made a personal key",
+  "audit.authorization-server.personal-key-duplicated": "Copied a personal key",
   "audit.authorization-server.personal-key-revoked": "Revoked a personal key",
   "audit.authorization-server.mcp-clients-changed": "Changed which AI products may connect",
   "audit.entity.file": "File",

@@ -14,8 +14,11 @@ function splitRuns(lines: string[]): { isList: boolean; lines: string[] }[] {
   for (const line of lines) {
     const isList = item.test(line);
     const last = runs.at(-1);
-    if (last?.isList === isList) {last.lines.push(line);}
-    else {runs.push({ isList, lines: [line] });}
+    if (last?.isList === isList) {
+      last.lines.push(line);
+    } else {
+      runs.push({ isList, lines: [line] });
+    }
   }
   return runs;
 }

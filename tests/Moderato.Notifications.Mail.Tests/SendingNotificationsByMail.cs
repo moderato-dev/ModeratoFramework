@@ -118,7 +118,8 @@ public sealed class SendingNotificationsByMail
     [Fact]
     public void A_body_in_markdown_is_shown_formatted_with_safe_links_in_the_mail_and_the_summary()
     {
-        const string body = "**Bold** <script>x</script>\n\n- one\n\n[ok](https://a.example) [bad](javascript:alert(1))";
+        const string body =
+            "**Bold** <script>x</script>\n\n- one\n\n[ok](https://a.example) [bad](javascript:alert(1))";
         var id = Guid.NewGuid();
 
         var mail = new NotificationMail(id, "T", body, []).Render(Context());

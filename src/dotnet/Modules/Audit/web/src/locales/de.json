@@ -167,6 +167,8 @@
   "audit.tenants.user-enabled": "Benutzer des Mandanten entsperrt",
   "audit.authorization-server.connection-ended": "Verbindung einer Anwendung beendet",
   "audit.authorization-server.connections-ended": "Alle Verbindungen einer Anwendung beendet",
+  "audit.authorization-server.personal-key-created": "Persönlichen Schlüssel erstellt",
+  "audit.authorization-server.personal-key-duplicated": "Persönlichen Schlüssel kopiert",
   "audit.authorization-server.personal-key-revoked": "Persönlichen Schlüssel widerrufen",
   "audit.authorization-server.mcp-clients-changed": "Zugelassene KI-Produkte geändert",
   "audit.entity.file": "Datei",

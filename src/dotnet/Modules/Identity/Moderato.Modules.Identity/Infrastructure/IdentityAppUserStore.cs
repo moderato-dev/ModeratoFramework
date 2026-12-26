@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Moderato.Modules.Identity.Application;
 using Moderato.AspNetCore.Identity;
 using Moderato.Contracts;
 

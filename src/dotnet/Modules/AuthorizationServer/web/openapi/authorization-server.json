@@ -711,7 +711,7 @@
     "/api/moderato/authorization-server/platform/personal-keys": {
       "get": {
         "tags": ["AuthorizationServer"],
-        "summary": "Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "ListPlatformPersonalKeys",
         "parameters": [
           {
@@ -774,7 +774,7 @@
       },
       "head": {
         "tags": ["AuthorizationServer"],
-        "summary": "Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "HeadListPlatformPersonalKeys",
         "parameters": [
           {
@@ -1238,7 +1238,7 @@
     "/api/moderato/authorization-server/personal-keys": {
       "get": {
         "tags": ["AuthorizationServer"],
-        "summary": "Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "ListPersonalKeys",
         "parameters": [
           {
@@ -1301,7 +1301,7 @@
       },
       "head": {
         "tags": ["AuthorizationServer"],
-        "summary": "Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "HeadListPersonalKeys",
         "parameters": [
           {

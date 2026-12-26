@@ -95,7 +95,7 @@ public sealed class ShopApp : IAsyncDisposable
         });
         // The document of the frontend holds this module only.
         if (connectionString.Length > 0)
-{
+        {
             builder.AddAuditModule(
                 audit => audit.AuditedModules(NotificationTemplatesModule.ModuleName).UseSqlServer(connectionString));
         }
