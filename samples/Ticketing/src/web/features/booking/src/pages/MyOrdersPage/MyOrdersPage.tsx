@@ -2,7 +2,6 @@ import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { useAuth, useListSearch } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
-  StatusBadge,
   EmptyState,
   Link,
   PageHeader,
@@ -14,7 +13,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { findMyOrders } from '../../queries.js';
 import type * as Model from '@ticketing/api/reservations';
 import { currency } from '@ticketing/shared';
-import { orderStateKind } from '../../lib/orderStateKind.js';
+import { OrderStateBadge } from '../../components/OrderStateBadge.js';
 import { myOrdersRoute as route } from '../../routes.js';
 
 type Item = Model.OrderListItem;
@@ -54,9 +53,7 @@ export function MyOrdersPage() {
     {
       id: 'state',
       header: t('orders.column.state'),
-      cell: (o) => (
-        <StatusBadge kind={orderStateKind[o.state]}>{t(`state.${o.state}`)}</StatusBadge>
-      ),
+      cell: (o) => <OrderStateBadge state={o.state} />,
     },
   ];
   return (

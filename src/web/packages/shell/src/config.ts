@@ -4,7 +4,7 @@ import { isUnitPath } from './unit-path.js';
 
 /** The settings an app reads at startup from `/config.json`: one build, any environment. */
 export interface RuntimeConfig {
-  /** Base URL of the API behind the BFF, e.g. `/api` (same origin: the cookie and CSRF header go along). */
+  /** Base URL of the API behind the BFF; default `/` (same origin: the cookie and CSRF header go along). */
   apiBaseUrl: string;
   /** Base URL of the BFF endpoints (`/bff/user`, `/bff/login`, …). Default: same origin (`''`). */
   bffBaseUrl: string;
@@ -34,7 +34,7 @@ export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
   }
   const problems: string[] = [];
   const {
-    apiBaseUrl,
+    apiBaseUrl = '/',
     bffBaseUrl = '',
     telemetryEndpoint,
     environment,

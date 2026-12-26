@@ -1,5 +1,6 @@
 import { defaultPageSize, maxPageSize } from '@moderato-dev/api';
 import type { SortDirection } from '@moderato-dev/ui-contracts';
+import { stripSearchParams } from '@tanstack/react-router';
 import { z } from 'zod/mini';
 
 // Every field falls back to its default (`z.catch`): a hand-edited URL never breaks the page (ADR-0056).
@@ -94,4 +95,19 @@ export function listDefaults<S extends z.ZodMiniType>(schema: S): Partial<z.outp
   return Object.fromEntries(
     Object.entries(defaults).filter(([, value]) => value !== undefined),
   ) as Partial<z.output<S>>;
+}
+
+/**
+ * A list route's URL state in one spread: `createRoute({ path, ...urlState(listSearch()), component })` validates
+ * the search params with the schema and leaves the defaults out of the URL.
+ */
+export function urlState<S extends z.ZodMiniType>(schema: S) {
+  return {
+    validateSearch: schema,
+    search: {
+      // `any`: the router types the middleware by the route's own search, which this helper cannot know.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      middlewares: [stripSearchParams<any, any>(listDefaults(schema))],
+    },
+  };
 }

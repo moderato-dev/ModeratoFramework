@@ -1,18 +1,13 @@
 // A list page over `useListSearch` for list-search.test.tsx: outputs show its state, buttons call its writes.
-import {
-  createMemoryHistory,
-  createRoute,
-  RouterProvider,
-  stripSearchParams,
-} from '@tanstack/react-router';
+import { createMemoryHistory, createRoute, RouterProvider } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import { z } from 'zod/mini';
 import {
   createAppRouter,
   createShellQueryClient,
-  listDefaults,
   listSearch,
   rootRoute,
+  urlState,
   useListSearch,
 } from '../src/index.js';
 
@@ -24,8 +19,7 @@ const hallsSearch = listSearch(['name', 'capacity'], {
 const hallsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'halls',
-  validateSearch: hallsSearch,
-  search: { middlewares: [stripSearchParams(listDefaults(hallsSearch))] },
+  ...urlState(hallsSearch),
   component: HallsPage,
 });
 

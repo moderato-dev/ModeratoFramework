@@ -2,7 +2,6 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { useListSearch } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
-  StatusBadge,
   EmptyState,
   Link,
   PageHeader,
@@ -14,7 +13,7 @@ import {
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import * as Model from '@ticketing/api/catalog';
 import { findPerformances } from '../../queries.js';
-import { performanceStateKind } from '../../lib/performanceStateKind.js';
+import { PerformanceStateBadge } from '../../components/PerformanceStateBadge.js';
 import { performancesRoute as route } from '../../routes.js';
 import { SchedulePerformanceForm } from './SchedulePerformanceForm.js';
 
@@ -43,11 +42,7 @@ export function PerformancesPage() {
     {
       id: 'state',
       header: t('performances.column.state'),
-      cell: (p) => (
-        <StatusBadge kind={performanceStateKind[p.state]} testId={`performance-status-${p.state}`}>
-          {t(`state.${p.state}`)}
-        </StatusBadge>
-      ),
+      cell: (p) => <PerformanceStateBadge state={p.state} />,
     },
   ];
   return (

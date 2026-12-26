@@ -99,6 +99,7 @@ export {
 export {
   listDefaults,
   listSearch,
+  urlState,
   type ListSearchOptions,
   type SortedListSearchOptions,
 } from './list-search.js';

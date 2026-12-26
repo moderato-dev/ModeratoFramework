@@ -196,9 +196,8 @@ describe('The feature template', () => {
     expect(page).toContain('list.pagination(data)');
     expect(page).not.toContain('useNavigate');
     expect(template.files['src/search.ts']).toBeUndefined();
-    expect(template.files['src/routes.ts']).toContain(
-      'search: { middlewares: [stripSearchParams(listDefaults(customerNotesSearch))] }',
-    );
+    expect(template.files['src/routes.ts']).toContain('...urlState(customerNotesSearch),');
+    expect(template.files['src/routes.ts']).not.toContain('stripSearchParams');
   });
 
   it('searches the list with the ?q= of the URL', () => {

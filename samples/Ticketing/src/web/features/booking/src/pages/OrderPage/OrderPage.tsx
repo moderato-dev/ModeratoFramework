@@ -1,12 +1,12 @@
 import { pollWhile } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { useRouteParams } from '@moderato-dev/shell';
-import { StatusBadge, PageHeader, Stack, Text } from '@moderato-dev/ui-contracts/components';
+import { PageHeader, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type * as Model from '@ticketing/api/reservations';
 import { getOrderQuery } from '@ticketing/api/reservations';
 import { orderPollInterval } from '../../lib/constants.js';
-import { orderStateKind } from '../../lib/orderStateKind.js';
+import { OrderStateBadge } from '../../components/OrderStateBadge.js';
 import { orderRoute as route } from '../../routes.js';
 import { AppliedDiscountSection } from './AppliedDiscountSection.js';
 import { BuyerForm } from './BuyerForm.js';
@@ -30,14 +30,7 @@ export function OrderPage() {
 
   return (
     <Stack gap="lg">
-      <PageHeader
-        title={t('order.title')}
-        actions={
-          <StatusBadge kind={orderStateKind[order.state]} testId={`order-status-${order.state}`}>
-            {t(`state.${order.state}`)}
-          </StatusBadge>
-        }
-      />
+      <PageHeader title={t('order.title')} actions={<OrderStateBadge state={order.state} />} />
       <OrderStatusAlert order={order} />
       <OrderLinesTable order={order} />
       <OrderPriceSection order={order} />

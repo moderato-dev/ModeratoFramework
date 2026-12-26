@@ -47,9 +47,9 @@ public static class ModeratoFrontendExtensions
         return builder;
     }
 
-    /// <summary>Adds <see cref="EnvironmentHeaderName"/> to every response and, with a build, serves
-    /// <c>/config.json</c>, the built files and <c>index.html</c> for a GET or HEAD that matched no endpoint.
-    /// <c>UseModerato()</c> calls it.</summary>
+    /// <summary>Adds <see cref="EnvironmentHeaderName"/> to every response and serves <c>/config.json</c> (always:
+    /// the Vite dev server asks it too); with a build it also serves the built files and <c>index.html</c> for a GET or
+    /// HEAD that matched no endpoint. <c>UseModerato()</c> calls it.</summary>
     /// <param name="app">The app.</param>
     public static WebApplication UseModeratoFrontend(this WebApplication app)
     {
@@ -69,16 +69,13 @@ public static class ModeratoFrontendExtensions
         });
 
         var folder = Locate(options.Path, app.Environment);
-        if (folder is null)
-            return app;
-
-        var config = Path.Combine(folder, "config.json");
+        var config = folder is null ? null : Path.Combine(folder, "config.json");
         var environmentJson = EnvironmentJson(options, environment);
         var tenantPath = app.Services.GetRequiredService<IOptions<TenantResolutionOptions>>().Value.PathFormat;
         var unitPaths = app.Services.GetRequiredService<IOptions<UnitResolutionOptions>>().Value.PathFormats;
         app.MapGet("/config.json", async (HttpContext context) =>
         {
-            var json = File.Exists(config)
+            var json = config is not null && File.Exists(config)
                 ? JsonNode.Parse(await File.ReadAllTextAsync(config, context.RequestAborted))?.AsObject() ?? []
                 : [];
             json["environment"] = environmentJson.DeepClone();
@@ -89,6 +86,9 @@ public static class ModeratoFrontendExtensions
             context.Response.Headers.CacheControl = "no-cache";
             return TypedResults.Text(json.ToJsonString(), "application/json");
         }).AllowAnonymous().SkipTenantResolution().DisableRateLimiting().ExcludeFromDescription();
+
+        if (folder is null)
+            return app;
 
         var accountPages = AccountPages.Of(folder);
         app.UseStaticFiles(new StaticFileOptions

@@ -1,5 +1,5 @@
-import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
-import { createRoute, stripSearchParams } from '@tanstack/react-router';
+import { lazyPage, listSearch, rootRoute, urlState } from '@moderato-dev/shell';
+import { createRoute } from '@tanstack/react-router';
 
 /** The orders list's URL state: `?page=2` (ADR-0056). */
 const ordersSearch = listSearch();
@@ -13,8 +13,7 @@ export const seatPickerRoute = createRoute({
 export const myOrdersRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'booking/orders',
-  validateSearch: ordersSearch,
-  search: { middlewares: [stripSearchParams(listDefaults(ordersSearch))] },
+  ...urlState(ordersSearch),
   component: lazyPage(() => import('./pages/MyOrdersPage/MyOrdersPage.js'), 'MyOrdersPage'),
 });
 

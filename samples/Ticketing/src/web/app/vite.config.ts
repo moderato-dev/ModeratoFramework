@@ -27,6 +27,7 @@ export default defineConfig({
     proxy: {
       '/api': proxy,
       '/bff': proxy,
+      '/config.json': proxy, // the host adds the tenant and unit paths
       '^/v/[^/]+/api/': proxy, // UsePath<Venue>("/v/{venue}") in Program.cs
     },
   },

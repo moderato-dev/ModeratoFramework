@@ -22,7 +22,7 @@ Source of truth: `src/web/packages/*/src`.
 ## The generated app (`dotnet new moderato-app`, `templates/app`)
 ```
 package.json  pnpm-workspace.yaml  turbo.json  .npmrc  turbo/generators/config.ts
-src/web/app/   index.html vite.config.ts size-budget.json public/config.json
+src/web/app/   index.html vite.config.ts size-budget.json
   src/  main.tsx router.ts features.ts home.tsx Layout.tsx i18n.ts ui.gen.ts locales/{en,nl}.json
   test/ setup.ts (MSW, tests only) app.test.tsx
 src/web/e2e/   Playwright flows: areas.json, tests/<feature>/ + tests/shared/ (frontend-testing)
@@ -42,7 +42,7 @@ src/web/api/src/
   fetch.ts               the shell's appFetch
 ```
 - Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `src/web/app/dist` (`Moderato:Frontend:Path`).
-- Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`): one build, any environment; the host adds `environment` (`AddModeratoFrontend`, ADR-0054).
+- Runtime config: the host serves `/config.json` (`environment`, `tenantPath`, `unitPaths`; ADR-0054), no file in the app; `public/config.json` only for a frontend on another origin (`apiBaseUrl`) or for `telemetryEndpoint` / `auditTraceUrl` (only those keys; the host merges it).
 
 ## New feature
 ```bash
@@ -65,12 +65,12 @@ customer-notes/      (src/web/features/)
     i18n.ts  routes.ts  index.ts   (namespace · lazy routes with their URL state · public surface)
     pages/CustomerNotesListPage/   1 folder per page: CustomerNotesListPage.tsx + its parts + CustomerNotesListPage.test.tsx (uses testApp)
     pages/CustomerNotesDetailPage/ one item at `/customer-notes/$id`, opened from the list
-    components/                    parts used by > 1 page: add when needed
-    lib/                           constants.ts (intervals, currency) · <enum>Kind.ts (StatusBadge kind per state): add when needed
+    components/                    parts used by > 1 page: add when needed · <Thing>StateBadge.tsx (below)
+    lib/                           constants.ts (intervals, currency): add when needed
   test/setup.ts  test/app.tsx      shared test setup · the feature in a test app on a fake backend (`renderAt`)
 ```
 Folder rule: what changes together sits together. A page folder holds the page, the parts only it uses and its test; one test per page, beside it.
-One component per file (lint `moderato/one-component`); the file name says what the user sees (aim for ≤ 60 lines a part; at 150 `max-lines` fails). Numbers have a name (`const httpConflict = 409`); only -1, 0, 1, 2 and array indexes stay bare (lint `no-magic-numbers`; tests and stories exempt). A long form keeps its Zod schema beside it (`createHallSchema.ts`):
+One component per file (lint `moderato/one-component`); the file name says what the user sees (aim for ≤ 60 lines a part; at 150 `max-lines` fails). Numbers have a name (HTTP status: `httpStatus.conflict` from `@moderato-dev/api`); only -1, 0, 1, 2 and array indexes stay bare (lint `no-magic-numbers`; tests and stories exempt). A long form keeps its Zod schema beside it (`createHallSchema.ts`):
 
 |Suffix|What the user sees|Contracts used|
 |-|-|-|
@@ -91,8 +91,7 @@ const demoSearch = listSearch();   // sortable once the API sorts: listSearch(['
 export const demoListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'demo',
-  validateSearch: demoSearch,
-  search: { middlewares: [stripSearchParams(listDefaults(demoSearch))] },
+  ...urlState(demoSearch),   // validateSearch + defaults left out of the URL
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => context.queryClient.query({ ...listDemo(deps), staleTime: 'static' }),
   component: lazyPage(() => import('./pages/DemoListPage/DemoListPage.js'), 'DemoListPage'),
@@ -117,3 +116,14 @@ export const router = createAppRouter(routeTree, queryClient);
 
 ## Micro-frontends
 - Real micro-frontends → every package with a React context or the UI binding is a shared singleton (`react`, `react-dom`, `ui-contracts` with `/components` and the adapter, `shell`, `i18n`, TanStack Query and Router), through an import map by default, Module Federation only for version negotiation (ADR-0040); until then feature packages, keep switching easy. Keep typing; mind versioning; React only.
+
+## State badge per state
+A state shown as a badge is one component, `components/<Thing>StateBadge.tsx`: the colour map (typed `Record<State, StatusKind>`, so a new API state without a colour does not compile), the text and the test id `<thing>-status-<State>` together. No loose `…StateKind` map; pages render `<PaymentStateBadge state={p.state} />`.
+```tsx
+const kinds: Record<State, StatusKind> = { Pending: 'waiting', Succeeded: 'done', Failed: 'failed', Cancelled: 'inactive', Refunded: 'inactive' };
+
+export function PaymentStateBadge({ state }: { state: State }) {
+  const { t } = useTranslation('backoffice');
+  return <StatusBadge kind={kinds[state]} testId={`payment-status-${state}`}>{t(`payments.state.${state}`)}</StatusBadge>;
+}
+```
