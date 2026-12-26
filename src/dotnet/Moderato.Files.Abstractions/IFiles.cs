@@ -40,10 +40,6 @@ public interface IFiles
 
     /// <summary>Opens a variant of a clean image of <paramref name="owner"/>: same access as
     /// <see cref="DownloadAsync"/>, but not recorded in the audit trail.</summary>
-    /// <param name="owner">The entity that owns it.</param>
-    /// <param name="fileId">The file.</param>
-    /// <param name="variant">The name of a variant of the upload (<see cref="FileUpload.Variants"/>).</param>
-    /// <param name="cancellationToken">Cancels the download.</param>
     /// <returns>The variant, or <see langword="null"/> when this owner has no such clean file, the upload has no such
     /// variant, or it is not made yet (show a placeholder).</returns>
     Task<DeliveredFile?> DownloadVariantAsync(
