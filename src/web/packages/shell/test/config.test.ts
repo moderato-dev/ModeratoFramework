@@ -9,6 +9,10 @@ describe('Runtime config', () => {
     });
   });
 
+  it('reads an empty config.json as same-origin API and BFF', () => {
+    expect(parseRuntimeConfig({})).toEqual({ apiBaseUrl: '/', bffBaseUrl: '' });
+  });
+
   it('keeps app-specific settings and trims a trailing slash from the BFF url', () => {
     expect(
       parseRuntimeConfig({ apiBaseUrl: '/api', bffBaseUrl: 'https://app.example/', support: 'x' }),
@@ -19,7 +23,7 @@ describe('Runtime config', () => {
   });
 
   it('names every problem at once', () => {
-    expect(() => parseRuntimeConfig({ bffBaseUrl: 3 })).toThrow(
+    expect(() => parseRuntimeConfig({ apiBaseUrl: '', bffBaseUrl: 3 })).toThrow(
       'Invalid config.json: apiBaseUrl must be a non-empty string; bffBaseUrl must be a string.',
     );
   });

@@ -36,7 +36,7 @@ The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/opena
 ## Tenant of a request
 Generated with `--tenant-resolvers TENANT_RESOLVERS`: the lines in `AddModeratoMultiTenancy` of `src/ModeratoApp.Host/Program.cs`. Change them there; two that disagree in one request are refused (400).
 <!--#if (byPath) -->
-- Path: `https://localhost:7180/t/<tenant>/...`. Another format (`/org/{tenant}`): `Program.cs`, `tenantPath` in `src/web/app/public/config.json` and the proxy in `src/web/app/vite.config.ts` (the last two for the dev server).
+- Path: `https://localhost:7180/t/<tenant>/...`. Another format (`/org/{tenant}`): `Program.cs`, and the proxy in `src/web/app/vite.config.ts` (dev server); the host serves `/config.json` with the tenant path.
 <!--#endif -->
 <!--#if (bySubdomain) -->
 - Subdomain: `https://<tenant>.localhost:7180` (accept the certificate warning once: the development certificate is for `localhost`). Replace `example.com` in `Program.cs` by your domain; DNS, certificate and redirect URIs: `Moderato.MultiTenancy.AspNetCore` page, Subdomain.
