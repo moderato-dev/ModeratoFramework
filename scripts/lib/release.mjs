@@ -51,12 +51,15 @@ function bump(v, level) {
   return { ...v, patch: v.patch + 1, preview: null };
 }
 
+// Previews 1 to 9 were immutable releases of before the repository went public. GitHub never accepts those tag names again, also when they are deleted (ADR-0038).
+const LAST_PRIVATE_PREVIEW = 'v0.1.0-preview.9';
+
 /**
  * The version a dispatched release gets. `tags`: the tags merged into the branch being released; `messages`: the commits
  * since its newest release tag; `branch`: the dispatched branch (a breaking commit on release/N.x is an error); channel 'release' (X.Y.Z) or 'preview' (X.Y.0-preview.N, from main).
  */
 export function nextVersion({ tags, messages, channel, branch = 'main' }) {
-  const all = versions(tags);
+  const all = versions([...tags, LAST_PRIVATE_PREVIEW]);
   const last = newest(all.filter((v) => v.preview === null)) ?? { major: 0, minor: 0, patch: 0, preview: null };
   const level = bumpLevel(messages);
   if (!level) throw new Error(`Nothing to release since v${format(last)}: no feat, fix, perf, docs or breaking commit.`);

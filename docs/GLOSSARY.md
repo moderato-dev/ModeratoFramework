@@ -82,7 +82,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Former slug|A slug a tenant had before a rename and still holds: it redirects until it is free or released (`FormerSlugs`)|-|ADR-0064|
 |Suspended tenant|A tenant nobody gets into; the data stays, jobs and outgoing messages wait (`TenantStatus.Suspended`); lifted with `resume`|-|ADR-0064|
 |Unit|A part of an organisation with its own data, below the tenant or in an app without tenants; key `UnitId`, a GUID that never changes|-|ADR-0065, `units.md`|
-|Unit type|A kind of unit the app names in code by inheriting `Unit` or `Unit<TParent>` (Studio: workspace, project)|-|ADR-0065|
+|Unit type|A kind of unit the app names in code by inheriting `Unit` or `Unit<TParent>` (for example workspace, project)|-|ADR-0065|
 |Unit level|Where an entity's rows belong: owned by one unit type (`IsOwnedBy<TUnit>()`) or shared across units (`IsSharedAcrossUnits()`)|-|ADR-0065|
 |Higher unit|A unit above another one; an entity may store it next to its own (`WithHigherUnitsUpTo<TUnit>()`)|-|ADR-0065|
 |Visible units|The units on which the current user has one permission (`VisibleUnits`, from `IUnitAccess`): the filter of a list over units (`AcrossUnits`, `WhereVisible`)|-|ADR-0061|

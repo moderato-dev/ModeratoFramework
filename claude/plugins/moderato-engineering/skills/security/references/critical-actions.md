@@ -11,7 +11,7 @@ Ask for every use case that changes something. One yes is enough to propose it t
 |Does it reach many people outside at once?|Mail to all customers, cancel a performance|
 |Does it run or destroy stored work of another tenant?|Replay or discard a dead letter (`Moderato.Modules.Platform`)|
 
-Not critical by itself: confirming or approving. That is a tool with a permission in a group of its own, `decide` (Studio's choice).
+Not critical by itself: confirming or approving. That is a tool with a permission in a group of its own, `decide` (the app's choice).
 
 ## Mark it
 ```csharp

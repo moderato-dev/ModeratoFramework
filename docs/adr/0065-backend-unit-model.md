@@ -3,9 +3,9 @@
 Accepted · backend · 2026-12-23
 
 ## Context
-- A unit is a part of an organisation with its own data, members and roles, below the tenant or in an app without tenants (#295). Apps differ: Studio has workspace → project, a music school only locations, a small app nothing.
+- A unit is a part of an organisation with its own data, members and roles, below the tenant or in an app without tenants (#295). Apps differ: one app has workspace → project, a music school only locations, a small app nothing.
 - One forgotten filter shows the data of one unit in another.
-- The framework only knows *units*. Names such as Workspace and Project belong to the app; the examples below use Studio's.
+- The framework only knows *units*. Names such as Workspace and Project belong to the app; the examples below use those two.
 
 ## Decision
 **Unit types**

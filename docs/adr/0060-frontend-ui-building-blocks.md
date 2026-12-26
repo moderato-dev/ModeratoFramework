@@ -3,7 +3,7 @@
 Accepted · frontend · 2026-12-23
 
 ## Context
-- Apps need more than the 34 components of today: tree, side panel, upload, Markdown (#338). Each block must serve more kinds of apps than Studio; what is specific to one app stays in that app.
+- Apps need more than the 34 components of today: tree, side panel, upload, Markdown (#338). Each block must serve more than one kind of app; what is specific to one app stays in that app.
 - About 10% of the contract props are documented; the main reader is an AI building from the skills.
 - The accessibility test runs in jsdom: no layout, no colours, so contrast and visible focus are not checked in CI.
 - Every contract in `ui-contracts` must have an implementation in the app's adapter (ADR-0040): a poor fit for large, optional blocks.
