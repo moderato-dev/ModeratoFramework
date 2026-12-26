@@ -66,12 +66,15 @@ public sealed class SplittingTheAuditByPeriod(
             Assert.Equal(DeliveryStatus.Handled, delivered.Status);
         }
 
-        var before = await ReadsPerPeriodAsync();
-        var found = await SearchAsync(new AuditRecordsQuery
+        var query = new AuditRecordsQuery
         {
             OccurredFrom = start.AddMonths(2),
             OccurredBefore = start.AddMonths(3).AddDays(-1),
-        });
+        };
+        // SQL Server reads every period once to make its statistics, on the first search.
+        await SearchAsync(query);
+        var before = await ReadsPerPeriodAsync();
+        var found = await SearchAsync(query);
         var after = await ReadsPerPeriodAsync();
 
         var period = await database.ScalarAsync<int>(
