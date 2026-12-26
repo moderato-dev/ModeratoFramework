@@ -114,7 +114,7 @@ internal static class AdminEndpoints
                 CancellationToken ct) =>
                 TypedResults.Ok(await handler.ListAsync(reach, page, unit, ct)))
            .WithName($"List{prefix}PersonalKeys")
-           .WithSummary("Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.")
+           .WithSummary("Lists the personal keys that work, newest first, of one unit when asked; never a secret.")
            .RequireAuthorization(can.Read)
            .Produces<PagedResult<PersonalKeyItem>>()
            .ProducesValidationProblem();

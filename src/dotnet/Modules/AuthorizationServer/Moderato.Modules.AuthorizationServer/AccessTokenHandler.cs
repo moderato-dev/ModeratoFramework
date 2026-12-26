@@ -134,6 +134,7 @@ internal sealed class AccessTokenHandler(
             // Nothing else enforces the units: without them a limited key would work everywhere.
             if (!PersonalKeyUnits.AreRegistered(Context.RequestServices))
                 return AuthenticateResult.Fail("The key is limited to units, which this app does not have.");
+
             Context.Features.Set(new CredentialUnitsFeature(units));
         }
 

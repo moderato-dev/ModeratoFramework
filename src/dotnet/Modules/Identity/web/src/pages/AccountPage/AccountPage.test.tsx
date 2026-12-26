@@ -293,7 +293,11 @@ describe('The own account', () => {
   });
 
   describe('the avatar', () => {
-    const withAvatar = { ...account, hasAvatars: true, avatar: { fileId: 'f1', fileName: 'me.png', size: 10 } };
+    const withAvatar = {
+      ...account,
+      hasAvatars: true,
+      avatar: { fileId: 'f1', fileName: 'me.png', size: 10 },
+    };
     const open = async () => {
       const { fetch } = backend();
       const avatarFetch = (request: Request) =>

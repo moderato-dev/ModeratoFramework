@@ -65,6 +65,7 @@ internal sealed class AccountEndpoints : IEndpoint
                 }
             })
                .WithName("CreateOwnPersonalKey")
+               .Audited("audit.authorization-server.personal-key-created")
                .WithSummary("Makes an own personal key, with the permission groups and units the user picked.")
                .Produces<CreatedPersonalKeyResponse>()
                .ProducesValidationProblem();
@@ -85,6 +86,7 @@ internal sealed class AccountEndpoints : IEndpoint
                 }
             })
                .WithName("DuplicateOwnPersonalKey")
+               .Audited("audit.authorization-server.personal-key-duplicated")
                .WithSummary("Copies an own key with a new secret and expiry; the old key keeps working.")
                .Produces<CreatedPersonalKeyResponse>()
                .ProducesValidationProblem()

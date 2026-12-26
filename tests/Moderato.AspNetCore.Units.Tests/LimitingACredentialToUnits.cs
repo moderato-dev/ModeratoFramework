@@ -34,7 +34,10 @@ public sealed class LimitingACredentialToUnits
         var response = await client.GetAsync(TestApp.At(address), Cancellation);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-        Assert.Contains(UnitProblemCodes.UnitNotAllowed, await response.Content.ReadAsStringAsync(Cancellation));
+        Assert.Contains(
+            UnitProblemCodes.UnitNotAllowed,
+            await response.Content.ReadAsStringAsync(Cancellation),
+            StringComparison.Ordinal);
     }
 
     [Fact]

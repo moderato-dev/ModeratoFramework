@@ -84,7 +84,7 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
         using var refused = await browser.SendJsonAsync(
             HttpMethod.Post,
             Keys,
-            new { name = "Bad", expiresAt = app.App.Time.GetUtcNow().AddDays(1), permissionGroups = new[] { "nope" } });
+            new { name = "Bad", expiresAt = app.App.Time.GetUtcNow().AddDays(1), permissionGroups = BadGroups });
 
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
     }
@@ -179,9 +179,11 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
         new UnitNode(typeof(Project), Legacy, Old) { Slug = UnitSlug.From("legacy"), Name = "Legacy" },
     ]);
 
-    public sealed class Workspace : Unit;
+    private static readonly string[] BadGroups = ["nope"];
 
-    public sealed class Project : Unit<Workspace>;
+    internal sealed class Workspace : Unit;
+
+    internal sealed class Project : Unit<Workspace>;
 
     // The user may see Core with what is below it, and Old (archived) with Legacy; not Labs.
     private sealed class SeenAccess : IUnitAccess

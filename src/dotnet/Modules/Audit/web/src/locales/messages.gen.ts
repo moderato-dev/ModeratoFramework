@@ -302,6 +302,10 @@ export interface AuditMessages {
   'audit.authorization-server.connection-ended': NoParameters;
   /** Ended every connection of an application */
   'audit.authorization-server.connections-ended': NoParameters;
+  /** Made a personal key */
+  'audit.authorization-server.personal-key-created': NoParameters;
+  /** Copied a personal key */
+  'audit.authorization-server.personal-key-duplicated': NoParameters;
   /** Revoked a personal key */
   'audit.authorization-server.personal-key-revoked': NoParameters;
   /** Changed which AI products may connect */
