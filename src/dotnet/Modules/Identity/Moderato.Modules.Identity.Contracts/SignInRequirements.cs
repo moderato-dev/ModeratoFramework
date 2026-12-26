@@ -13,15 +13,19 @@ public sealed record SignInRequirementsResponse
 public sealed record RoleSignInRequirement
 {
     /// <summary>The key of the role.</summary>
+    /// <example>teller</example>
     public required string Role { get; init; }
 
     /// <summary>The name of the role.</summary>
+    /// <example>teller</example>
     public required string Name { get; init; }
 
     /// <summary>Whether users with this role need a second step.</summary>
+    /// <example>true</example>
     public required bool HasSecondStep { get; init; }
 
     /// <summary>Whether the app or the platform asks it: it cannot be taken away here.</summary>
+    /// <example>false</example>
     public required bool IsFixed { get; init; }
 }
 
@@ -29,6 +33,7 @@ public sealed record RoleSignInRequirement
 public sealed record ChangeSignInRequirementsRequest
 {
     /// <summary>The keys of every role that needs one, those of the app included.</summary>
+    /// <example>["teller"]</example>
     public required IReadOnlyList<string> SecondStepRoles { get; init; }
 }
 
