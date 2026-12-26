@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
 
-namespace Moderato.Modules.Identity.Infrastructure;
+namespace Moderato.Modules.Identity.Application;
 
 internal static class UserAccessEnding
 {

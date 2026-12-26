@@ -4,7 +4,6 @@ using Moderato.AspNetCore.Identity;
 using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Modules.Identity.Contracts;
-using Moderato.Modules.Identity.Infrastructure;
 using Moderato.Results;
 
 namespace Moderato.Modules.Identity.Application;

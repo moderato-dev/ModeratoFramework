@@ -12,4 +12,6 @@ export * from './deadLetterRef.js';
 export * from './deadLettersQuery.js';
 export * from './pagedResultOfDeadLetterListItem.js';
 export * from './problemDetails.js';
+export * from './problemDetailsFieldErrorsItem.js';
+export * from './problemDetailsFieldErrorsItemParameters.js';
 export * from './problemDetailsParameters.js';
