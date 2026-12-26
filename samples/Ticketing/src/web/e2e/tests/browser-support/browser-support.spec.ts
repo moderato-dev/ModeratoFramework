@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import languages from '../../../../languages.json' with { type: 'json' };
+import languages from '../../../../../languages.json' with { type: 'json' };
 import { bob } from '../shared/personas.js';
 import { signIn } from '../shared/sign-in.js';
 

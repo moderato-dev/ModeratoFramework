@@ -60,7 +60,7 @@
     "prompt": "Show all orders in a back-office table with a search box.",
     "expect": "Feature hook on query keys, filters/page in URL, UI contract components, translated texts",
     "checks": [
-      { "in": "added", "match": "^\\+\\+\\+ b/src/web-features/", "flags": "m", "why": "lives in a feature package" },
+      { "in": "added", "match": "^\\+\\+\\+ b/src/web/features/", "flags": "m", "why": "lives in a feature package" },
       { "in": "added", "match": "useListSearch", "why": "search in the URL (ADR-0056)" },
       { "in": "added", "match": "locales/", "why": "translated texts" }
     ]

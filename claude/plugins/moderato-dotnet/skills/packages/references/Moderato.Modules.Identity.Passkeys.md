@@ -10,7 +10,7 @@ builder.AddIdentityModule(identity => identity
     .UseSqlServerConnectionString("Default").AddAccountPage()
     .AddPasskeys(PasskeyUse.SignIn));
 ```
-3. `src/web/src/features.ts`: `accountPage([passkeysSection, …])`, from `@moderato-dev/module-identity`. The sign-in pages need nothing for `SignIn`.
+3. `src/web/app/src/features.ts`: `accountPage([passkeysSection, …])`, from `@moderato-dev/module-identity`. The sign-in pages need nothing for `SignIn`.
 4. Run the Migrator (`identity.AspNetUserPasskeys`).
 
 |`PasskeyUse`|At the sign-in|Needs|

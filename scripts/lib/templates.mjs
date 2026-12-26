@@ -48,7 +48,7 @@ export const kebab = (pascal) => pascal.replace(/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(
 export const camel = (kebabName) => kebabName.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
 /**
- * Web app edits for a new frontend feature (the "Next:" of `pnpm gen:feature`; templates/app/src/web/src/features.ts):
+ * Web app edits for a new frontend feature (the "Next:" of `pnpm gen:feature`; templates/app/src/web/app/src/features.ts):
  * the package dependency, and the feature, its import and its messages in features.ts.
  */
 export function wireFeatureIntoWebApp({ scope, feature }, files) {

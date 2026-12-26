@@ -112,7 +112,7 @@ tester.run('feature-boundaries', featureBoundaries, {
     },
     {
       name: 'a relative path that leaves the package',
-      code: "import { x } from '../../../web-features/customers/src/index.js';",
+      code: "import { x } from '../../../web/features/customers/src/index.js';",
       filename: file,
       options,
       errors: [{ messageId: 'outsidePackage' }],

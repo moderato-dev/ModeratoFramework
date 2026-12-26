@@ -139,7 +139,7 @@ public static class ModeratoFrontendExtensions
     {
         var root = environment.ContentRootPath;
         string[] candidates = string.IsNullOrWhiteSpace(configured)
-            ? [Path.Combine(root, "wwwroot"), Path.GetFullPath(Path.Combine(root, "..", "web", "dist"))]
+            ? [Path.Combine(root, "wwwroot"), Path.GetFullPath(Path.Combine(root, "..", "web", "app", "dist"))]
             : [Path.GetFullPath(configured, root)];
         return candidates.FirstOrDefault(folder => File.Exists(Path.Combine(folder, "index.html")));
     }

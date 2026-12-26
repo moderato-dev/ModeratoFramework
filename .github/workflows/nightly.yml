@@ -133,5 +133,5 @@ jobs:
           name: e2e-full
           path: |
             samples/Ticketing/artifacts/e2e/
-            samples/Ticketing/src/e2e/test-results/
+            samples/Ticketing/src/web/e2e/test-results/
           retention-days: 7

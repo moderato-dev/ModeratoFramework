@@ -5,8 +5,8 @@ import type { PlopTypes } from '@turbo/gen';
 import { describe, expect, it } from 'vitest';
 import { areasPath, registerModeratoGenerators, wireFeatureIntoAreas } from '../src/index.js';
 
-const areas = '{ "all": ["src/web/"], "areas": { "@app": ["src/e2e/tests/home.spec.ts"] } }';
-const feature = { kebab: 'customer-notes', directory: 'src/web-features' };
+const areas = '{ "all": ["src/web/app/"], "areas": { "@app": ["src/web/e2e/tests/home.spec.ts"] } }';
+const feature = { kebab: 'customer-notes', directory: 'src/web/features' };
 
 describe('Wiring a feature into the end-to-end areas', () => {
   it('a new feature gets its area tag, selected by its package and its spec file', () => {
@@ -15,8 +15,8 @@ describe('Wiring a feature into the end-to-end areas', () => {
     };
 
     expect(wired.areas['@customer-notes']).toEqual([
-      'src/web-features/customer-notes/',
-      'src/e2e/tests/customer-notes/',
+      'src/web/features/customer-notes/',
+      'src/web/e2e/tests/customer-notes/',
     ]);
   });
 
@@ -26,8 +26,8 @@ describe('Wiring a feature into the end-to-end areas', () => {
       areas: Record<string, string[]>;
     };
 
-    expect(wired.all).toEqual(['src/web/']);
-    expect(wired.areas['@app']).toEqual(['src/e2e/tests/home.spec.ts']);
+    expect(wired.all).toEqual(['src/web/app/']);
+    expect(wired.areas['@app']).toEqual(['src/web/e2e/tests/home.spec.ts']);
   });
 
   it('leaves an area the developer already extended as it is', () => {
@@ -41,7 +41,7 @@ describe('Wiring a feature into the end-to-end areas', () => {
   it('is part of the moderato-feature generator when the app has an areas.json', async () => {
     const app = mkdtempSync(join(tmpdir(), 'moderato-areas-'));
     try {
-      mkdirSync(join(app, 'src/e2e'), { recursive: true });
+      mkdirSync(join(app, 'src/web/e2e'), { recursive: true });
       writeFileSync(join(app, areasPath), areas);
       let config: PlopTypes.PlopGeneratorConfig | undefined;
       const plop = {
@@ -49,7 +49,7 @@ describe('Wiring a feature into the end-to-end areas', () => {
         getDestBasePath: () => app,
       } as unknown as PlopTypes.NodePlopAPI;
       registerModeratoGenerators(plop, {
-        directory: 'src/web-features',
+        directory: 'src/web/features',
         scope: '@acme',
         app: 'Acme',
         moderatoVersion: '1.2.0',

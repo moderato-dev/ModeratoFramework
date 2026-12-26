@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 // browserslist refuses a list in both places (ADR-0052).
-for (const web of ['templates/app/src/web', 'samples/Ticketing/src/web']) {
+for (const web of ['templates/app/src/web/app', 'samples/Ticketing/src/web/app']) {
   test(`${web}: the supported browsers are one commented list in .browserslistrc, not in package.json`, () => {
     assert.ok(existsSync(new URL(`../../${web}/.browserslistrc`, import.meta.url)), '.browserslistrc exists');
     const lines = read(`${web}/.browserslistrc`).trim().split('\n');

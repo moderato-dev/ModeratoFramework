@@ -1,5 +1,5 @@
 {
-  "name": "@ticketing/api",
+  "name": "@moderatoapp/api",
   "version": "0.1.0",
   "private": true,
   "description": "The app's API client, generated from the host's OpenAPI document of each module: a folder per module (functions, query and mutation options, models).",
@@ -15,22 +15,22 @@
     "dist"
   ],
   "scripts": {
-    "api:generate": "moderato-api generate --input ../Ticketing.Host/openapi --output src",
-    "api:check": "moderato-api check --input ../Ticketing.Host/openapi --output src",
+    "api:generate": "moderato-api generate --input ../../ModeratoApp.Host/openapi --output src",
+    "api:check": "moderato-api check --input ../../ModeratoApp.Host/openapi --output src",
     "build": "pnpm run api:check && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {
-    "@moderato-dev/api": "0.0.0-dev",
-    "@moderato-dev/shell": "0.0.0-dev",
+    "@moderato-dev/api": "MODERATO_VERSION",
+    "@moderato-dev/shell": "MODERATO_VERSION",
     "@tanstack/react-query": "^5.108.0"
   },
   "devDependencies": {
-    "@moderato-dev/api": "0.0.0-dev",
-    "@moderato-dev/i18n": "0.0.0-dev",
-    "@moderato-dev/shell": "0.0.0-dev",
-    "@moderato-dev/tsconfig": "0.0.0-dev",
-    "@moderato-dev/ui-contracts": "0.0.0-dev",
+    "@moderato-dev/api": "MODERATO_VERSION",
+    "@moderato-dev/i18n": "MODERATO_VERSION",
+    "@moderato-dev/shell": "MODERATO_VERSION",
+    "@moderato-dev/tsconfig": "MODERATO_VERSION",
+    "@moderato-dev/ui-contracts": "MODERATO_VERSION",
     "@tanstack/react-query": "5.108.7",
     "@tanstack/react-router": "1.171.0",
     "@types/react": "19.3.3",

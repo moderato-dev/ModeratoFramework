@@ -154,8 +154,8 @@ try {
   for (const [file, text] of [
     ['src/TenantModule.Host/Program.cs', 'AddTenantsModule('], ['src/TenantModule.Host/Program.cs', '.UseUsersPerTenant()'], ['src/TenantModule.Worker/AppModules.cs', 'AddTenantsModule('],
     ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddTenants()'], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddIdentity(hasUsersPerTenant: true)'],
-    ['src/TenantModule.Host/Program.cs', 'app.MapModeratoMcp('], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddAuthorizationServer()'], ['src/web/account/main.tsx', 'steps: connectSteps'],
-    ['src/TenantModule.Host/Seeding/DemoData.cs', '"fabrikam")'], ['src/web/src/home.tsx', '<TenantChooser>'], ['src/web/src/Layout.tsx', '<TenantSwitcher />'], ['src/web/src/features.ts', 'tenantsFeature,'], ['src/web/src/features.ts', 'identityFeature,'],
+    ['src/TenantModule.Host/Program.cs', 'app.MapModeratoMcp('], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddAuthorizationServer()'], ['src/web/app/account/main.tsx', 'steps: connectSteps'],
+    ['src/TenantModule.Host/Seeding/DemoData.cs', '"fabrikam")'], ['src/web/app/src/home.tsx', '<TenantChooser>'], ['src/web/app/src/Layout.tsx', '<TenantSwitcher />'], ['src/web/app/src/features.ts', 'tenantsFeature,'], ['src/web/app/src/features.ts', 'identityFeature,'],
   ]) if (!tenantModule(...file.split('/')).includes(text)) throw new Error(`--tenant-catalog database: ${file} lacks ${text}`);
   if (!JSON.parse(tenantModule('personas.json')).some((persona) => persona.id === 'platform' && !persona.tenantId)) throw new Error('--tenant-catalog database: personas.json has no platform admin');
   for (const host of ['Host', 'Worker']) if (tenantModule('src', `TenantModule.${host}`, 'appsettings.json').includes('"Tenants"')) throw new Error(`--tenant-catalog database: the ${host} still lists tenants`);
@@ -167,7 +167,7 @@ try {
     if (/AddModeratoMultiTenancy|ITenantContext|TenantIsolation|UsersPerTenant\(|"Tenants"|"tenantId"|tenantPath/.test(readFileSync(join(oneTenant, file), 'utf8'))) throw new Error(`--single-tenant leaves tenant code in ${file}`);
   // Template conditionals inside JSON can leave a trailing comma: every variant's locale files must still parse.
   for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi', 'TenantModule', 'OneTenant']) {
-    const locales = join(work, generated, 'src', 'web', 'src', 'locales');
+    const locales = join(work, generated, 'src', 'web', 'app', 'src', 'locales');
     for (const file of readdirSync(locales).filter((f) => f.endsWith('.json'))) {
       try { JSON.parse(readFileSync(join(locales, file), 'utf8')); } catch (error) { throw new Error(`${generated}: locales/${file} is not valid JSON (${error.message})`); }
     }
@@ -189,7 +189,7 @@ try {
   // --auth none (ADR-0036, #163): the web app starts without sign-in, a use case generated with --allow-anonymous builds and the app's
   // conventions pass (ServingWithoutSignIn); one generated without it is named by that convention test.
   step('--auth none: module + anonymous feature build, conventions and the web app pass without sign-in');
-  const noSignInWeb = noSignIn('src', 'web', 'src');
+  const noSignInWeb = noSignIn('src', 'web', 'app', 'src');
   if (readFileSync(join(noSignInWeb, 'Layout.tsx'), 'utf8').includes('useAuth') || !readFileSync(join(noSignInWeb, 'main.tsx'), 'utf8').includes('signIn: false')) throw new Error('--auth none: the web app still expects a signed-in user');
   const inNoSignIn = { cwd: noSignIn() };
   const noSignInConventions = ['--project', join('tests', 'NoSignIn.ConventionTests')];
@@ -244,7 +244,7 @@ try {
     const output = run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows, env: withToken });
     if (cmd === 'build' && /\bWARN|\bwarning\b|chunks are larger/i.test(output)) { console.error(output); throw new Error('the web build of a fresh app warns'); }
   }
-  const wordsClient = ['src', 'web-api', 'src', kebab(WORDS_MODULE), 'index.ts'];   // what `pnpm gen:feature` imports
+  const wordsClient = ['src', 'web', 'api', 'src', kebab(WORDS_MODULE), 'index.ts'];   // what `pnpm gen:feature` imports
   if (!existsSync(noSignIn(...wordsClient))) throw new Error(`module ${WORDS_MODULE}: api:generate did not write ${wordsClient.join('/')}`);
   console.log('   pnpm install, api:generate, build (no warnings), lint, typecheck, test, size: ok (web app without sign-in and feature pages)');
   addNoSignInFeature('ListSuppliers', 'Supplier', false);   // its own area: a second query on /products would need its own route
@@ -288,7 +288,7 @@ try {
   if (missing.length > 0 || unwanted.length > 0) throw new Error(`dotnet publish of the solution: missing [${missing}], should be left out [${unwanted}]`);
   console.log(`   publish: ${published.join(', ')}`);
   // The template ships en and nl: the convention test names the mismatch, its write mode makes the locale files match languages.json.
-  const webLocales = ['src', 'web', 'src', 'locales'];
+  const webLocales = ['src', 'web', 'app', 'src', 'locales'];
   isRed('locale files of en,fr', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['do not match languages.json', 'fr.json']);
   run('dotnet', ['test', ...lockFree, built, '--project', join('tests', `${APP}.ConventionTests`)], { cwd: app, env: { ...consumer, MODERATO_WRITE_LOCALES: '1' } });
   if (!existsSync(join(app, ...webLocales, 'fr.json')) || existsSync(join(app, ...webLocales, 'nl.json'))) throw new Error('MODERATO_WRITE_LOCALES=1 did not write fr.json and remove nl.json');
@@ -368,14 +368,14 @@ try {
   step(`pnpm gen:feature --args ${FRONTEND_FEATURE} ${MODULE}`);
   pnpm(['gen:feature', '--args', FRONTEND_FEATURE, MODULE]);
   // The generator lists the feature's end-to-end area next to the template's @app (#58).
-  const e2eAreas = JSON.parse(read('src', 'e2e', 'areas.json')).areas;
-  if (!e2eAreas[`@${FRONTEND_FEATURE}`]?.includes(`src/web-features/${FRONTEND_FEATURE}/`) || !e2eAreas['@app']) throw new Error(`pnpm gen:feature did not add @${FRONTEND_FEATURE} to src/e2e/areas.json: ${JSON.stringify(e2eAreas)}`);
+  const e2eAreas = JSON.parse(read('src', 'web', 'e2e', 'areas.json')).areas;
+  if (!e2eAreas[`@${FRONTEND_FEATURE}`]?.includes(`src/web/features/${FRONTEND_FEATURE}/`) || !e2eAreas['@app']) throw new Error(`pnpm gen:feature did not add @${FRONTEND_FEATURE} to src/web/e2e/areas.json: ${JSON.stringify(e2eAreas)}`);
   const wiredWeb = wireFeatureIntoWebApp({ scope: `@${APP.toLowerCase()}`, feature: FRONTEND_FEATURE }, {
-    packageJson: read('src', 'web', 'package.json'),
-    features: read('src', 'web', 'src', 'features.ts'),
+    packageJson: read('src', 'web', 'app', 'package.json'),
+    features: read('src', 'web', 'app', 'src', 'features.ts'),
   });
-  write(['src', 'web', 'package.json'], wiredWeb.packageJson);
-  write(['src', 'web', 'src', 'features.ts'], wiredWeb.features);
+  write(['src', 'web', 'app', 'package.json'], wiredWeb.packageJson);
+  write(['src', 'web', 'app', 'src', 'features.ts'], wiredWeb.features);
   pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
   for (const script of ['format:check', 'build', 'lint', 'typecheck', 'test', 'size']) {
     const at = performance.now();

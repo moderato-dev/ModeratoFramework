@@ -7,7 +7,7 @@ The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: oth
 ## Install
 1. `<PackageReference Include="Moderato.Modules.AuthorizationServer" />` in the host; `Moderato.Modules.AuthorizationServer.Migrations` in the Migrator.
 2. In the host, next to `AddModeratoBff()` and `AddModeratoIdentity()` (without them the host does not start): the line below. Its endpoints come with the modules of the app. [Screens](Moderato.Modules.AuthorizationServer.Screens.md): optional.
-3. In `src/web/account/main.tsx`: `startAccount({ …, steps: connectSteps })` from `@moderato-dev/account/connect` ([sign-in pages](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)). Without it the user stops at the consent step.
+3. In `src/web/app/account/main.tsx`: `startAccount({ …, steps: connectSteps })` from `@moderato-dev/account/connect` ([sign-in pages](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)). Without it the user stops at the consent step.
 
 ## Use
 ```csharp

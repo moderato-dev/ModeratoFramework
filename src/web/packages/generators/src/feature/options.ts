@@ -3,7 +3,7 @@ export interface FeatureOptions {
   name: string;
   /** npm scope of the app's packages (`@acme`). */
   scope: string;
-  /** The backend module the feature belongs to, PascalCase (`Catalog`): the host tags each operation with it; its client is `<scope>/api/<module-kebab>` (src/web-api). */
+  /** The backend module the feature belongs to, PascalCase (`Catalog`): the host tags each operation with it; its client is `<scope>/api/<module-kebab>` (src/web/api). */
   module: string;
   /** The app's name in PascalCase (`Acme`). */
   app: string;
@@ -19,7 +19,7 @@ export interface FeatureOptions {
 }
 
 export interface FeatureTemplate {
-  /** Package directory name (`customer-notes`): the feature lives in `src/web-features/customer-notes/`. */
+  /** Package directory name (`customer-notes`): the feature lives in `src/web/features/customer-notes/`. */
   directory: string;
   packageName: string;
   namespace: string;

@@ -11,7 +11,7 @@ The address behind a tenant or unit is the same, so one `adminArea` serves every
 
 ## Parts
 ```ts
-// samples/Ticketing/src/web/src/features.ts
+// samples/Ticketing/src/web/app/src/features.ts
 tenantSettings([organisationSettingsSection, orderSettingsSection]),
 adminArea([
   usersAdminPart,   // @moderato-dev/module-identity: /users

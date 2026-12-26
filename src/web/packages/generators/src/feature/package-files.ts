@@ -41,7 +41,7 @@ export function packageJson(n: FeatureNames, o: FeatureOptions) {
       lint: 'eslint . && moderato-i18n validate --sources src',
       test: 'vitest run',
     },
-    // The app's one API client (src/web-api, ADR-0048): `pnpm api:generate` after `dotnet build`.
+    // The app's one API client (src/web/api, ADR-0048): `pnpm api:generate` after `dotnet build`.
     dependencies: { [`${o.scope}/api`]: 'workspace:*' },
     peerDependencies: {
       '@moderato-dev/api': m,

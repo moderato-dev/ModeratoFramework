@@ -90,7 +90,7 @@ export const featureMessages: NamespaceDefinition[] = [
   //#endif
   //#if (bff)
   auditMessages,
-  auditTexts(import.meta.glob('../../*/*.Domain.Shared/locales/*.json', { import: 'default' })),
+  auditTexts(import.meta.glob('../../../*/*.Domain.Shared/locales/*.json', { import: 'default' })),
   //#endif
   // features:messages
 ];

@@ -13,8 +13,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "size": "turbo run size",
-    "format": "prettier --write \"src/{web,web-*,e2e}/**/*.{ts,tsx,js,mjs,json,css,md}\"",
-    "format:check": "prettier --check \"src/{web,web-*,e2e}/**/*.{ts,tsx,js,mjs,json,css,md}\"",
+    "format": "prettier --write \"src/web/**/*.{ts,tsx,js,mjs,json,css,md}\"",
+    "format:check": "prettier --check \"src/web/**/*.{ts,tsx,js,mjs,json,css,md}\"",
     "gen:feature": "turbo gen moderato-feature",
     "api:generate": "pnpm --filter @ticketing/api run api:generate",
     "api:check": "pnpm --filter @ticketing/api run api:check"

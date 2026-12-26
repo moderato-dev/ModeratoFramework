@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-/** Layer 1: the start page of the app (src/web, home.tsx). */
+/** Layer 1: the start page of the app (src/web/app, home.tsx). */
 export class HomePage {
   readonly heading: Locator;
 

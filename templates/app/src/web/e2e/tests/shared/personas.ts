@@ -7,6 +7,6 @@ export interface Persona {
 // Never a persona name in a test: the template parameters decide it.
 export const firstPersona: Persona = (
   JSON.parse(
-    readFileSync(new URL('../../../../personas.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../../../../../personas.json', import.meta.url), 'utf8'),
   ) as Persona[]
 )[0]!;

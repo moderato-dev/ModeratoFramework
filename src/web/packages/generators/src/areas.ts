@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Where the app lists its end-to-end areas (`scripts/e2e/affected-tags.mjs` reads it). */
-export const areasPath = 'src/e2e/areas.json';
+export const areasPath = 'src/web/e2e/areas.json';
 
 interface Areas {
   all?: string[];
@@ -21,7 +21,7 @@ export function wireFeatureIntoAreas(
   const tag = `@${feature.kebab}`;
   areas.areas[tag] ??= [
     `${feature.directory.replace(/\/?$/, '/')}${feature.kebab}/`,
-    `src/e2e/tests/${feature.kebab}/`,
+    `src/web/e2e/tests/${feature.kebab}/`,
   ];
   return `${JSON.stringify(areas, null, 2)}\n`;
 }

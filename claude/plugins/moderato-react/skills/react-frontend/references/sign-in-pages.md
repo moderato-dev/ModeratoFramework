@@ -4,7 +4,7 @@
 
 |Part|Where|
 |-|-|
-|Start|`src/web/account/main.tsx`: `startAccount({ appName, languages })`; `account/index.html`|
+|Start|`src/web/app/account/main.tsx`: `startAccount({ appName, languages })`; `account/index.html`|
 |Build|`moderatoAccount()` in `vite.config.ts`: `vite build` also writes `dist/account/` (every script inline, their hashes in `script-hashes.json`). The dev server shows all addresses; with `UsePath`: `moderatoAccount({ tenantPath: '/t/{tenant}' })`|
 |Host|`AddModeratoFrontend()` serves it with its [strict headers](../../../../moderato-dotnet/skills/packages/references/Moderato.Hosting.md)|
 |Look and texts|The UI adapter and `languages.json` of the app; texts in `en` and `nl` (another language: English)|

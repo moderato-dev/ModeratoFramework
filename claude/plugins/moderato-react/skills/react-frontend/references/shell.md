@@ -2,7 +2,7 @@
 
 Source: `src/web/packages/shell/src`. `startApp({ router, queryClient, layout, i18n })` boots an app:
 ```ts
-// templates/app/src/web/src/main.tsx
+// templates/app/src/web/app/src/main.tsx
 const i18n = await createAppI18n();
 await startApp({ router, queryClient, layout: Layout, i18n, appVersion: import.meta.env.VITE_APP_VERSION });
 ```
@@ -33,7 +33,7 @@ Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/
 - No sign-in (`--auth none`, ADR-0036): the template passes `startApp({ ..., signIn: false })` (`ShellProvider auth={false}`; `auth` is required, so a sign-in app that forgets the client does not compile): no `/bff` calls, no screen lock, a 401 is a logged problem, not a login; the layout has no user menu. `useAuth()` throws (no user); `usePermission`, `<Authorized>` and `useNavigation` let everything through (`usePermissions()` = `'all'`): the anonymous API decides.
 
 ## Hosting the built app
-The API host serves `src/web/dist` (`builder.AddModeratoFrontend()`, `Moderato:Frontend:Path`): the files, `/config.json` (above), then `index.html` for every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint (ADR-0028), so app routes never start with those. In development Vite proxies `/api` and `/bff` to the host. A separate API host (`api.<app>`): `azure-bicep` `references/hosting.md`. Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.
+The API host serves `src/web/app/dist` (`builder.AddModeratoFrontend()`, `Moderato:Frontend:Path`): the files, `/config.json` (above), then `index.html` for every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint (ADR-0028), so app routes never start with those. In development Vite proxies `/api` and `/bff` to the host. A separate API host (`api.<app>`): `azure-bicep` `references/hosting.md`. Its `index.html` gets `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls), the API keeps the strict policy; an inline script in `index.html` would be blocked, keep scripts in modules.
 
 ## Building blocks
 |Need|Use|
@@ -58,7 +58,7 @@ The API host serves `src/web/dist` (`builder.AddModeratoFrontend()`, `Moderato:F
 |Environment banner (ADR-0054)|`ShellProvider` shows a polite status `Alert` above every page (title = label, `messages.shell.environment`) and prefixes the document title (`[ACC] Ticketing`). Rule: every environment but `Production`; labels `Development` DEV, `Test`/`Testing` TEST, `Acceptance` ACC, `Staging` STG, else the name; tone `info` for Development, else `warning`. The app: `startApp({ environmentBanner: { hiddenIn, labels, tones } })`, `false` = off. The host's `label`, `tone`, `isBannerShown` win (one deployment). `environmentBannerOf` is the rule|
 |Telemetry|`traceparent` on every API call (one trace browser → backend), `reportWebVitals`, `problemLogger` (4xx from our own frontend are logged)|
 |Texts of the shell|Its own i18n namespace `shell` (en, nl; `src/locales`), added to the app's i18n by `ShellProvider`; follows `changeLanguage`; English in another language. The app lists no shell keys. `messages: { shell, ui }` overrides one text|
-|Browser support (ADR-0052)|`src/web/.browserslistrc` = the one list (template: `baseline widely available`; a `browserslist` key in `package.json` works too, both at once is an error). `vite.config.ts`: `moderatoBrowserSupport()` + `build.target: browserslistToEsbuild()` (`@moderato-dev/shell/vite`). Another browser → `/unsupported.html` (the supported browsers, every app language); `<script nomodule>` catches browsers without modern JavaScript. Generated files, not inline scripts (CSP)|
+|Browser support (ADR-0052)|`src/web/app/.browserslistrc` = the one list (template: `baseline widely available`; a `browserslist` key in `package.json` works too, both at once is an error). `vite.config.ts`: `moderatoBrowserSupport()` + `build.target: browserslistToEsbuild()` (`@moderato-dev/shell/vite`). Another browser → `/unsupported.html` (the supported browsers, every app language); `<script nomodule>` catches browsers without modern JavaScript. Generated files, not inline scripts (CSP)|
 |No JavaScript|`moderatoI18n` writes `<noscript>`: "turn on JavaScript", one line per `languages.json` language|
 
 ## Test ids

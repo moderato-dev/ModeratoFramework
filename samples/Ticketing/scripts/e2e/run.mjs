@@ -7,7 +7,7 @@
 //   node scripts/e2e/run.mjs --check-host       only: does tools/E2eHost start with src/Ticketing.Host as content root? No browser, no frontend, no Service Bus
 //   --no-build: reuse the last build · --keep: keep the database
 // Needs MODERATO_TEST_SQL (server level). Per run: a fresh database ticketing_e2e_<random>, migrated (src/Ticketing.Migrator) and seeded; FakeOidc
-// (:5290, personas.json), FakePsp (:5280) and the host (https://localhost:7180, serves src/web/dist) as processes;
+// (:5290, personas.json), FakePsp (:5280) and the host (https://localhost:7180, serves src/web/app/dist) as processes;
 // Playwright (Chromium) against it. Logs: artifacts/e2e/*.log. Everything is stopped and the database dropped afterwards.
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -59,7 +59,7 @@ const env = {
   ConnectionStrings__Audit: connectionString,
   ConnectionStrings__Jobs: connectionString,
   Moderato__ServiceDefaults__ServiceVersion: appVersion,
-  Moderato__Frontend__Path: resolve(root, 'src/web/dist'),
+  Moderato__Frontend__Path: resolve(root, 'src/web/app/dist'),
 };
 // The host starts without its Service Bus (it keeps retrying in the background): enough for --check-host.
 if (checkHost) env.MODERATO_TEST_SERVICEBUS ||= 'Endpoint=sb://localhost;SharedAccessKeyName=none;SharedAccessKey=none;UseDevelopmentEmulator=true;';

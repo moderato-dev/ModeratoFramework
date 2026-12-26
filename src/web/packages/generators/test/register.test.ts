@@ -43,7 +43,7 @@ describe('The moderato-feature generator', () => {
   it('does not ask what the app fixed once: only the name is left', () => {
     expect(
       register({
-        directory: 'src/web-features',
+        directory: 'src/web/features',
         scope: '@acme',
         app: 'Acme',
         module: 'Notes',
@@ -59,7 +59,7 @@ describe('The moderato-feature generator', () => {
         join(app, 'package.json'),
         JSON.stringify({ devDependencies: { '@moderato-dev/generators': '0.3.0-preview.4' } }),
       );
-      const fixed = { directory: 'src/web-features', scope: '@acme', app: 'Acme', module: 'Notes' };
+      const fixed = { directory: 'src/web/features', scope: '@acme', app: 'Acme', module: 'Notes' };
       expect(register(fixed, app)).toEqual(['name']);
 
       await runAction(generator({ ...fixed, directory: 'features' }, app), {
@@ -89,7 +89,7 @@ describe('The moderato-feature generator', () => {
       writeFileSync(join(app, 'languages.json'), JSON.stringify({ base: 'fr', extra: ['en'] }));
       const config = generator(
         {
-          directory: 'src/web-features',
+          directory: 'src/web/features',
           scope: '@acme',
           app: 'Acme',
           module: 'Notes',
@@ -98,7 +98,7 @@ describe('The moderato-feature generator', () => {
         app,
       );
       await runAction(config, { name: 'notes' });
-      const locales = join(app, 'src/web-features/notes/src/locales');
+      const locales = join(app, 'src/web/features/notes/src/locales');
       expect(
         ['fr.json', 'en.json', 'messages.gen.ts'].map((file) => existsSync(join(locales, file))),
       ).toEqual([true, true, true]);
