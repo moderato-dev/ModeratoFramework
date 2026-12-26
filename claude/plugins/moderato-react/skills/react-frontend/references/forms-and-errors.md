@@ -44,7 +44,7 @@ const form = useForm({
 |-|-|
 |`useFieldErrors(save.error)`|Field name → the server's message for it, in the user's language (`messageKey`, else `detail`); empty without a failed save|
 |`bindField<T>(field, serverErrors?)`|`name`, `value`, `onChange`, `onBlur`, `error` (after blur or a submit attempt) for a field contract; with `serverErrors` also what the server says about it|
-|`bindCheckbox(field, serverErrors?)`|The same for `Checkbox` / `Switch` (`isSelected`)|
+|`bindCheckbox(field, serverErrors?)`|The same for `Checkbox` / `Switch` (`isSelected`). Several choices of one field: one `Checkbox` per choice, all with `name={field.name}`, the error on the last|
 |`schemaValidation(schema, { mode? })`|`useForm` options: the schema as Standard Schema validator (`onDynamic`, `revalidateLogic`): on leaving a field (`mode: 'submit'`: on submit), then on every change|
 |`fieldConstraints(schema.shape.x)`|`isRequired`, `maxLength` for the field contract|
 |`<FormErrorSummary form={form} title={…} />`|Every wrong field of the last submit, in field order (test id `error-summary`); nothing before a submit|

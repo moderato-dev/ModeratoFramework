@@ -40,7 +40,7 @@ import { DateTimeField } from '@moderato-dev/ui-contracts/components';
 |`value` (required)|`string \| null`||ISO instant with a zone or offset (`2026-12-10T19:00:00Z`, the API format), or `null`.|
 |`minValue`|`string`||First moment the calendar offers (ISO instant); put the limit in the form schema too.|
 |`maxValue`|`string`||Last moment the calendar offers (ISO instant); put the limit in the form schema too.|
-|`name` (required)|`string`||Name in the form; also used for the `id` and the link from the `ErrorSummary`.|
+|`name` (required)|`string`||Name in the form; the `ErrorSummary` finds the field by it.|
 |`label` (required)|`string`||Text above or next to the field, always visible.|
 |`description`|`string`||Help that stays visible below the field.|
 |`error`|`string \| undefined`||Translated error below the field; sets `aria-invalid`.|

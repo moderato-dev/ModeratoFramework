@@ -39,7 +39,7 @@ export function PersonalKeyFields(props: PersonalKeyFieldsProps) {
       {(options?.permissionGroups ?? []).map((group) => (
         <Checkbox
           key={group}
-          name={`group-${group}`}
+          name="groups"
           label={group}
           isSelected={groups.has(group)}
           onChange={(isOn) => {
@@ -54,7 +54,7 @@ export function PersonalKeyFields(props: PersonalKeyFieldsProps) {
           {(options?.units ?? []).map((unit) => (
             <Checkbox
               key={unit.unitId}
-              name={`unit-${unit.unitId}`}
+              name="units"
               label={unit.name}
               isSelected={units.has(unit.unitId)}
               onChange={(isOn) => {

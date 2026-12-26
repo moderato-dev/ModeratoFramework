@@ -42,7 +42,8 @@ async function show(refusal?: object) {
   return changes;
 }
 
-const checkbox = (role: string) => screen.getByTestId(`sign-in-requirement-${role}`);
+const checkbox = (role: string) =>
+  screen.getByTestId<HTMLInputElement>(`sign-in-requirement-${role}`);
 
 describe('Which roles need a second step', () => {
   it('adds a role to those of the app', async () => {
@@ -56,6 +57,16 @@ describe('Which roles need a second step', () => {
       expect(checkbox('board')).toBeChecked();
       expect(screen.getByTestId('sign-in-requirements-save')).toBeDisabled();
     });
+  });
+
+  it('selects the role whose name is clicked', async () => {
+    await show();
+
+    const label = checkbox('board').labels?.[0];
+    expect(label).toHaveTextContent('Board');
+    await userEvent.click(label ?? document.body);
+
+    expect(checkbox('board')).toBeChecked();
   });
 
   it('shows a requirement of the app, which nobody takes away here', async () => {

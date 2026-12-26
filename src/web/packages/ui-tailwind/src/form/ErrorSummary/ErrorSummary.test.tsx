@@ -1,5 +1,6 @@
 import {
   Button,
+  Checkbox,
   ErrorSummary,
   Form,
   NumberField,
@@ -72,6 +73,27 @@ describe('ErrorSummary', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
     await userEvent.click(screen.getByRole('link', { name: 'Enter an account name.' }));
     expect(screen.getByRole('textbox', { name: 'Account name' })).toHaveFocus();
+  });
+
+  it('links the error of a group of checkboxes to the first one that can be used', async () => {
+    renderUi(
+      <Form
+        aria-label="Roles"
+        onSubmit={vi.fn()}
+        summary={
+          <ErrorSummary
+            title="There is a problem"
+            errors={[{ name: 'roles', message: 'Choose a role.' }]}
+          />
+        }
+      >
+        <Checkbox name="roles" label="Reader" isSelected isDisabled onChange={vi.fn()} />
+        <Checkbox name="roles" label="Editor" isSelected={false} onChange={vi.fn()} />
+        <Checkbox name="roles" label="Owner" isSelected={false} onChange={vi.fn()} />
+      </Form>,
+    );
+    await userEvent.click(screen.getByRole('link', { name: 'Choose a role.' }));
+    expect(screen.getByRole('checkbox', { name: 'Editor' })).toHaveFocus();
   });
 
   it('takes focus from a number field on Enter without an error of React', async () => {

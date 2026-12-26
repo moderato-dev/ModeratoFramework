@@ -46,7 +46,7 @@ import { FileField } from '@moderato-dev/ui-contracts/components';
 |`types`|`readonly string[]`||Extensions without a dot (`['pdf', 'png']`): shown as a hint and offered by the picker.|
 |`maxSize`|`number`||Largest file in bytes, shown as a hint.|
 |`allowsMultiple`|`boolean`|`false`|Whether more than one file can be chosen.|
-|`name` (required)|`string`||Name in the form; also used for the `id` and the link from the `ErrorSummary`.|
+|`name` (required)|`string`||Name in the form; the `ErrorSummary` finds the field by it.|
 |`label` (required)|`string`||Text above or next to the field, always visible.|
 |`description`|`string`||Help that stays visible below the field.|
 |`error`|`string \| undefined`||Translated error below the field; sets `aria-invalid`.|
