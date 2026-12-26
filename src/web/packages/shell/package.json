@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/shell",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.10",
   "description": "App shell: runtime config, cookie-BFF auth, providers, router composition of lazy features, error boundaries, forms, URL state, telemetry.",
   "license": "FSL-1.1-ALv2",
   "type": "module",

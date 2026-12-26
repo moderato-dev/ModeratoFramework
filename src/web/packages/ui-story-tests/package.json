@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/ui-story-tests",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.10",
   "private": true,
   "description": "Runs every story of a UI package in Chromium, light and dark: axe and a comparison with the approved screenshot.",
   "license": "FSL-1.1-ALv2",

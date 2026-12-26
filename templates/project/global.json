@@ -4,7 +4,7 @@
     "rollForward": "latestFeature"
   },
   "msbuild-sdks": {
-    "Moderato.Sdk": "0.0.0-dev"
+    "Moderato.Sdk": "0.1.0-preview.10"
   },
   "test": {
     "runner": "Microsoft.Testing.Platform"

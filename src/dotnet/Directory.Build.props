@@ -1,7 +1,7 @@
 <Project>
   <!-- Set by scripts/sync-version.mjs from version.json. -->
   <PropertyGroup>
-    <ModeratoVersion>0.0.0-dev</ModeratoVersion>
+    <ModeratoVersion>0.1.0-preview.10</ModeratoVersion>
     <Version>$(ModeratoVersion)</Version>
     <Authors>Moderato</Authors>
   </PropertyGroup>

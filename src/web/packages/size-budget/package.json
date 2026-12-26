@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/size-budget",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.10",
   "description": "Bundle-size budget: fails the build when gzipped output grows past the limits in size-budget.json.",
   "license": "FSL-1.1-ALv2",
   "type": "module",

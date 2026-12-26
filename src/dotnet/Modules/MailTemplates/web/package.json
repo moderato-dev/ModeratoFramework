@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/module-mail-templates",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.10",
   "description": "Screens for admins to change the texts of mails: list, editor with the fields of the mail, preview, test mail and versions.",
   "license": "FSL-1.1-ALv2",
   "type": "module",

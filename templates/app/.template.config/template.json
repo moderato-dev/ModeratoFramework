@@ -24,7 +24,7 @@
       "type": "parameter",
       "datatype": "text",
       "description": "Moderato version: the Moderato.Sdk version in global.json (all Moderato.* packages follow it).",
-      "defaultValue": "0.0.0-dev",
+      "defaultValue": "0.1.0-preview.10",
       "replaces": "MODERATO_VERSION"
     },
     "localFeed": {

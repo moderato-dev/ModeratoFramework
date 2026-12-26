@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/module-tenants",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.10",
   "description": "Screens of the tenant module for platform administrators: tenant list, one tenant with its users, chooser and switcher.",
   "license": "FSL-1.1-ALv2",
   "type": "module",

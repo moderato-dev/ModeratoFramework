@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/module-audit",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.10",
   "description": "Screen of the audit module: who did what, with filters, the changed fields and all that followed from one action.",
   "license": "FSL-1.1-ALv2",
   "type": "module",
