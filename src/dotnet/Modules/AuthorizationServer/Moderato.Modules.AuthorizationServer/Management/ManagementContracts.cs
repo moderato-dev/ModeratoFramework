@@ -98,6 +98,10 @@ public sealed record PersonalKeyItem
     /// <example>["Acme"]</example>
     public required IReadOnlyList<string> TenantNames { get; init; }
 
+    /// <summary>The units it works in, with everything below them; empty: not limited to units.</summary>
+    /// <example>["Core"]</example>
+    public required IReadOnlyList<string> UnitNames { get; init; }
+
     /// <summary>When it stops working.</summary>
     /// <example>2027-12-01T09:00:00+00:00</example>
     public required DateTimeOffset ExpiresAt { get; init; }
@@ -105,6 +109,82 @@ public sealed record PersonalKeyItem
     /// <summary>When it last worked, a minute exact; empty when never.</summary>
     /// <example>2026-12-02T16:05:00+00:00</example>
     public required DateTimeOffset? LastUsedAt { get; init; }
+}
+
+/// <summary>A personal key to make.</summary>
+public sealed record CreatePersonalKeyRequest
+{
+    /// <summary>What the user calls it, at most 100 characters.</summary>
+    /// <example>Factory</example>
+    [Required]
+    public required string Name { get; init; }
+
+    /// <summary>When it stops working.</summary>
+    /// <example>2027-03-01T09:00:00+00:00</example>
+    public required DateTimeOffset ExpiresAt { get; init; }
+
+    /// <summary>What it may use: at least one of the permission groups the options list.</summary>
+    /// <example>["read"]</example>
+    public required IReadOnlyList<string> PermissionGroups { get; init; }
+
+    /// <summary>The units it works in, with everything below them; empty: not limited to units.</summary>
+    /// <example>["0193a6f2-3333-7d2e-9b10-5f3c2a1e8d49"]</example>
+    public IReadOnlyList<Guid>? UnitIds { get; init; }
+}
+
+/// <summary>The new expiry of a duplicated key; the name, groups, tenants and units stay.</summary>
+public sealed record DuplicatePersonalKeyRequest
+{
+    /// <summary>When the copy stops working.</summary>
+    /// <example>2027-03-01T09:00:00+00:00</example>
+    public required DateTimeOffset ExpiresAt { get; init; }
+}
+
+/// <summary>A new key; the only moment its secret is shown.</summary>
+public sealed record CreatedPersonalKeyResponse
+{
+    /// <summary>The key to revoke it with.</summary>
+    /// <example>0193a6f2-2222-7d2e-9b10-5f3c2a1e8d49</example>
+    public required Guid PersonalKeyId { get; init; }
+
+    /// <summary>The name the user gave it.</summary>
+    /// <example>Factory</example>
+    public required string Name { get; init; }
+
+    /// <summary>The secret to send as a bearer token. Never shown again.</summary>
+    /// <example>mod_pk_ab12</example>
+    public required string Secret { get; init; }
+
+    /// <summary>When it stops working.</summary>
+    /// <example>2027-03-01T09:00:00+00:00</example>
+    public required DateTimeOffset ExpiresAt { get; init; }
+}
+
+/// <summary>What the own key form may offer.</summary>
+public sealed record PersonalKeyOptionsResponse
+{
+    /// <summary>The permission groups a key may have.</summary>
+    /// <example>["read"]</example>
+    public required IReadOnlyList<string> PermissionGroups { get; init; }
+
+    /// <summary>How many days a key may work at most.</summary>
+    /// <example>365</example>
+    public required int MaximumLifetimeDays { get; init; }
+
+    /// <summary>The units a key may be limited to; empty when the app has no units.</summary>
+    public required IReadOnlyList<PersonalKeyUnitOption> Units { get; init; }
+}
+
+/// <summary>A unit a key may be limited to.</summary>
+public sealed record PersonalKeyUnitOption
+{
+    /// <summary>The unit.</summary>
+    /// <example>0193a6f2-3333-7d2e-9b10-5f3c2a1e8d49</example>
+    public required Guid UnitId { get; init; }
+
+    /// <summary>Its name.</summary>
+    /// <example>Core</example>
+    public required string Name { get; init; }
 }
 
 /// <summary>Whose connections of an application to end.</summary>

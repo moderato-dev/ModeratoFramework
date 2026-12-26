@@ -1,0 +1,9 @@
+{
+  "notification-templates.not-found": "Diese Benachrichtigung, dieser Kanal oder diese Sprache existiert nicht.",
+  "notification-templates.not-editable": "Der Text dieser Benachrichtigung kann hier nicht geändert werden.",
+  "notification-templates.text-empty": "Schreibe einen Text.",
+  "notification-templates.text-unknown-field": "{name} ist kein Feld dieser Benachrichtigung. Wähle eines aus der Liste.",
+  "notification-templates.text-html": "Verwende Markdown, kein HTML.",
+  "notification-templates.text-syntax": "Ein Platzhalter ist nicht geschlossen: schließe ihn mit zwei geschweiften Klammern.",
+  "notification-templates.text-multiline": "Der Titel besteht aus einer Zeile."
+}

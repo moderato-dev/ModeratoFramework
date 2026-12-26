@@ -1,0 +1,9 @@
+{
+  "notification-templates.not-found": "Cette notification, ce canal ou cette langue n'existe pas.",
+  "notification-templates.not-editable": "Le texte de cette notification ne peut pas être modifié ici.",
+  "notification-templates.text-empty": "Écris un texte.",
+  "notification-templates.text-unknown-field": "{name} n'est pas un champ de cette notification. Choisis-en un dans la liste.",
+  "notification-templates.text-html": "Utilise du Markdown, pas du HTML.",
+  "notification-templates.text-syntax": "Un espace réservé n'est pas fermé : termine-le par deux accolades fermantes.",
+  "notification-templates.text-multiline": "Le titre tient sur une ligne."
+}

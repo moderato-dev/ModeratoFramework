@@ -312,6 +312,10 @@ export interface AuditMessages {
   'audit.mail-templates.text-reset': NoParameters;
   /** Sent a test mail to themselves */
   'audit.mail-templates.test-sent': NoParameters;
+  /** Changed the text of a notification */
+  'audit.notification-templates.text-changed': NoParameters;
+  /** Went back to the original text of a notification */
+  'audit.notification-templates.text-reset': NoParameters;
   /** Created a tenant */
   'audit.tenants.created': NoParameters;
   /** Changed the profile of the tenant */

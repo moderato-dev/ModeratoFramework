@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <!-- Tests that need SQL Server carry [Trait("Category", "slow")]: dotnet test -p:ModeratoSlowTests=true. -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="../Moderato.Modules.NotificationTemplates/Moderato.Modules.NotificationTemplates.csproj" />
+    <ProjectReference Include="../Moderato.Modules.NotificationTemplates.Migrations/Moderato.Modules.NotificationTemplates.Migrations.csproj" />
+    <!-- The audit module stores the records, as in an app. -->
+    <ProjectReference Include="../../Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
+    <ProjectReference Include="../../../Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
+    <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

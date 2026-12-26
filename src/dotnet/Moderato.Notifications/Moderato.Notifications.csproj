@@ -4,6 +4,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Moderato.Notifications.Abstractions/Moderato.Notifications.Abstractions.csproj" />
+    <PackageReference Include="Markdig" />
     <InternalsVisibleTo Include="Moderato.Notifications.Tests" />
+    <InternalsVisibleTo Include="Moderato.Notifications.Mail" />
+    <InternalsVisibleTo Include="Moderato.Notifications.Push" />
   </ItemGroup>
 </Project>

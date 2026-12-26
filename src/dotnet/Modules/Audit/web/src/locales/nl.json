@@ -154,6 +154,8 @@
   "audit.mail-templates.text-changed": "Tekst van een mail gewijzigd",
   "audit.mail-templates.text-reset": "Teruggegaan naar de originele tekst van een mail",
   "audit.mail-templates.test-sent": "Testmail naar zichzelf gestuurd",
+  "audit.notification-templates.text-changed": "Tekst van een melding gewijzigd",
+  "audit.notification-templates.text-reset": "Teruggegaan naar de originele tekst van een melding",
   "audit.tenants.created": "Tenant aangemaakt",
   "audit.tenants.profile-changed": "Profiel van de tenant gewijzigd",
   "audit.tenants.renamed": "Tenant hernoemd",

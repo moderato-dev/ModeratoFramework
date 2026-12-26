@@ -18,4 +18,5 @@ export type ListPlatformPersonalKeysParams = {
    * @maximum 100
    */
   PageSize?: number;
+  unit?: string;
 };

@@ -1,0 +1,9 @@
+{
+  "notification-templates.not-found": "Deze melding, dit kanaal of deze taal bestaat niet.",
+  "notification-templates.not-editable": "De tekst van deze melding kan hier niet gewijzigd worden.",
+  "notification-templates.text-empty": "Schrijf een tekst.",
+  "notification-templates.text-unknown-field": "{name} is geen veld van deze melding. Kies er een uit de lijst.",
+  "notification-templates.text-html": "Gebruik Markdown, geen HTML.",
+  "notification-templates.text-syntax": "Een plaatshouder is niet afgesloten: sluit hem af met twee accolades.",
+  "notification-templates.text-multiline": "De titel is één regel."
+}

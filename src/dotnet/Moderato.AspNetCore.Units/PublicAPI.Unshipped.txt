@@ -54,6 +54,7 @@ Moderato.AspNetCore.Units.UnitResolutionBuilder.Services.get -> Microsoft.Extens
 Moderato.AspNetCore.Units.UnitResolutionBuilder.UsePath<TUnit>(string! format) -> Moderato.AspNetCore.Units.UnitResolutionBuilder!
 Moderato.AspNetCore.Units.UnitResolutionBuilder.UseResolver<TResolver>() -> Moderato.AspNetCore.Units.UnitResolutionBuilder!
 Moderato.AspNetCore.Units.UnitResolutionOptions
+Moderato.AspNetCore.Units.UnitResolutionOptions.ListPermissionOf(System.Type! unitType) -> string?
 Moderato.AspNetCore.Units.UnitResolutionOptions.PathFormats.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.AspNetCore.Units.UnitResolutionOptions.UnitResolutionOptions() -> void
 Moderato.AspNetCore.Units.UnitsHostApplicationBuilderExtensions
@@ -86,3 +87,7 @@ static Moderato.AspNetCore.Units.UnitOptions.operator !=(Moderato.AspNetCore.Uni
 static Moderato.AspNetCore.Units.UnitOptions.operator ==(Moderato.AspNetCore.Units.UnitOptions? left, Moderato.AspNetCore.Units.UnitOptions? right) -> bool
 static Moderato.AspNetCore.Units.UnitsHostApplicationBuilderExtensions.AddModeratoUnitResolution(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.Units.UnitResolutionBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.AspNetCore.Units.UnitsHostApplicationBuilderExtensions.AddModeratoUnits(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.Units.UnitResolutionBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+Moderato.AspNetCore.Units.CredentialUnitsFeature
+Moderato.AspNetCore.Units.CredentialUnitsFeature.CredentialUnitsFeature(System.Collections.Generic.IReadOnlyList<Moderato.Units.Primitives.UnitId>! units) -> void
+Moderato.AspNetCore.Units.CredentialUnitsFeature.Units.get -> System.Collections.Generic.IReadOnlyList<Moderato.Units.Primitives.UnitId>!
+const Moderato.AspNetCore.Units.UnitProblemCodes.UnitNotAllowed = "units.credential-not-allowed" -> string!

@@ -1,0 +1,10 @@
+Moderato.Migrations.NotificationTemplatesMigratorBuilderExtensions
+Moderato.Modules.NotificationTemplates.Migrations.CreateNotificationTemplates
+Moderato.Modules.NotificationTemplates.Migrations.CreateNotificationTemplates.CreateNotificationTemplates() -> void
+Moderato.Modules.NotificationTemplates.Migrations.NotificationTemplatesMigrations
+const Moderato.Migrations.NotificationTemplatesMigratorBuilderExtensions.ConnectionStringName = "NotificationTemplates" -> string!
+const Moderato.Modules.NotificationTemplates.Migrations.NotificationTemplatesMigrations.Schema = "notificationTemplates" -> string!
+override Moderato.Modules.NotificationTemplates.Migrations.CreateNotificationTemplates.Down() -> void
+override Moderato.Modules.NotificationTemplates.Migrations.CreateNotificationTemplates.Up() -> void
+static Moderato.Migrations.NotificationTemplatesMigratorBuilderExtensions.AddNotificationTemplates(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "NotificationTemplates") -> Moderato.Migrations.MigratorBuilder!
+static Moderato.Modules.NotificationTemplates.Migrations.NotificationTemplatesMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void

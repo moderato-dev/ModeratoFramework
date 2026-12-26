@@ -1,6 +1,7 @@
 {
   "units.unknown": "Cette partie de l'organisation n'existe pas.",
   "units.required": "Cette page n'existe que dans une partie de l'organisation.",
+  "units.credential-not-allowed": "Cette clé n'est pas pour cette partie de l'organisation.",
   "units.conflict": "Cette requête désigne deux parties différentes de l'organisation.",
   "units.archived": "Cette partie de l'organisation est archivée. Vous pouvez lire ses données, pas les modifier.",
   "units.not-found": "Cette partie de l'organisation n'existe pas.",
