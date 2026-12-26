@@ -199,7 +199,7 @@ jobs:
           global-json-file: global.json
       - name: NuGet to GitHub Packages (a version already pushed by a failed run is skipped; versions are immutable)
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.MODERATO_PUBLISH_TOKEN || github.token }} # the packages were made by an earlier repository, so github.token may not write them (ADR-0013)
         run: dotnet nuget push "release/nuget/*.nupkg" --source "$NUGET_FEED" --api-key "$GITHUB_TOKEN" --skip-duplicate
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -208,7 +208,7 @@ jobs:
           scope: '@moderato-dev' # only @moderato-dev/* goes to GitHub Packages (setup-node writes @scope:registry), never to npmjs
       - name: npm to GitHub Packages, under its dist-tag (never latest by default), then the other aliases
         env:
-          NODE_AUTH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.MODERATO_PUBLISH_TOKEN || github.token }}
           NPM_TAG: ${{ needs.plan.outputs.npm-tag }}
           NPM_ALIASES: ${{ needs.plan.outputs.npm-aliases }}
           VERSION: ${{ needs.plan.outputs.version }}
@@ -227,6 +227,8 @@ jobs:
       contents: read
       packages: write
     uses: ./.github/workflows/devcontainer-image.yml
+    secrets:
+      MODERATO_PUBLISH_TOKEN: ${{ secrets.MODERATO_PUBLISH_TOKEN }}
     with:
       tags: ${{ needs.plan.outputs.image-tags }}
       ref: refs/tags/${{ needs.plan.outputs.tag }}

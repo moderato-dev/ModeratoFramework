@@ -13,7 +13,7 @@ Amendment decided 2026-12-26 (owner, #516): the repository goes public under FSL
 
 ## Decision
 - Repo, workflows and Claude Code marketplace on GitHub. Licence: see below.
-- Packages in GitHub Packages, with the public-ready prefixes `Moderato.*` (NuGet) and `@moderato-dev/*` (npm), published only by `release.yml` (ADR-0038) with `GITHUB_TOKEN` (`packages: write` only in its publish jobs); provenance attestations once the repository is public (private repositories need GitHub Enterprise Cloud).
+- Packages in GitHub Packages, with the public-ready prefixes `Moderato.*` (NuGet) and `@moderato-dev/*` (npm), published only by `release.yml` (ADR-0038) with `GITHUB_TOKEN` (`packages: write` only in its publish jobs), or with the secret `MODERATO_PUBLISH_TOKEN` (classic token, only `write:packages`) as long as the packages belong to the private repository they were first published from (#516); provenance attestations once the repository is public (private repositories need GitHub Enterprise Cloud).
   - Feeds: NuGet `https://nuget.pkg.github.com/moderato-dev/index.json`, npm `https://npm.pkg.github.com`.
   - Consumers: GitHub Packages needs a token also to read: a classic PAT with `read:packages` in `MODERATO_PACKAGES_TOKEN` (local machine, Azure DevOps secret pipeline variable, GitHub Actions secret). The template's `nuget.config` (`packageSourceCredentials`, `%MODERATO_PACKAGES_TOKEN%`) and `.npmrc` (`_authToken=${MODERATO_PACKAGES_TOKEN}`) read it; nothing secret is committed.
   - GitHub's npm registry accepts only the owner's scope, so the npm packages are `@moderato-dev/*` (#148); `release.yml` publishes them.
