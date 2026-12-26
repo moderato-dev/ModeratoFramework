@@ -28,7 +28,7 @@ import { Field } from '@moderato-dev/ui-contracts/components';
 |Name|Type|Default|What|
 |-|-|-|-|
 |`children` (required)|`(control: FieldControlProps) => ReactNode`||Renders the control with the attributes it needs.|
-|`name` (required)|`string`||Name in the form; also used for the `id` and the link from the `ErrorSummary`.|
+|`name` (required)|`string`||Name in the form; the `ErrorSummary` finds the field by it.|
 |`label` (required)|`string`||Text above or next to the field, always visible.|
 |`description`|`string`||Help that stays visible below the field.|
 |`error`|`string \| undefined`||Translated error below the field; sets `aria-invalid`.|

@@ -1,9 +1,9 @@
 import type { CheckboxProps } from '@moderato-dev/ui-contracts';
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import styles from '../fields.module.css';
 import { FieldHelp } from '../../shared/FieldHelp.js';
 import { LabelText } from '../../shared/LabelText.js';
-import { fieldStyles as f, useFieldIds } from '../../shared/shared.js';
+import { fieldIdsOf, fieldStyles as f } from '../../shared/shared.js';
 
 export function CheckLike({ role, props }: { role?: 'switch'; props: CheckboxProps }) {
   const {
@@ -19,7 +19,8 @@ export function CheckLike({ role, props }: { role?: 'switch'; props: CheckboxPro
     isIndeterminate,
     testId,
   } = props;
-  const ids = useFieldIds(name, description, error);
+  // Not from the name: the boxes of a group share it, and each label needs its own box.
+  const ids = fieldIdsOf(useId(), description, error);
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (ref.current) {

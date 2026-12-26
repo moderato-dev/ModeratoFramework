@@ -36,7 +36,7 @@ import { Combobox } from '@moderato-dev/ui-contracts/components';
 |`inputValue`|`string`||The search text: controlled, together with `onInputChange`.|
 |`isLoading`|`boolean`|`false`|The choices are being loaded: the empty list says so.|
 |`emptyText`|`string`||Shown in the list when `items` is empty.|
-|`name` (required)|`string`||Name in the form; also used for the `id` and the link from the `ErrorSummary`.|
+|`name` (required)|`string`||Name in the form; the `ErrorSummary` finds the field by it.|
 |`label` (required)|`string`||Text above or next to the field, always visible.|
 |`description`|`string`||Help that stays visible below the field.|
 |`error`|`string \| undefined`||Translated error below the field; sets `aria-invalid`.|

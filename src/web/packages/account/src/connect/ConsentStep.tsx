@@ -26,7 +26,7 @@ export function ConsentStep({ state, isPending, onComplete }: SignInStepProps) {
       {groups.map(({ name, title, description, isNew }) => (
         <Stack key={name} direction="row" gap="sm" align="center" wrap>
           <Checkbox
-            name={name}
+            name="groups"
             testId={`group-${name}`}
             label={title}
             description={description ?? undefined}

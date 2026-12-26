@@ -11,7 +11,7 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [TextField](components/TextField.md): Text on one line, or on more lines with `rows`. A number: `NumberField`; a date: `DateField`.
 - [NumberField](components/NumberField.md): A number or an amount, written the way the user's language does (`1.234,5`). Digits that are no quantity (IBAN, postal code): `TextField`.
 - [Select](components/Select.md): Choose one of about five to fifteen options from a list that opens. Fewer: `RadioGroup`; a long list to search: `Combobox`.
-- [Checkbox](components/Checkbox.md): Yes or no that is saved with the form, or one of several choices. Applies immediately: `Switch`; one of a few: `RadioGroup`.
+- [Checkbox](components/Checkbox.md): Yes or no that is saved with the form, or one of several choices. Applies immediately: `Switch`; one of a few: `RadioGroup`. Several choices of one field: one `Checkbox` per choice, all with the `name` of the field; its error on the last one.
 - [Switch](components/Switch.md): Turns a setting on or off, immediately and without a save button. Saved with a form: `Checkbox`.
 - [RadioGroup](components/RadioGroup.md): Choose one of two to five options that are all visible. More options: `Select`.
 - [DateField](components/DateField.md): A calendar date without a time, typed or picked from a calendar. With a time: `DateTimeField`.

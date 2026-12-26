@@ -37,7 +37,7 @@ import { RadioGroup } from '@moderato-dev/ui-contracts/components';
 |`options` (required)|`readonly Option[]`||The options, in the order shown.|
 |`value` (required)|`string \| null`||`value` of the chosen option, or `null` for none yet.|
 |`orientation`|`'horizontal' \| 'vertical'`|`'vertical'`|`horizontal` for two or three short options.|
-|`name` (required)|`string`||Name in the form; also used for the `id` and the link from the `ErrorSummary`.|
+|`name` (required)|`string`||Name in the form; the `ErrorSummary` finds the field by it.|
 |`label` (required)|`string`||Text above or next to the field, always visible.|
 |`description`|`string`||Help that stays visible below the field.|
 |`error`|`string \| undefined`||Translated error below the field; sets `aria-invalid`.|

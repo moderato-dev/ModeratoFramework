@@ -6,9 +6,14 @@ import { FormIdContext } from '../../shared/shared.js';
 const focusable =
   'input, select, textarea, button, [tabindex]:not([tabindex="-1"]), [role="spinbutton"]';
 
+// Checkboxes have an id of their own: found by name, the first one that can be used.
+function findField(id: string, name: string, form: ParentNode): HTMLElement | null {
+  const named = [...form.querySelectorAll('input')].filter((input) => input.name === name);
+  return document.getElementById(id) ?? named.find(({ disabled }) => !disabled) ?? named[0] ?? null;
+}
+
 // A date or radio group is not focusable itself: focus the first element inside it.
-function focusField(id: string): void {
-  const element = document.getElementById(id);
+function focusField(element: HTMLElement | null): void {
   if (!element) {
     return;
   }
@@ -56,7 +61,9 @@ export function ErrorSummary({ title, errors, focusOnChange = true, testId }: Er
                 className={styles['summary__link']}
                 onClick={(event) => {
                   event.preventDefault();
-                  focusField(id);
+                  focusField(
+                    findField(id, error.name, event.currentTarget.closest('form') ?? document),
+                  );
                 }}
               >
                 {error.message}
