@@ -1,4 +1,5 @@
 export { formatMessageKey } from './message-key.js';
+export { languageOfFile, localeFiles } from './locale-files.js';
 export {
   createI18n,
   defineNamespace,

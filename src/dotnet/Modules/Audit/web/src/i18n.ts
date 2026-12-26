@@ -1,4 +1,4 @@
-import { defineNamespace, type NamespaceDefinition } from '@moderato-dev/i18n';
+import { defineNamespace, languageOfFile, type NamespaceDefinition } from '@moderato-dev/i18n';
 import './locales/messages.gen.js';
 
 /** Register in the app: `createI18n({ namespaces: [auditMessages, …] })`. */
@@ -18,7 +18,7 @@ type Texts = Record<string, unknown>;
 export function auditTexts(files: Record<string, () => Promise<unknown>>): NamespaceDefinition {
   const byLanguage = new Map<string, (() => Promise<unknown>)[]>();
   for (const [path, load] of Object.entries(files)) {
-    const language = path.slice(path.lastIndexOf('/') + 1, -'.json'.length);
+    const language = languageOfFile(path);
     byLanguage.set(language, [...(byLanguage.get(language) ?? []), load]);
   }
   const loadAll = async (loaders: (() => Promise<unknown>)[]): Promise<Texts> => {
