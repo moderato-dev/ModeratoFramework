@@ -1,4 +1,4 @@
-import { useApiMutation } from '@moderato-dev/api';
+import { httpStatus, useApiMutation, type ApiProblem } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem, useRouteParams } from '@moderato-dev/shell';
 import {
@@ -24,7 +24,7 @@ import { orderRoute, seatPickerRoute as route } from '../../routes.js';
 import { SeatMapSection } from './SeatMapSection.js';
 import { TicketTypesSection } from './TicketTypesSection.js';
 
-const httpConflict = 409;
+const isTaken = (error: ApiProblem | null) => error?.status === httpStatus.conflict;
 
 type TicketType = Model.TicketType;
 type Seat = Model.SeatMapSeat;
@@ -43,11 +43,11 @@ export function SeatPickerPage() {
   const hold = useApiMutation(placeOrderMutation(), {
     // Taken meanwhile: show the seats as they are now.
     onError: (error) =>
-      error.status === httpConflict
+      isTaken(error)
         ? queryClient.invalidateQueries({ queryKey: reservationsQueries.key('getSeatMap') })
         : undefined,
   });
-  const isConflict = hold.error?.status === httpConflict;
+  const isConflict = isTaken(hold.error);
 
   const price = (zone: string, type: TicketType) =>
     seatMap.prices.find((p) => p.zone === zone && p.ticketType === type)?.priceInCents ?? 0;

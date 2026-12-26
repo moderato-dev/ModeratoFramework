@@ -1,3 +1,4 @@
+export { httpStatus } from './http-status.js';
 export {
   createApiFetch,
   ifMatch,

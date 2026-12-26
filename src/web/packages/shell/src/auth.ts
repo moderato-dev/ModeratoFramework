@@ -1,7 +1,6 @@
-import { ApiProblem } from '@moderato-dev/api';
+import { ApiProblem, httpStatus } from '@moderato-dev/api';
 
 const msPerSecond = 1000;
-const httpUnauthorized = 401;
 
 /**
  * The body of `GET /bff/user`; 401 without a session. No tokens in JavaScript: the BFF holds them. Log out with a
@@ -126,7 +125,7 @@ export function createBffAuth({
         cache: 'no-store',
         ...(signal ? { signal } : {}),
       });
-      if (response.status === httpUnauthorized) {
+      if (response.status === httpStatus.unauthorized) {
         return null;
       }
       if (!response.ok) {

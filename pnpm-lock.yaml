@@ -647,6 +647,9 @@ importers:
 
   src/web/packages/account:
     devDependencies:
+      '@moderato-dev/api':
+        specifier: workspace:*
+        version: link:../api
       '@moderato-dev/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
