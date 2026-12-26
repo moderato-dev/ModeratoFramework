@@ -121,6 +121,30 @@ public sealed class UsingPasskeys(
     }
 
     [Fact]
+    public async Task A_passkey_as_the_second_step_clears_the_failed_passwords()
+    {
+        await using var app = await StartAsync(PasskeyUse.SecondStep);
+        var user = await app.AddUserAsync();
+        using var account = await app.SignedInAsync(user);
+        using var device = new Authenticator();
+        _ = await AddAsync(account, device);
+        using var typo = app.Visitor();
+        _ = await SecondStepApp.SignInAsync(typo, "identifier", new { userName = user.UserName });
+        using var wrong = await SecondStepApp.PostSignInAsync(typo, "password", new { password = "wrong" });
+        var failed = (await app.ReadAsync(user)).AccessFailedCount;
+
+        var (browser, _) = await app.AfterPasswordAsync(user);
+        var done = await SecondStepApp.SignInAsync(
+            browser,
+            Step,
+            new { action = "passkey", credential = device.Get(await AskStepAsync(browser)) });
+
+        Assert.Equal(1, failed);
+        Assert.Equal("done", Text(done, "step"));
+        Assert.Equal(0, (await app.ReadAsync(user)).AccessFailedCount);
+    }
+
+    [Fact]
     public async Task The_passkey_of_somebody_else_is_no_second_step()
     {
         await using var app = await StartAsync(PasskeyUse.SecondStep);

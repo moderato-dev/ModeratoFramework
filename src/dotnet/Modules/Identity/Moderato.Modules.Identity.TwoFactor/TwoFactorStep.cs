@@ -123,11 +123,18 @@ internal sealed class TwoFactorStep(
         IdentityModuleUser user,
         HttpContext context,
         SignInFlow flow,
-        string? credential) =>
-        steps.Passkeys is { } passkeys
-        && credential is not null
-        && AskedOf(flow).Passkey is { } state
-        && await passkeys.CheckAsync(user, context, credential, state);
+        string? credential)
+    {
+        if (steps.Passkeys is not { } passkeys
+            || credential is null
+            || AskedOf(flow).Passkey is not { } state
+            || !await passkeys.CheckAsync(user, context, credential, state))
+            return false;
+
+        // The right password alone does not clear the failed ones: the second step does.
+        user.AccessFailedCount = 0;
+        return await steps.SaveAsync(user);
+    }
 
     private async Task<IdentityModuleUser> UserOfAsync(SignInFlow flow) =>
         await steps.FindUserAsync(flow.UserId!)
