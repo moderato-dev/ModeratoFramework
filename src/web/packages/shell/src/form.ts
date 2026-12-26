@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-form';
 
 import type { $ZodType } from 'zod/v4/core';
+import { afterPress } from './after-press.js';
 import type { ServerFieldErrors } from './use-field-errors.js';
 
 /** When `schemaValidation` checks before the first submit: on leaving a field (default) or on submit only. */
@@ -127,7 +128,9 @@ export function bindField<T>(field: AnyFieldApi, serverErrors?: ServerFieldError
       field.handleChange(value);
     },
     onBlur: () => {
-      field.handleBlur();
+      afterPress(() => {
+        field.handleBlur();
+      });
     },
     error: fieldError(field) ?? serverErrors?.[field.name as string],
   };

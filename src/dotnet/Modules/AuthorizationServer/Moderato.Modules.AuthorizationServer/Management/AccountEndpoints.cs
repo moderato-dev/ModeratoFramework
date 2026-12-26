@@ -59,7 +59,7 @@ internal sealed class AccountEndpoints : IEndpoint
                 {
                     return TypedResults.Ok(await handler.CreateAsync(http.User, request, ct));
                 }
-                catch (ArgumentException e)
+                catch (RefusedPersonalKeyException e)
                 {
                     return Refused(e, nameof(request.Name));
                 }
@@ -79,7 +79,7 @@ internal sealed class AccountEndpoints : IEndpoint
                         ? TypedResults.Ok(copy)
                         : TypedResults.NotFound();
                 }
-                catch (ArgumentException e)
+                catch (RefusedPersonalKeyException e)
                 {
                     return Refused(e, nameof(request.ExpiresAt));
                 }
@@ -101,10 +101,10 @@ internal sealed class AccountEndpoints : IEndpoint
                .WithSummary("Stops an own personal key for good.");
     }
 
-    private static ValidationProblem Refused(ArgumentException e, string field)
+    private static ValidationProblem Refused(RefusedPersonalKeyException e, string field)
     {
         const string units = nameof(CreatePersonalKeyRequest.UnitIds);
         var refused = string.Equals(e.ParamName, units, StringComparison.OrdinalIgnoreCase) ? units : field;
-        return TypedResults.ValidationProblem(new Dictionary<string, string[]> { [refused] = [e.Message] });
+        return TypedResults.ValidationProblem(new Dictionary<string, string[]> { [refused] = [e.Reason] });
     }
 }
