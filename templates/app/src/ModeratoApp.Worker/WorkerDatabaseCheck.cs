@@ -4,7 +4,9 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 namespace ModeratoApp.Worker;
 
 // The readiness of the worker: its database (the connection string "Default", as the jobs) answers a query.
-public sealed class WorkerDatabaseCheck(IConfiguration configuration) : IHealthCheck
+public sealed class WorkerDatabaseCheck(
+    IConfiguration configuration
+) : IHealthCheck
 {
     public const string ConnectionStringName = "Default";
 
