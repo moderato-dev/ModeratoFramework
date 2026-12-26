@@ -17,11 +17,6 @@ public sealed record NotificationTextOverride(string Title, string Body);
 public interface INotificationTextSource
 {
     /// <summary>Finds the text of a type in a channel and language; no tenant is the host scope.</summary>
-    /// <param name="typeKey">The key of the notification type.</param>
-    /// <param name="channel">The channel key.</param>
-    /// <param name="language">The language.</param>
-    /// <param name="tenantId">The tenant of the notification.</param>
-    /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The text, or <see langword="null"/> to use the one in code.</returns>
     Task<NotificationTextOverride?> FindAsync(
         string typeKey,
@@ -132,8 +127,7 @@ public static partial class NotificationTextRules
     /// sent; without sending anything.</summary>
     /// <param name="type">The notification type.</param>
     /// <returns>The sample.</returns>
-    /// <exception cref="InvalidOperationException">No sample can be made, such as for a type with values that are not
-    /// plain.</exception>
+    /// <exception cref="InvalidOperationException">No sample can be made.</exception>
     public static INotificationType Sample(NotificationTypeDefinition type)
     {
         ArgumentNullException.ThrowIfNull(type);
