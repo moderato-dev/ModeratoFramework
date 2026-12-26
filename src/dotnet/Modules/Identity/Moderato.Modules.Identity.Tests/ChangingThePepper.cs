@@ -1,10 +1,13 @@
 using System.Net;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.ServiceDefaults;
 
 namespace Moderato.Modules.Identity.Tests;
 
@@ -69,6 +72,27 @@ public sealed class ChangingThePepper(
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_host_set_up_as_the_template_starts_with_only_the_new_pepper(bool isFirstLost)
+    {
+        await using var database = await CreateAsync(isFirstLost ? "template_retired" : "template_removed");
+        if (isFirstLost)
+        {
+            await using var before = await AccountApp.StartAsync(database.ConnectionString);
+            await before.AddLocalAccountAsync("ada@contoso.test");
+        }
+
+        var settings = TestPepper.Of("v2", ("v2", Second));
+        await using var app = await AccountApp.StartAsync(
+            database.ConnectionString,
+            isFirstLost ? settings.With("RetiredPeppers:0", "v1") : settings,
+            host: AddPepperAsTheTemplate);
+        await app.AddLocalAccountAsync("grace@contoso.test");
+        using var signedIn = await app.SignInAsync("grace@contoso.test");
+    }
+
+    [Theory]
     [InlineData("v2", "v1", "a-secret-that-is-long-enough-for-this", "'v2'")]
     [InlineData("v1", "v1", "too-short-secret", "at least 32")]
     [InlineData("v1", "v1", "@Microsoft.KeyVault(SecretUri=https://kv.test/secrets/x)", "was not resolved")]
@@ -96,6 +120,13 @@ public sealed class ChangingThePepper(
 
         Assert.Contains("Moderato:Identity:Passwords:Peppers:v1", none.Message, StringComparison.Ordinal);
         Assert.Contains("CurrentPepper", several.Message, StringComparison.Ordinal);
+    }
+
+    // The lines of templates/app/src/ModeratoApp.Host/Program.cs; scripts/tests/templates.test.mjs guards them there.
+    private static void AddPepperAsTheTemplate(WebApplicationBuilder builder)
+    {
+        if (builder.Environment.IsDevelopment())
+            builder.AddModeratoSharedSecret(IdentityModuleBuilder.PasswordPepperKey);
     }
 
     private static async Task<string> StoredAsync(AccountApp app)

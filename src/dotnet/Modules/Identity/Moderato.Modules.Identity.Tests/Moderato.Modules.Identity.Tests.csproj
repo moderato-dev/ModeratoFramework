@@ -19,6 +19,7 @@
     <ProjectReference Include="../Moderato.Modules.Identity.AccountMail/Moderato.Modules.Identity.AccountMail.csproj" />
     <!-- The module's migrations, as the app's Migrator runs them. -->
     <ProjectReference Include="../Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
+    <ProjectReference Include="../../../Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <!-- The app that signs in through the app users, as the identity building blocks test it. -->

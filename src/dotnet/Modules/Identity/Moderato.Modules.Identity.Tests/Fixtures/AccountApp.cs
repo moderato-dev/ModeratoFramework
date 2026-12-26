@@ -42,7 +42,8 @@ internal sealed class AccountApp(
     public static async Task<AccountApp> StartAsync(
         string connectionString,
         Dictionary<string, string?>? passwords = null,
-        Action<IdentityModuleBuilder>? identity = null)
+        Action<IdentityModuleBuilder>? identity = null,
+        Action<WebApplicationBuilder>? host = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var files = Directory.CreateTempSubdirectory("moderato-avatars-");
@@ -52,6 +53,7 @@ internal sealed class AccountApp(
         builder.Configuration.AddInMemoryCollection(passwords ?? TestPepper.Settings);
         builder.Services.AddSingleton<TimeProvider>(time);
         builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, new FakeTimeCache(time));
+        host?.Invoke(builder);
         AddServices(builder, identity);
         var app = builder.Build();
         app.UseModeratoProblemDetails();
