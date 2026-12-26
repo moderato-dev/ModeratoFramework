@@ -12,7 +12,7 @@ internal static partial class ErrorSummary
 
     public static string Of(string error)
     {
-        // A message dead letter reads "<subscription>: <code>: <text>": the code is what the list shows.
+        // A message dead letter reads "<subscription>.v<n>: <code>: <text>": the code is what the list shows.
         var prefixed = SubscriptionPrefix().Match(error);
         if (prefixed.Success)
             error = prefixed.Groups[1].Value;
@@ -25,6 +25,6 @@ internal static partial class ErrorSummary
         return summary.Length == 0 ? "Failed" : summary;
     }
 
-    [GeneratedRegex(@"^[^\s:]+: ([^\s:]+)(?=:)")]
+    [GeneratedRegex(@"^[^\s:]+\.v\d+: ([^\s:]+)(?=:)")]
     private static partial Regex SubscriptionPrefix();
 }
