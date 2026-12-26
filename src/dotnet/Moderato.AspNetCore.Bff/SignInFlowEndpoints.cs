@@ -19,7 +19,7 @@ internal static class SignInFlowEndpoints
 {
     private const int MaxUserNameLength = 256;
 
-    public static void Map(RouteGroupBuilder bff, bool hasLocalAccounts)
+    public static void Map(RouteGroupBuilder bff, bool hasLocalAccounts, bool hasPasskeys)
     {
         var group = bff.MapGroup(BffDefaults.SignInSegment).AddEndpointFilter(RequireHeaderAsync);
         group.MapGet("", ShowAsync);
@@ -30,6 +30,11 @@ internal static class SignInFlowEndpoints
 
         group.MapPost("/identifier", IdentifyAsync);
         group.MapPost("/password", CheckPasswordAsync);
+        if (!hasPasskeys)
+            return;
+
+        group.MapPost("/passkey/options", AskPasskeyAsync);
+        group.MapPost("/passkey", CheckPasskeyAsync);
     }
 
     // Also without a session cookie: another site cannot send the header, so it cannot sign anybody in (login CSRF).
@@ -60,6 +65,8 @@ internal static class SignInFlowEndpoints
         return flow switch
         {
             null => TypedResults.Ok(await StartAsync(context, returnUrl, tenant)),
+            { UserId: null, UserName: "" } => TypedResults.Ok(
+                await StartAsync(context, flow.ReturnUrl, flow.RequestedTenant)),
             { UserId: null } => TypedResults.Ok(await PasswordStateAsync(context, flow)),
             _ => await NextAsync(context, flow),
         };
@@ -106,7 +113,7 @@ internal static class SignInFlowEndpoints
         LocalSignInRateLimiter rateLimiter,
         ILoggerFactory logger)
     {
-        if (await flows.ReadAsync(context, context.RequestAborted) is not { UserId: null } flow)
+        if (await flows.ReadAsync(context, context.RequestAborted) is not { UserId: null, UserName: not "" } flow)
             return OtherStep();
 
         var log = logger.CreateLogger(typeof(SignInFlowEndpoints));
@@ -142,6 +149,69 @@ internal static class SignInFlowEndpoints
             isChanged: true);
     }
 
+    private static async Task<IResult> AskPasskeyAsync(
+        HttpContext context,
+        PasskeyOptionsRequest request,
+        SignInFlowStore flows,
+        IPasskeySignIn passkeys)
+    {
+        var question = await passkeys.AskAsync(context);
+        var flow = new SignInFlow(SignInPage.LocalPath(request.ReturnUrl), request.Tenant, "")
+        {
+            StepState = question.State,
+        };
+        await flows.WriteAsync(context, flow, context.RequestAborted);
+        var state = await StartAsync(context, flow.ReturnUrl, flow.RequestedTenant);
+        return TypedResults.Ok(state with { Data = new PasskeyOptions(question.Options) });
+    }
+
+    // A passkey with user verification is something the user has and is or knows: it replaces the second step too.
+    private static async Task<IResult> CheckPasskeyAsync(
+        HttpContext context,
+        PasskeyRequest request,
+        SignInFlowStore flows,
+        IPasskeySignIn passkeys,
+        LocalSignIn localSignIn,
+        ILoggerFactory logger)
+    {
+        if (await flows.ReadAsync(context, context.RequestAborted)
+            is not { UserId: null, UserName: "", StepState: { } state } flow)
+            return OtherStep();
+
+        await flows.RemoveAsync(context, context.RequestAborted);   // one answer per challenge
+        var userId = await passkeys.CheckAsync(context, request.Credential ?? "", state);
+        if (userId is null || await localSignIn.FindForPasskeyAsync(userId) is not { } account)
+        {
+            const string reason = "passkey-refused";
+            var log = logger.CreateLogger(typeof(SignInFlowEndpoints));
+            BffLog.LocalSignInFailed(log, reason);
+            await BffSecurityEvents.LocalSignInFailedAsync(
+                context,
+                new LocalSignInOutcome(null, reason) { UserId = userId });
+            return Problems.Create(
+                StatusCodes.Status400BadRequest,
+                BffProblemCodes.PasskeyRefused,
+                "This passkey cannot sign in here.");
+        }
+
+        return await NextAsync(
+            context,
+            flow with
+            {
+                UserId = account.Id,
+                UserName = account.Name,
+                SecurityStamp = account.SecurityStamp,
+                StepState = null,
+                CompletedSteps = [.. SecondSteps(context)],
+            },
+            isChanged: true);
+    }
+
+    private static IEnumerable<string> SecondSteps(HttpContext context) =>
+        context.RequestServices.GetServices<ISignInStep>()
+            .Where(step => step.Order == SignInStepOrder.SecondStep)
+            .Select(step => step.Name);
+
     private static async Task<IResult> CompleteStepAsync(
         HttpContext context,
         string name,
@@ -167,9 +237,18 @@ internal static class SignInFlowEndpoints
             return OtherStep();
 
         var result = await step.CompleteAsync(context, flow, input, ct);
-        return result.Refusal ?? await NextAsync(
+        if (result.Refusal is not null)
+            return result.Refusal;
+
+        if (!result.IsDone)
+        {
+            await flows.WriteAsync(context, result.Flow, ct);
+            return TypedResults.Ok(await StateOfAsync(step, result.Flow, result.Data, ct));
+        }
+
+        return await NextAsync(
             context,
-            result.Flow with { CompletedSteps = [.. flow.CompletedSteps, step.Name] },
+            result.Flow with { CompletedSteps = [.. flow.CompletedSteps, step.Name], StepState = null },
             isChanged: true);
     }
 
@@ -203,8 +282,7 @@ internal static class SignInFlowEndpoints
         {
             if (isChanged)
                 await flows.WriteAsync(context, flow, ct);
-            return TypedResults.Ok(
-                new SignInState(step.Name) { UserName = flow.UserName, Data = step.Describe(flow) });
+            return TypedResults.Ok(await StateOfAsync(step, flow, data: null, ct));
         }
 
         await flows.RemoveAsync(context, ct);
@@ -219,6 +297,13 @@ internal static class SignInFlowEndpoints
             flow.ReturnUrl);
         return TypedResults.Ok(new SignInState(SignInState.Done) { Url = url });
     }
+
+    private static async Task<SignInState> StateOfAsync(
+        ISignInStep step,
+        SignInFlow flow,
+        object? data,
+        CancellationToken ct) =>
+        new(step.Name) { UserName = flow.UserName, Data = data ?? await step.DescribeAsync(flow, ct) };
 
     private static async Task<ISignInStep?> NextStepAsync(HttpContext context, SignInFlow flow)
     {
@@ -243,6 +328,7 @@ internal static class SignInFlowEndpoints
         return new SignInState(SignInState.Identifier)
         {
             HasLocalAccounts = offered.Any(scheme => scheme.Name == BffDefaults.LocalScheme),
+            HasPasskeys = services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(IPasskeySignIn)),
             Methods =
             [
                 .. offered.Where(scheme => scheme.Name != BffDefaults.LocalScheme).Select(
@@ -301,3 +387,6 @@ internal static class SignInFlowEndpoints
         BffProblemCodes.SignInStepMismatch,
         "The sign-in is at another step. GET /bff/sign-in tells which.");
 }
+
+// The options for the browser, as the JSON text it parses itself.
+internal sealed record PasskeyOptions(string Options);

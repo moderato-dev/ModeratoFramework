@@ -36,6 +36,10 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Sign-in pages|The bundle at `/account` where a user signs in: first page, password, steps, refused, forgotten password|-|ADR-0069 (`@moderato-dev/account`)|
 |Sign-in step|What a user must do between the password and the session, e.g. choose an own password; the server decides which|-|ADR-0069 (`/bff/sign-in`)|
 |One-time password|A password someone else chose for the user: works until the user chose an own one at the next sign-in|-|ADR-0036 (`HasOneTimePassword`)|
+|Second step|What the sign-in asks after the password when two-factor is on: a code of an authenticator app or a passkey|Two-factor authentication (`TwoFactorEnabled`), TOTP (RFC 6238)|ADR-0036 (`AddTwoFactor`)|
+|Way back|What a user can do who lost the second step; the app chooses: recovery codes, or a reset by an administrator, mail or phone|-|ADR-0036 (`TwoFactorWaysBackBuilder`)|
+|Recovery code|One of ten codes that each work once instead of the second step|Recovery code (Identity)|ADR-0036 (`UseRecoveryCodes`)|
+|Passkey|A key pair on a device or in a password manager that signs in after the face, fingerprint or PIN of the user|WebAuthn, `IPasskeyHandler`|ADR-0036 (`AddPasskeys`, `PasskeyUse`)|
 |Pepper|A secret of one app and environment that is part of every stored password hash and never in the database; has a version|Secret key of Argon2 (RFC 9106)|ADR-0036, `Moderato.Modules.Identity.Passwords.md`|
 |First admin|The administrator the Migrator adds to an app with local accounts while there is none|-|ADR-0036 (`AddFirstAdmin`)|
 |Recheck|The BFF asks the provider (refresh token) or the Windows directory again whether the user of an open session may still sign in, and with which roles|OIDC refresh token|ADR-0047 (`Moderato:Bff:Session:RecheckInterval`)|

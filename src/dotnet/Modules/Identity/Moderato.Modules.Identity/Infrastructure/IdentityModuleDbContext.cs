@@ -33,6 +33,8 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
 
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
 
+    public DbSet<SecondStepRow> SecondSteps => Set<SecondStepRow>();
+
     public DbSet<Invitation> Invitations => Set<Invitation>();
 
     // The roles of now, not a decision about the user: their sessions follow them.
@@ -131,6 +133,15 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
             session.HasIndex(s => new { s.UserId, s.SignedInAt });
             session.HasIndex(s => s.SignedInAt);
             session.HasOne<IdentityModuleUser>().WithMany().HasForeignKey(s => s.UserId);
+        });
+        builder.Entity<SecondStepRow>(step =>
+        {
+            step.ToTable(IdentityModuleTables.SecondStepsTableName);
+            step.HasKey(s => s.UserId);
+            step.Property(s => s.UserId).ValueGeneratedNever();
+            step.Property(s => s.AuthenticatorKey).HasColumnType(Unbounded);
+            step.Property(s => s.RecoveryCodeHashes).HasColumnType(Unbounded);
+            step.HasOne<IdentityModuleUser>().WithOne().HasForeignKey<SecondStepRow>(s => s.UserId);
         });
         builder.Entity<UserProfile>(profile =>
         {

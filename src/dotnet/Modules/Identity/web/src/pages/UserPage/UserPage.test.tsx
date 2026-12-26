@@ -106,6 +106,33 @@ describe('A one-time password', () => {
   });
 });
 
+describe('The second step of a user', () => {
+  const withSecondStep = { ...localAda, hasTwoFactor: true };
+
+  it('is reset after a confirmation', async () => {
+    const { changes } = await open('sign-in-methods', { user: withSecondStep });
+
+    expect(screen.getByTestId('sign-in-methods')).toHaveTextContent('Second step');
+    await userEvent.click(screen.getByTestId('reset-two-factor'));
+    expect(changes).toEqual([]);
+    await userEvent.click(await screen.findByTestId('reset-two-factor-confirm'));
+
+    await waitFor(() => {
+      expect(changes).toEqual(['POST /users/ada/two-factor/reset']);
+    });
+  });
+
+  it.each([
+    ['without the permission', { access: { ...fullAccess, canResetTwoFactor: false } }],
+    ['on the own account', { user: { ...withSecondStep, isOwnAccount: true } }],
+    ['when it is off', { user: localAda }],
+  ])('is not reset %s', async (_, options) => {
+    await open('sign-in-methods', { user: withSecondStep, ...options });
+
+    expect(screen.queryByTestId('reset-two-factor')).not.toBeInTheDocument();
+  });
+});
+
 describe('The logins of a user', () => {
   const twoLogins = {
     ...externalAda,

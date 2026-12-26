@@ -43,6 +43,10 @@ public sealed record UserResponse
     /// <example>false</example>
     public required bool HasOneTimePassword { get; init; }
 
+    /// <summary>Whether the sign-in with the password asks for a second step.</summary>
+    /// <example>true</example>
+    public required bool HasTwoFactor { get; init; }
+
     /// <summary>The accounts at identity providers the user can sign in with.</summary>
     public required IReadOnlyList<UserLoginItem> Logins { get; init; }
 

@@ -28,6 +28,8 @@ export function SignInPage({ appName, flow, goTo, steps = {} }: SignInPageProps)
     'change-password': t('changePassword.title'),
     'choose-tenant': t('chooseTenant.title'),
     consent: t('consent.title'),
+    'two-factor': t('twoFactor.title'),
+    'set-up-two-factor': t('setUp.title'),
     'link-login': t('linkLogin.title'),
     'merge-users': t('mergeUsers.title'),
   };

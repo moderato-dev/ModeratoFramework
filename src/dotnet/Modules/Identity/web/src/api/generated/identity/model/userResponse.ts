@@ -34,6 +34,8 @@ export interface UserResponse {
   hasPassword: boolean;
   /** Whether that password works once: the user then chooses an own one. */
   hasOneTimePassword: boolean;
+  /** Whether the sign-in with the password asks for a second step. */
+  hasTwoFactor: boolean;
   /** The accounts at identity providers the user can sign in with. */
   logins: UserLoginItem[];
   /**

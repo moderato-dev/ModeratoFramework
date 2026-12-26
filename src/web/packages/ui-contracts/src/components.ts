@@ -27,6 +27,7 @@ export const Breadcrumb: UiComponents['Breadcrumb'] = unboundComponent('Breadcru
 export const Pagination: UiComponents['Pagination'] = unboundComponent('Pagination');
 export const DescriptionList: UiComponents['DescriptionList'] = unboundComponent('DescriptionList');
 export const FileList: UiComponents['FileList'] = unboundComponent('FileList');
+export const QrCode: UiComponents['QrCode'] = unboundComponent('QrCode');
 export const Spinner: UiComponents['Spinner'] = unboundComponent('Spinner');
 export const Progress: UiComponents['Progress'] = unboundComponent('Progress');
 export const Alert: UiComponents['Alert'] = unboundComponent('Alert');

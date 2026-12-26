@@ -13,6 +13,7 @@ export const localAda: UserResponse = {
   isExternal: false,
   hasPassword: true,
   hasOneTimePassword: false,
+  hasTwoFactor: false,
   logins: [],
 };
 export const externalAda: UserResponse = {

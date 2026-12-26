@@ -4,6 +4,7 @@
   "bff.unknown-sign-in-scheme": "De app kent deze manier van aanmelden niet.",
   "bff.sign-in-user-name-required": "Vul je gebruikersnaam in, hoogstens 256 tekens.",
   "bff.credentials-refused": "De gebruikersnaam of het wachtwoord klopt niet.",
+  "bff.passkey-refused": "Met deze passkey kun je hier niet aanmelden. Kies een andere manier.",
   "bff.password-refused": "Het nieuwe wachtwoord volgt de regels niet.",
   "bff.sign-in-step-mismatch": "Het aanmelden duurde te lang of is in een ander tabblad gewijzigd. Begin opnieuw.",
   "bff.sign-in-rate-limited": "Te veel pogingen om aan te melden. Wacht even en probeer het opnieuw."

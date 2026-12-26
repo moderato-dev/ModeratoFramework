@@ -16,6 +16,14 @@ public abstract class IdentityModuleFeature
     // The users screen then offers it.
     internal virtual bool CanInvite => false;
 
+    internal virtual bool CanResetTwoFactor => false;
+
+    // Who reads the mail of an account can then choose its password.
+    internal virtual bool CanResetPasswordByMail => false;
+
+    // The sign-in then asks for the second step.
+    internal virtual bool HasSecondStep => false;
+
     // The account page and the page of a user then offer it.
     internal virtual bool CanChangeLogins => false;
 

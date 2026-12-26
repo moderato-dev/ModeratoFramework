@@ -1,0 +1,11 @@
+{
+  "identity.second-step-refused": "Ce n’est pas correct, ou le compte est bloqué un moment après plusieurs codes erronés.",
+  "identity.reset-code-too-soon": "Un code a été envoyé il y a moins d’une minute. Attendez un instant, puis redemandez.",
+  "identity.authenticator-code-wrong": "Ce code n’est pas correct. Saisissez le code affiché maintenant, ou recommencez.",
+  "identity.two-factor-off": "Ce compte n’a pas de deuxième étape.",
+  "identity.own-second-step": "Vous ne pouvez pas réinitialiser votre propre deuxième étape ici. Modifiez-la sur la page de votre compte.",
+  "mail.identity.two-factor-reset-code.name": "Code pour réinitialiser la deuxième étape",
+  "mail.identity.two-factor-reset-code.description": "Envoyé à un utilisateur qui a perdu la deuxième étape et demande à la réinitialiser.",
+  "mail.identity.two-factor-was-reset.name": "La deuxième étape a été réinitialisée",
+  "mail.identity.two-factor-was-reset.description": "Envoyé à un utilisateur dont la deuxième étape a été réinitialisée."
+}

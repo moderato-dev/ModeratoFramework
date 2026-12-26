@@ -2009,6 +2009,43 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       "/** One saved file. */\nexport interface FileListItem {\n  /** ID of the file; comes back in `onRemove`. */\n  id: string;\n  /** File name with its extension. */\n  name: string;\n  /** Size in bytes. */\n  size: number;\n  /** Where the browser downloads it: the endpoint of the module that owns the file. */\n  downloadUrl: string;\n  /** Address of a small image of the file; without one its type is shown (`PDF`). */\n  previewUrl?: string;\n}"
     ]
   },
+  "QrCode": {
+    "text": "A QR code for another device to scan, e.g. to set up an authenticator app. Show the same value as text beside it: not everybody can scan.",
+    "keyboard": [
+      "None: not interactive."
+    ],
+    "a11y": [
+      "An image named by `label`; dark on white in every theme, so that a camera reads it."
+    ],
+    "behaviour": [
+      "A change of `value` draws a new code; it is not announced."
+    ],
+    "props": [
+      {
+        "name": "value",
+        "isRequired": true,
+        "type": "string",
+        "text": "The text in the code, most often an address. Nothing leaves the browser.",
+        "defaultValue": ""
+      },
+      {
+        "name": "label",
+        "isRequired": true,
+        "type": "string",
+        "text": "Translated name: what scanning it does.",
+        "defaultValue": ""
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [],
+    "types": []
+  },
   "Spinner": {
     "text": "A short wait of unknown length: content that loads. A task with known progress: `Progress`; a running action: `Button` with `isPending`.",
     "keyboard": [

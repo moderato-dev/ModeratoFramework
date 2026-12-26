@@ -17,6 +17,8 @@ internal sealed record UserAccount
 
     public required bool HasOneTimePassword { get; init; }
 
+    public required bool HasTwoFactor { get; init; }
+
     public required IReadOnlyList<UserAccountLogin> Logins { get; init; }
 
     public DateTimeOffset? LastSignInAt { get; init; }

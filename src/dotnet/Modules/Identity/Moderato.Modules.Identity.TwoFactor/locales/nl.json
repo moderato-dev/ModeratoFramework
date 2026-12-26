@@ -1,0 +1,11 @@
+{
+  "identity.second-step-refused": "Dit klopt niet, of het account is na enkele foute codes een tijdje geblokkeerd.",
+  "identity.reset-code-too-soon": "Er is minder dan een minuut geleden een code verstuurd. Wacht even en vraag het opnieuw.",
+  "identity.authenticator-code-wrong": "Deze code klopt niet. Typ de code die de app nu toont, of begin opnieuw.",
+  "identity.two-factor-off": "Dit account heeft geen tweede stap.",
+  "identity.own-second-step": "Je kunt je eigen tweede stap hier niet resetten. Wijzig ze op je accountpagina.",
+  "mail.identity.two-factor-reset-code.name": "Code om de tweede stap te resetten",
+  "mail.identity.two-factor-reset-code.description": "Verstuurd naar een gebruiker die de tweede stap kwijt is en vraagt om ze te resetten.",
+  "mail.identity.two-factor-was-reset.name": "De tweede stap is gereset",
+  "mail.identity.two-factor-was-reset.description": "Verstuurd naar een gebruiker van wie de tweede stap is gereset."
+}

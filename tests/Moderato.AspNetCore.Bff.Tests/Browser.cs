@@ -74,6 +74,7 @@ internal sealed class Browser : IDisposable
     {
         using var request = new HttpRequestMessage(method, new Uri(path, UriKind.RelativeOrAbsolute));
         request.Headers.Add("X-CSRF", "1");
+        request.Headers.Add("Origin", Origin.GetLeftPart(UriPartial.Authority));
         if (body is not null)
             request.Content = JsonContent.Create(body);
         if (version is not null)

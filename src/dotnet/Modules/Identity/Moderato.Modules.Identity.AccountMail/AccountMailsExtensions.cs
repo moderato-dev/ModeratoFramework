@@ -36,6 +36,8 @@ public static class AccountMailsExtensions
     {
         internal override bool CanChangeEmail => true;
 
+        internal override bool CanResetPasswordByMail => true;
+
         public override void Install(IServiceCollection services, IConfiguration configuration)
         {
             services.AddOptions<AccountMailOptions>().Configure(options => configure?.Invoke(options));

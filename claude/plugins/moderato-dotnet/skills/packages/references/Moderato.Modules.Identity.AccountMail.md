@@ -33,7 +33,7 @@ Opt-in package of the identity module (ID-D10, ADR-0070), three features, each w
 - The mail is queued in the module's outbox and saved with the user (`UpdateAsync`): encrypted, sent by the mail job.
 - Texts: `ResetPasswordMail`, `ConfirmNewEmailMail` (en, nl, fr, de); admins rewrite them with [Moderato.Modules.MailTemplates](Moderato.Modules.MailTemplates.md).
 - An email change is confirmed with a button, not by opening the link: mail scanners open links.
-- Not yet: two-factor and passkeys (#167).
+- A second step stays on after a new password; with `UseMailReset()` of [TwoFactor](Moderato.Modules.Identity.TwoFactor.md) the mailbox alone gives access: the host warns.
 
 ## Invitations
 An administrator invites an address with roles; the person accepts with one link and is in at once (ADR-0036, `InviteOnly`).

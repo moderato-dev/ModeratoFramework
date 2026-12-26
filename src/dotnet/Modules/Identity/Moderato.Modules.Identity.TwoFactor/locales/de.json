@@ -1,0 +1,11 @@
+{
+  "identity.second-step-refused": "Das stimmt nicht, oder das Konto ist nach mehreren falschen Codes eine Weile gesperrt.",
+  "identity.reset-code-too-soon": "Vor weniger als einer Minute wurde ein Code gesendet. Warte kurz und frage erneut an.",
+  "identity.authenticator-code-wrong": "Dieser Code stimmt nicht. Gib den Code ein, den die App jetzt zeigt, oder beginne neu.",
+  "identity.two-factor-off": "Dieses Konto hat keinen zweiten Schritt.",
+  "identity.own-second-step": "Deinen eigenen zweiten Schritt kannst du hier nicht zurücksetzen. Ändere ihn auf deiner Kontoseite.",
+  "mail.identity.two-factor-reset-code.name": "Code zum Zurücksetzen des zweiten Schritts",
+  "mail.identity.two-factor-reset-code.description": "Wird an Benutzer gesendet, die den zweiten Schritt verloren haben und ihn zurücksetzen möchten.",
+  "mail.identity.two-factor-was-reset.name": "Der zweite Schritt wurde zurückgesetzt",
+  "mail.identity.two-factor-was-reset.description": "Wird an Benutzer gesendet, deren zweiter Schritt zurückgesetzt wurde."
+}

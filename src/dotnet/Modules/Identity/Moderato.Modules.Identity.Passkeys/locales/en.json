@@ -1,0 +1,10 @@
+{
+  "identity.passkey-not-added": "The passkey was not added. Start again, and confirm with your face, fingerprint or PIN.",
+  "@identity.passkey-not-added": {
+    "description": "PasskeyNotAddedError."
+  },
+  "identity.passkey-not-found": "This passkey does not exist any more.",
+  "@identity.passkey-not-found": {
+    "description": "PasskeyNotFoundError."
+  }
+}

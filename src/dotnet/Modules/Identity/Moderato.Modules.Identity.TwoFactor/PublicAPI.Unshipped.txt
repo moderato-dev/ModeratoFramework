@@ -1,0 +1,155 @@
+#nullable enable
+Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError
+Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError.AuthenticatorCodeWrongError() -> void
+Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError.Equals(Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError? other) -> bool
+Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest
+Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest!
+Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest.ConfirmPasswordRequest() -> void
+Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest.CurrentPassword.get -> string!
+Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest.CurrentPassword.init -> void
+Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest.Equals(Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest? other) -> bool
+Moderato.Modules.Identity.TwoFactor.ITwoFactorPhone
+Moderato.Modules.Identity.TwoFactor.ITwoFactorPhone.SendAsync(Moderato.Modules.Identity.Infrastructure.IdentityModuleUser! user, string! code, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse
+Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse!
+Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.Equals(Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse? other) -> bool
+Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.Key.get -> string!
+Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.Key.init -> void
+Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.NewAuthenticatorResponse() -> void
+Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.SetUpToken.get -> string!
+Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.SetUpToken.init -> void
+Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.Uri.get -> string!
+Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.Uri.init -> void
+Moderato.Modules.Identity.TwoFactor.OwnSecondStepError
+Moderato.Modules.Identity.TwoFactor.OwnSecondStepError.Equals(Moderato.Modules.Identity.TwoFactor.OwnSecondStepError? other) -> bool
+Moderato.Modules.Identity.TwoFactor.OwnSecondStepError.OwnSecondStepError() -> void
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse!
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.Equals(Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse? other) -> bool
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.HasAuthenticator.get -> bool
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.HasAuthenticator.init -> void
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.IsAvailable.get -> bool
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.IsAvailable.init -> void
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.IsOn.get -> bool
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.IsOn.init -> void
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.OwnTwoFactorResponse() -> void
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.RecoveryCodesLeft.get -> int?
+Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.RecoveryCodesLeft.init -> void
+Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse
+Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse!
+Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse.Equals(Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse? other) -> bool
+Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse.RecoveryCodes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse.RecoveryCodes.init -> void
+Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse.RecoveryCodesResponse() -> void
+Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError
+Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError.Equals(Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError? other) -> bool
+Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError.ResetCodeTooSoonError() -> void
+Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError
+Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError.Equals(Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError? other) -> bool
+Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError.SecondStepRefusedError() -> void
+Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest
+Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest!
+Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.Code.get -> string!
+Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.Code.init -> void
+Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.Equals(Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest? other) -> bool
+Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.SetAuthenticatorRequest() -> void
+Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.SetUpToken.get -> string!
+Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.SetUpToken.init -> void
+Moderato.Modules.Identity.TwoFactor.TwoFactorExtensions
+Moderato.Modules.Identity.TwoFactor.TwoFactorOffError
+Moderato.Modules.Identity.TwoFactor.TwoFactorOffError.Equals(Moderato.Modules.Identity.TwoFactor.TwoFactorOffError? other) -> bool
+Moderato.Modules.Identity.TwoFactor.TwoFactorOffError.TwoFactorOffError() -> void
+Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail
+Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail!
+Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.Code.get -> string!
+Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.Code.init -> void
+Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.Deconstruct(out string! Name, out string! Code) -> void
+Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.Equals(Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail? other) -> bool
+Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.Name.get -> string!
+Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.Name.init -> void
+Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.TwoFactorResetCodeMail(string! Name, string! Code) -> void
+Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail
+Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail!
+Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.Deconstruct(out string! Name) -> void
+Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.Equals(Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail? other) -> bool
+Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.Name.get -> string!
+Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.Name.init -> void
+Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.TwoFactorWasResetMail(string! Name) -> void
+Moderato.Modules.Identity.TwoFactor.TwoFactorWaysBackBuilder
+Moderato.Modules.Identity.TwoFactor.TwoFactorWaysBackBuilder.UseAdministratorReset() -> Moderato.Modules.Identity.TwoFactor.TwoFactorWaysBackBuilder!
+Moderato.Modules.Identity.TwoFactor.TwoFactorWaysBackBuilder.UseMailReset() -> Moderato.Modules.Identity.TwoFactor.TwoFactorWaysBackBuilder!
+Moderato.Modules.Identity.TwoFactor.TwoFactorWaysBackBuilder.UsePhoneReset<TPhone>() -> Moderato.Modules.Identity.TwoFactor.TwoFactorWaysBackBuilder!
+Moderato.Modules.Identity.TwoFactor.TwoFactorWaysBackBuilder.UseRecoveryCodes() -> Moderato.Modules.Identity.TwoFactor.TwoFactorWaysBackBuilder!
+override Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError!
+override Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError.ToString() -> string!
+override Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest.ToString() -> string!
+override Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.ToString() -> string!
+override Moderato.Modules.Identity.TwoFactor.OwnSecondStepError.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.OwnSecondStepError!
+override Moderato.Modules.Identity.TwoFactor.OwnSecondStepError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.OwnSecondStepError.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.OwnSecondStepError.ToString() -> string!
+override Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.ToString() -> string!
+override Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse.ToString() -> string!
+override Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError!
+override Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError.ToString() -> string!
+override Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError!
+override Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError.ToString() -> string!
+override Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.ToString() -> string!
+override Moderato.Modules.Identity.TwoFactor.TwoFactorOffError.<Clone>$() -> Moderato.Modules.Identity.TwoFactor.TwoFactorOffError!
+override Moderato.Modules.Identity.TwoFactor.TwoFactorOffError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.TwoFactorOffError.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.TwoFactorOffError.ToString() -> string!
+override Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.ToString() -> string!
+override Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.GetHashCode() -> int
+override Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.ToString() -> string!
+override sealed Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Identity.TwoFactor.OwnSecondStepError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Identity.TwoFactor.TwoFactorOffError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+static Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError.operator !=(Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError? left, Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError.operator ==(Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError? left, Moderato.Modules.Identity.TwoFactor.AuthenticatorCodeWrongError? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest.operator !=(Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest? left, Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest.operator ==(Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest? left, Moderato.Modules.Identity.TwoFactor.ConfirmPasswordRequest? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.operator !=(Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse? left, Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse.operator ==(Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse? left, Moderato.Modules.Identity.TwoFactor.NewAuthenticatorResponse? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.OwnSecondStepError.operator !=(Moderato.Modules.Identity.TwoFactor.OwnSecondStepError? left, Moderato.Modules.Identity.TwoFactor.OwnSecondStepError? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.OwnSecondStepError.operator ==(Moderato.Modules.Identity.TwoFactor.OwnSecondStepError? left, Moderato.Modules.Identity.TwoFactor.OwnSecondStepError? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.operator !=(Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse? left, Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse.operator ==(Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse? left, Moderato.Modules.Identity.TwoFactor.OwnTwoFactorResponse? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse.operator !=(Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse? left, Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse.operator ==(Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse? left, Moderato.Modules.Identity.TwoFactor.RecoveryCodesResponse? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError.operator !=(Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError? left, Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError.operator ==(Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError? left, Moderato.Modules.Identity.TwoFactor.ResetCodeTooSoonError? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError.operator !=(Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError? left, Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError.operator ==(Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError? left, Moderato.Modules.Identity.TwoFactor.SecondStepRefusedError? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.operator !=(Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest? left, Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest.operator ==(Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest? left, Moderato.Modules.Identity.TwoFactor.SetAuthenticatorRequest? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.TwoFactorExtensions.AddTwoFactor(this Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder! identity, string! appName, System.Action<Moderato.Modules.Identity.TwoFactor.TwoFactorWaysBackBuilder!>! waysBack) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+static Moderato.Modules.Identity.TwoFactor.TwoFactorOffError.operator !=(Moderato.Modules.Identity.TwoFactor.TwoFactorOffError? left, Moderato.Modules.Identity.TwoFactor.TwoFactorOffError? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.TwoFactorOffError.operator ==(Moderato.Modules.Identity.TwoFactor.TwoFactorOffError? left, Moderato.Modules.Identity.TwoFactor.TwoFactorOffError? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.Description.get -> string!
+static Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.operator !=(Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail? left, Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail.operator ==(Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail? left, Moderato.Modules.Identity.TwoFactor.TwoFactorResetCodeMail? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.Description.get -> string!
+static Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.operator !=(Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail? left, Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail? right) -> bool
+static Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail.operator ==(Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail? left, Moderato.Modules.Identity.TwoFactor.TwoFactorWasResetMail? right) -> bool

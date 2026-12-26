@@ -192,8 +192,76 @@ export interface AccountMessages {
   'connectRefused.openApp': { app: string | number | boolean | null };
   /** Code for support: {code} */
   'connectRefused.code': { code: string | number | boolean | null };
+  /** Sign in with a passkey */
+  'passkey.signIn': NoParameters;
+  /** Use a passkey */
+  'passkey.use': NoParameters;
+  /** This browser does not work with passkeys. Use another browser, or another way below. */
+  'passkey.noSupport': NoParameters;
+  /** One more step */
+  'twoFactor.title': NoParameters;
+  /** Open your authenticator app and enter the code it shows for this app. */
+  'twoFactor.body': NoParameters;
+  /** Code */
+  'twoFactor.code': NoParameters;
+  /** Enter the code. */
+  'twoFactor.required': NoParameters;
+  /** Next */
+  'twoFactor.submit': NoParameters;
+  /** Enter one of the recovery codes you kept. Each code works once. */
+  'recoveryCode.body': NoParameters;
+  /** Recovery code */
+  'recoveryCode.code': NoParameters;
+  /** We sent a code to the email address of your account. It works for 10 minutes. After it you set up a new second step. */
+  'resetCode.mailBody': NoParameters;
+  /** We sent a code to the phone number of your account. It works for 10 minutes. After it you set up a new second step. */
+  'resetCode.phoneBody': NoParameters;
+  /** Code from the message */
+  'resetCode.code': NoParameters;
+  /** Does this not work, or did you lose your phone? */
+  'waysBack.title': NoParameters;
+  /** Use the code of the authenticator app */
+  'waysBack.authenticator': NoParameters;
+  /** Use a recovery code */
+  'waysBack.recoveryCode': NoParameters;
+  /** Send me a code by mail */
+  'waysBack.mail': NoParameters;
+  /** Send me a code by phone */
+  'waysBack.phone': NoParameters;
+  /** No other way? Ask your administrator. */
+  'waysBack.administrator': NoParameters;
+  /** Set up a second step */
+  'setUp.title': NoParameters;
+  /** Your second step was reset. Set up a new one to go on: it protects your account when somebody knows your password. */
+  'setUp.body': NoParameters;
+  /** Use an authenticator app */
+  'setUp.authenticator': NoParameters;
+  /** Use a passkey */
+  'setUp.passkey': NoParameters;
+  /** Scan this code with your authenticator app, or type the key. */
+  'setUp.scan': NoParameters;
+  /** QR code for your authenticator app */
+  'setUp.qrCode': NoParameters;
+  /** Key */
+  'setUp.key': NoParameters;
+  /** Then enter the code the app shows. */
+  'setUp.codeBody': NoParameters;
+  /** Your second step is set up. From now on we ask for it after your password. */
+  'setUp.done': NoParameters;
+  /** Continue */
+  'setUp.continue': NoParameters;
+  /** Keep these recovery codes in a safe place, not on your phone. Each one signs you in once when you lose your phone. We show them only now. */
+  'recoveryCodes.body': NoParameters;
   /** This user name or password is not right. After several wrong passwords the account is locked for a while. */
   'problem.credentials': NoParameters;
+  /** This did not work. Check the code and try again: a code works once and for a short time. After several wrong codes the account is locked for a while. */
+  'problem.secondStep': NoParameters;
+  /** We just sent you a code. Wait a minute before you ask for another one. */
+  'problem.codeTooSoon': NoParameters;
+  /** Signing in with this passkey did not work. Try again, or use your password. */
+  'problem.passkey': NoParameters;
+  /** No passkey was used. Try again, or choose another way. */
+  'problem.passkeyStopped': NoParameters;
   /** Too many attempts to sign in. Wait {count, plural, one {# second} other {# seconds}} and try again. */
   'problem.tooManyAttemptsSeconds': { count: number };
   /** Too many attempts to sign in. Wait {count, plural, one {# minute} other {# minutes}} and try again. */

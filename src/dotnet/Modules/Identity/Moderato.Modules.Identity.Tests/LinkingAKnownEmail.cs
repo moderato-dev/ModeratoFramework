@@ -59,6 +59,21 @@ public sealed class LinkingAKnownEmail(
     }
 
     [Theory]
+    [InlineData("Automatic")]
+    [InlineData("CodeByMail")]
+    [InlineData("OldSignIn")]
+    public async Task A_user_with_a_second_step_gets_no_login_that_goes_around_it(string choice)
+    {
+        await using var app = await StartAsync(choice);
+        var email = LoginsApp.NewEmail();
+        var (_, id) = await app.SignedInAsync(LoginsApp.Person(email));
+        await app.TurnOnSecondStepAsync(id);
+
+        Assert.Equal(Refused, (await app.SignInAsync(LoginsApp.Person(email))).Page);
+        Assert.Equal(1, await app.LoginCountAsync(id));
+    }
+
+    [Theory]
     [InlineData("Refuse")]
     [InlineData("Automatic")]
     [InlineData("CodeByMail")]

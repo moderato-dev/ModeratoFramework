@@ -4568,6 +4568,7 @@
           "canEdit",
           "canSetOneTimePassword",
           "canInvite",
+          "canResetTwoFactor",
           "canRemoveLogins",
           "canMerge",
           "canReadRoles",
@@ -4618,6 +4619,13 @@
             ],
             "type": "boolean",
             "description": "Whether the caller may invite people, to the tenant or to a unit; false in an app without invitations."
+          },
+          "canResetTwoFactor": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may reset the second step of local accounts; false in an app without that way back."
           },
           "canRemoveLogins": {
             "examples": [
@@ -4857,6 +4865,7 @@
           "isExternal",
           "hasPassword",
           "hasOneTimePassword",
+          "hasTwoFactor",
           "logins"
         ],
         "type": "object",
@@ -4930,6 +4939,13 @@
             ],
             "type": "boolean",
             "description": "Whether that password works once: the user then chooses an own one."
+          },
+          "hasTwoFactor": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the sign-in with the password asks for a second step."
           },
           "logins": {
             "type": "array",

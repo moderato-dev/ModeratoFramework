@@ -15,7 +15,8 @@ namespace Moderato.Modules.Identity.Infrastructure;
     "CA1812",
     Justification = "Created by dependency injection.")]
 internal sealed class OwnPassword(
-    SignInManager<IdentityModuleUser> signIn,
+    OwnPasswordCheck check,
+    UserManager<IdentityModuleUser> users,
     ISecurityEventRecorder events,
     IOptions<IdentityOptions> options,
     IServiceProvider services
@@ -29,20 +30,11 @@ internal sealed class OwnPassword(
         string newPassword,
         CancellationToken cancellationToken)
     {
-        var users = signIn.UserManager;
-        if (await users.FindByIdAsync(userId.ToString()) is not { } user)
-            return (ChangeOwnPasswordError)new UserNotFoundError(userId);
+        var known = await check.CheckAsync(userId, currentPassword);
+        if (known.IsFailure)
+            return (ChangeOwnPasswordError)known.Error;
 
-        if (!await users.HasPasswordAsync(user))
-            return (ChangeOwnPasswordError)new NoPasswordError();
-
-        // Counts wrong passwords as the sign-in does: a session that was left open is no way to guess it.
-        var check = await signIn.CheckPasswordSignInAsync(user, currentPassword, lockoutOnFailure: true);
-        if (check.IsLockedOut)
-            return (ChangeOwnPasswordError)new PasswordLockedOutError();
-
-        if (!check.Succeeded)
-            return (ChangeOwnPasswordError)new WrongPasswordError();
+        var user = known.Value;
 
         if (newPassword == currentPassword)
             return (ChangeOwnPasswordError)new UnchangedPasswordError();

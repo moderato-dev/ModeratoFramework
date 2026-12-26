@@ -13,6 +13,28 @@ public static class SecurityEventKeys
     /// <summary>A user chose another password.</summary>
     public const string PasswordChanged = "audit.security.password-changed";
 
+    /// <summary>A second step at the sign-in was turned on for an account.</summary>
+    public const string TwoFactorTurnedOn = "audit.security.two-factor-turned-on";
+
+    /// <summary>A user turned the second step off.</summary>
+    public const string TwoFactorTurnedOff = "audit.security.two-factor-turned-off";
+
+    /// <summary>The second step was reset after it was lost: <c>{way}</c> (<c>administrator</c>, <c>mail</c>,
+    /// <c>phone</c>).</summary>
+    public const string TwoFactorReset = "audit.security.two-factor-reset";
+
+    /// <summary>A user made new recovery codes; the old ones stopped working.</summary>
+    public const string RecoveryCodesCreated = "audit.security.recovery-codes-created";
+
+    /// <summary>A user signed in with a recovery code: <c>{left}</c> are left.</summary>
+    public const string RecoveryCodeUsed = "audit.security.recovery-code-used";
+
+    /// <summary>A user added a passkey.</summary>
+    public const string PasskeyAdded = "audit.security.passkey-added";
+
+    /// <summary>A user removed a passkey.</summary>
+    public const string PasskeyRemoved = "audit.security.passkey-removed";
+
     /// <summary>A user signed out: <c>{scheme}</c>.</summary>
     public const string SignedOut = "audit.security.signed-out";
 

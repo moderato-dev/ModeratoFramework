@@ -140,5 +140,9 @@ internal sealed class LoginsApp(
     public Task<int> LoginCountAsync(Guid user) =>
         InDatabaseAsync(db => db.UserLogins.CountAsync(login => login.UserId == user, Cancel));
 
+    public Task<int> TurnOnSecondStepAsync(Guid user) =>
+        InDatabaseAsync(db => db.Users.Where(row => row.Id == user)
+            .ExecuteUpdateAsync(row => row.SetProperty(found => found.TwoFactorEnabled, true), Cancel));
+
     public ValueTask DisposeAsync() => app.DisposeAsync();
 }

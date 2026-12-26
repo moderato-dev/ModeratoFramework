@@ -55,6 +55,10 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Moderato.Modules.Identity.AccountMail" />
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.Passkeys" />
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.Passkeys.Tests" />
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.TwoFactor" />
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.TwoFactor.Tests" />
     <InternalsVisibleTo Include="Moderato.Modules.Identity.Tests" />
   </ItemGroup>
 </Project>

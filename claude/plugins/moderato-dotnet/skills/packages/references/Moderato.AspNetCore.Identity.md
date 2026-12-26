@@ -63,7 +63,7 @@ Somebody signs in with an unknown login whose e-mail address is of a user of the
 |`Automatic`|Nothing: the login is linked at once|
 
 - **`Automatic`: who controls the address at that provider gets the account**, with all its roles. Only for a provider that you trust to give an address to one person, such as the own Entra ID tenant; never for a provider where people choose their address or an address is given out again. It is set per provider, never for all.
-- Every way needs an address that is verified on both sides (`email_verified`, Entra ID: `xms_edov`) and one enabled user with it; else it counts as `Refuse`. The address of a user of another tenant says nothing.
+- Every way needs an address that is verified on both sides (`email_verified`, Entra ID: `xms_edov`) and one enabled user with it; else it counts as `Refuse`. So does a user with a [second step](Moderato.Modules.Identity.TwoFactor.md): the new login would go around it; the user adds it on the account page. The address of a user of another tenant says nothing.
 - Everything but `Refuse` needs [`AddLoginLinks()`](Moderato.Modules.Identity.AccountMail.md#more-logins-per-user): the person gets a mail about every new login.
 - A code works 10 minutes; at most 5 codes and 10 attempts per user and hour, also from another browser.
 - An own store implements `FindByEmailAsync`; the default finds nobody.

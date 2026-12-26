@@ -386,6 +386,90 @@ export interface IdentityMessages {
   'invite.rolesConflict': NoParameters;
   /** Send the invitation */
   'invite.submit': NoParameters;
+  /** Next */
+  'next': NoParameters;
+  /** Second step */
+  'methods.twoFactor': NoParameters;
+  /** On: asked after the password */
+  'methods.twoFactorOn': NoParameters;
+  /** Reset the second step */
+  'resetTwoFactor.open': NoParameters;
+  /** Reset the second step of {name} */
+  'resetTwoFactor.title': { name: string | number | boolean | null };
+  /** For a user who lost the phone. Check first that it is really this person. The user is signed out everywhere, gets a mail, and sets up a new second step at the next sign-in. */
+  'resetTwoFactor.consequence': NoParameters;
+  /** Reset */
+  'resetTwoFactor.confirm': NoParameters;
+  /** Second step */
+  'twoFactor.title': NoParameters;
+  /** On: after your password we ask for a second step. */
+  'twoFactor.on': NoParameters;
+  /** Off: who knows your password can sign in as you. */
+  'twoFactor.off': NoParameters;
+  /** Turn off */
+  'twoFactor.turnOff': NoParameters;
+  /** After this your password alone is enough to sign in. */
+  'twoFactor.turnOffHelp': NoParameters;
+  /** Set up an authenticator app */
+  'authenticator.setUp': NoParameters;
+  /** Use another authenticator app */
+  'authenticator.replace': NoParameters;
+  /** An authenticator app on your phone gives a new code every 30 seconds. We first check that it is you. */
+  'authenticator.help': NoParameters;
+  /** Scan this code with your authenticator app, or type the key. Then enter the code the app shows. */
+  'authenticator.scan': NoParameters;
+  /** QR code for your authenticator app */
+  'authenticator.qrCode': NoParameters;
+  /** Key */
+  'authenticator.key': NoParameters;
+  /** Code */
+  'authenticator.code': NoParameters;
+  /** Enter the code. */
+  'authenticator.codeRequired': NoParameters;
+  /** Save */
+  'authenticator.turnOn': NoParameters;
+  /** {count, plural, =0 {You have no recovery codes left. Make new ones.} one {You have # recovery code left.} other {You have # recovery codes left.}} */
+  'recoveryCodes.left': { count: number };
+  /** New recovery codes */
+  'recoveryCodes.new': NoParameters;
+  /** The recovery codes you have now stop working. */
+  'recoveryCodes.newHelp': NoParameters;
+  /** Keep these recovery codes in a safe place, not on your phone. Each one signs you in once when you lose your phone. We show them only now. */
+  'recoveryCodes.keep': NoParameters;
+  /** I kept them */
+  'recoveryCodes.kept': NoParameters;
+  /** Passkeys */
+  'passkeys.title': NoParameters;
+  /** Sign in with your fingerprint, face or the PIN of your device, without a password. */
+  'passkeys.signIn': NoParameters;
+  /** Your fingerprint, face or the PIN of your device is the second step after your password. */
+  'passkeys.secondStep': NoParameters;
+  /** Name */
+  'passkeys.name': NoParameters;
+  /** Added */
+  'passkeys.addedAt': NoParameters;
+  /** Actions */
+  'passkeys.actions': NoParameters;
+  /** Passkey without a name */
+  'passkeys.unnamed': NoParameters;
+  /** No passkeys yet */
+  'passkeys.empty': NoParameters;
+  /** Add a passkey */
+  'passkeys.add': NoParameters;
+  /** We first check that it is you. Then your browser asks where to keep the passkey. */
+  'passkeys.addHelp': NoParameters;
+  /** Name of the passkey */
+  'passkeys.nameField': NoParameters;
+  /** To recognise it later, for example: work laptop. */
+  'passkeys.nameHelp': NoParameters;
+  /** Your browser made no passkey. Try again, or use another device. */
+  'passkeys.stopped': NoParameters;
+  /** Remove */
+  'passkeys.remove': NoParameters;
+  /** Remove {name} */
+  'passkeys.removeOne': { name: string | number | boolean | null };
+  /** This passkey cannot sign in any more. Remove it from your device too. */
+  'passkeys.removeHelp': NoParameters;
   /** Add a way to sign in */
   'login.add': NoParameters;
   /** Remove */
