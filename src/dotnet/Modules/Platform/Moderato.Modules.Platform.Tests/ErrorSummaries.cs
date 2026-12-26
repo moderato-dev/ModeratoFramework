@@ -8,7 +8,9 @@ public sealed class ErrorSummaries
     [InlineData("Rejected: field 'iban' has value 'BE68'", "Rejected")]
     [InlineData("Sending mail 'app.welcome' failed (IOException).", "Sending mail")]
     [InlineData("Dead after attempt 3", "Dead after attempt 3")]
-    [InlineData("catalog.catalog.receipt-asked.v1: catalog.printer-offline: Printer 'p1' is offline.", "catalog.printer-offline")]
+    [InlineData(
+        "catalog.catalog.receipt-asked.v1: catalog.printer-offline: Printer 'p1' is offline.",
+        "catalog.printer-offline")]
     [InlineData("System.FormatException: jan@example.com: not valid", "System.FormatException")]
     [InlineData("Moderato.Outbox.RelayException: jan@example.com: not sent", "Moderato.Outbox.RelayException")]
     [InlineData("", "Failed")]
