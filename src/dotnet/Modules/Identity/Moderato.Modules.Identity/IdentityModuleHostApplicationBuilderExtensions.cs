@@ -53,6 +53,13 @@ public static class IdentityModuleHostApplicationBuilderExtensions
             .ValidateOnStart();
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<IdentityModuleOptions>, IdentityModuleOptionsValidator>());
+        services.AddOptions<PasswordHashingOptions>()
+            .BindConfiguration(PasswordHashingOptions.Section)
+            .ValidateOnStart();
+        services.TryAddEnumerable(ServiceDescriptor
+            .Singleton<IValidateOptions<PasswordHashingOptions>, PasswordHashingOptionsValidator>());
+        services.TryAddSingleton<IPasswordHasher<IdentityModuleUser>, PepperedPasswordHasher>();
+        services.AddHostedService<PasswordPepperCheck>();
         services.AddDataProtection();   // the token providers' protector
         services.Configure<IdentityOptions>(identity =>
         {
@@ -64,6 +71,14 @@ public static class IdentityModuleHostApplicationBuilderExtensions
             .AddUserManager<IdentityModuleUserManager>()
             .AddSignInManager<IdentityModuleSignInManager>()
             .AddDefaultTokenProviders();
+        if (settings.BreachedPasswords is { } breached)
+        {
+            services.AddSingleton(breached);
+            identity.AddPasswordValidator<BreachedPasswordValidator>();
+            if (breached.HasHaveIBeenPwned)
+                HaveIBeenPwned.AddTo(services);
+        }
+
         if (settings.HasUsersPerTenant)
         {
             services.AddDbContext<IdentityModuleDbContext, PerTenantIdentityModuleDbContext>(database);

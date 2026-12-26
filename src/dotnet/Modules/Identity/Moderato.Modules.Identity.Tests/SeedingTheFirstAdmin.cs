@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
@@ -36,7 +35,10 @@ public sealed class SeedingTheFirstAdmin(
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>();
         var admin = (await users.FindByNameAsync(Email))!;
         Assert.Equal((Email, true, true), (admin.Email, admin.IsEnabled, admin.HasOneTimePassword));
+        var hash = admin.PasswordHash!;
+        Assert.Contains("keyid=v1$", hash, StringComparison.Ordinal);
         Assert.True(await users.CheckPasswordAsync(admin, Password));
+        Assert.Equal(hash, admin.PasswordHash);
         var claim = Assert.Single(await users.GetClaimsAsync(admin));
         Assert.Equal((ClaimTypes.Role, Role), (claim.Type, claim.Value));
     }
@@ -103,6 +105,18 @@ public sealed class SeedingTheFirstAdmin(
     }
 
     [Fact]
+    public async Task Without_the_pepper_the_run_stops_and_adds_nobody()
+    {
+        await using var database = await CreateAsync("pepper");
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => MigrateAsync(database, passwords: []));
+
+        Assert.Contains("Moderato:Identity:Passwords:Peppers:v1", exception.Message, StringComparison.Ordinal);
+        Assert.Empty(await AccountsAsync(database));
+    }
+
+    [Fact]
     public async Task The_log_holds_neither_the_password_nor_the_address()
     {
         await using var database = await CreateAsync("log");
@@ -122,7 +136,8 @@ public sealed class SeedingTheFirstAdmin(
         string? email = Email,
         string? password = Password,
         bool hasUsersPerTenant = false,
-        Logs? logs = null)
+        Logs? logs = null,
+        Dictionary<string, string?>? passwords = null)
     {
         using var loggerFactory = LoggerFactory.Create(logging =>
         {
@@ -135,7 +150,7 @@ public sealed class SeedingTheFirstAdmin(
                 ["ConnectionStrings:Default"] = database.ConnectionString,
                 ["Moderato:Identity:FirstAdmin:Email"] = email,
                 ["Moderato:Identity:FirstAdmin:Password"] = password,
-            }).Build(),
+            }).AddInMemoryCollection(passwords ?? TestPepper.Settings).Build(),
             migrator => migrator.AddIdentity(hasUsersPerTenant).AddFirstAdmin(Role, hasUsersPerTenant),
             TestContext.Current.CancellationToken,
             loggerFactory: loggerFactory);
@@ -164,6 +179,7 @@ public sealed class SeedingTheFirstAdmin(
     private static ServiceProvider Build(TestDatabase database, bool hasUsersPerTenant)
     {
         var builder = WebApplication.CreateSlimBuilder();
+        builder.Configuration.AddTestPepper();
         builder.Services.AddAuthentication();   // the host's, as AddModeratoBff adds it
         builder.AddMessagingWithoutRelay();
         if (hasUsersPerTenant)
@@ -175,28 +191,5 @@ public sealed class SeedingTheFirstAdmin(
                 identity.UseUsersPerTenant();
         });
         return builder.Services.BuildServiceProvider();
-    }
-
-    private sealed class Logs : ILoggerProvider, ILogger
-    {
-        public ConcurrentQueue<string> Messages { get; } = [];
-
-        public ILogger CreateLogger(string categoryName) => this;
-
-        public IDisposable? BeginScope<TState>(TState state)
-            where TState : notnull => null;
-
-        public bool IsEnabled(LogLevel logLevel) => true;
-
-        public void Log<TState>(
-            LogLevel logLevel,
-            EventId eventId,
-            TState state,
-            Exception? exception,
-            Func<TState, Exception?, string> formatter) => Messages.Enqueue(formatter(state, exception));
-
-        public void Dispose()
-        {
-        }
     }
 }

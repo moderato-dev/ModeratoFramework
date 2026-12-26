@@ -36,21 +36,20 @@ public sealed class AcceptingWithALocalAccount(
         Assert.Equal(("Ada Lovelace", isConfirmed), (account.DisplayName, account.EmailConfirmed));
     }
 
-    [Fact]
-    public async Task A_refused_password_keeps_the_link()
+    [Theory]
+    [InlineData("weak", "PasswordTooShort")]
+    [InlineData("P@ssw0rd", "PasswordBreached")]
+    public async Task A_refused_password_keeps_the_link(string password, string rule)
     {
         await using var app = await StartAsync();
         var email = NewEmail();
         var token = await InviteAsync(app, email);
         using var visitor = app.Visitor();
 
-        using var refused = await AcceptAsync(visitor, token, "weak");
+        using var refused = await AcceptAsync(visitor, token, password);
 
         await refused.AssertStatusAsync(HttpStatusCode.BadRequest);
-        Assert.Contains(
-            "NewPassword",
-            await refused.Content.ReadAsStringAsync(Cancel),
-            StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(rule, await refused.Content.ReadAsStringAsync(Cancel), StringComparison.Ordinal);
         Assert.Null(await app.FindByNameAsync(email));
         using var accepted = await AcceptAsync(visitor, token, NewPassword);
         await accepted.AssertStatusAsync(HttpStatusCode.NoContent);

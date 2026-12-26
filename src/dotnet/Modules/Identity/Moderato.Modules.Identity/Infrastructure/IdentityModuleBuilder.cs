@@ -8,6 +8,11 @@ namespace Moderato.Modules.Identity.Infrastructure;
 /// <summary>The host's settings of the identity module: its database and, with tenants, the user scope.</summary>
 public sealed class IdentityModuleBuilder
 {
+    /// <summary>The setting of the first password pepper, a secret an app with local accounts needs.
+    /// In Development only, <c>builder.AddModeratoSharedSecret(IdentityModuleBuilder.PasswordPepperKey)</c> generates
+    /// it; elsewhere the module itself requires a pepper, of any version.</summary>
+    public const string PasswordPepperKey = $"{PasswordHashingOptions.Section}:Peppers:v1";
+
     internal IdentityModuleBuilder()
     {
     }
@@ -19,6 +24,8 @@ public sealed class IdentityModuleBuilder
     internal ManagedRolesBuilder? Roles { get; private set; }
 
     internal AccountPageBuilder? AccountPage { get; private set; }
+
+    internal BreachedPasswordsBuilder? BreachedPasswords { get; private set; }
 
     internal bool CanManageUsers { get; private set; }
 
@@ -78,6 +85,26 @@ public sealed class IdentityModuleBuilder
     public IdentityModuleBuilder ManageUsers()
     {
         CanManageUsers = true;
+        return this;
+    }
+
+    /// <summary>Refuses a new password that is known from data leaks, wherever a password is set; the app chooses where
+    /// to look. Off without this call. An own check: an <c>IPasswordValidator&lt;IdentityModuleUser&gt;</c>, registered
+    /// after <c>AddIdentityModule</c>.</summary>
+    /// <exception cref="ArgumentException"><paramref name="configure"/> chooses nothing.</exception>
+    public IdentityModuleBuilder RefuseBreachedPasswords(Action<BreachedPasswordsBuilder> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        var settings = new BreachedPasswordsBuilder();
+        configure(settings);
+        if (settings is { HasCommonPasswords: false, HasHaveIBeenPwned: false })
+        {
+            throw new ArgumentException(
+                "Choose where to look: UseCommonPasswords(), UseHaveIBeenPwned() or both.",
+                nameof(configure));
+        }
+
+        BreachedPasswords = settings;
         return this;
     }
 

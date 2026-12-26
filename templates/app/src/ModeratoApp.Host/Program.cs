@@ -1,3 +1,6 @@
+#if (authLocal)
+using Azure.Identity;
+#endif
 using ModeratoApp.Host;
 using ModeratoApp.Host.Seeding;
 #if (bff)
@@ -30,8 +33,19 @@ using Moderato.AspNetCore.MultiTenancy;
 #endif
 using Moderato.AspNetCore.OpenApi;
 using Moderato.Hosting;
+#if (authLocal)
+using Moderato.ServiceDefaults;
+#endif
 
 var builder = WebApplication.CreateBuilder(args);
+#if (authLocal)
+
+// In Azure the secrets come from Key Vault: secret A--B is the setting A:B.
+if (builder.Configuration[HostSettings.KeyVaultUriKey] is { Length: > 0 } vault)
+    builder.Configuration.AddAzureKeyVault(
+        new Uri(vault),
+        new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned));
+#endif
 
 builder.AddModeratoDefaults(HostSettings.Cultures);
 // Each server counts the calls for itself. One count over all servers: limits.CountWith(...) with your own counter.
@@ -76,6 +90,11 @@ builder.AddModeratoBffSqlServerSessionStore(HostSettings.DefaultConnectionString
 builder.AddModeratoBffWindowsSignIn();
 #endif
 #if (authLocal)
+// The pepper of the stored passwords: without it nobody can sign in, so back it up.
+// Development generates it; elsewhere AddIdentityModule requires a pepper, of any version (v1 may be gone).
+if (builder.Environment.IsDevelopment())
+    builder.AddModeratoSharedSecret(IdentityModuleBuilder.PasswordPepperKey);
+
 builder.AddIdentityModule(identity => identity
     .UseSqlServerConnectionString(
         HostSettings.IdentityConnectionStringName,

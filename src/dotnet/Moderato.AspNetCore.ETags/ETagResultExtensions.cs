@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Moderato.AspNetCore.ETags;
 
@@ -32,7 +31,8 @@ public static class ETagResultExtensions
     // HEAD without a body on any server, not only those that drop it themselves.
     private sealed class HeadersOnlyResult(
         IResult inner
-    ) : IResult, INestedHttpResult
+    ) : IResult,
+        INestedHttpResult
     {
         public IResult Result => inner;
 

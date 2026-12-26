@@ -18,7 +18,13 @@ namespace Moderato.Testing.Integration;
 public class ModeratoWebApplicationFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>
     where TEntryPoint : class
 {
-    private readonly Dictionary<string, string?> _settings = new(StringComparer.OrdinalIgnoreCase);
+    // An app with local accounts does not start without this secret, and no secret is in git.
+    private const string PasswordPepperKey = "Moderato:Identity:Passwords:Peppers:v1";
+
+    private readonly Dictionary<string, string?> _settings = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [PasswordPepperKey] = TestRunSecret.Value,
+    };
     private readonly List<Action<IServiceCollection>> _services = [];
     private bool _isConfigured;
 

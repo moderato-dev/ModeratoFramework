@@ -16,6 +16,7 @@ using Moderato.Mail;
 using Moderato.Mail.Abstractions;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.Modules.Identity.Tests;
 
 namespace Moderato.Modules.Identity.AccountMail.Tests;
 
@@ -57,6 +58,7 @@ internal sealed class MailApp(
             ["Moderato:Mail:AppUrl"] = "https://app.test",
             ["Moderato:Mail:System:Address"] = "noreply@app.test",
         });
+        builder.Configuration.AddTestPepper();
         builder.Services.AddSingleton<TimeProvider>(time);
         builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, new FakeTimeCache(time));
         builder.Services.AddModeratoProblemDetails();
@@ -68,7 +70,8 @@ internal sealed class MailApp(
         builder.Services.AddModeratoMail(builder.Configuration);
         builder.AddIdentityModule(identity =>
         {
-            identity.UseSqlServerConnectionString("Default").AddAccountPage();
+            identity.UseSqlServerConnectionString("Default").AddAccountPage()
+                .RefuseBreachedPasswords(breached => breached.UseCommonPasswords());
             if (hasAccountMails)
                 identity.AddAccountMails();
             if (invitations is { } acceptedBy)

@@ -32,6 +32,7 @@ A feature opens a door when it adds a way in, gives extra rights or shows data t
 
 ## Secrets and tokens
 - Key Vault, managed identities, user secrets locally. No secret in git, also no development one: first a public client or a managed identity; unavoidable (two processes share it): `AddModeratoSharedSecret` generates it in Development, the start fails without it elsewhere.
+- Stored passwords of local accounts: the module hashes them with Argon2id and a [pepper](../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.Passwords.md) from the secret store; back it up apart from the database. Ask the owner whether to refuse breached passwords, and with the list, online or both.
 - A password or key an admin sets at runtime: a secret setting (`SecretReference`, value in the secret store), write-only in API and UI.
 - Never forward our token; never tokens in messages or the outbox. External trace headers not trusted; no baggage to third parties.
 

@@ -13,6 +13,7 @@
 - [ ] Audit records are only added: no `UPDATE`/`DELETE` on `audit.AuditRecords`; the deployed host has data rights only, never `db_owner` (ADR-0004).
 - [ ] No secrets in code/config files, also no development ones; a shared one uses `AddModeratoSharedSecret`; no new `.gitleaksignore` entry.
 - [ ] Files (`files.md`): one `FileUpload` per action with the narrowest types and size; `MapFileUpload` has a permission; the download endpoint checks the resource on every click, then `IFiles.DownloadAsync`; no storage link or `IFileStorage` in a handler; `OpenedByBrowserMetadata` only on a `GET` that changes nothing; a real scanner in production (`UseNoScanner()` only with a reason), an alert on `moderato.files.infected` and `.scan_failed`.
+- [ ] Local accounts: the password pepper comes from the secret store, per environment, with a backup outside the database; no own hashing of passwords.
 - [ ] A password or key an admin sets is a secret setting (`SecretReference`), never a text setting or column; no response returns it, only whether it is set.
 - [ ] Own token never forwarded; tokens added in the adapter handler.
 - [ ] New personal-data fields added to the module configuration.

@@ -134,23 +134,28 @@ public sealed class ChoosingANewPasswordByMail(
         using var signedIn = await app.SignInAsync("wrong@contoso.test");
     }
 
-    [Fact]
-    public async Task A_new_password_that_breaks_the_rules_is_refused_and_the_link_stays_valid()
+    [Theory]
+    [InlineData("abc", "PasswordTooShort")]
+    [InlineData("P@ssw0rd", "PasswordBreached")]
+    public async Task A_new_password_that_breaks_the_rules_is_refused_and_the_link_stays_valid(
+        string password,
+        string brokenRule)
     {
+        var email = $"{brokenRule}@contoso.test";
         await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
-        await app.AddLocalAccountAsync("weak@contoso.test");
-        var (_, mail) = await AskAsync(app, "weak@contoso.test");
+        await app.AddLocalAccountAsync(email);
+        var (_, mail) = await AskAsync(app, email);
         var query = MailLink.QueryOf(mail!);
         using var visitor = app.Visitor();
         using var rules = await visitor.FetchAsync("/api/moderato/identity/account/reset-password");
         Assert.Equal(6, (await rules.JsonAsync()).GetProperty("minLength").GetInt32());
 
-        using var weak = await MailApp.PostAsync(visitor, "/reset-password", Reset(query, "abc"));
+        using var weak = await MailApp.PostAsync(visitor, "/reset-password", Reset(query, password));
         using var strong = await MailApp.PostAsync(visitor, "/reset-password", Reset(query, NewPassword));
 
         await weak.AssertStatusAsync(HttpStatusCode.BadRequest);
         Assert.Contains(
-            "PasswordTooShort",
+            brokenRule,
             (await weak.JsonAsync()).GetProperty("parameters").GetProperty("rules").EnumerateArray().Select(
                 rule => rule.GetString()));
         await strong.AssertStatusAsync(HttpStatusCode.NoContent);

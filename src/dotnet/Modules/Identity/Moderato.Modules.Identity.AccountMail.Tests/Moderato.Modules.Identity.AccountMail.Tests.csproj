@@ -20,6 +20,7 @@
     <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/Browser.cs" Link="Fixtures/Browser.cs" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/FakeTimeCache.cs" Link="Fixtures/FakeTimeCache.cs" />
+    <Compile Include="../Moderato.Modules.Identity.Tests/Fixtures/TestPepper.cs" Link="Fixtures/TestPepper.cs" />
     <Using Include="Xunit" />
     <Using Include="Moderato.Testing.Integration" />
     <Using Include="Moderato.AspNetCore.Bff.Tests" />

@@ -111,6 +111,7 @@ public sealed class MigratingTheIdentityModule(
     private static ServiceProvider Build(TestDatabase database, bool hasUsersPerTenant)
     {
         var builder = WebApplication.CreateSlimBuilder();
+        builder.Configuration.AddTestPepper();
         builder.Services.AddAuthentication();   // the host's, as AddModeratoBff adds it
         if (hasUsersPerTenant)
             builder.Services.AddModeratoMultiTenancy();
