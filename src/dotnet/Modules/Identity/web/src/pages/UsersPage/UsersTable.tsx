@@ -1,4 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
+import { userLabel } from '../../lib/userLabel.js';
 import type { TableColumn, TableProps } from '@moderato-dev/ui-contracts';
 import { EmptyState, Link, Table } from '@moderato-dev/ui-contracts/components';
 import type { UserListItem } from '../../api/generated/identity/index.js';
@@ -24,7 +25,7 @@ export function UsersTable({ users, selected, change, ...table }: UsersTableProp
       header: t('column.name'),
       isRowHeader: true,
       isSortable: true,
-      cell: (user) => <Link to={`/users/${user.appUserId}`}>{user.displayName}</Link>,
+      cell: (user) => <Link to={`/users/${user.appUserId}`}>{userLabel(user)}</Link>,
     },
     {
       id: 'status',

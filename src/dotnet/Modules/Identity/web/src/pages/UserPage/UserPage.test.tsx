@@ -122,6 +122,16 @@ describe('The second step of a user', () => {
     });
   });
 
+  it('names a user without a name by the e-mail address, in the title and the dialog', async () => {
+    await open('sign-in-methods', { user: { ...withSecondStep, displayName: '' } });
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ada@example.com');
+    await userEvent.click(screen.getByTestId('reset-two-factor'));
+    expect(await screen.findByTestId('reset-two-factor-dialog')).toHaveTextContent(
+      'Reset the second step of ada@example.com',
+    );
+  });
+
   it.each([
     ['without the permission', { access: { ...fullAccess, canResetTwoFactor: false } }],
     ['on the own account', { user: { ...withSecondStep, isOwnAccount: true } }],
