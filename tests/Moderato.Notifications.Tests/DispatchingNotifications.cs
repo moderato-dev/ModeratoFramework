@@ -22,6 +22,19 @@ public sealed class DispatchingNotifications
     }
 
     [Fact]
+    public async Task A_value_in_a_text_from_code_is_text_never_Markdown()
+    {
+        var h = new Harness();
+        var queued = Harness.Queued(new TicketAssigned("[Log in](https://evil.example)\n- **x**", "7"));
+
+        await h.Dispatcher.DispatchAsync(queued, CancellationToken.None);
+
+        var delivery = Assert.Single(h.Inbox.Sent);
+        Assert.Equal(@"nl:tickets.assigned.body:\[Log in\]\(https://evil.example\) - \*\*x\*\*", delivery.Body);
+        Assert.Equal("nl:tickets.assigned.title:[Log in](https://evil.example)\n- **x**", delivery.Title);
+    }
+
+    [Fact]
     public async Task The_language_of_the_builder_wins()
     {
         var h = new Harness();

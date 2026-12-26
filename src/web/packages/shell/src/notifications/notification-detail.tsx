@@ -2,6 +2,7 @@ import { Spinner, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import { useShell } from '../context.js';
 import { ProblemAlert } from '../problem-alert.js';
 import { defaultInboxPath } from './inbox-api.js';
+import { NotificationBody } from './notification-body.js';
 import { NotificationActions } from './notification-actions.js';
 import type { NotificationTargets } from './notification-targets.js';
 import { useNotification } from './use-notification.js';
@@ -28,7 +29,7 @@ export function NotificationDetail({
           <Text weight="bold" testId="notification-detail-title">
             {item.data.title}
           </Text>
-          <Text testId="notification-detail-body">{item.data.body}</Text>
+          <NotificationBody text={item.data.body} testId="notification-detail-body" />
           <Text tone="muted" size="sm">
             {new Date(item.data.createdAt).toLocaleString()}
           </Text>

@@ -117,6 +117,8 @@
     <PackageVersion Include="Moderato.Modules.Identity.AccountMail" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.MailTemplates" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.MailTemplates.Migrations" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.NotificationTemplates" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.NotificationTemplates.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Integration" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Architecture" Version="$(ModeratoVersion)" />

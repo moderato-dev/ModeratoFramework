@@ -29,6 +29,7 @@ adminArea([
 |-|-|-|
 |Users, Roles|`usersAdminPart`, `rolesAdminPart` (identity)|`/users`, `/roles`|
 |Mail texts|`mailTemplatesAdminPart` (mail templates)|`/mail-templates`|
+|Notification texts|`notificationTemplatesAdminPart` (notification templates)|`/notification-templates`|
 |Settings|own part, `to: '/settings'`|The settings place; the section of the organisation is `organisationSettingsSection` (tenants)|
 |Applications|`applicationsAdminPart` ([authorization server](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.Screens.md))|`/applications`|
 |Settings of a unit|the app: a screen of its own unit type (name, archive), as a part: `venueAdminPart` of `samples/Ticketing` (`/venue`, the name of the venue; only behind a venue's address, `isAllowed` asks `GET /venues/access` for the venue of the address)|-|

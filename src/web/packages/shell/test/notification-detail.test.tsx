@@ -14,7 +14,8 @@ function open(
     isRead = false,
     exists = true,
     targets,
-  }: { isRead?: boolean; exists?: boolean; targets?: NotificationTargets } = {},
+    body,
+  }: { isRead?: boolean; exists?: boolean; targets?: NotificationTargets; body?: string } = {},
 ) {
   const calls: { method: string; path: string }[] = [];
   const fetch = (request: Request) => {
@@ -33,7 +34,7 @@ function open(
         id,
         typeKey: 'tickets.assigned',
         title: 'Ticket assigned',
-        body: 'Ticket 7 is yours',
+        body: body ?? 'Ticket 7 is yours',
         createdAt: '2026-12-25T10:00:00Z',
         about: { entityType: 'ticket', entityId: '7' },
         actions: [
@@ -58,6 +59,23 @@ function open(
 }
 
 describe('The notification detail screen', () => {
+  it('shows a body in Markdown as bold, list and link, and a link with another protocol as text', async () => {
+    open('n1', {
+      body: '**Ticket** 7 is [yours](https://a.example) [bad](javascript:alert(1)) \\*\\*plain\\*\\*\n\n- one\n- two',
+    });
+
+    const body = await screen.findByTestId('notification-detail-body');
+
+    await waitFor(() => {
+      expect(body.querySelector('strong')?.textContent).toBe('Ticket');
+    });
+    expect(body.querySelector('a')?.getAttribute('href')).toBe('https://a.example');
+    expect(body.querySelectorAll('a')).toHaveLength(1);
+    expect(body.querySelectorAll('li')).toHaveLength(2);
+    expect(body.textContent).toContain('**plain**');
+    expect(body.querySelectorAll('strong')).toHaveLength(1);
+  });
+
   it('opens on the path of the notification and marks an unread one read', async () => {
     const calls = open('n1');
     expect((await screen.findByTestId('notification-detail-title')).textContent).toBe(

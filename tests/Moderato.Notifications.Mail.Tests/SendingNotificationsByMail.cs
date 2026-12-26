@@ -116,6 +116,26 @@ public sealed class SendingNotificationsByMail
     }
 
     [Fact]
+    public void A_body_in_markdown_is_shown_formatted_with_safe_links_in_the_mail_and_the_summary()
+    {
+        const string body = "**Bold** <script>x</script>\n\n- one\n\n[ok](https://a.example) [bad](javascript:alert(1))";
+        var id = Guid.NewGuid();
+
+        var mail = new NotificationMail(id, "T", body, []).Render(Context());
+        var summary = new NotificationDigestMail("S", [new NotificationDigestEntry(id, "T", body)]).Render(Context());
+
+        foreach (var content in new[] { mail, summary })
+        {
+            Assert.Contains("<strong>Bold</strong>", content.Html, StringComparison.Ordinal);
+            Assert.Contains("<li>one</li>", content.Html, StringComparison.Ordinal);
+            Assert.Contains("href=\"https://a.example\"", content.Html, StringComparison.Ordinal);
+            Assert.DoesNotContain("javascript:", content.Html, StringComparison.Ordinal);
+            Assert.DoesNotContain("<script>", content.Html, StringComparison.Ordinal);
+            Assert.DoesNotContain("**", content.Text, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void The_registration_resolves_the_channel_the_summary_sender_and_the_unsubscribe_handler()
     {
         using var scope = _provider.CreateScope();

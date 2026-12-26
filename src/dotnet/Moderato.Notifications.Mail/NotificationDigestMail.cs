@@ -39,9 +39,10 @@ public sealed record NotificationDigestMail(
         foreach (var entry in Entries)
         {
             var link = NotificationMailText.Detail(entry.NotificationId, context).AbsoluteUri;
-            text.AppendLine(entry.Title).AppendLine(entry.Body).AppendLine(link).AppendLine();
-            html.Append("<h2>").Append(WebUtility.HtmlEncode(entry.Title)).Append("</h2><p>")
-                .Append(WebUtility.HtmlEncode(entry.Body)).Append("</p><p><a href=\"")
+            text.AppendLine(entry.Title).AppendLine(NotificationMarkdown.ToPlainText(entry.Body)).AppendLine(link)
+                .AppendLine();
+            html.Append("<h2>").Append(WebUtility.HtmlEncode(entry.Title)).Append("</h2>")
+                .Append(NotificationMarkdown.ToHtml(entry.Body)).Append("<p><a href=\"")
                 .Append(WebUtility.HtmlEncode(link)).Append("\">").Append(WebUtility.HtmlEncode(link))
                 .Append("</a></p>");
         }

@@ -137,6 +137,8 @@
   "audit.mail-templates.text-changed": "Texte d’un e-mail modifié",
   "audit.mail-templates.text-reset": "Retour au texte original d’un e-mail",
   "audit.mail-templates.test-sent": "E-mail de test envoyé à soi-même",
+  "audit.notification-templates.text-changed": "Texte d’une notification modifié",
+  "audit.notification-templates.text-reset": "Retour au texte original d’une notification",
   "audit.tenants.created": "Locataire créé",
   "audit.tenants.profile-changed": "Profil du locataire modifié",
   "audit.tenants.renamed": "Locataire renommé",
