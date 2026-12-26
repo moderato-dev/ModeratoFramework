@@ -236,7 +236,7 @@ static Moderato.Notifications.NotificationTextRules.Check(string! text, bool isT
 static Moderato.Notifications.NotificationTextRules.FieldsOf(Moderato.Notifications.NotificationTypeDefinition! type) -> System.Collections.Generic.IReadOnlyList<Moderato.Notifications.NotificationTextField!>!
 static Moderato.Notifications.NotificationTextRules.Render(string! text, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! values) -> string?
 static Moderato.Notifications.NotificationTextRules.Sample(Moderato.Notifications.NotificationTypeDefinition! type) -> Moderato.Notifications.Abstractions.INotificationType!
-static Moderato.Notifications.NotificationTextRules.ValuesOf(Moderato.Notifications.Abstractions.INotificationType! model) -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static Moderato.Notifications.NotificationTextRules.ValuesOf(Moderato.Notifications.Abstractions.INotificationType! model, string! language) -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
 static Moderato.Notifications.NotificationTextField.operator !=(Moderato.Notifications.NotificationTextField? left, Moderato.Notifications.NotificationTextField? right) -> bool
 static Moderato.Notifications.NotificationTextField.operator ==(Moderato.Notifications.NotificationTextField? left, Moderato.Notifications.NotificationTextField? right) -> bool
 static Moderato.Notifications.NotificationTextOverride.operator !=(Moderato.Notifications.NotificationTextOverride? left, Moderato.Notifications.NotificationTextOverride? right) -> bool

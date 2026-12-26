@@ -83,9 +83,10 @@ public sealed partial class NotificationDispatcher(
             && await textSource.FindAsync(type.Key, channel, language, notification.TenantId, cancellationToken)
                 is { } changed)
         {
-            var values = NotificationTextRules.ValuesOf(model);
+            var values = NotificationTextRules.ValuesOf(model, language);
             var changedTitle = NotificationTextRules.Render(changed.Title, values);
-            var changedBody = NotificationTextRules.Render(changed.Body, values);
+            var changedBody = NotificationTextRules.Render(
+                changed.Body, values.ToDictionary(v => v.Key, v => NotificationMarkdown.EscapeValue(v.Value)));
             if (changedTitle is not null && changedBody is not null)
                 (title, body) = (changedTitle, changedBody);
         }

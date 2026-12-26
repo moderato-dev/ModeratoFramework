@@ -223,7 +223,7 @@ public sealed class ChangingATemplateText(
         await Changed(app.PlatformAdmin(), "Nieuw {{ ticket }}");
 
         var text = (await app.TextInUseAsync(Type, "mail", "nl", ShopApp.Acme))!;
-        var values = NotificationTextRules.ValuesOf(new TicketAssigned("T-9", "Ada"));
+        var values = NotificationTextRules.ValuesOf(new TicketAssigned("T-9", "Ada"), "nl");
 
         Assert.Equal("Nieuw T-9", NotificationTextRules.Render(text.Title, values));
     }

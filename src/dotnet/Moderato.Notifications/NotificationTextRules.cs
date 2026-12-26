@@ -116,13 +116,15 @@ public static partial class NotificationTextRules
 
     /// <summary>The values of a notification by field name.</summary>
     /// <param name="model">The notification.</param>
-    /// <returns>The values, as text of the invariant culture.</returns>
-    public static IReadOnlyDictionary<string, string> ValuesOf(INotificationType model)
+    /// <param name="language">The language of the text, for the format of dates and numbers.</param>
+    /// <returns>The values, as text of the culture of the language.</returns>
+    public static IReadOnlyDictionary<string, string> ValuesOf(INotificationType model, string language)
     {
         ArgumentNullException.ThrowIfNull(model);
+        var culture = CultureOf(language);
         return ValueProperties(model.GetType()).ToDictionary(
             p => CamelCase(p.Name),
-            p => Convert.ToString(p.GetValue(model), CultureInfo.InvariantCulture) ?? string.Empty,
+            p => Convert.ToString(p.GetValue(model), culture) ?? string.Empty,
             StringComparer.Ordinal);
     }
 
@@ -141,6 +143,18 @@ public static partial class NotificationTextRules
 
         return (INotificationType?)JsonSerializer.Deserialize(JsonSerializer.Serialize(json), type.Type)
             ?? throw new InvalidOperationException($"No sample of notification type '{type.Key}' can be made.");
+    }
+
+    private static CultureInfo CultureOf(string? language)
+    {
+        try
+        {
+            return string.IsNullOrEmpty(language) ? CultureInfo.InvariantCulture : CultureInfo.GetCultureInfo(language);
+        }
+        catch (CultureNotFoundException)
+        {
+            return CultureInfo.InvariantCulture;
+        }
     }
 
     private static object? SampleValue(PropertyInfo property)
@@ -162,7 +176,12 @@ public static partial class NotificationTextRules
             return "2026-01-15";
 
         if (type.IsEnum)
-            return Enum.GetNames(type)[0];
+            return Convert.ChangeType(
+                Enum.GetValues(type).Cast<object>().FirstOrDefault() ?? 0, Enum.GetUnderlyingType(type),
+                CultureInfo.InvariantCulture);
+
+        if (type == typeof(char))
+            return "a";
 
         if (type.IsPrimitive || type == typeof(decimal))
             return 1;

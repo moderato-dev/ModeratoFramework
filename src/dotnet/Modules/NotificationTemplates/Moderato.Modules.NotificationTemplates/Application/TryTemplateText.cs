@@ -29,7 +29,7 @@ internal sealed class TryTemplateText(
         if (Check(type, text) is [var problem, ..])
             return (TryTemplateTextError)new InvalidTemplateTextError(problem);
 
-        var values = NotificationTextRules.ValuesOf(NotificationTextRules.Sample(type));
+        var values = NotificationTextRules.ValuesOf(NotificationTextRules.Sample(type), language);
         return new NotificationTextOverride(
             NotificationTextRules.Render(text.Title, values)!,
             NotificationTextRules.Render(text.Body, values)!);
