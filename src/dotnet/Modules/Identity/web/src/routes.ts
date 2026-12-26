@@ -1,5 +1,5 @@
-import { lazyPage, listDefaults, listSearch, loadFile, rootRoute } from '@moderato-dev/shell';
-import { createRoute, stripSearchParams } from '@tanstack/react-router';
+import { lazyPage, listSearch, loadFile, rootRoute, urlState } from '@moderato-dev/shell';
+import { createRoute } from '@tanstack/react-router';
 import { z } from 'zod/mini';
 import { LastSignIn } from './api/generated/identity/index.js';
 import { userStatuses } from './lib/userFilters.js';
@@ -15,8 +15,7 @@ const loadQueries = () => loadFile(() => import('./queries.js'));
 export const usersRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'users',
-  validateSearch: usersSearch,
-  search: { middlewares: [stripSearchParams(listDefaults(usersSearch))] },
+  ...urlState(usersSearch),
   loaderDeps: ({ search }) => search,
   loader: async ({ context, deps }) => {
     const { findUsers, getUserAccess } = await loadQueries();
@@ -33,8 +32,7 @@ const invitationsSearch = listSearch({});
 export const invitationsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'users/invitations',
-  validateSearch: invitationsSearch,
-  search: { middlewares: [stripSearchParams(listDefaults(invitationsSearch))] },
+  ...urlState(invitationsSearch),
   loaderDeps: ({ search }) => search,
   loader: async ({ context, deps }) => {
     const { findInvitations } = await loadQueries();
@@ -51,8 +49,7 @@ const userSearch = listSearch({ filters: { tab: z.enum(userTabs) } });
 export const userRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'users/$userId',
-  validateSearch: userSearch,
-  search: { middlewares: [stripSearchParams(listDefaults(userSearch))] },
+  ...urlState(userSearch),
   loader: async ({ context, params }) => {
     const { getUser, getUserAccess } = await loadQueries();
     return Promise.all([

@@ -1,5 +1,5 @@
-import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
-import { createRoute, stripSearchParams } from '@tanstack/react-router';
+import { lazyPage, listSearch, rootRoute, urlState } from '@moderato-dev/shell';
+import { createRoute } from '@tanstack/react-router';
 import { PerformanceState } from '@ticketing/api/catalog';
 import { z } from 'zod/mini';
 
@@ -12,16 +12,14 @@ const performancesPage = listSearch({ filters: { state: z.enum(PerformanceState)
 export const hallsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'backoffice/halls',
-  validateSearch: hallsPage,
-  search: { middlewares: [stripSearchParams(listDefaults(hallsPage))] },
+  ...urlState(hallsPage),
   component: lazyPage(() => import('./pages/HallsPage/HallsPage.js'), 'HallsPage'),
 });
 
 export const performancesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'backoffice/performances',
-  validateSearch: performancesPage,
-  search: { middlewares: [stripSearchParams(listDefaults(performancesPage))] },
+  ...urlState(performancesPage),
   component: lazyPage(
     () => import('./pages/PerformancesPage/PerformancesPage.js'),
     'PerformancesPage',
@@ -46,8 +44,7 @@ export const venueRoute = createRoute({
 export const discountCodesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'backoffice/discount-codes',
-  validateSearch: listPage,
-  search: { middlewares: [stripSearchParams(listDefaults(listPage))] },
+  ...urlState(listPage),
   component: lazyPage(
     () => import('./pages/DiscountCodesPage/DiscountCodesPage.js'),
     'DiscountCodesPage',
@@ -57,7 +54,6 @@ export const discountCodesRoute = createRoute({
 export const paymentsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'backoffice/payments',
-  validateSearch: listPage,
-  search: { middlewares: [stripSearchParams(listDefaults(listPage))] },
+  ...urlState(listPage),
   component: lazyPage(() => import('./pages/PaymentsPage/PaymentsPage.js'), 'PaymentsPage'),
 });

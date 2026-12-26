@@ -1,5 +1,5 @@
-import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
-import { createRoute, stripSearchParams } from '@tanstack/react-router';
+import { lazyPage, listSearch, rootRoute, urlState } from '@moderato-dev/shell';
+import { createRoute } from '@tanstack/react-router';
 import { getDemo, listDemo } from './api/index.js';
 
 // Sortable once the API sorts: `listSearch(['Name'], { sort: 'Name' })`.
@@ -9,8 +9,7 @@ const demoSearch = listSearch();
 export const demoListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'demo',
-  validateSearch: demoSearch,
-  search: { middlewares: [stripSearchParams(listDefaults(demoSearch))] },
+  ...urlState(demoSearch),
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) =>
     context.queryClient.query({ ...listDemo(deps), staleTime: 'static' }),
