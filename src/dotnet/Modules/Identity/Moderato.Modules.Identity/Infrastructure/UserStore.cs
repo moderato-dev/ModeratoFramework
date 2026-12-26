@@ -93,6 +93,7 @@ internal sealed class UserStore(
             IsEnabled = user.IsEnabled,
             HasPassword = user.PasswordHash is not null,
             HasOneTimePassword = user.HasOneTimePassword,
+            HasTwoFactor = user.TwoFactorEnabled,
             Logins = logins,
             LastSignInAt = user.LastSignInAt,
             RolesSyncedAt = user.RolesSyncedAt,

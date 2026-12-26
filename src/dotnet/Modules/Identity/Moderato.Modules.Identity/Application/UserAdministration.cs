@@ -4,4 +4,6 @@ namespace Moderato.Modules.Identity.Application;
 internal sealed record UserAdministration(bool CanManageRoles)
 {
     public bool CanInvite { get; init; }
+
+    public bool CanResetTwoFactor { get; init; }
 }

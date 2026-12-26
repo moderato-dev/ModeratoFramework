@@ -4,6 +4,7 @@
   "bff.unknown-sign-in-scheme": "Die App kennt diese Anmeldeart nicht.",
   "bff.sign-in-user-name-required": "Geben Sie Ihren Benutzernamen ein, höchstens 256 Zeichen.",
   "bff.credentials-refused": "Benutzername oder Passwort ist nicht korrekt.",
+  "bff.passkey-refused": "Mit diesem Passkey ist die Anmeldung hier nicht möglich. Wähle einen anderen Weg.",
   "bff.password-refused": "Das neue Passwort entspricht nicht den Regeln.",
   "bff.sign-in-step-mismatch": "Die Anmeldung hat zu lange gedauert oder wurde in einem anderen Tab geändert. Beginnen Sie erneut.",
   "bff.sign-in-rate-limited": "Zu viele Anmeldeversuche. Warten Sie einen Moment und versuchen Sie es erneut."

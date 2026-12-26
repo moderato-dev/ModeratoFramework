@@ -4,6 +4,7 @@
   "bff.unknown-sign-in-scheme": "L'application ne connaît pas ce mode de connexion.",
   "bff.sign-in-user-name-required": "Saisissez votre nom d'utilisateur, 256 caractères au maximum.",
   "bff.credentials-refused": "Le nom d'utilisateur ou le mot de passe est incorrect.",
+  "bff.passkey-refused": "Cette clé d’accès ne permet pas de se connecter ici. Choisissez une autre méthode.",
   "bff.password-refused": "Le nouveau mot de passe ne respecte pas les règles.",
   "bff.sign-in-step-mismatch": "La connexion a pris trop de temps ou a été modifiée dans un autre onglet. Recommencez.",
   "bff.sign-in-rate-limited": "Trop de tentatives de connexion. Patientez un instant et réessayez."

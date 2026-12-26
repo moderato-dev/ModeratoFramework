@@ -2,12 +2,13 @@ import { useTranslation } from '@moderato-dev/i18n';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import { Button, EmptyState, Stack, Table } from '@moderato-dev/ui-contracts/components';
 import { useState } from 'react';
-import type { UserResponse } from '../../api/generated/identity/index.js';
+import type { UserAccessResponse, UserResponse } from '../../api/generated/identity/index.js';
 import { OneTimePasswordDialog } from './OneTimePasswordDialog.js';
+import { ResetTwoFactorDialog } from './ResetTwoFactorDialog.js';
 
 interface SignInMethodsPanelProps {
   user: UserResponse;
-  canSetPassword: boolean;
+  access: UserAccessResponse;
 }
 
 interface SignInMethod {
@@ -16,9 +17,12 @@ interface SignInMethod {
   detail: string;
 }
 
-export function SignInMethodsPanel({ user, canSetPassword }: SignInMethodsPanelProps) {
+export function SignInMethodsPanel({ user, access }: SignInMethodsPanelProps) {
   const { t } = useTranslation('identity');
   const [isSetting, setIsSetting] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const canSetPassword = access.canSetOneTimePassword && !user.isExternal && !user.isOwnAccount;
+  const canReset = access.canResetTwoFactor && user.hasTwoFactor && !user.isOwnAccount;
   const methods: SignInMethod[] = [
     ...(user.hasPassword
       ? [
@@ -28,6 +32,9 @@ export function SignInMethodsPanel({ user, canSetPassword }: SignInMethodsPanelP
             detail: user.hasOneTimePassword ? t('methods.oneTime') : t('methods.own'),
           },
         ]
+      : []),
+    ...(user.hasTwoFactor
+      ? [{ id: 'two-factor', name: t('methods.twoFactor'), detail: t('methods.twoFactorOn') }]
       : []),
     ...user.logins.map((login) => ({
       id: `${login.scheme} ${login.issuer ?? ''}`,
@@ -49,8 +56,8 @@ export function SignInMethodsPanel({ user, canSetPassword }: SignInMethodsPanelP
         getRowId={(method) => method.id}
         emptyState={<EmptyState title={t('methods.empty')} />}
       />
-      {canSetPassword && !user.isExternal && !user.isOwnAccount ? (
-        <Stack direction="row">
+      <Stack direction="row" gap="sm" wrap>
+        {canSetPassword ? (
           <Button
             testId="set-one-time-password"
             onPress={() => {
@@ -59,13 +66,31 @@ export function SignInMethodsPanel({ user, canSetPassword }: SignInMethodsPanelP
           >
             {t('oneTime.open')}
           </Button>
-        </Stack>
-      ) : null}
+        ) : null}
+        {canReset ? (
+          <Button
+            testId="reset-two-factor"
+            onPress={() => {
+              setIsResetting(true);
+            }}
+          >
+            {t('resetTwoFactor.open')}
+          </Button>
+        ) : null}
+      </Stack>
       {isSetting ? (
         <OneTimePasswordDialog
           user={user}
           onClose={() => {
             setIsSetting(false);
+          }}
+        />
+      ) : null}
+      {isResetting ? (
+        <ResetTwoFactorDialog
+          user={user}
+          onClose={() => {
+            setIsResetting(false);
           }}
         />
       ) : null}

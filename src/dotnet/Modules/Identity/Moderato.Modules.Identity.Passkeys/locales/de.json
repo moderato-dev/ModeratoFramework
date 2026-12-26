@@ -1,0 +1,4 @@
+{
+  "identity.passkey-not-added": "Der Passkey wurde nicht hinzugefügt. Beginne neu und bestätige mit Gesicht, Fingerabdruck oder PIN.",
+  "identity.passkey-not-found": "Dieser Passkey existiert nicht mehr."
+}

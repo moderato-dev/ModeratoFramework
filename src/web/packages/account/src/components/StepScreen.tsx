@@ -26,6 +26,9 @@ export function StepScreen({ state, problem, isPending, steps, send, onLeave }: 
         onIdentify={(userName) => {
           send((flow) => flow.identify(userName));
         }}
+        onPasskey={() => {
+          send((flow) => flow.usePasskey());
+        }}
       />
     );
   }
@@ -57,6 +60,9 @@ export function StepScreen({ state, problem, isPending, steps, send, onLeave }: 
       isPending={isPending}
       onComplete={(input) => {
         send((flow) => flow.complete(state.step, input));
+      }}
+      onPasskey={(use) => {
+        send((flow) => flow.completeWithPasskey(state.step, use));
       }}
     />
   ) : (

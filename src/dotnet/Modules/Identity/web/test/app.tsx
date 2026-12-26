@@ -1,6 +1,6 @@
 import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
-import { useNavigation } from '@moderato-dev/shell';
+import { useNavigation, type AccountSection } from '@moderato-dev/shell';
 import type { ReactNode } from 'react';
 import { accountPage, identityFeature, identityMessages } from '../src/index.js';
 
@@ -23,6 +23,7 @@ export const fullAccess = {
   canEnable: true,
   canEdit: true,
   canSetOneTimePassword: true,
+  canResetTwoFactor: true,
   canInvite: true,
   canReadRoles: true,
   canReadSessions: true,
@@ -85,11 +86,16 @@ export async function renderAt(
   {
     fetch = backend().fetch,
     permissions = ['identity.users.read'],
-  }: { fetch?: (request: Request) => Promise<Response>; permissions?: string[] } = {},
+    sections = [{ id: 'other', component: OtherCard }],
+  }: {
+    fetch?: (request: Request) => Promise<Response>;
+    permissions?: string[];
+    sections?: readonly AccountSection[];
+  } = {},
 ) {
   const i18n = await createI18n({ language: 'en', namespaces: [identityMessages] });
   return testApp({
-    features: [identityFeature, accountPage([{ id: 'other', component: OtherCard }])],
+    features: [identityFeature, accountPage(sections)],
     fetch,
     path,
     i18n,

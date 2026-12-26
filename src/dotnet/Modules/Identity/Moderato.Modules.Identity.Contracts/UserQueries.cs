@@ -111,6 +111,11 @@ public sealed record UserAccessResponse
     /// <example>true</example>
     public required bool CanInvite { get; init; }
 
+    /// <summary>Whether the caller may reset the second step of local accounts; false in an app without that way
+    /// back.</summary>
+    /// <example>true</example>
+    public required bool CanResetTwoFactor { get; init; }
+
     /// <summary>Whether the caller may see the roles and permissions of users.</summary>
     /// <example>true</example>
     public required bool CanReadRoles { get; init; }

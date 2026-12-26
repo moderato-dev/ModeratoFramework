@@ -36,6 +36,9 @@ internal abstract class LocalSignIn
     // The account of a sign-in under way; null: blocked, deleted, or its password was changed in the meantime.
     public abstract Task<LocalAccount?> FindAsync(string userId, string? securityStamp);
 
+    // The account of a sign-in without a password; null: it may not sign in now.
+    public abstract Task<LocalAccount?> FindForPasskeyAsync(string userId);
+
     public abstract Task<bool> MustChangePasswordAsync(string userId);
 
     public abstract Task<PasswordChange> ChangePasswordAsync(string userId, string newPassword);
@@ -47,7 +50,8 @@ internal abstract class LocalSignIn
     "CA1812",
     Justification = "Created by dependency injection.")]
 internal sealed class LocalSignIn<TUser>(
-    SignInManager<TUser> signIn
+    SignInManager<TUser> signIn,
+    SecondStepSupport? secondStep = null
 ) : LocalSignIn
     where TUser : class
 {
@@ -77,9 +81,10 @@ internal sealed class LocalSignIn<TUser>(
                 user,
                 result.IsLockedOut ? "locked-out" : result.IsNotAllowed ? "not-allowed" : "wrong-password");
 
-        // Two-factor is Identity's second step (TwoFactorSignInAsync), which the sign-in does not have yet: refuse
-        // rather than skip it.
-        if (signIn.UserManager.SupportsUserTwoFactor && await signIn.UserManager.GetTwoFactorEnabledAsync(user))
+        // No package that asks for the second step: refuse rather than skip it.
+        if (secondStep is null
+            && signIn.UserManager.SupportsUserTwoFactor
+            && await signIn.UserManager.GetTwoFactorEnabledAsync(user))
             return await RefusedAsync(user, "two-factor-unsupported");
 
         return new LocalSignInOutcome(await AccountAsync(user), null);
@@ -89,6 +94,13 @@ internal sealed class LocalSignIn<TUser>(
         await signIn.UserManager.FindByIdAsync(userId) is { } user
         && await signIn.CanSignInAsync(user)
         && await SecurityStampAsync(user) == securityStamp
+            ? await AccountAsync(user)
+            : null;
+
+    public override async Task<LocalAccount?> FindForPasskeyAsync(string userId) =>
+        await signIn.UserManager.FindByIdAsync(userId) is { } user
+        && await signIn.CanSignInAsync(user)
+        && !await IsLockedOutAsync(user)
             ? await AccountAsync(user)
             : null;
 

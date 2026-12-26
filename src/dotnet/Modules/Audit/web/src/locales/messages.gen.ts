@@ -166,10 +166,28 @@ export interface AuditMessages {
   'audit.security.sign-in-failed.reason.not-allowed': NoParameters;
   /** the account needs a second step, which this sign-in does not have */
   'audit.security.sign-in-failed.reason.two-factor-unsupported': NoParameters;
+  /** the passkey was refused */
+  'audit.security.sign-in-failed.reason.passkey-refused': NoParameters;
+  /** the second step was refused */
+  'audit.security.sign-in-failed.reason.second-step-refused': NoParameters;
   /** reason not known */
   'audit.security.sign-in-failed.reason.unknown': NoParameters;
   /** Changed the password */
   'audit.security.password-changed': NoParameters;
+  /** Turned the second step on */
+  'audit.security.two-factor-turned-on': NoParameters;
+  /** Turned the second step off */
+  'audit.security.two-factor-turned-off': NoParameters;
+  /** The second step was reset: {way} */
+  'audit.security.two-factor-reset': { way: string | number | boolean | null };
+  /** Made new recovery codes */
+  'audit.security.recovery-codes-created': NoParameters;
+  /** Used a recovery code; {left, plural, one {# is left} other {# are left}} */
+  'audit.security.recovery-code-used': { left: number };
+  /** Added a passkey */
+  'audit.security.passkey-added': NoParameters;
+  /** Removed a passkey */
+  'audit.security.passkey-removed': NoParameters;
   /** Roles changed; added: {added}; removed: {removed} */
   'audit.security.roles-changed': { added: string | number | boolean | null; removed: string | number | boolean | null };
   /** Created a key */
@@ -250,6 +268,22 @@ export interface AuditMessages {
   'audit.identity.one-time-password-set': NoParameters;
   /** Asked for a new password by mail */
   'audit.identity.password-reset-requested': NoParameters;
+  /** Started to set up an authenticator app */
+  'audit.identity.authenticator-started': NoParameters;
+  /** Set up an authenticator app */
+  'audit.identity.authenticator-set': NoParameters;
+  /** Turned the second step off */
+  'audit.identity.two-factor-turned-off': NoParameters;
+  /** Made new recovery codes */
+  'audit.identity.recovery-codes-replaced': NoParameters;
+  /** Reset the second step of a user */
+  'audit.identity.two-factor-reset': NoParameters;
+  /** Started to add a passkey */
+  'audit.identity.passkey-started': NoParameters;
+  /** Added a passkey */
+  'audit.identity.passkey-added': NoParameters;
+  /** Removed a passkey */
+  'audit.identity.passkey-removed': NoParameters;
   /** Chose a new password with a mailed link */
   'audit.identity.password-reset': NoParameters;
   /** Asked to change the email address */

@@ -22,6 +22,8 @@ export interface UserAccessResponse {
   canSetOneTimePassword: boolean;
   /** Whether the caller may invite people, to the tenant or to a unit; false in an app without invitations. */
   canInvite: boolean;
+  /** Whether the caller may reset the second step of local accounts; false in an app without that way back. */
+  canResetTwoFactor: boolean;
   /** Whether the caller may see the roles and permissions of users. */
   canReadRoles: boolean;
   /** Whether the caller may see the sessions and sign-in history of users. */

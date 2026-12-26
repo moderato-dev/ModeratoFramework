@@ -689,6 +689,535 @@
         }
       }
     },
+    "/api/moderato/identity/account/two-factor": {
+      "get": {
+        "tags": ["Identity"],
+        "summary": "The second step of the signed-in user.",
+        "operationId": "GetOwnTwoFactor",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnTwoFactorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/two-factor/authenticator/start": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Gives a key for a new authenticator app; nothing changes until its first code.",
+        "operationId": "StartOwnAuthenticator",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewAuthenticatorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/two-factor/authenticator": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Turns the second step on with the first code of the authenticator app.",
+        "operationId": "SetOwnAuthenticator",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAuthenticatorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/two-factor/turn-off": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Turns the second step of the signed-in user off.",
+        "operationId": "TurnOffOwnTwoFactor",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/two-factor/recovery-codes": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Makes new recovery codes, shown once; the old ones stop working.",
+        "operationId": "ReplaceOwnRecoveryCodes",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/two-factor/reset": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Takes the second step of a local account away: the user is signed out everywhere, gets a mail and sets up a new one at the next sign-in.",
+        "operationId": "ResetTwoFactor",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/passkeys": {
+      "get": {
+        "tags": ["Identity"],
+        "summary": "The passkeys of the signed-in user.",
+        "operationId": "ListOwnPasskeys",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPasskeysResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Adds the passkey the browser made.",
+        "operationId": "AddOwnPasskey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPasskeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyAddedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/passkeys/start": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Gives the browser what it needs to make a passkey.",
+        "operationId": "StartOwnPasskey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPasskeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewPasskeyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/passkeys/{passkeyId}/remove": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Removes a passkey: it cannot sign in any more.",
+        "operationId": "RemoveOwnPasskey",
+        "parameters": [
+          {
+            "name": "passkeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemovePasskeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/moderato/identity/invitations": {
       "get": {
         "tags": ["Identity"],
@@ -3308,6 +3837,33 @@
         },
         "description": "Accepts an invitation with a new local account."
       },
+      "AddPasskeyRequest": {
+        "required": ["setUpToken", "credential"],
+        "type": "object",
+        "properties": {
+          "setUpToken": {
+            "examples": ["CfDJ8N…"],
+            "type": "string",
+            "description": "The token of the start."
+          },
+          "credential": {
+            "examples": [
+              {
+                "id": "…"
+              }
+            ],
+            "type": "string",
+            "description": "The answer of the browser, as JSON text."
+          },
+          "name": {
+            "examples": ["Work laptop"],
+            "maxLength": 100,
+            "type": ["null", "string"],
+            "description": "A name to recognise it by."
+          }
+        },
+        "description": "Adds the passkey the browser made."
+      },
       "AssignableRoleItem": {
         "required": ["role", "name", "isAssignable", "isAssignableToUnits"],
         "type": "object",
@@ -3432,6 +3988,18 @@
           }
         },
         "description": "Makes the new address the account's address with the link of the mail."
+      },
+      "ConfirmPasswordRequest": {
+        "required": ["currentPassword"],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "examples": ["Correct-horse-9"],
+            "type": "string",
+            "description": "The password of the signed-in user."
+          }
+        },
+        "description": "The password again, before a change of how the user signs in."
       },
       "CopyRoleRequest": {
         "required": ["name"],
@@ -3813,6 +4381,51 @@
         },
         "description": "Makes a role a default role."
       },
+      "NewAuthenticatorResponse": {
+        "required": ["key", "uri", "setUpToken"],
+        "type": "object",
+        "properties": {
+          "key": {
+            "examples": ["JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"],
+            "type": "string",
+            "description": "The key to type over."
+          },
+          "uri": {
+            "examples": [
+              "otpauth://totp/Shop:ada?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&amp;issuer=Shop"
+            ],
+            "type": "string",
+            "description": "The address for the QR code."
+          },
+          "setUpToken": {
+            "examples": ["CfDJ8N…"],
+            "type": "string",
+            "description": "To send back with the first code, within 15 minutes."
+          }
+        },
+        "description": "The key for a new authenticator app; it counts once a code shows that the app has it."
+      },
+      "NewPasskeyResponse": {
+        "required": ["options", "setUpToken"],
+        "type": "object",
+        "properties": {
+          "options": {
+            "examples": [
+              {
+                "challenge": "…"
+              }
+            ],
+            "type": "string",
+            "description": "The options for `navigator.credentials.create`, as JSON text."
+          },
+          "setUpToken": {
+            "examples": ["CfDJ8N…"],
+            "type": "string",
+            "description": "To send back with the passkey, within 10 minutes."
+          }
+        },
+        "description": "What the browser needs to make a passkey."
+      },
       "OneTimePasswordResponse": {
         "required": ["password"],
         "type": "object",
@@ -4024,6 +4637,53 @@
         },
         "description": "An account somewhere else that signs this user in."
       },
+      "OwnPasskey": {
+        "required": ["passkeyId", "addedAt"],
+        "type": "object",
+        "properties": {
+          "passkeyId": {
+            "examples": ["pQECAyYgASFYIA"],
+            "type": "string",
+            "description": "The key to remove it with."
+          },
+          "name": {
+            "examples": ["Work laptop"],
+            "type": ["null", "string"],
+            "description": "The name the user gave it; empty: none."
+          },
+          "addedAt": {
+            "examples": ["2026-12-24T09:30:00+00:00"],
+            "type": "string",
+            "description": "When the user added it.",
+            "format": "date-time"
+          }
+        },
+        "description": "A passkey of the signed-in user."
+      },
+      "OwnPasskeysResponse": {
+        "required": ["isAvailable", "isSecondStep", "passkeys"],
+        "type": "object",
+        "properties": {
+          "isAvailable": {
+            "examples": [true],
+            "type": "boolean",
+            "description": "The user has a password of this app, which adding a passkey asks for."
+          },
+          "isSecondStep": {
+            "examples": [false],
+            "type": "boolean",
+            "description": "A passkey is the second step after the password; false: a sign-in without a password."
+          },
+          "passkeys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnPasskey"
+            },
+            "description": "The passkeys, the oldest first."
+          }
+        },
+        "description": "The passkeys of the signed-in user."
+      },
       "OwnPasswordRules": {
         "required": [
           "minLength",
@@ -4102,6 +4762,34 @@
           }
         },
         "description": "A field the app added to the profile, with the value of this user."
+      },
+      "OwnTwoFactorResponse": {
+        "required": ["isAvailable", "isOn", "hasAuthenticator"],
+        "type": "object",
+        "properties": {
+          "isAvailable": {
+            "examples": [true],
+            "type": "boolean",
+            "description": "The user signs in with a password of this app; a provider asks its own second step."
+          },
+          "isOn": {
+            "examples": [true],
+            "type": "boolean",
+            "description": "The sign-in asks for a second step after the password."
+          },
+          "hasAuthenticator": {
+            "examples": [true],
+            "type": "boolean",
+            "description": "An authenticator app gives the codes."
+          },
+          "recoveryCodesLeft": {
+            "examples": [10],
+            "type": ["null", "integer"],
+            "description": "The recovery codes that still work; empty: the app has no recovery codes.",
+            "format": "int32"
+          }
+        },
+        "description": "The second step of the signed-in user."
       },
       "PagedResultOfInvitationItem": {
         "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
@@ -4258,6 +4946,21 @@
           }
         },
         "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "PasskeyAddedResponse": {
+        "required": ["recoveryCodes"],
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "examples": [[]],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "New recovery codes, shown this once: the passkey turned the second step on. Empty: none."
+          }
+        },
+        "description": "A passkey was added."
       },
       "PermissionItem": {
         "required": ["permission", "isHeld"],
@@ -4427,6 +5130,21 @@
           }
         }
       },
+      "RecoveryCodesResponse": {
+        "required": ["recoveryCodes"],
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "examples": [["k7m2-p9xw-3hqa-t6rd"]],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The codes; empty: the app has none, or the codes until now still work."
+          }
+        },
+        "description": "New recovery codes. They are shown this once: the app keeps only their hashes."
+      },
       "RefusedUser": {
         "required": ["appUserId", "code", "detail"],
         "type": "object",
@@ -4449,6 +5167,18 @@
           }
         },
         "description": "A user that stays as it was."
+      },
+      "RemovePasskeyRequest": {
+        "required": ["currentPassword"],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "examples": ["Correct-horse-9"],
+            "type": "string",
+            "description": "The password of the signed-in user."
+          }
+        },
+        "description": "The password again, before a passkey is removed."
       },
       "ResetPasswordRequest": {
         "required": ["userId", "token", "newPassword"],
@@ -4654,6 +5384,24 @@
         },
         "description": "Creates an own role, or replaces its name, description and permissions."
       },
+      "SetAuthenticatorRequest": {
+        "required": ["setUpToken", "code"],
+        "type": "object",
+        "properties": {
+          "setUpToken": {
+            "examples": ["CfDJ8N…"],
+            "type": "string",
+            "description": "The token of the start."
+          },
+          "code": {
+            "examples": ["492039"],
+            "maxLength": 16,
+            "type": "string",
+            "description": "The code the authenticator app shows."
+          }
+        },
+        "description": "Starts to use a new authenticator app, instead of the one until now."
+      },
       "SetOwnAvatarRequest": {
         "required": ["fileId"],
         "type": "object",
@@ -4715,6 +5463,18 @@
           }
         },
         "description": "Starts an upload."
+      },
+      "StartPasskeyRequest": {
+        "required": ["currentPassword"],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "examples": ["Correct-horse-9"],
+            "type": "string",
+            "description": "The password of the signed-in user."
+          }
+        },
+        "description": "The password again, before a passkey is added."
       },
       "Stream": {
         "type": "string",
@@ -4790,6 +5550,7 @@
           "canEdit",
           "canSetOneTimePassword",
           "canInvite",
+          "canResetTwoFactor",
           "canReadRoles",
           "canReadSessions",
           "canEndSessions",
@@ -4826,6 +5587,11 @@
             "examples": [true],
             "type": "boolean",
             "description": "Whether the caller may invite people, to the tenant or to a unit; false in an app without invitations."
+          },
+          "canResetTwoFactor": {
+            "examples": [true],
+            "type": "boolean",
+            "description": "Whether the caller may reset the second step of local accounts; false in an app without that way back."
           },
           "canReadRoles": {
             "examples": [true],
@@ -4976,6 +5742,7 @@
           "isExternal",
           "hasPassword",
           "hasOneTimePassword",
+          "hasTwoFactor",
           "logins"
         ],
         "type": "object",
@@ -5025,6 +5792,11 @@
             "examples": [false],
             "type": "boolean",
             "description": "Whether that password works once: the user then chooses an own one."
+          },
+          "hasTwoFactor": {
+            "examples": [true],
+            "type": "boolean",
+            "description": "Whether the sign-in with the password asks for a second step."
           },
           "logins": {
             "type": "array",

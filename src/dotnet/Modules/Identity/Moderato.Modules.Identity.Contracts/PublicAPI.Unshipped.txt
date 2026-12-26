@@ -438,6 +438,8 @@ Moderato.Modules.Identity.Contracts.UserAccessResponse.CanInvite.get -> bool
 Moderato.Modules.Identity.Contracts.UserAccessResponse.CanInvite.init -> void
 Moderato.Modules.Identity.Contracts.UserAccessResponse.CanRead.get -> bool
 Moderato.Modules.Identity.Contracts.UserAccessResponse.CanRead.init -> void
+Moderato.Modules.Identity.Contracts.UserAccessResponse.CanResetTwoFactor.get -> bool
+Moderato.Modules.Identity.Contracts.UserAccessResponse.CanResetTwoFactor.init -> void
 Moderato.Modules.Identity.Contracts.UserAccessResponse.Equals(Moderato.Modules.Identity.Contracts.UserAccessResponse? other) -> bool
 Moderato.Modules.Identity.Contracts.UserAccessResponse.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.RoleOption!>!
 Moderato.Modules.Identity.Contracts.UserAccessResponse.Roles.init -> void
@@ -484,6 +486,8 @@ Moderato.Modules.Identity.Contracts.UserProfileDetails.Name.init -> void
 Moderato.Modules.Identity.Contracts.UserProfileDetails.TimeZone.get -> string?
 Moderato.Modules.Identity.Contracts.UserProfileDetails.TimeZone.init -> void
 Moderato.Modules.Identity.Contracts.UserProfileDetails.UserProfileDetails() -> void
+Moderato.Modules.Identity.Contracts.UserResponse.HasTwoFactor.get -> bool
+Moderato.Modules.Identity.Contracts.UserResponse.HasTwoFactor.init -> void
 Moderato.Modules.Identity.Contracts.UserRoleItem
 Moderato.Modules.Identity.Contracts.UserRoleItem.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserRoleItem!
 Moderato.Modules.Identity.Contracts.UserRoleItem.Equals(Moderato.Modules.Identity.Contracts.UserRoleItem? other) -> bool
@@ -1083,6 +1087,7 @@ Moderato.Modules.Identity.Contracts.UserResponse.UserName.get -> string?
 Moderato.Modules.Identity.Contracts.UserResponse.UserName.init -> void
 Moderato.Modules.Identity.Contracts.UserResponse.UserResponse() -> void
 const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersEdit = "identity.users.edit" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersResetTwoFactor = "identity.users.reset-two-factor" -> string!
 const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersSetOneTimePassword = "identity.users.set-one-time-password" -> string!
 override Moderato.Modules.Identity.Contracts.AssignableRoleItem.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.AssignableRoleItem.GetHashCode() -> int

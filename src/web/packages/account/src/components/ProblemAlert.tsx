@@ -1,6 +1,6 @@
 import { retryWait, tooManyRequestsText, useTranslation } from '@moderato-dev/i18n';
 import { Alert } from '@moderato-dev/ui-contracts/components';
-import type { SignInProblem } from '../flow.js';
+import { passkeyStopped, type SignInProblem } from '../flow.js';
 
 const defaultRetryAfterSeconds = 60;
 
@@ -28,6 +28,14 @@ export function ProblemAlert({ problem, otherText }: ProblemAlertProps) {
           : t('problem.tooManyAttemptsSeconds', { count });
       case 'authorization-server.permission-group-required':
         return t('consent.groupRequired');
+      case 'bff.passkey-refused':
+        return t('problem.passkey');
+      case passkeyStopped:
+        return t('problem.passkeyStopped');
+      case 'identity.second-step-refused':
+        return t('problem.secondStep');
+      case 'identity.reset-code-too-soon':
+        return t('problem.codeTooSoon');
       case 'bff.sign-in-step-mismatch':
         return t('problem.expired');
       default:

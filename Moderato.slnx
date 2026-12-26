@@ -181,7 +181,11 @@
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts.Tests/Moderato.Modules.Identity.Contracts.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts/Moderato.Modules.Identity.Contracts.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Passkeys.Tests/Moderato.Modules.Identity.Passkeys.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Passkeys/Moderato.Modules.Identity.Passkeys.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Tests/Moderato.Modules.Identity.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.TwoFactor.Tests/Moderato.Modules.Identity.TwoFactor.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.TwoFactor/Moderato.Modules.Identity.TwoFactor.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
     <Project Path="src/dotnet/Modules/Mail/Moderato.Modules.Mail.Migrations/Moderato.Modules.Mail.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Mail/Moderato.Modules.Mail.Tests/Moderato.Modules.Mail.Tests.csproj" />

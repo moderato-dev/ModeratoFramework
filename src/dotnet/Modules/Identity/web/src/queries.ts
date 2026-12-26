@@ -3,8 +3,10 @@ import type { ListQuery } from '@moderato-dev/shell';
 import {
   getInvitationChoicesQuery,
   getOwnAccountQuery,
+  getOwnTwoFactorQuery,
   getUserAccessQuery,
   listInvitationsQuery,
+  listOwnPasskeysQuery,
   listOwnSessionsQuery,
   getUserPermissionsQuery,
   getRoleQuery,
@@ -40,6 +42,10 @@ export const getOwnAccount = getOwnAccountQuery;
 /** The own sign-ins, the last one first: where the user is still signed in, or the ended ones. */
 export const listOwnSessions = ({ page, isOpen }: { page: number; isOpen: boolean }) =>
   listOwnSessionsQuery({ Page: page, PageSize: 10, isOpen });
+
+export const getOwnTwoFactor = getOwnTwoFactorQuery;
+
+export const listOwnPasskeys = listOwnPasskeysQuery;
 
 export const getUser = getUserQuery;
 

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!-- Tests that need SQL Server (MODERATO_TEST_SQL or Docker) carry [Trait("Category", "slow")]: dotnet test -p:ModeratoSlowTests=true -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <ProjectReference Include="../Moderato.Modules.Identity.AccountMail/Moderato.Modules.Identity.AccountMail.csproj" />
+    <ProjectReference Include="../Moderato.Modules.Identity.TwoFactor/Moderato.Modules.Identity.TwoFactor.csproj" />
+    <ProjectReference Include="../Moderato.Modules.Identity.Passkeys/Moderato.Modules.Identity.Passkeys.csproj" />
+    <ProjectReference Include="../Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
+    <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/Browser.cs" Link="Fixtures/Browser.cs" />
+    <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/FakeTimeCache.cs" Link="Fixtures/FakeTimeCache.cs" />
+    <Compile Include="../Moderato.Modules.Identity.Tests/Fixtures/TestPepper.cs" Link="Fixtures/TestPepper.cs" />
+    <Compile Include="../Moderato.Modules.Identity.Tests/Fixtures/Logs.cs" Link="Fixtures/Logs.cs" />
+    <Compile Include="../Moderato.Modules.Identity.TwoFactor.Tests/Fixtures/SecondStepApp.cs" Link="Fixtures/SecondStepApp.cs" />
+    <Using Include="Xunit" />
+    <Using Include="Moderato.Testing.Integration" />
+    <Using Include="Moderato.AspNetCore.Bff.Tests" />
+    <Using Include="Moderato.Modules.Identity.Tests" />
+  </ItemGroup>
+</Project>

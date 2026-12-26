@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: passkeys for local accounts, as a sign-in without a password or as the second step.</Description>
+  </PropertyGroup>
+  <!-- Opt-in security feature of the identity module (ID-D10, ADR-0063): not referenced means not wired. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="Moderato:OpensDoor" Value="identity.AddPasskeys(...)" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
+    <ProjectReference Include="../../../Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
+    <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.Passkeys.Tests" />
+  </ItemGroup>
+</Project>

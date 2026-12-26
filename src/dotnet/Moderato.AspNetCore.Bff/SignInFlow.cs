@@ -14,4 +14,7 @@ internal sealed record SignInFlow(
     public string? SecurityStamp { get; init; }
 
     public IReadOnlyList<string> CompletedSteps { get; init; } = [];
+
+    // What the step under way must remember, for example the challenge it sent; gone when the step is done.
+    public string? StepState { get; init; }
 }

@@ -1,0 +1,38 @@
+{
+  "identity.second-step-refused": "This is not right, or the account is locked for a while after several wrong codes.",
+  "@identity.second-step-refused": {
+    "description": "SecondStepRefusedError: one text for every wrong answer at the second step."
+  },
+  "identity.reset-code-too-soon": "A code was sent less than a minute ago. Wait a moment, then ask again.",
+  "@identity.reset-code-too-soon": {
+    "description": "ResetCodeTooSoonError."
+  },
+  "identity.authenticator-code-wrong": "This code is not right. Type the code the app shows now, or start again.",
+  "@identity.authenticator-code-wrong": {
+    "description": "AuthenticatorCodeWrongError: the first code of a new authenticator app."
+  },
+  "identity.two-factor-off": "This account has no second step.",
+  "@identity.two-factor-off": {
+    "description": "TwoFactorOffError."
+  },
+  "identity.own-second-step": "You cannot reset your own second step here. Change it on your account page.",
+  "@identity.own-second-step": {
+    "description": "OwnSecondStepError."
+  },
+  "mail.identity.two-factor-reset-code.name": "Code to reset the second step",
+  "@mail.identity.two-factor-reset-code.name": {
+    "description": "Shown to admins who change the text of the mail."
+  },
+  "mail.identity.two-factor-reset-code.description": "Sent to a user who lost the second step and asks to reset it.",
+  "@mail.identity.two-factor-reset-code.description": {
+    "description": "Shown to admins who change the text of the mail."
+  },
+  "mail.identity.two-factor-was-reset.name": "The second step was reset",
+  "@mail.identity.two-factor-was-reset.name": {
+    "description": "Shown to admins who change the text of the mail."
+  },
+  "mail.identity.two-factor-was-reset.description": "Sent to a user whose second step was reset.",
+  "@mail.identity.two-factor-was-reset.description": {
+    "description": "Shown to admins who change the text of the mail."
+  }
+}
