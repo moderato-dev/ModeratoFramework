@@ -52,6 +52,8 @@ export interface AuthorizationServerMessages {
   'keys.revokeConsequence': NoParameters;
   /** Never */
   'keys.never': NoParameters;
+  /** Every unit */
+  'keys.allUnits': NoParameters;
   /** Application */
   'column.application': NoParameters;
   /** Kind */
@@ -64,6 +66,8 @@ export interface AuthorizationServerMessages {
   'column.permissions': NoParameters;
   /** Organisation */
   'column.tenant': NoParameters;
+  /** Units */
+  'column.units': NoParameters;
   /** Connected */
   'column.connectedAt': NoParameters;
   /** Key */
@@ -112,6 +116,28 @@ export interface AuthorizationServerMessages {
   'settings.save': NoParameters;
   /** Use the default */
   'settings.useDefault': NoParameters;
+  /** New key */
+  'keys.new': NoParameters;
+  /** Create key */
+  'keys.create': NoParameters;
+  /** Key created */
+  'keys.created': NoParameters;
+  /** Done */
+  'keys.done': NoParameters;
+  /** Name */
+  'keys.name': NoParameters;
+  /** Valid for (days) */
+  'keys.days': NoParameters;
+  /** Duplicate */
+  'keys.duplicate': NoParameters;
+  /** Duplicate the key {name} */
+  'keys.duplicateNamed': { name: string | number | boolean | null };
+  /** A copy with the same name, permissions, tenants and units, a new secret and a new expiry. The old key keeps working. */
+  'keys.duplicateHelp': NoParameters;
+  /** Limit the key to these units, with everything below them. None: every unit. */
+  'keys.unitsHelp': NoParameters;
+  /** Copy the secret now: it is never shown again. */
+  'keys.secretOnce': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

@@ -1,4 +1,5 @@
 using Moderato.Contracts;
+using Moderato.Units.Abstractions;
 
 namespace Moderato.Modules.AuthorizationServer.Management;
 
@@ -41,7 +42,8 @@ internal static class ManagementMappings
     public static PersonalKeyItem ToItem(
         this PersonalKeyInfo key,
         IReadOnlyDictionary<Owner, string> users,
-        IReadOnlyDictionary<string, string> tenants) => new()
+        IReadOnlyDictionary<string, string> tenants,
+        UnitTree? units = null) => new()
         {
             PersonalKeyId = key.Id,
             UserId = key.UserId,
@@ -50,13 +52,21 @@ internal static class ManagementMappings
             Prefix = key.Prefix,
             PermissionGroups = key.PermissionGroups,
             TenantNames = [.. key.Tenants.Select(id => tenants.GetValueOrDefault(id.ToString(), id.ToString()))],
+            UnitNames = [.. key.Units.Select(id => units?.Find(id)?.Name ?? id.Value.ToString("D"))],
             ExpiresAt = key.ExpiresAt,
             LastUsedAt = key.LastUsedAt,
         };
 
-    // An admin of a tenant never learns in which other tenants a key works.
+    // An admin of a tenant never learns in which other tenants a key works, nor which units: a unit of a key of
+    // several tenants may belong to another tenant.
     public static PersonalKeyInfo SeenIn(this PersonalKeyInfo key, PersonalKeyScope scope) =>
-        scope.Tenant is { } tenant ? key with { Tenants = [tenant] } : key;
+        scope.Tenant is { } tenant
+            ? key with
+            {
+                Tenants = [tenant],
+                Units = key.Tenants.All(of => of == tenant) ? key.Units : [],
+            }
+            : key;
 
     public static Owner Owner(this ApplicationConnection connection) => new(connection.UserId, connection.TenantId);
 

@@ -45,6 +45,9 @@ public sealed class UnitTree
     /// <summary>A tree without units.</summary>
     public static UnitTree Empty { get; } = new([]);
 
+    /// <summary>Every unit, in no order.</summary>
+    public IReadOnlyCollection<UnitNode> All => _units.Values;
+
     /// <summary>The unit; <see langword="null"/> when it does not exist here.</summary>
     public UnitNode? Find(UnitId id) => _units.GetValueOrDefault(id);
 

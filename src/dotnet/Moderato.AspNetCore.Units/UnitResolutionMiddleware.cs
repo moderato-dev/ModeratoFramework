@@ -76,6 +76,16 @@ internal static class UnitResolutionMiddleware
             return;
         }
 
+        if (context.Features.Get<CredentialUnitsFeature>() is { } limited
+            && (named.Path is not { } inside || !inside.Units.Any(unit => limited.Units.Contains(unit.Value))))
+        {
+            await Problems.Create(
+                StatusCodes.Status403Forbidden,
+                UnitProblemCodes.UnitNotAllowed,
+                "The credential of this request is not for this unit.").ExecuteAsync(context);
+            return;
+        }
+
         if (named.Path is { } path)
         {
             context.RequestServices.GetRequiredService<UnitContextAccessor>().Set(path);

@@ -3,6 +3,8 @@
   "@units.unknown": { "description": "404: the unit in the request does not exist in the tenant." },
   "units.required": "This page only exists inside a part of the organisation.",
   "@units.required": { "description": "404: RequireUnit<T>() and the request names no such unit." },
+  "units.credential-not-allowed": "This key is not for this part of the organisation.",
+  "@units.credential-not-allowed": { "description": "403: a credential limited to units (a personal key) names another unit, or none." },
   "units.conflict": "This request names two different parts of the organisation.",
   "@units.conflict": { "description": "400: the path and a resolver of the app disagree." },
   "units.archived": "This part of the organisation is archived. You can read its data, not change it.",

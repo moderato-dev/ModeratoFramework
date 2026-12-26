@@ -11,6 +11,7 @@ using Moderato.Auditing.Primitives;
 using Moderato.Context;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
+using Moderato.Units.Primitives;
 
 namespace Moderato.Modules.AuthorizationServer;
 
@@ -70,6 +71,12 @@ internal sealed class PersonalKeys(
         if (!limit.IsAllowed)
             throw Invalid("Personal keys are switched off here.", nameof(key));
 
+        if (key.Units.Any(unit => unit == default))
+            throw Invalid("A unit of the key must not be the default unit ID.", nameof(key));
+
+        if (key.Units.Count > 0 && !PersonalKeyUnits.AreRegistered(services))
+            throw Invalid("This app has no units: a key cannot be limited to units.", nameof(key));
+
         CheckExpiry(key.ExpiresAt, limit.Longest);
         if (chosen.FirstOrDefault(group => !limit.Groups.Contains(group) || !groups.Names.Contains(group)) is { } no)
             throw Invalid($"A personal key cannot have the permission group '{no}'.", nameof(key));
@@ -82,6 +89,7 @@ internal sealed class PersonalKeys(
             Name = key.Name.Trim(),
             Groups = string.Join(' ', chosen),
             Tenants = string.Join(' ', tenants),
+            Units = string.Join(' ', key.Units.Distinct().Select(unit => unit.Value.ToString("D"))),
             CreatedAt = time.GetUtcNow(),
             ExpiresAt = key.ExpiresAt,
         };
@@ -114,6 +122,7 @@ internal sealed class PersonalKeys(
         var copy = new NewPersonalKey(row.Name, expiresAt, row.GroupNames)
         {
             Tenants = [.. row.TenantIds.Select(tenant => TenantId.Parse(tenant, CultureInfo.InvariantCulture))],
+            Units = row.UnitIds,
         };
         return await CreateAsync(user, row.Scheme, copy, ct);
     }
@@ -210,6 +219,7 @@ internal sealed class PersonalKeys(
         [
             .. rows.Where(row =>
                 IsIn(row, scope.Tenant)
+                && (filter.Unit is not { } unit || row.UnitIds.Contains(unit))
                 && IsIn(row, filter.Tenant)
                 && (filter.PermissionGroup is not { } group || row.GroupNames.Contains(group, StringComparer.Ordinal))),
         ];
@@ -231,6 +241,7 @@ internal sealed class PersonalKeys(
         row.RevokedAt)
     {
         UserId = row.UserId,
+        Units = row.UnitIds,
         LastUsedAt = row.LastUsedAt,
     };
 

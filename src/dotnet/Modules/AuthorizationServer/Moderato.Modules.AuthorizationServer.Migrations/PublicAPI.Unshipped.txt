@@ -9,6 +9,8 @@ Moderato.Modules.AuthorizationServer.Migrations.CreatePersonalKeys
 Moderato.Modules.AuthorizationServer.Migrations.CreatePersonalKeys.CreatePersonalKeys() -> void
 const Moderato.Migrations.AuthorizationServerMigratorBuilderExtensions.ConnectionStringName = "AuthorizationServer" -> string!
 const Moderato.Modules.AuthorizationServer.Migrations.AuthorizationServerMigrations.Schema = "oauth" -> string!
+override Moderato.Modules.AuthorizationServer.Migrations.AddUnitsToPersonalKeys.Down() -> void
+override Moderato.Modules.AuthorizationServer.Migrations.AddUnitsToPersonalKeys.Up() -> void
 override Moderato.Modules.AuthorizationServer.Migrations.CreateAuthorizationServer.Down() -> void
 override Moderato.Modules.AuthorizationServer.Migrations.CreateAuthorizationServer.Up() -> void
 override Moderato.Modules.AuthorizationServer.Migrations.CreateOutbox.Down() -> void
@@ -17,3 +19,5 @@ override Moderato.Modules.AuthorizationServer.Migrations.CreatePersonalKeys.Down
 override Moderato.Modules.AuthorizationServer.Migrations.CreatePersonalKeys.Up() -> void
 static Moderato.Migrations.AuthorizationServerMigratorBuilderExtensions.AddAuthorizationServer(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "AuthorizationServer") -> Moderato.Migrations.MigratorBuilder!
 static Moderato.Modules.AuthorizationServer.Migrations.AuthorizationServerMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void
+Moderato.Modules.AuthorizationServer.Migrations.AddUnitsToPersonalKeys
+Moderato.Modules.AuthorizationServer.Migrations.AddUnitsToPersonalKeys.AddUnitsToPersonalKeys() -> void
