@@ -1,5 +1,5 @@
 using Moderato.Contracts;
-using Moderato.Units.Abstractions;
+using Moderato.Units.Primitives;
 
 namespace Moderato.Modules.AuthorizationServer.Management;
 
@@ -43,7 +43,7 @@ internal static class ManagementMappings
         this PersonalKeyInfo key,
         IReadOnlyDictionary<Owner, string> users,
         IReadOnlyDictionary<string, string> tenants,
-        UnitTree? units = null) => new()
+        IReadOnlyDictionary<UnitId, string> units) => new()
         {
             PersonalKeyId = key.Id,
             UserId = key.UserId,
@@ -52,7 +52,7 @@ internal static class ManagementMappings
             Prefix = key.Prefix,
             PermissionGroups = key.PermissionGroups,
             TenantNames = [.. key.Tenants.Select(id => tenants.GetValueOrDefault(id.ToString(), id.ToString()))],
-            UnitNames = [.. key.Units.Select(id => units?.Find(id)?.Name ?? id.Value.ToString("D"))],
+            UnitNames = [.. key.Units.Select(id => units.GetValueOrDefault(id, id.Value.ToString("D")))],
             ExpiresAt = key.ExpiresAt,
             LastUsedAt = key.LastUsedAt,
         };

@@ -1,13 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using Moderato.AspNetCore.Units;
 using System.Security.Claims;
 using Moderato.AspNetCore.Identity;
 using Moderato.Context;
 using Moderato.Contracts;
 using Moderato.MultiTenancy.Primitives;
-using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
 
 namespace Moderato.Modules.AuthorizationServer.Management;
@@ -18,7 +14,7 @@ internal sealed class ManagePersonalKeys(
     AdminScopes scopes,
     OwnerNames names,
     TimeProvider time,
-    IServiceProvider services,
+    UnitsOfKeys units,
     PersonalKeyLimitPolicy limits,
     ConnectedUsers connected,
     ICurrentUser currentUser
@@ -44,45 +40,21 @@ internal sealed class ManagePersonalKeys(
                 var tenants = await names.TenantsAsync(
                     shown.SelectMany(key => key.Tenants).Select(tenant => tenant.ToString()),
                     ct);
-                var tree = services.GetService<IUnitTree>() is { } units ? await units.GetAsync(ct) : null;
-                return [.. shown.Select(key => key.ToItem(users, tenants, tree))];
+                var unitNames = await units.NamesAsync(shown, ct);
+                return [.. shown.Select(key => key.ToItem(users, tenants, unitNames))];
             });
     }
 
     public async Task<PersonalKeyOptionsResponse> OptionsAsync(ClaimsPrincipal session, CancellationToken ct)
     {
+        var tenants = TenantIdsOf(session);
         var limit = limits.For(TenantsOf(session));
         return new PersonalKeyOptionsResponse
         {
             PermissionGroups = limit.IsAllowed ? [.. limit.Groups.Order(StringComparer.Ordinal)] : [],
             MaximumLifetimeDays = (int)limit.Longest.TotalDays,
-            Units = await VisibleUnitsAsync(ct),
+            Units = await units.VisibleAsync(tenants.Count > 0 ? tenants[0] : null, ct),
         };
-    }
-
-    // Only units the user may see: the list permission of the unit type, nothing for a type without one.
-    private async Task<PersonalKeyUnitOption[]> VisibleUnitsAsync(CancellationToken ct)
-    {
-        if (!PersonalKeyUnits.AreRegistered(services)
-            || services.GetService<IUnitTree>() is not { } units
-            || services.GetService<IUnitAccess>() is not { } access
-            || services.GetService<IOptions<UnitResolutionOptions>>() is not { } options)
-            return [];
-
-        var tree = await units.GetAsync(ct);
-        var found = new List<PersonalKeyUnitOption>();
-        foreach (var type in tree.All.Select(unit => unit.UnitType).Distinct())
-        {
-            if (options.Value.ListPermissionOf(type) is not { } permission)
-                continue;
-
-            var visible = await access.GetAsync(permission, ct);
-            found.AddRange(tree.All
-                .Where(unit => unit.UnitType == type && !tree.IsArchived(unit.Id) && visible.Contains(unit.Id))
-                .Select(unit => new PersonalKeyUnitOption { UnitId = unit.Id.Value, Name = unit.Name }));
-        }
-
-        return [.. found.OrderBy(unit => unit.Name, StringComparer.CurrentCultureIgnoreCase)];
     }
 
     // The sign-in scheme and the tenant are those of the session the key is made from.
@@ -95,7 +67,7 @@ internal sealed class ManagePersonalKeys(
             SchemeOf(session),
             new NewPersonalKey(request.Name, request.ExpiresAt, request.PermissionGroups)
             {
-                Tenants = [.. TenantsOf(session).Select(tenant => TenantId.Parse(tenant, null))],
+                Tenants = TenantIdsOf(session),
                 Units = [.. (request.UnitIds ?? []).Select(UnitId.From)],
             },
             ct));
@@ -115,6 +87,9 @@ internal sealed class ManagePersonalKeys(
 
     private string[] TenantsOf(ClaimsPrincipal session) =>
         session.FindFirst(connected.TenantClaimType)?.Value is { Length: > 0 } tenant ? [tenant] : [];
+
+    private IReadOnlyList<TenantId> TenantIdsOf(ClaimsPrincipal session) =>
+        [.. TenantsOf(session).Select(tenant => TenantId.Parse(tenant, null))];
 
     private static CreatedPersonalKeyResponse ResponseOf(CreatedPersonalKey created) => new()
     {
