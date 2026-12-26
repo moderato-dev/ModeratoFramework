@@ -37,7 +37,7 @@ The provider reports nothing: not met, with the reason (`bff.sign-in-not-reporte
 |-|-|
 |`bff.second-step-required` · `bff.recent-sign-in-required` · `bff.other-sign-in-required`|Second step missing · too long ago · another scheme needed|
 |`bff.sign-in-not-reported`|The provider does not say how the user signed in|
-|`bff.sign-in-in-app-required` (403)|An access token (API, MCP client): it proves no sign-in, so it never meets one; also not a permission or role with a requirement. A login on the user's own device: #520|
+|`bff.sign-in-in-app-required` (403)|An access token (API, MCP client): it proves no sign-in, so it never meets one; also not a permission or role with a requirement. An MCP client does not see such a tool; its call is refused with this code. A login on the user's own device: #520|
 
 `parameters.stepUp` (and `scheme`) go back in the address: `/bff/login?scheme=<scheme>&returnUrl=/bff/signed-in?step-up=<stepUp>`. The credentials are asked again (`prompt=login`, `max_age`); the address grants nothing, every request checks again.
 

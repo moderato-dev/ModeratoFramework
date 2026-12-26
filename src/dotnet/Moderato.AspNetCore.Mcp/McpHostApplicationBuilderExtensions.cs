@@ -95,6 +95,8 @@ public static class McpHostApplicationBuilderExtensions
         services.PostConfigure<McpServerOptions>(
             options => options.Filters.Request.CallToolWithAlternateFilters.Insert(0, ObserveCalls.Measure));
 #pragma warning restore MCPEXP002
+        services.PostConfigure<McpServerOptions>(
+            options => options.Filters.Request.ReadResourceFilters.Insert(0, RefusedInApp.OfResource));
         return mcp;
     }
 }

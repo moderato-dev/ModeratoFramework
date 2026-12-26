@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
@@ -45,4 +46,13 @@ internal sealed class CheckedSignIn
 internal interface IPermissionsRequirement
 {
     IReadOnlyList<string> Permissions { get; }
+}
+
+// Why an access token does not get a permission: outside an endpoint (a tool of an AI client) the answer says it.
+internal sealed class SignInInAppRequiredReason(
+    IAuthorizationHandler handler,
+    string code
+) : AuthorizationFailureReason(handler, "The permission needs a certain sign-in, which an access token does not have.")
+{
+    public string Code { get; } = code;
 }

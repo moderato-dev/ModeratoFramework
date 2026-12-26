@@ -14,6 +14,7 @@
     <ProjectReference Include="../Moderato.Units/Moderato.Units.csproj" />
     <!-- The check of RequireSignIn, and the test host that passes it. -->
     <InternalsVisibleTo Include="Moderato.AspNetCore.Bff" />
+    <InternalsVisibleTo Include="Moderato.AspNetCore.Mcp" />
     <InternalsVisibleTo Include="Moderato.Testing.Integration" />
     <!-- Its own permission requirements (on a unit, on the tenant). -->
     <InternalsVisibleTo Include="Moderato.Modules.Identity" />

@@ -82,7 +82,8 @@ internal sealed class SignInRequirements(
 }
 
 // A tool of an AI client has no endpoint of its own: its permission is checked here. An access token meets no
-// requirement; a session is asked for the extra step by the middleware.
+// requirement; a session is asked for the extra step by the middleware. That also answers for the endpoint itself:
+// UseAuthorization comes before it, and a refusal there would be a 403 without the reason.
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -95,15 +96,14 @@ internal sealed class AccessTokenRequirementHandler(
     {
         if (context.User.Identity?.IsAuthenticated != true
             || SignInProof.IsSession(context.User)
-            || SystemActors.Find(context.User) is not null)
+            || SystemActors.Find(context.User) is not null
+            || context.Resource is HttpContext http && http.Features.Get<CheckedSignIn>() is null)
             return Task.CompletedTask;
 
         if (context.Requirements.OfType<IPermissionsRequirement>()
             .Any(requirement => requirements.OfPermissions(context.User, requirement.Permissions).Count > 0))
         {
-            context.Fail(new AuthorizationFailureReason(
-                this,
-                "The permission needs a certain sign-in, which an access token does not have."));
+            context.Fail(new SignInInAppRequiredReason(this, BffProblemCodes.SignInInAppRequired));
         }
 
         return Task.CompletedTask;
