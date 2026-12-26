@@ -1,7 +1,7 @@
 import { UiProvider } from '@moderato-dev/ui-contracts';
 import { Button, ErrorSummary, Form, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod/mini';
@@ -97,5 +97,25 @@ describe('Form helpers', () => {
     expect(screen.queryByText('Enter a name.')).not.toBeInTheDocument();
     await userEvent.tab();
     expect(screen.getAllByText('Enter a name.').length).toBeGreaterThan(0);
+  });
+
+  it('show the error of a field left by a press after the release, so nothing moves under it', async () => {
+    renderForm();
+    const user = userEvent.setup();
+    await user.clear(screen.getByLabelText('Name'));
+    await user.pointer({ keys: '[MouseLeft>]', target: screen.getByLabelText('IBAN') });
+    expect(screen.getByLabelText('IBAN')).toHaveFocus();
+    expect(screen.queryByText('Enter a name.')).not.toBeInTheDocument();
+    await user.pointer('[/MouseLeft]');
+    expect(screen.getAllByText('Enter a name.').length).toBeGreaterThan(0);
+  });
+
+  it('show the error also when the press ends without a click', async () => {
+    renderForm();
+    const user = userEvent.setup();
+    await user.clear(screen.getByLabelText('Name'));
+    await user.pointer({ keys: '[MouseLeft>]', target: screen.getByLabelText('IBAN') });
+    fireEvent.pointerCancel(document.body);
+    expect((await screen.findAllByText('Enter a name.')).length).toBeGreaterThan(0);
   });
 });
