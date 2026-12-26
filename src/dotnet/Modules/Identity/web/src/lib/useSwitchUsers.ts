@@ -9,7 +9,10 @@ import {
 import { getUserAccess } from '../queries.js';
 import { userLabel } from './userLabel.js';
 
-export type SwitchableUser = Pick<UserListItem, 'appUserId' | 'displayName' | 'email' | 'userName' | 'isEnabled'>;
+export type SwitchableUser = Pick<
+  UserListItem,
+  'appUserId' | 'displayName' | 'email' | 'userName' | 'isEnabled'
+>;
 
 interface SwitchUsers {
   users: readonly SwitchableUser[];

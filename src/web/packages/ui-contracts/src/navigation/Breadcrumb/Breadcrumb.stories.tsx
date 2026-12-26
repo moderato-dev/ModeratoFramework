@@ -38,7 +38,13 @@ function BreadcrumbDemo(props: Partial<BreadcrumbProps>) {
   );
 }
 
-export const ThreeLevels: Story = { render: () => <BreadcrumbDemo /> };
+export const ThreeLevels: Story = {
+  render: () => <BreadcrumbDemo />,
+  // The buttons load later than the text: without them the image misses their arrows.
+  play: async ({ canvas }) => {
+    await canvas.findByRole('button', { name: /Studio/ });
+  },
+};
 export const OnlyTheOrganisation: Story = {
   render: () => <BreadcrumbDemo levels={levels.slice(0, 1)} />,
 };

@@ -162,6 +162,38 @@ describe('Board', () => {
       });
       expect(screen.queryByTestId('board-a')).not.toBeInTheDocument();
     });
+
+    it('keeps the focus when something else takes it a moment later', async () => {
+      renderUi(<BoardHarness rows={rows} defaultFoldedRowIds={new Set(['r2'])} />);
+      await chooseMove('a', 'row-r2');
+      await waitFor(() => {
+        expect(screen.getByTestId('board-row-r2')).toHaveFocus();
+      });
+
+      act(() => {
+        screen.getByTestId('board-b').focus();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('board-row-r2')).toHaveFocus();
+      });
+    });
+
+    it('lets the user go on at once', async () => {
+      renderUi(<BoardHarness rows={rows} defaultFoldedRowIds={new Set(['r2'])} />);
+      await chooseMove('a', 'row-r2');
+      await waitFor(() => {
+        expect(screen.getByTestId('board-row-r2')).toHaveFocus();
+      });
+
+      await userEvent.click(screen.getByTestId('board-row-r2'));
+      act(() => {
+        screen.getByTestId('board-b').focus();
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      expect(screen.getByTestId('board-b')).toHaveFocus();
+    });
   });
 
   describe('by keyboard', () => {
