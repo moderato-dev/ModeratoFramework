@@ -9,8 +9,8 @@ if (typeof document !== 'undefined') {
   document.addEventListener('pointercancel', track, true);
 }
 
-// A press leaves the field before it is released: a message shown in between moves the page away from under the
-// pointer, and the browser then sends no click. The click comes first on the document, so `run` still precedes its target.
+// A message shown between press and release moves the page, and the browser then sends no click.
+// `run` waits for that click and still comes before its target.
 export function afterPress(run: () => void): void {
   if (!isPressed) {
     run();
