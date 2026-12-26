@@ -7,11 +7,11 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
-    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Idempotency/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <!-- Proves the translated problems when the app registers Moderato Problem Details (the package itself does not reference it). -->
-    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../src/dotnet/AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <!-- The store contract, shared with every store adapter (EF Core). -->
     <Compile Include="../Shared/IdempotencyContract/**/*.cs" LinkBase="Contract" />
     <Using Include="Xunit" />

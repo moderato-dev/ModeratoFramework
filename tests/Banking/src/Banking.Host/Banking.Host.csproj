@@ -18,16 +18,16 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <ProjectReference Include="../Banking/Banking.Module/Banking.Module.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Layer.Host/Moderato.Layer.Host.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Hosting/Moderato.Hosting.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Layers/Moderato.Layer.Host/Moderato.Layer.Host.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Core/Moderato.Hosting/Moderato.Hosting.csproj" />
+    <ProjectReference Include="$(ModeratoSource)AspNetCore/Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <!-- Multi-tenant: an app gets these two through <ModeratoMultiTenancy>true</ModeratoMultiTenancy> (Moderato.Sdk). -->
-    <ProjectReference Include="$(ModeratoSource)Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Units/Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <ProjectReference Include="$(ModeratoSource)Modules/Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Settings.AzureKeyVault/Moderato.Settings.AzureKeyVault.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Messaging/Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Settings/Moderato.Settings.AzureKeyVault/Moderato.Settings.AzureKeyVault.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Jobs/Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
   </ItemGroup>
 </Project>

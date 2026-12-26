@@ -24,10 +24,10 @@
     <ProjectReference Include="../Banking.Module/Banking.Module.csproj" />
     <!-- The fixture migrates each test database with the module's own migrations. -->
     <ProjectReference Include="../Banking.Database.Migrations/Banking.Database.Migrations.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Testing/Moderato.Testing.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration.Mcp/Moderato.Testing.Integration.Mcp.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Tooling/Moderato.Testing/Moderato.Testing.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Tooling/Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Tooling/Moderato.Testing.Integration.Mcp/Moderato.Testing.Integration.Mcp.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

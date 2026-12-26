@@ -21,13 +21,13 @@
     <ProjectReference Include="../Moderato.Modules.Identity.TwoFactor/Moderato.Modules.Identity.TwoFactor.csproj" />
     <!-- The module's migrations, as the app's Migrator runs them. -->
     <ProjectReference Include="../Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
-    <ProjectReference Include="../../../Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
-    <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
-    <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
+    <ProjectReference Include="../../../Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../../Tooling/Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <!-- The app that signs in through the app users, as the identity building blocks test it. -->
-    <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <!-- The session store that keeps the users no module keeps. -->
-    <ProjectReference Include="../../../Moderato.AspNetCore.Bff.SqlServer/Moderato.AspNetCore.Bff.SqlServer.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Bff.SqlServer/Moderato.AspNetCore.Bff.SqlServer.csproj" />
     <!-- A tenant with its first admin in one go. -->
     <ProjectReference Include="../../Tenants/Moderato.Modules.Tenants/Moderato.Modules.Tenants.csproj" />
     <ProjectReference Include="../../Tenants/Moderato.Modules.Tenants.Migrations/Moderato.Modules.Tenants.Migrations.csproj" />
@@ -40,10 +40,10 @@
     <!-- Avatars: the files module of the host. -->
     <ProjectReference Include="../../Files/Moderato.Modules.Files/Moderato.Modules.Files.csproj" />
     <ProjectReference Include="../../Files/Moderato.Modules.Files.Migrations/Moderato.Modules.Files.Migrations.csproj" />
-    <ProjectReference Include="../../../Moderato.Files.FileSystem/Moderato.Files.FileSystem.csproj" />
-    <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../Files/Moderato.Files.FileSystem/Moderato.Files.FileSystem.csproj" />
+    <ProjectReference Include="../../Messaging/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <!-- The API description the frontend of the module is generated from. -->
-    <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <Using Include="Xunit" />
     <Using Include="Moderato.Testing.Integration" />
     <Using Include="Moderato.AspNetCore.Bff.Tests" />

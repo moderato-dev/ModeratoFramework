@@ -107,7 +107,7 @@ try {
   else {
     step('repack the templates only');
     for (const f of readdirSync(feed)) if (/^Moderato\.Templates\./.test(f)) rmSync(join(feed, f));
-    execFileSync('dotnet', ['pack', 'src/dotnet/Moderato.Templates', '-c', 'Release', '-o', feed, '-nologo'], { cwd: root, stdio: 'ignore' });
+    execFileSync('dotnet', ['pack', 'src/dotnet/Tooling/Moderato.Templates', '-c', 'Release', '-o', feed, '-nologo'], { cwd: root, stdio: 'ignore' });
   }
   const templatesPackage = readdirSync(feed).find((f) => /^Moderato\.Templates\.[\d.]+.*\.nupkg$/.test(f));
   if (!templatesPackage) throw new Error(`No Moderato.Templates package in ${feed}`);

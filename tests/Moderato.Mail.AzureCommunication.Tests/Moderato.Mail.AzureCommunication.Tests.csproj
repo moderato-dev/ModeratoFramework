@@ -6,7 +6,7 @@
     <!-- Tests only: the host, configuration and DI implementations. The package itself stays host-neutral. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Mail.AzureCommunication/Moderato.Mail.AzureCommunication.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Mail/Moderato.Mail.AzureCommunication/Moderato.Mail.AzureCommunication.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

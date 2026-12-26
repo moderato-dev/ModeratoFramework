@@ -1,12 +1,12 @@
-// ADR-0012: every framework module lies in its own folder, tests included: src/dotnet/Modules/<Module>/<Project>/.
+// ADR-0012: every package lies in its group folder under src/dotnet; a framework module keeps its tests beside it: src/dotnet/Modules/<Module>/<Project>/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot } from '../lib/paths.mjs';
 import { walk } from '../lib/walk.mjs';
-import { misplacedModuleProjects } from '../lib/packages.mjs';
+import { misplacedProjects } from '../lib/packages.mjs';
 
 const root = join(repoRoot(import.meta.url), '..');
 const projects = ['src/dotnet', 'tests'].flatMap((dir) => walk(join(root, dir), { skip: ['bin', 'obj', 'node_modules'] }).map((file) => `${dir}/${file}`))
@@ -15,7 +15,11 @@ const inSolution = [...readFileSync(join(root, 'Moderato.slnx'), 'utf8').matchAl
 
 test('the module projects are read', () => assert.ok(projects.some((file) => file.endsWith('/Moderato.Modules.Audit.Tests.csproj'))));
 
-test('every framework module project and its tests lie in the folder of the module', () => assert.deepEqual(misplacedModuleProjects(projects), []));
+test('every package lies in its group folder, a framework module with its tests', () => assert.deepEqual(misplacedProjects(projects), []));
+
+test('only group folders lie directly under src/dotnet', () =>
+  assert.deepEqual(readdirSync(join(root, 'src/dotnet'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name).sort(),
+    ['AspNetCore', 'Core', 'EntityFrameworkCore', 'Layers', 'Modules', 'Tooling']));
 
 test('every framework module project is in the solution', () =>
   assert.deepEqual(projects.filter((file) => /\/Moderato\.Modules\.[^/]+\.csproj$/.test(file) && !inSolution.includes(file)), []));

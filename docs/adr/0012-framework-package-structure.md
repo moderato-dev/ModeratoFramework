@@ -1,6 +1,6 @@
 # ADR-0012: Package structure
 
-Accepted · framework · 2026-12-08
+Accepted · framework · 2026-12-08 · amended 2026-12-26 (#552: group folders)
 
 ## Context
 - The domain must never load ASP.NET Core or EF Core, but should get results and IDs.
@@ -16,6 +16,8 @@ Accepted · framework · 2026-12-08
 - Architecture rules: analyzers first (fastest feedback), then reflection-based tests in `Moderato.Testing.Architecture`. No external architecture library until IL-level rules (e.g. cycles) are needed.
 - Hosting: Container Apps (scale to zero). Serverless (Azure Functions) stays possible later as a module edge; no package until an app needs it.
 - Names: layer packages `Moderato.Layer.*`; reusable business modules `Moderato.Modules.<Name>.*`; the `IModule` package is `Moderato.Modularity`.
+- Packages lie in group folders, only those directly under `src/dotnet/` (#552): `Layers/`, `Modules/<Family>/`, `AspNetCore/` and `EntityFrameworkCore/` (packages without a family), `Core/` (loose basics), `Tooling/` (SDK, analyzers, CLI, templates, test support). A folder says where to find a package, not what it may reference: that is its level (ADR-0042), which the solution folders follow. Table: `scripts/lib/packages.mjs`.
+- Everything of a family lies in one folder under `Modules/`: `Modules/Files/` holds the libraries `Moderato.Files.*` and the framework module `Moderato.Modules.Files.*`. Only `Moderato.Modules.*` is a framework module: it has tables or screens. The tests of the libraries stay in `tests/`.
 - A module lies in one folder, its tests included (#409): a framework module in `src/dotnet/Modules/<Module>/`, an app's module in `src/<Module>/`. `tests/` holds only tests that span modules or test other packages. Test projects are never packed or published. Checked by `scripts/tests/module-folders.test.mjs` (framework) and `FrameworkConventions.ModulesKeepTheirProjectsTogether` (apps).
 - The frontend of a framework module is one npm package in that folder (#413): `src/dotnet/Modules/<Module>/web/`, named `@moderato-dev/module-<module>` (kebab-case). `src/web/packages/` holds only shared packages that belong to no module. The pnpm workspace, format check, version sync, npm pack and CI job selection include it; .NET build and pack ignore it. Checked by `scripts/tests/module-frontends.test.mjs`. Apps keep `src/web-features/<name>/`.
 - The layers of a framework module share one project, kept apart (#410): a folder and namespace per layer it needs, `Domain` ← `Application` ← `Infrastructure`, `Api`; `Infrastructure` and `Api` do not see each other; the module class and its registration lie in the root namespace, see every layer, and no layer sees them. Only `Infrastructure` uses the database provider. A module of a few files in one layer needs no folders. Checked by `FrameworkConventions.ModuleLayersPointInwards` (namespaces and method bodies) for every `Moderato.Modules.*` assembly.

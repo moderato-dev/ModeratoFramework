@@ -14,10 +14,10 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
-    <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
     <!-- The real scoped tenant context, as a host wires it. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

@@ -5,7 +5,7 @@
   -->
   <ItemGroup>
     <ProjectReference Include="../Banking.Domain.Shared/Banking.Domain.Shared.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Contracts/Moderato.Contracts.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Units.Primitives/Moderato.Units.Primitives.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Core/Moderato.Contracts/Moderato.Contracts.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Units/Moderato.Units.Primitives/Moderato.Units.Primitives.csproj" />
   </ItemGroup>
 </Project>

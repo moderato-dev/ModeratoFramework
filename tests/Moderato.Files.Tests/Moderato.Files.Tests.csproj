@@ -8,8 +8,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
-    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Files/Moderato.Files.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Files/Moderato.Files/Moderato.Files.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Infrastructure: optimistic concurrency per aggregate with a version column checked on save.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- SQL Server: SaveErrors reads its duplicate-key errors and the index name. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <ProjectReference Include="../../Core/Moderato.Domain/Moderato.Domain.csproj" />
+    <ProjectReference Include="../../Core/Moderato.Results/Moderato.Results.csproj" />
+  </ItemGroup>
+</Project>

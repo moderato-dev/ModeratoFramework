@@ -6,18 +6,18 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
-    <ProjectReference Include="../../../Moderato.Mail.Messaging/Moderato.Mail.Messaging.csproj" />
-    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../Moderato.Mail.Messaging/Moderato.Mail.Messaging.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Modularity/Moderato.Modularity.csproj" />
     <!-- The module's inbox and subscriptions. -->
-    <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../Messaging/Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <!-- The send job and the clean-up job. -->
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
-    <ProjectReference Include="../../../Moderato.Jobs/Moderato.Jobs.csproj" />
+    <ProjectReference Include="../../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
+    <ProjectReference Include="../../Jobs/Moderato.Jobs/Moderato.Jobs.csproj" />
     <!-- IModuleWithEndpoints, permissions. -->
-    <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
-    <ProjectReference Include="../../../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <InternalsVisibleTo Include="Moderato.Modules.Mail.Tests" />
   </ItemGroup>
 </Project>

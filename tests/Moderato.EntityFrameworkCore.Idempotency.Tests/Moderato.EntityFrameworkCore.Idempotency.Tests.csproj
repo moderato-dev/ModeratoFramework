@@ -15,15 +15,15 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
-    <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Idempotency/Moderato.EntityFrameworkCore.Idempotency.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Idempotency/Moderato.EntityFrameworkCore.Idempotency/Moderato.EntityFrameworkCore.Idempotency.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Idempotency/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
     <!-- End to end: the handler's aggregate and outbox message commit with the idempotency record. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../src/dotnet/EntityFrameworkCore/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Messaging/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <!-- The frozen DDL of the framework tables, as a module's migration runs it. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.Migrations/Moderato.Migrations.csproj" />
     <!-- The store contract, shared with the in-memory store (Moderato.AspNetCore.Idempotency.Tests). -->
     <Compile Include="../Shared/IdempotencyContract/**/*.cs" LinkBase="Contract" />
     <Using Include="Xunit" />

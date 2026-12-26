@@ -14,12 +14,12 @@
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../Moderato.Modules.Settings/Moderato.Modules.Settings.csproj" />
     <ProjectReference Include="../Moderato.Modules.Settings.Migrations/Moderato.Modules.Settings.Migrations.csproj" />
-    <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
-    <ProjectReference Include="../../../Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
-    <ProjectReference Include="../../../Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
-    <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
-    <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../Messaging/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../Jobs/Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../../Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../../Tooling/Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <!-- The tests every secret store passes. -->
     <Compile Include="../../../../../tests/Moderato.Settings.Tests/SecretStoreTests.cs" Link="SecretStoreTests.cs" />
     <Using Include="Xunit" />

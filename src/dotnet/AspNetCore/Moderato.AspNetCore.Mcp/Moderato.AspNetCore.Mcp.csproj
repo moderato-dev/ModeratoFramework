@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Api layer and host: endpoints, tools and resources for AI clients (MCP) with permissions and paging.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="Moderato:OpensDoor" Value="builder.AddModeratoMcp()" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+    <!-- RequireAccessToken and the permission policies. -->
+    <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <!-- WithWorkChannel: calls come in over `mcp`. -->
+    <ProjectReference Include="../../Modules/MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <!-- Data annotations of the arguments, as for endpoints. -->
+    <ProjectReference Include="../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../Core/Moderato.Results/Moderato.Results.csproj" />
+    <ProjectReference Include="../../Core/Moderato.Contracts/Moderato.Contracts.csproj" />
+    <ProjectReference Include="../../Core/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <!-- Links into the unit of the call. -->
+    <ProjectReference Include="../../Modules/Units/Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
+    <ProjectReference Include="../../Modules/Units/Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
+    <!-- The rule and the solution of an error in the language of the call (locales/*.json). -->
+    <ProjectReference Include="../../Modules/Localization/Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+    <!-- Every call is audited in the module of its tool. -->
+    <ProjectReference Include="../../Modules/Audit/Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../../Modules/Audit/Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
+    <ProjectReference Include="../../Core/Moderato.Context/Moderato.Context.csproj" />
+    <ProjectReference Include="../../Core/Moderato.Modularity/Moderato.Modularity.csproj" />
+  </ItemGroup>
+</Project>

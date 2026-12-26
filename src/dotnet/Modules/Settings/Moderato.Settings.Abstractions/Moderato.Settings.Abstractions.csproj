@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Application handlers: changing a module's settings (reading uses IOptionsSnapshot&lt;T>).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Core/Moderato.Contracts/Moderato.Contracts.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Results/Moderato.Results.csproj" />
+  </ItemGroup>
+</Project>

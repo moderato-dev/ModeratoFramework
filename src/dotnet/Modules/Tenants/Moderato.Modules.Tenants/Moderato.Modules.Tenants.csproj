@@ -9,21 +9,21 @@
     <ProjectReference Include="../Moderato.Modules.Tenants.Contracts/Moderato.Modules.Tenants.Contracts.csproj" />
     <!-- ITenantAdmins: the first admin of a new tenant, when the app has the identity module. -->
     <ProjectReference Include="../../Identity/Moderato.Modules.Identity.Contracts/Moderato.Modules.Identity.Contracts.csproj" />
-    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
-    <ProjectReference Include="../../../Moderato.Domain/Moderato.Domain.csproj" />
-    <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
-    <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
-    <ProjectReference Include="../../../Moderato.Auditing/Moderato.Auditing.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.StronglyTypedValues/Moderato.EntityFrameworkCore.StronglyTypedValues.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Domain/Moderato.Domain.csproj" />
+    <ProjectReference Include="../../Localization/Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="../../Messaging/Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <ProjectReference Include="../../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" />
+    <ProjectReference Include="../../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.EntityFrameworkCore.StronglyTypedValues/Moderato.EntityFrameworkCore.StronglyTypedValues.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>

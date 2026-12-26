@@ -29,5 +29,5 @@
     <ModeratoLockFiles>false</ModeratoLockFiles>
   </PropertyGroup>
 
-  <Import Project="Moderato.Sdk/Sdk/Sdk.props" />
+  <Import Project="Tooling/Moderato.Sdk/Sdk/Sdk.props" />
 </Project>

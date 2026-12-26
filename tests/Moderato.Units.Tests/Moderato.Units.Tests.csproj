@@ -6,7 +6,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Units/Moderato.Units.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Units/Moderato.Units/Moderato.Units.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Units/Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
   </ItemGroup>
 </Project>

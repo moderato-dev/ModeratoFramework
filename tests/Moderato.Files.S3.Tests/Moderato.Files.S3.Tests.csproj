@@ -14,7 +14,7 @@
     <PackageReference Include="xunit.v3" />
     <!-- Testcontainers.MsSql brings the core Testcontainers API (generic containers). -->
     <PackageReference Include="Testcontainers.MsSql" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Files.S3/Moderato.Files.S3.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Files/Moderato.Files.S3/Moderato.Files.S3.csproj" />
     <!-- The adapter contract, shared with every storage adapter. -->
     <Compile Include="../Shared/FilesContract/**/*.cs" LinkBase="Contract" />
     <Using Include="Xunit" />

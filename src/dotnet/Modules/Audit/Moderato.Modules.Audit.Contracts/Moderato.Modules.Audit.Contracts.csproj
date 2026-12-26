@@ -8,8 +8,8 @@
   -->
   <ItemGroup>
     <!-- IIntegrationEvent, PageRequest, PagedResult. -->
-    <ProjectReference Include="../../../Moderato.Contracts/Moderato.Contracts.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Contracts/Moderato.Contracts.csproj" />
     <!-- AuditRecordedIntegrationEvent, AuditAction: the audit wire contract the module consumes. -->
-    <ProjectReference Include="../../../Moderato.Auditing.Primitives/Moderato.Auditing.Primitives.csproj" />
+    <ProjectReference Include="../Moderato.Auditing.Primitives/Moderato.Auditing.Primitives.csproj" />
   </ItemGroup>
 </Project>

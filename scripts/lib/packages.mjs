@@ -106,16 +106,36 @@ export function solutionFolder(id) {
   return family(id) === 'Testing' ? '/Testing/' : `/Level${level}/`;
 }
 
-const MODULES = 'src/dotnet/Modules';
+const SOURCES = 'src/dotnet';
+const MODULES = `${SOURCES}/Modules`;
 const MODULE_PROJECT = /^Moderato\.Modules\.([^.]+)/;
 const MODULE_MANIFEST = /^src\/dotnet\/Modules\/([^/]+)\/web\/package\.json$/;
 
-/** The folder of a project: a framework module keeps its packages and their tests together (ADR-0012); other tests lie under tests/. */
-const projectFolder = (name) => {
-  const module = MODULE_PROJECT.exec(name)?.[1];
-  if (module) return `${MODULES}/${module}/${name}`;
-  return name.endsWith('.Tests') ? `tests/${name}` : `src/dotnet/${name}`;
+// ADR-0012 groups: the one home of the group table. Everything of a family lies in one folder under Modules/, with the framework module of that name.
+const MODULE_FAMILIES = {
+  Auditing: 'Audit', Files: 'Files', Idempotency: 'Idempotency', Jobs: 'Jobs', Localization: 'Localization', Mail: 'Mail', Messaging: 'Messaging',
+  MultiTenancy: 'MultiTenancy', Notifications: 'Notifications', Settings: 'Settings', Units: 'Units',
 };
+const GROUP_OF_FAMILY = {
+  Layer: 'Layers', AspNetCore: 'AspNetCore', EntityFrameworkCore: 'EntityFrameworkCore',
+  Sdk: 'Tooling', Analyzers: 'Tooling', Cli: 'Tooling', Templates: 'Tooling', Testing: 'Tooling',
+  Authorization: 'Core', Context: 'Core', Contracts: 'Core', Domain: 'Core', Hosting: 'Core', Http: 'Core', Migrations: 'Core', Modularity: 'Core',
+  Results: 'Core', ServiceDefaults: 'Core', StronglyTypedValues: 'Core', WebPush: 'Core',
+};
+
+/** The folder of a package under src/dotnet: `Core`, `Modules/Files`, ... Refuses a family that is not in the table. */
+export function packageGroup(id) {
+  const module = MODULE_PROJECT.exec(id)?.[1];
+  if (module) return `Modules/${module}`;
+  const [first, second] = id.replace(/^Moderato\./, '').split('.');
+  const name = ['AspNetCore', 'EntityFrameworkCore'].includes(first) && (second in MODULE_FAMILIES || second in GROUP_OF_FAMILY) ? second : first;
+  if (name in MODULE_FAMILIES) return `Modules/${MODULE_FAMILIES[name]}`;
+  if (name in GROUP_OF_FAMILY) return GROUP_OF_FAMILY[name];
+  throw new Error(`${id} has no group folder: add its family to the group table in scripts/lib/packages.mjs (ADR-0012)`);
+}
+
+/** The folder of a project: a framework module keeps its packages and their tests together (ADR-0012); other tests lie under tests/. */
+const projectFolder = (name) => (name.endsWith('.Tests') && !MODULE_PROJECT.test(name) ? `tests/${name}` : `${SOURCES}/${packageGroup(name)}/${name}`);
 
 export const packagePaths = (id) => {
   const folder = projectFolder(id);
@@ -129,10 +149,10 @@ export const packagePaths = (id) => {
   };
 };
 
-/** One message per `Moderato.Modules.*` project (root-relative POSIX paths) outside `src/dotnet/Modules/<Module>/<Project>/`. */
-export const misplacedModuleProjects = (files) => files
+/** One message per package under src/dotnet, and per `Moderato.Modules.*` project anywhere, outside its group folder (root-relative POSIX paths). */
+export const misplacedProjects = (files) => files
   .map((file) => ({ file, name: posix.basename(file, '.csproj') }))
-  .filter(({ file, name }) => MODULE_PROJECT.test(name) && file !== `${projectFolder(name)}/${name}.csproj`)
+  .filter(({ file, name }) => (MODULE_PROJECT.test(name) || file.startsWith(`${SOURCES}/`)) && file !== `${projectFolder(name)}/${name}.csproj`)
   .map(({ file, name }) => `${file}: belongs in ${projectFolder(name)}/`);
 
 /** One message per `@moderato-dev/module-*` package (`{ manifest, name }`) outside `src/dotnet/Modules/<Module>/web/`, or another package inside it. */

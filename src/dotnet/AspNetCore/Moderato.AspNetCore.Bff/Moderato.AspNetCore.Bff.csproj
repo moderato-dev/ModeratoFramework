@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host: the server side of the cookie BFF (OpenID Connect code flow with PKCE, session cookie, API proxy).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" />
+    <!-- Reads a signed-in Windows account again (IWindowsDirectory); used on Windows hosts only. -->
+    <PackageReference Include="System.DirectoryServices.AccountManagement" />
+    <!-- Tenant claim type and SkipTenantResolution on the BFF endpoints. -->
+    <ProjectReference Include="../../Modules/MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <!-- Permission claim type (PermissionOptions.ClaimType). -->
+    <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <!-- Sign-ins are security events (ISecurityEventRecorder, when the host has one). -->
+    <ProjectReference Include="../../Modules/Audit/Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
+    <!-- Session times and the screen lock are settings (ADR-0058). -->
+    <ProjectReference Include="../../Modules/Settings/Moderato.Settings/Moderato.Settings.csproj" />
+    <!-- Translations of the problem codes (locales/*.json), registered with AddModeratoBff. -->
+    <ProjectReference Include="../../Modules/Localization/Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+    <InternalsVisibleTo Include="Moderato.AspNetCore.Bff.Tests" />
+    <!-- Its consent is a step of the sign-in page (IReturnStep); own steps of an app are not possible yet. -->
+    <InternalsVisibleTo Include="Moderato.AspNetCore.Identity" />
+    <InternalsVisibleTo Include="Moderato.Modules.AuthorizationServer" />
+    <InternalsVisibleTo Include="Moderato.Modules.Identity" />
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.AccountMail" />
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.Passkeys" />
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.TwoFactor" />
+  </ItemGroup>
+</Project>

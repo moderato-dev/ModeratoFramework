@@ -6,6 +6,6 @@
   <ItemGroup>
     <!-- Not pinned centrally yet: same version as Microsoft.EntityFrameworkCore.SqlServer 11.0.1 brings in. -->
     <PackageReference Include="Microsoft.Data.SqlClient" />
-    <ProjectReference Include="../../../src/dotnet/Moderato.Contracts/Moderato.Contracts.csproj" />
+    <ProjectReference Include="../../../src/dotnet/Core/Moderato.Contracts/Moderato.Contracts.csproj" />
   </ItemGroup>
 </Project>

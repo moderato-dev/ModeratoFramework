@@ -3,15 +3,15 @@
     Constants, strongly typed IDs, domain errors and their translations (locales/*.json). BCL-only: never Moderato.Domain (MOD0504).
     App: <PackageReference Include="Moderato.Layer.Domain.Shared" />.
   -->
-  <Import Project="$(ModeratoSource)Moderato.Localization.Generators/build/Moderato.Localization.Generators.props" />
+  <Import Project="$(ModeratoSource)Modules/Localization/Moderato.Localization.Generators/build/Moderato.Localization.Generators.props" />
 
   <ItemGroup>
-    <ProjectReference Include="$(ModeratoSource)Moderato.Results/Moderato.Results.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Contracts/Moderato.Contracts.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
+    <ProjectReference Include="$(ModeratoSource)Core/Moderato.Results/Moderato.Results.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Core/Moderato.Contracts/Moderato.Contracts.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Core/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Core/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Localization.Generators/Moderato.Localization.Generators.csproj"
+    <ProjectReference Include="$(ModeratoSource)Modules/Localization/Moderato.Localization.Generators/Moderato.Localization.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

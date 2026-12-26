@@ -7,8 +7,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <ProjectReference Include="../Banking.Application/Banking.Application.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Layer.Infrastructure.EfCore/Moderato.Layer.Infrastructure.EfCore.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.EntityFrameworkCore.Units/Moderato.EntityFrameworkCore.Units.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Layers/Moderato.Layer.Infrastructure.EfCore/Moderato.Layer.Infrastructure.EfCore.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Units/Moderato.EntityFrameworkCore.Units/Moderato.EntityFrameworkCore.Units.csproj" />
   </ItemGroup>
 </Project>

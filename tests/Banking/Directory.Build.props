@@ -6,7 +6,7 @@
     Differences from an application repo (what moderato-app generates instead):
     - Moderato.Sdk: imported by path through src/dotnet/Directory.Build.props; an app has <Sdk Name="Moderato.Sdk" /> in its
       Directory.Build.props and the version in global.json (msbuild-sdks).
-    - Moderato.* packages: ProjectReferences to src/dotnet/<Package>; an app has <PackageReference Include="Moderato.X" />
+    - Moderato.* packages: ProjectReferences to src/dotnet/<Group>/<Package>; an app has <PackageReference Include="Moderato.X" />
       without a version. Each csproj shows the app's PackageReference in a comment next to the ProjectReference.
     - Source generators: a ProjectReference with OutputItemType="Analyzer", and Moderato.Localization.Generators' props
       imported by path; the package brings both by itself.

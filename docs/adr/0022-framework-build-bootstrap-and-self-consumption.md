@@ -10,7 +10,7 @@ Amendment decided 2026-12-16: Banking = snippet source (done)
 - The framework should consume its own conventions: same strict props and analyzers as an app.
 
 ## Decision
-- The repo builds with its own SDK imported by path: `src/dotnet/Directory.Build.props` / `.targets` import `Moderato.Sdk/Sdk/Sdk.props` / `.targets`; `tests/` (including Banking) imports the same files. No `msbuild-sdks` entry in this repo.
+- The repo builds with its own SDK imported by path: `src/dotnet/Directory.Build.props` / `.targets` import `Tooling/Moderato.Sdk/Sdk/Sdk.props` / `.targets`; `tests/` (including Banking) imports the same files. No `msbuild-sdks` entry in this repo.
 - `Moderato.Analyzers` is a project reference (analyzer only) here instead of the package the SDK adds for consumers. Roslyn components target netstandard2.0, are packed under `analyzers/dotnet/cs` and are development dependencies.
 - Output goes to `artifacts/` (`UseArtifactsOutput`, `MODERATO_ARTIFACTS_PATH` moves it, e.g. a container volume).
 - Lock files are off inside this repo (`ModeratoLockFiles=false`, reason in `src/dotnet/Directory.Build.props`): Moderato.* are project references, third-party versions are exact central pins, and a lock file would list the packages of every referenced project, so one package change would rewrite the lock files of all dependents. Revisit once the package set is stable.

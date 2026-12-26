@@ -6,6 +6,6 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Notifications.Mail/Moderato.Notifications.Mail.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Notifications/Moderato.Notifications.Mail/Moderato.Notifications.Mail.csproj" />
   </ItemGroup>
 </Project>

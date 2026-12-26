@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The sample errors in Fixtures/ are translated like a module's: locale files + the generated parameter reader. -->
-  <Import Project="../../src/dotnet/Moderato.Localization.Generators/build/Moderato.Localization.Generators.props" />
+  <Import Project="../../src/dotnet/Modules/Localization/Moderato.Localization.Generators/build/Moderato.Localization.Generators.props" />
 
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
@@ -8,14 +8,14 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
-    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../src/dotnet/AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <!-- PageRequest: a contract from another assembly, validated without a source generator. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.Contracts/Moderato.Contracts.csproj" />
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.Contracts/Moderato.Contracts.csproj" />
     <!-- The shared HTTP assertions (code, parameters, traceId) prove the wire shape the integration tests expect. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
+    <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Localization.Generators/Moderato.Localization.Generators.csproj"
+    <ProjectReference Include="../../src/dotnet/Modules/Localization/Moderato.Localization.Generators/Moderato.Localization.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <Using Include="Xunit" />
   </ItemGroup>
