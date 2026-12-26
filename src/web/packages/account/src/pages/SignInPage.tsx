@@ -28,6 +28,8 @@ export function SignInPage({ appName, flow, goTo, steps = {} }: SignInPageProps)
     'change-password': t('changePassword.title'),
     'choose-tenant': t('chooseTenant.title'),
     consent: t('consent.title'),
+    'link-login': t('linkLogin.title'),
+    'merge-users': t('mergeUsers.title'),
   };
   const isSigningIn = state !== undefined && !notSigningIn.includes(state.step);
   const isShownAtField = problem !== undefined && shownAtField.includes(problem.code);
@@ -55,7 +57,7 @@ export function SignInPage({ appName, flow, goTo, steps = {} }: SignInPageProps)
               send((server) => server.restart());
             }}
           >
-            {t('startAgain')}
+            {t(state.step === 'merge-users' ? 'mergeUsers.no' : 'startAgain')}
           </Button>
         )}
       </Stack>

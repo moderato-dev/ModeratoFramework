@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Moderato.Files;
 using Moderato.Files.Abstractions;
 using Moderato.Messaging.Abstractions;
@@ -13,7 +14,8 @@ internal sealed class PickUpFile<TDbContext>(
     IServiceProvider services,
     FilesHostOf<TDbContext> host,
     IFileStorage storage,
-    TimeProvider time
+    TimeProvider time,
+    ILogger<PickUpFile<TDbContext>> logger
 ) : IIntegrationEventHandler<FilePickedUp>
     where TDbContext : DbContext
 {
@@ -26,8 +28,13 @@ internal sealed class PickUpFile<TDbContext>(
         var owner = new FileOwner(integrationEvent.OwnerType, integrationEvent.OwnerId);
         var file = await records.FindAsync(context.Source, integrationEvent.FileId, cancellationToken)
             .ConfigureAwait(false);
+        var upload = file is null ? null : FileVariants.UploadOf(services.GetServices<FilesUse>(), file);
         if (file?.PickedUpAt is not null && file.IsOwnedBy(owner))
+        {
+            // A retry: the file is in, the variants may not be.
+            await EnsureVariantsAsync(file, upload, cancellationToken).ConfigureAwait(false);
             return MessageOutcome.Handled;
+        }
 
         if (file is null || file.PickedUpAt is not null)
             return MessageOutcome.Reject(new FileErrors.Unknown(integrationEvent.FileId));
@@ -45,8 +52,16 @@ internal sealed class PickUpFile<TDbContext>(
 
         // After the save: when this fails the cleanup removes what is left in the zone.
         await storage.DeleteAsync(FileUploadOptions.ZoneContainer, path, cancellationToken).ConfigureAwait(false);
+        await EnsureVariantsAsync(file, upload, cancellationToken).ConfigureAwait(false);
         return MessageOutcome.Handled;
     }
+
+    // The file is clean here: the pick-up only goes on after the scan. Until the variants exist the app shows a
+    // placeholder.
+    private Task EnsureVariantsAsync(FileRow file, FileUpload? upload, CancellationToken cancellationToken) =>
+        upload is { Variants.Count: > 0 }
+            ? FileVariants.EnsureAsync(storage, file, upload, logger, cancellationToken)
+            : Task.CompletedTask;
 
     // Only the bytes that were accepted and scanned leave the zone, whatever happened to it since.
     private async Task<bool> CopyAsync(FileRow file, FilePath path, CancellationToken cancellationToken)
@@ -96,6 +111,11 @@ internal sealed class DeleteRemovedFiles<TDbContext>(
             // Before the record: a redelivery finds what is left.
             await storage.DeleteAsync(file.Container, FilePath.Parse(file.Path, null), cancellationToken)
                 .ConfigureAwait(false);
+            await FileVariants.DeleteAsync(
+                storage,
+                file,
+                FileVariants.UploadOf(services.GetServices<FilesUse>(), file),
+                cancellationToken).ConfigureAwait(false);
             records.Audit.Record(FileAudit.Deleted, file);
             records.Db.Remove(file);
         }

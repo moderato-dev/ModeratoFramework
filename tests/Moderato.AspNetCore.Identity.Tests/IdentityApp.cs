@@ -10,6 +10,7 @@ using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.AspNetCore.Units;
 using Moderato.Context;
 using Moderato.MultiTenancy;
 
@@ -81,6 +82,7 @@ internal sealed class IdentityApp : IAsyncDisposable
             ["Moderato:Bff:Authority"] = identityProvider.Issuer,
             ["Moderato:Bff:ClientId"] = ClientId,
             ["Moderato:Identity:Passwords:Peppers:v1"] = Guid.NewGuid().ToString(),
+            [$"Moderato:Identity:KnownEmail:{BffDefaults.OpenIdConnectScheme}"] = "Refuse",
             ["Moderato:Identity:RolePermissions:teller:0"] = ReadAccounts,
             ["Moderato:Identity:RolePermissions:teller:1"] = OpenAccounts,
             ["Moderato:Identity:RolePermissions:auditor:0"] = ReadAccounts,
@@ -135,13 +137,18 @@ internal sealed class IdentityApp : IAsyncDisposable
 
         var app = builder.Build();
         app.UseModeratoProblemDetails();
+        var hasUnits = app.Services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(UnitLinks));
         if (hasTenantInPath)
             app.UseModeratoTenantAddress();
+        if (hasUnits)
+            app.UseModeratoUnitAddress();
         app.UseAuthentication();
         app.UseModeratoBff();
         app.UseModeratoCurrentUser();
         if (isMultiTenant)
             app.UseModeratoTenantResolution();
+        if (hasUnits)
+            app.UseModeratoUnitResolution();
         app.UseAuthorization();
 
         app.MapModeratoBff();

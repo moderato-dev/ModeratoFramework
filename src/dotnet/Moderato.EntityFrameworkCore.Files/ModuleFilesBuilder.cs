@@ -72,8 +72,52 @@ public sealed partial class ModuleFilesBuilder
                 nameof(upload));
         }
 
+        // '<folder>--<name>' is where variants live: the cleanup of a folder owns everything under that prefix.
+        if (upload.Folder.Contains("--", StringComparison.Ordinal))
+        {
+            throw new ArgumentException(
+                $"Upload '{upload.Purpose}': its folder '{upload.Folder}' may not contain '--'.",
+                nameof(upload));
+        }
+
+        EnsureVariants(upload);
         _uploads.Add(upload);
         return this;
+    }
+
+    private static void EnsureVariants(FileUpload upload)
+    {
+        if (upload.Variants.Count == 0)
+            return;
+
+        if (upload.Types.Any(type => type.ContentType is not ("image/png" or "image/jpeg" or "image/webp")))
+        {
+            throw new ArgumentException(
+                $"Upload '{upload.Purpose}' has variants: it accepts only PNG, JPEG and WebP.",
+                nameof(upload));
+        }
+
+        foreach (var variant in upload.Variants)
+        {
+            if (!VariantNameRegex().IsMatch(variant.Name)
+                || variant.FolderOf(upload.Folder).Length > 63
+                || variant.MaxWidth is < 1 or > FileVariant.MaxSide
+                || variant.MaxHeight is < 1 or > FileVariant.MaxSide)
+            {
+                throw new ArgumentException(
+                    $"Upload '{upload.Purpose}': variant '{variant.Name}' needs a name of lowercase letters, digits "
+                    + $"and hyphens (the folder plus '--' plus the name at most 63 characters) and sides of 1 to "
+                    + $"{FileVariant.MaxSide} pixels.",
+                    nameof(upload));
+            }
+        }
+
+        if (upload.Variants.Select(variant => variant.Name).Distinct().Count() != upload.Variants.Count)
+        {
+            throw new ArgumentException(
+                $"Upload '{upload.Purpose}' lists a variant name twice.",
+                nameof(upload));
+        }
     }
 
     /// <summary>Registers an entity that owns files. Deleting the row through the DbContext deletes its files; not with
@@ -95,6 +139,9 @@ public sealed partial class ModuleFilesBuilder
     }
 
     internal FilesUse Build() => new(_module, _storedIn, [.. _uploads], _owners);
+
+    [GeneratedRegex(@"^[a-z0-9]+(?:-[a-z0-9]+)*\z", RegexOptions.CultureInvariant)]
+    private static partial Regex VariantNameRegex();
 
     [GeneratedRegex(@"^[a-z][a-zA-Z0-9]*\.[a-z0-9]+(?:-[a-z0-9]+)*\z", RegexOptions.CultureInvariant)]
     private static partial Regex PurposeRegex();

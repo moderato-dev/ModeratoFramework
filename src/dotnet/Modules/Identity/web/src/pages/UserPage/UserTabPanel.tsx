@@ -17,7 +17,7 @@ export function UserTabPanel({ tab, user, access }: UserTabPanelProps) {
     case 'profile':
       return <ProfilePanel user={user} canEdit={access.canEdit} />;
     case 'sign-in-methods':
-      return <SignInMethodsPanel user={user} canSetPassword={access.canSetOneTimePassword} />;
+      return <SignInMethodsPanel user={user} access={access} />;
     case 'roles':
       return <RolesPanel userId={user.appUserId} />;
     case 'sessions':

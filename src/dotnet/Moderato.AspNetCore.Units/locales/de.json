@@ -1,6 +1,7 @@
 {
   "units.unknown": "Dieser Teil der Organisation existiert nicht.",
   "units.required": "Diese Seite gibt es nur innerhalb eines Teils der Organisation.",
+  "units.credential-not-allowed": "Dieser Schlüssel gilt nicht für diesen Teil der Organisation.",
   "units.conflict": "Diese Anfrage nennt zwei verschiedene Teile der Organisation.",
   "units.archived": "Dieser Teil der Organisation ist archiviert. Sie können die Daten lesen, aber nicht ändern.",
   "units.not-found": "Dieser Teil der Organisation existiert nicht.",

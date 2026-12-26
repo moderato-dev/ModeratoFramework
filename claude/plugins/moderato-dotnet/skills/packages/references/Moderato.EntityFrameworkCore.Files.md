@@ -48,6 +48,7 @@ public sealed class CleanUpFilesJob(
 |Pick-up|The handler checks uploader, purpose and state; after the commit the message copies the content from zone to final container and compares the SHA-256: content changed after the check never leaves the zone|
 |Same file, same owner again|No error, nothing changes|
 |Remove, owner deleted|Record and content go after the commit, through the outbox|
+|Variants|After the copy the same message makes the `Variants` of the upload (SkiaSharp, WebP, no metadata) in `<folder>--<name>` of the final container; a retry makes the missing ones; no image or over 50 million pixels: none, the file stays; deleted with the original. `DownloadVariantAsync` gives `null` until they exist|
 |Cleanup against a pick-up|Row version: the pick-up wins|
 |Audit|`audit.files.uploaded` · `picked-up` · `deleted` · `downloaded` (category `read`) · `infected` · `scan-failed` (category `security`)|
 

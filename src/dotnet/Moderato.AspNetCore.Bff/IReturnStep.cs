@@ -11,6 +11,9 @@ internal interface IReturnStep
     Task<SignInState?> FindAsync(HttpContext context, string returnUrl);
 
     Task<ReturnStepResult> CompleteAsync(HttpContext context, string returnUrl, JsonElement input);
+
+    // The user starts again: a question of a sign-in that is under way is over.
+    Task ForgetAsync(HttpContext context) => Task.CompletedTask;
 }
 
 // Refusal: the answer cannot be used and the user stays on the step.

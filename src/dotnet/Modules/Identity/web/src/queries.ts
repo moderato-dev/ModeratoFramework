@@ -19,6 +19,8 @@ import {
 } from './api/generated/identity/index.js';
 import type { UserFilters } from './lib/userFilters.js';
 
+const suggestionCount = 20;
+
 export const findUsers = (list: ListQuery & UserFilters & { sort: UserSort }) =>
   searchUsersQuery({
     page: list.page,
@@ -45,6 +47,15 @@ export const getUser = getUserQuery;
 
 /** The roles of a user, and what they may do because of them. */
 export const getUserPermissions = getUserPermissionsQuery;
+
+/** Users by name, user name or email address, to choose one. */
+export const suggestUsers = (search: string) =>
+  searchUsersQuery({
+    page: 1,
+    pageSize: suggestionCount,
+    isEnabled: true,
+    ...(search ? { search } : {}),
+  });
 
 /** The sign-ins of a user, newest first; `isOpen`: only where they are still signed in. */
 export const findUserSessions = (

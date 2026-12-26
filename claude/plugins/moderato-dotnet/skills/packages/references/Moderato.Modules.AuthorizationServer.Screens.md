@@ -15,7 +15,7 @@ Who works as which user, and ending that: for admins, and for users on their acc
 
 - Roles: `.. AuthorizationServerPermissions.Tenant` for the tenant admin, `.. AuthorizationServerPermissions.Platform` for the platform role.
 - Saving the policy needs the settings module; without it: 409 `settings.not-changeable`. Then leave the settings sections and permissions out.
-- `personalKeysSection` only with `AllowPersonalKeys`. Creating a key on the screen: #493.
+- `personalKeysSection` only with `AllowPersonalKeys`. The user makes a key on the screen (name, permission groups, days, units; the secret shows once) and duplicates one (new secret and expiry). The unit choice needs the app's unit tree at `/account`, which has no tenant: in a multi-tenant app with tenant-isolated units the list is empty, so a key is limited to units through `IPersonalKeys`.
 - Ending works at once: access and refresh token, and the remembered consent.
 
 ## Module
@@ -27,6 +27,7 @@ Who works as which user, and ending that: for admins, and for users on their acc
 |`GET /applications`|The applications, with what they are and whether they are verified|
 |`GET /connections?clientId=` · `DELETE /connections/{id}` · `POST /connections/end` `{ clientId, userId? }`|List · end one · end all of an application, or of one user with it|
 |`GET /personal-keys` · `DELETE /personal-keys/{id}`|List, never the secret · revoke|
+|`GET /account/personal-keys/options` · `POST /account/personal-keys` `{ name, expiresAt, permissionGroups, unitIds? }` · `POST /account/personal-keys/{id}/duplicate` `{ expiresAt }`|Own only: what the form offers · make · copy; the answer has the secret, once|
 |`GET` · `PUT /settings/mcp-clients`|The policy, with where each value was set|
 
 The same behind `/platform` for a platform user, and `/account/connections` · `/account/personal-keys` for the user's own.

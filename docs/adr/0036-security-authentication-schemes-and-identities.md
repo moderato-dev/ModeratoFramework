@@ -2,7 +2,7 @@
 
 Accepted · security · 2026-12-16
 
-Amended by ADR-0062 (#229): ASP.NET Core Identity stores the app users of every scheme; the client app chooses the user scope (per tenant or across tenants) · 2026-12-25 (#240): invitations · 2026-12-26 (#232, #248): stored passwords
+Amended by ADR-0062 (#229): ASP.NET Core Identity stores the app users of every scheme; the client app chooses the user scope (per tenant or across tenants) · 2026-12-25 (#240): invitations · 2026-12-26 (#232, #248): stored passwords · 2026-12-26 (#231): a known address, merging
 
 ## In short
 - Several ASP.NET Core **sign-in schemes** per app: `oidc` (Entra ID, External ID, Google), `windows` (Negotiate), `local` (Identity), `persona` (test environments only) or none.
@@ -133,6 +133,13 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
 - Argon2id: `BouncyCastle.Cryptography` (MIT, maintained, managed code, has Argon2's secret key; MailKit already brings it). Not `Konscious` (its synchronous call starves the thread pool: 200 hashes, 100 at once, did not finish in our test; BouncyCastle needed 14 s) or `NSec` (libsodium: native binaries, no secret key).
 - Breached passwords: off until the app chooses the list inside the package, Have I Been Pwned (5 characters of a SHA-1 hash) or both. A service that does not answer never stops a password change.
 
+**Amended 2026-12-26 (#231):** more logins per user, and merging. Replaces "never add a login on matching email" and `Moderato:Identity:Match` and `:Merge`.
+- A new login with the address of a user of the tenant: the app chooses per provider, no default (`WhenEmailIsKnown`): refuse, a code to the known address, a sign-in with the old login, both of these, or automatic.
+- Every way needs an address that is verified on both sides and one enabled user with it; else it is refused, without a second user. Automatic only per provider: who controls the address at that provider gets the account.
+- Adding, removing and merging are the opt-in feature `AddLoginLinks()`, merging with `AllowMerging()` (package `Moderato.Modules.Identity.AccountMail`): every added login gives the person a mail.
+- A merge stays within one tenant (ID-D12). Logins, roles and sign-in history move; sessions, connected applications and personal keys of the merged user end. Its row stays, blocked, with the id of the surviving user. No alias at sign-in is needed: the logins themselves moved.
+- An administrator never merges the own account, and needs the permissions of both users. Critical actions: `[OnlyInApp]`.
+
 **No sign-in (2026-12-17, #163):** chosen at generation, never probed at runtime. The web app starts with `startApp({ signIn: false })`: no BFF client, no `/bff` calls, no idle sign-out, no user menu; `useAuth()` throws, client permission checks pass (the anonymous API decides). Use cases: `moderato-feature --allow-anonymous` writes `AllowAnonymous()` instead of `RequireAuthorization(<permission>)` (an item template cannot read the app's `--auth`); the app's convention test `ServingWithoutSignIn` fails on an app module endpoint that requires authorization. Not a host-wide `AllowAnonymous()` on the module group: it would open framework module endpoints (audit records) to everyone; those keep their permission and answer 401/403 as Problem Details, through `AddModeratoNoSignIn` (one scheme that never signs in; without a scheme an anonymous call fails with 500).
 
 ## Rejected
@@ -144,7 +151,7 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
 |Keycloak in every app|Heavy (ADR-0017); the fake provider tests the same flow|
 |Keep the IdP's refresh token to re-check claim roles|More server-side state and secrets (ADR-0026 keeps none); next sign-in, directory sync or a database source cover it|
 |Duende IdentityServer/BFF|Paid (ADR-0006)|
-|Add a login or merge app users automatically on email/username|Account takeover through an unverified or reused email|
+|Add a login or merge app users automatically on email/username for every provider (2026-12-26: per provider the app may choose it)|Account takeover through an unverified or reused email|
 |Modules read the identity module's users|Couples modules to its tables (ADR-0001); events keep them independent|
 |ASP.NET Core Identity as the user store for every scheme|Password stack and tables in apps that only use Entra ID or Windows|
 

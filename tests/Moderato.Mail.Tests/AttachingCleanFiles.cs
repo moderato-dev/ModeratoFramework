@@ -151,6 +151,12 @@ public sealed class AttachingCleanFiles
             return Task.FromResult(delivered);
         }
 
+        public Task<DeliveredFile?> DownloadVariantAsync(
+            FileOwner owner,
+            Guid fileId,
+            string variant,
+            CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<Result<StoredFile, FilePickUpError>> PickUpAsync(
             FileUpload upload,
             Guid fileId,

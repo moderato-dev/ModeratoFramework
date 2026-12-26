@@ -16,6 +16,8 @@
     <!-- IAppUserStore: a blocked user loses every token. -->
     <ProjectReference Include="../../../Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
     <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <!-- CredentialUnitsFeature: a key limited to units. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
     <!-- The API of the applications screen and the account page. -->
     <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
     <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />

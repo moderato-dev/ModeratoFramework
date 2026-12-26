@@ -103,7 +103,7 @@ internal sealed class RoleStore(
     }
 
     private IQueryable<IdentityModuleUser> Without(string key) =>
-        db.Users.Where(user => !db.AppUserRoles.Any(
+        db.Users.Where(user => user.MergedIntoId == null && !db.AppUserRoles.Any(
             row => row.UserId == user.Id && row.Role == key && row.UnitId == null));
 
     // A change of the same user's roles at the same moment then fails instead of publishing an incomplete list.
