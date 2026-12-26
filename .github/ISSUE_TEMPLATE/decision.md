@@ -2,7 +2,7 @@
 name: Decision
 about: An open technical choice. Closes when the PR that writes or amends the ADR is merged.
 title: "decide: "
-labels: ["type/decision"]
+labels: ["type:decision"]
 ---
 
 ## Question

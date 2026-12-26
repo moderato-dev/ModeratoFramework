@@ -59,8 +59,8 @@ const implement = n => agent(
   `Implement GitHub issue #${n} (gh issue view ${n}). Branch fix/${n}, worked on detached: git fetch origin && git checkout --detach origin/${base}. If origin/fix/${n} already exists it holds unfinished, unreviewed work: check that out detached instead, merge origin/${base} into it and check everything on it.
 Follow the issue's "Done when" list fully. Tests: new behaviour has good tests, in any order; a bug fix: show once that its test fails without the fix (one line on the issue); docs, moves and clean-up: no new test. Update the framework everywhere it applies (skills + checklist, templates, Banking snippets via node scripts/snippets.mjs, docs, sample) per the CLAUDE.md change-impact table.
 Run the gates that table names for what you changed (affected ones only). Report anything not run as notRun.
-Commit with "#${n}" in every message, then git push origin HEAD:refs/heads/fix/${n}. Set label status/in-progress on the issue at start; never set status/implemented or comment a final status (the merge step does).
-If the issue needs an owner decision you cannot make: commit what is safe, add label status/blocked with a one-line comment, and say so in summary.${tell('Before you start, format "Doing: <what>"')}
+Commit with "#${n}" in every message, then git push origin HEAD:refs/heads/fix/${n}. Set label status:in-progress on the issue at start; never set status:implemented or comment a final status (the merge step does).
+If the issue needs an owner decision you cannot make: commit what is safe, add label status:blocked with a one-line comment, and say so in summary.${tell('Before you start, format "Doing: <what>"')}
 ${lean}`,
   { label: `impl #${n}`, phase: 'Implement', isolation: 'worktree', schema: IMPL })
 
@@ -87,7 +87,7 @@ After the merge run (background, log, grep): ${mergeGates.join('; ')}. A mechani
 Passing → git push origin HEAD:${base}. Push rejected (someone merged first) → git fetch, git merge origin/${base}, re-run those gates, push again (max 3 tries).
 After a successful push, free disk: remove every other worktree under .claude/worktrees that is clean and whose HEAD is already in origin/${base} (git merge-base --is-ancestor HEAD origin/${base}), never your own or a locked one.
 Then delete the merged branch: git push origin --delete ${br(n)} (also a superseded fix/${n} when you merged a -rebased one).
-Then on the issue: comment (commits, what ran, what did not run; summary: ${JSON.stringify(summary)}), remove status/in-progress, add status/implemented.${tell('Only when merged and pushed, format "Done: <what>"')}
+Then on the issue: comment (commits, what ran, what did not run; summary: ${JSON.stringify(summary)}), remove status:in-progress, add status:implemented.${tell('Only when merged and pushed, format "Done: <what>"')}
 ${lean}`,
   { label: `merge #${n}`, phase: 'Merge', isolation: 'worktree', schema: MERGE })
 

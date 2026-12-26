@@ -5,7 +5,7 @@ Way of working until the factory and the analysis tool take over (#400). State l
 |-|-|
 |`review-feedback`|Turn the owner's feedback into High issues covering the whole code base|
 |`triage`|Give loose issues a type, priority and release|
-|`decide`|Settle a `type/decision` issue with the owner, write the ADR|
+|`decide`|Settle a `type:decision` issue with the owner, write the ADR|
 |`deliver`|Refine a release with the owner, then run `workflows/deliver.js` in the background: build, review, test in the running app, publish|
 
 `release-page/` is the generic page that shows every release with its screenshots.

@@ -79,7 +79,7 @@ Strategy and why: ADR-0038 (amendment 2026-12-22).
 |`fix/<issue>`|release branch|deleted once merged into it|
 |`spike/<issue>-<name>`|any|deleted when the issue is implemented or refined; last commit noted on the issue|
 
-- State lives in GitHub issues. Release = milestone (`0.1.0-preview.N`); priority = the issue field Priority (Urgent, High, Medium, Low); order = sub-issues and blocked-by.
+- State lives in GitHub issues. Release = milestone (`0.1.0-preview.N`); priority = the issue field Priority (Urgent, High, Medium, Low); order = sub-issues and blocked-by. Labels are `scope:value` (`status:ready`), the most common form on GitHub.
 - Commits carry `#<issue>`; no force-push.
 
 ## Releases
@@ -94,7 +94,7 @@ Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.
 ## Cadence
 |When|What|
 |-|-|
-|Every issue|tests (rule: `dotnet-testing` skill, "When a test is needed"); `status/implemented` with commits + how it was verified; the deliver workflow closes it at release, once its tester passed it|
+|Every issue|tests (rule: `dotnet-testing` skill, "When a test is needed"); `status:implemented` with commits + how it was verified; the deliver workflow closes it at release, once its tester passed it|
 |Every milestone|summary on its lead issue, self-review, questions to the owner|
 |Weekly|patch release; the weekly dependency PRs (Monday; Renovate, ADR-0037); triage new issues and gap entries|
 |Critical CVE|patch release as fast as possible|

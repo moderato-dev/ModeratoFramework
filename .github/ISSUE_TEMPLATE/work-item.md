@@ -2,7 +2,7 @@
 name: Work item
 about: One closed step (one package, one gap, one convention). The title is the future PR title and changelog line.
 title: "feat(<area>): "
-labels: ["type/feature"]
+labels: ["type:feature"]
 ---
 
 ## Why

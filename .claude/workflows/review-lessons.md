@@ -28,5 +28,5 @@ Findings reviewers raised more than once. Self-check before every push. Reviewer
 ## Process
 - Tests: judge whether they are good, not the order of commits. A bug fix shows once that its test fails without the fix (one line on the issue). Rule: `dotnet-testing`, "When a test is needed". Found: #409, #462.
 - Never force-push: rebased work goes to a new `<branch>-rebased`. Found: #211.
-- Owner decision needed → `status/blocked` + one comment with options, before building. Found: #208, #210.
+- Owner decision needed → `status:blocked` + one comment with options, before building. Found: #208, #210.
 - Disk is ~60 GB: delete worktree build output before returning.

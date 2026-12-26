@@ -1,6 +1,6 @@
 ---
 name: decide
-description: Settle a type/decision issue with the owner and record it. Use for open choices that block issues of a release.
+description: Settle a type:decision issue with the owner and record it. Use for open choices that block issues of a release.
 ---
 
 # Decide
