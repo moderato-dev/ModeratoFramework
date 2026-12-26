@@ -260,6 +260,147 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Makes an own personal key, with the permission groups and units the user picked.",
+        "operationId": "CreateOwnPersonalKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePersonalKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedPersonalKeyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/account/personal-keys/options": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "What the form for a new personal key may offer: groups, longest lifetime, units.",
+        "operationId": "GetOwnPersonalKeyOptions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalKeyOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "What the form for a new personal key may offer: groups, longest lifetime, units.",
+        "operationId": "HeadOwnPersonalKeyOptions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalKeyOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/account/personal-keys/{personalKeyId}/duplicate": {
+      "post": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Copies an own key with a new secret and expiry; the old key keeps working.",
+        "operationId": "DuplicateOwnPersonalKey",
+        "parameters": [
+          {
+            "name": "personalKeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicatePersonalKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedPersonalKeyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/moderato/authorization-server/account/personal-keys/{personalKeyId}": {
@@ -604,7 +745,7 @@
         "tags": [
           "AuthorizationServer"
         ],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "ListPlatformPersonalKeys",
         "parameters": [
           {
@@ -632,6 +773,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -661,7 +810,7 @@
         "tags": [
           "AuthorizationServer"
         ],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "HeadListPlatformPersonalKeys",
         "parameters": [
           {
@@ -689,6 +838,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -1139,7 +1296,7 @@
         "tags": [
           "AuthorizationServer"
         ],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "ListPersonalKeys",
         "parameters": [
           {
@@ -1167,6 +1324,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -1196,7 +1361,7 @@
         "tags": [
           "AuthorizationServer"
         ],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "HeadListPersonalKeys",
         "parameters": [
           {
@@ -1224,6 +1389,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -1566,6 +1739,119 @@
           }
         },
         "description": "An application that works as a user in a tenant."
+      },
+      "CreatedPersonalKeyResponse": {
+        "required": [
+          "personalKeyId",
+          "name",
+          "secret",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "personalKeyId": {
+            "examples": [
+              "0193a6f2-2222-7d2e-9b10-5f3c2a1e8d49"
+            ],
+            "type": "string",
+            "description": "The key to revoke it with.",
+            "format": "uuid"
+          },
+          "name": {
+            "examples": [
+              "Factory"
+            ],
+            "type": "string",
+            "description": "The name the user gave it."
+          },
+          "secret": {
+            "examples": [
+              "mod_pk_ab12"
+            ],
+            "type": "string",
+            "description": "The secret to send as a bearer token. Never shown again."
+          },
+          "expiresAt": {
+            "examples": [
+              "2027-03-01T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When it stops working.",
+            "format": "date-time"
+          }
+        },
+        "description": "A new key; the only moment its secret is shown."
+      },
+      "CreatePersonalKeyRequest": {
+        "required": [
+          "name",
+          "expiresAt",
+          "permissionGroups"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Factory"
+            ],
+            "type": "string",
+            "description": "What the user calls it, at most 100 characters."
+          },
+          "expiresAt": {
+            "examples": [
+              "2027-03-01T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When it stops working.",
+            "format": "date-time"
+          },
+          "permissionGroups": {
+            "examples": [
+              [
+                "read"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it may use: at least one of the permission groups the options list."
+          },
+          "unitIds": {
+            "examples": [
+              [
+                "0193a6f2-3333-7d2e-9b10-5f3c2a1e8d49"
+              ]
+            ],
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The units it works in, with everything below them; empty: not limited to units."
+          }
+        },
+        "description": "A personal key to make."
+      },
+      "DuplicatePersonalKeyRequest": {
+        "required": [
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "expiresAt": {
+            "examples": [
+              "2027-03-01T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the copy stops working.",
+            "format": "date-time"
+          }
+        },
+        "description": "The new expiry of a duplicated key; the name, groups, tenants and units stay."
       },
       "EndConnectionsRequest": {
         "required": [
@@ -2010,6 +2296,7 @@
           "prefix",
           "permissionGroups",
           "tenantNames",
+          "unitNames",
           "expiresAt",
           "lastUsedAt"
         ],
@@ -2078,6 +2365,18 @@
             },
             "description": "The tenants it works in."
           },
+          "unitNames": {
+            "examples": [
+              [
+                "Core"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The units it works in, with everything below them; empty: not limited to units."
+          },
           "expiresAt": {
             "examples": [
               "2027-12-01T09:00:00+00:00"
@@ -2099,6 +2398,69 @@
           }
         },
         "description": "A personal key; never its secret."
+      },
+      "PersonalKeyOptionsResponse": {
+        "required": [
+          "permissionGroups",
+          "maximumLifetimeDays",
+          "units"
+        ],
+        "type": "object",
+        "properties": {
+          "permissionGroups": {
+            "examples": [
+              [
+                "read"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The permission groups a key may have."
+          },
+          "maximumLifetimeDays": {
+            "examples": [
+              365
+            ],
+            "type": "integer",
+            "description": "How many days a key may work at most.",
+            "format": "int32"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonalKeyUnitOption"
+            },
+            "description": "The units a key may be limited to; empty when the app has no units."
+          }
+        },
+        "description": "What the own key form may offer."
+      },
+      "PersonalKeyUnitOption": {
+        "required": [
+          "unitId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "examples": [
+              "0193a6f2-3333-7d2e-9b10-5f3c2a1e8d49"
+            ],
+            "type": "string",
+            "description": "The unit.",
+            "format": "uuid"
+          },
+          "name": {
+            "examples": [
+              "Core"
+            ],
+            "type": "string",
+            "description": "Its name."
+          }
+        },
+        "description": "A unit a key may be limited to."
       },
       "ProblemDetails": {
         "type": "object",

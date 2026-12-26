@@ -232,7 +232,7 @@ export interface AccountMessages {
   'waysBack.administrator': NoParameters;
   /** Set up a second step */
   'setUp.title': NoParameters;
-  /** Your second step was reset. Set up a new one to go on: it protects your account when somebody knows your password. */
+  /** You need a second step to go on. Set one up now: it protects your account when somebody knows your password. */
   'setUp.body': NoParameters;
   /** Use an authenticator app */
   'setUp.authenticator': NoParameters;

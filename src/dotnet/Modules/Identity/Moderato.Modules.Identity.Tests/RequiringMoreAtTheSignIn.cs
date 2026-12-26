@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
-using Moderato.AspNetCore.Identity.Tests;
 using Moderato.Jobs;
 using Moderato.Jobs.InMemory;
 using Moderato.Modules.Identity.Contracts;

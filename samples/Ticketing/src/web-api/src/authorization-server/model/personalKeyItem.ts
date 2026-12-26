@@ -26,6 +26,8 @@ export interface PersonalKeyItem {
   permissionGroups: string[];
   /** The tenants it works in. */
   tenantNames: string[];
+  /** The units it works in, with everything below them; empty: not limited to units. */
+  unitNames: string[];
   /** When it stops working. */
   expiresAt: string;
   /**
