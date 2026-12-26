@@ -45,6 +45,7 @@ public sealed class AuthorizationServerModule : IFrameworkModule, IModuleWithEnd
             localization => localization.AddFrameworkResources(typeof(AuthorizationServerModule).Assembly));
         services.AddScoped<AdminScopes>();
         services.AddScoped<OwnerNames>();
+        services.AddScoped<UnitsOfKeys>();
         services.AddScoped<ManageConnections>();
         services.AddScoped<ManagePersonalKeys>();
         services.AddScoped<ManageMcpClients>();

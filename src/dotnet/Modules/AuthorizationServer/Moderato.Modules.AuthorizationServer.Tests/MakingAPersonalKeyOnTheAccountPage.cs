@@ -2,6 +2,8 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Units;
+using Moderato.Context;
+using Moderato.MultiTenancy.Abstractions;
 using Moderato.Units;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
@@ -35,19 +37,7 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
     [Fact]
     public async Task The_form_offers_only_units_the_user_may_see_and_none_below_an_archived_parent()
     {
-        await using var app = await ConnectApp.StartAsync(
-            database,
-            server: module => module.AllowPersonalKeys(ConnectApp.Read),
-            isMultiTenant: true,
-            arrange: builder =>
-            {
-                builder.AddModeratoUnits(units => units
-                    .UsePath<Project>("/w/{workspace}/p/{project}")
-                    .ListWith<Workspace>(Permission)
-                    .ListWith<Project>(Permission));
-                builder.Services.AddSingleton<IUnitTree>(new Board());
-                builder.Services.AddSingleton<IUnitAccess>(new SeenAccess());
-            });
+        await using var app = await StartWithUnitsAsync();
         using var browser = await app.SignInAsync("pia");
 
         using var response = await browser.FetchAsync($"{Keys}/options");
@@ -56,6 +46,45 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
         Assert.Equal(
             ["Core", "Studio"],
             options.GetProperty("units").EnumerateArray().Select(unit => unit.GetProperty("name").GetString()).Order());
+    }
+
+    [Fact]
+    public async Task The_form_offers_the_units_of_the_tenant_of_the_session_only()
+    {
+        await using var app = await StartWithUnitsAsync();
+        using var browser = await app.SignInAsync("tess", TestTenants.Globex);
+
+        using var response = await browser.FetchAsync($"{Keys}/options");
+        var options = await response.JsonAsync();
+
+        Assert.Equal(
+            ["Harbour"],
+            options.GetProperty("units").EnumerateArray().Select(unit => unit.GetProperty("name").GetString()));
+    }
+
+    [Fact]
+    public async Task The_own_list_names_the_units_of_a_key_and_never_a_unit_of_another_tenant()
+    {
+        await using var app = await StartWithUnitsAsync();
+        using var browser = await app.SignInAsync("uma");
+        using var made = await browser.SendJsonAsync(
+            HttpMethod.Post,
+            Keys,
+            new
+            {
+                name = "Factory",
+                expiresAt = app.App.Time.GetUtcNow().AddDays(1),
+                permissionGroups = new[] { ConnectApp.Read },
+                unitIds = new[] { Core.Value, Harbour.Value },
+            });
+        Assert.Equal(HttpStatusCode.OK, made.StatusCode);
+
+        using var listed = await browser.FetchAsync(Keys);
+        var key = Assert.Single((await listed.JsonAsync()).GetProperty("items").EnumerateArray());
+
+        Assert.Equal(
+            ["Core", Harbour.Value.ToString("D")],
+            key.GetProperty("unitNames").EnumerateArray().Select(Text));
     }
 
     [Fact]
@@ -162,6 +191,21 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
             server: module => module.AllowPersonalKeys(ConnectApp.Read),
             isMultiTenant: true);
 
+    private Task<ConnectApp> StartWithUnitsAsync() =>
+        ConnectApp.StartAsync(
+            database,
+            server: module => module.AllowPersonalKeys(ConnectApp.Read),
+            isMultiTenant: true,
+            arrange: builder =>
+            {
+                builder.AddModeratoUnits(units => units
+                    .UsePath<Project>("/w/{workspace}/p/{project}")
+                    .ListWith<Workspace>(Permission)
+                    .ListWith<Project>(Permission));
+                builder.Services.AddScoped<IUnitTree, Board>();
+                builder.Services.AddScoped<IUnitAccess, SeenAccess>();
+            });
+
     private const string Permission = "units.list";
 
     private static readonly UnitId Core = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000001"));
@@ -169,6 +213,7 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
     private static readonly UnitId Studio = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000003"));
     private static readonly UnitId Old = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000004"));
     private static readonly UnitId Legacy = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000005"));
+    private static readonly UnitId Harbour = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000006"));
 
     private static readonly UnitTree Tree = new(
     [
@@ -179,24 +224,42 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
         new UnitNode(typeof(Project), Legacy, Old) { Slug = UnitSlug.From("legacy"), Name = "Legacy" },
     ]);
 
+    private static readonly UnitTree GlobexTree = new(
+    [
+        new UnitNode(typeof(Workspace), Harbour, null) { Slug = UnitSlug.From("harbour"), Name = "Harbour" },
+    ]);
+
     private static readonly string[] BadGroups = ["nope"];
 
     internal sealed class Workspace : Unit;
 
     internal sealed class Project : Unit<Workspace>;
 
-    // The user may see Core with what is below it, and Old (archived) with Legacy; not Labs.
-    private sealed class SeenAccess : IUnitAccess
+    // The user may see Core with what is below it, Old (archived) with Legacy, and Harbour; not Labs.
+    private sealed class SeenAccess(
+        IUnitTree units,
+        ICurrentUser user
+    ) : IUnitAccess
     {
-        public ValueTask<VisibleUnits> GetAsync(string permission, CancellationToken cancellationToken) =>
-            ValueTask.FromResult(VisibleUnits.Of(Tree, [Core, Old]));
+        public async ValueTask<VisibleUnits> GetAsync(string permission, CancellationToken cancellationToken) =>
+            VisibleUnits.Of(
+                await units.GetAsync(cancellationToken),
+                user.Principal.Identity?.IsAuthenticated == true ? [Core, Old, Harbour] : []);
     }
 
-    private sealed class Board : IUnitTree
+    // As a tenant-isolated database: a tree per tenant, empty in host scope.
+    private sealed class Board(
+        ITenantContext tenant
+    ) : IUnitTree
     {
-        public ValueTask<UnitTree> GetAsync(CancellationToken cancellationToken) => ValueTask.FromResult(Tree);
+        public ValueTask<UnitTree> GetAsync(CancellationToken cancellationToken) => ValueTask.FromResult(GetNow());
 
-        public UnitTree GetNow() => Tree;
+        public UnitTree GetNow() => tenant.TenantId?.ToString() switch
+        {
+            TestTenants.Acme => Tree,
+            TestTenants.Globex => GlobexTree,
+            _ => UnitTree.Empty,
+        };
 
         public void Evict()
         {
