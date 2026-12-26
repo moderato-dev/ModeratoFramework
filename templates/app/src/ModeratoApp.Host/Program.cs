@@ -118,7 +118,11 @@ builder.AddIdentityModule(identity => identity
         fallbackName: HostSettings.DefaultConnectionStringName)
     .UseUsersPerTenant()
     .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin)));
-builder.AddModeratoIdentity(identity => identity.AddAppRoles());
+builder.AddModeratoIdentity(identity => identity
+    .AddAppRoles()
+    // Refuse: tell the person to sign in the way they did before. CodeByMail or OldSignIn links the new login after
+    // proof; those need AddLoginLinks() (package Moderato.Modules.Identity.AccountMail) and mail.
+    .WhenEmailIsKnown(BffDefaults.OpenIdConnectScheme, KnownEmailLinking.Refuse));
 #endif
 #if (aiClients)
 // AI clients (Claude, Codex) use the app as one of its users, who gives consent on the sign-in pages.

@@ -1641,6 +1641,16 @@
             "type": "string",
             "description": "The name shown in the app."
           },
+          "email": {
+            "examples": [
+              "ada@example.com"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The email address: two users can have one name."
+          },
           "isEnabled": {
             "examples": [
               true

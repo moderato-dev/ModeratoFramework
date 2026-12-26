@@ -1052,6 +1052,183 @@
         }
       }
     },
+    "/api/moderato/identity/account/logins/{loginId}": {
+      "delete": {
+        "tags": ["Identity"],
+        "summary": "Takes a login from the own account, never the last one; the other own sessions end.",
+        "operationId": "RemoveOwnLogin",
+        "parameters": [
+          {
+            "name": "loginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/logins/{loginId}": {
+      "delete": {
+        "tags": ["Identity"],
+        "summary": "Takes a login from a user, never the last one; all sessions of the user end.",
+        "operationId": "RemoveUserLogin",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "loginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/merge": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Makes one user of two: the logins and roles of the other one move to this one.",
+        "operationId": "MergeUsers",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeUsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/moderato/identity/users": {
       "query": {
         "tags": ["Identity"],
@@ -3813,6 +3990,19 @@
         },
         "description": "Makes a role a default role."
       },
+      "MergeUsersRequest": {
+        "required": ["mergedAppUserId"],
+        "type": "object",
+        "properties": {
+          "mergedAppUserId": {
+            "examples": ["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"],
+            "type": "string",
+            "description": "The user that goes: its logins and roles move, and it is retired for good.",
+            "format": "uuid"
+          }
+        },
+        "description": "Makes one user of two."
+      },
       "OneTimePasswordResponse": {
         "required": ["password"],
         "type": "object",
@@ -3881,6 +4071,7 @@
           "fields",
           "hasAvatars",
           "logins",
+          "canChangeLogins",
           "version"
         ],
         "type": "object",
@@ -3958,6 +4149,11 @@
             },
             "description": "The ways this user signs in with an account somewhere else."
           },
+          "canChangeLogins": {
+            "examples": [true],
+            "type": "boolean",
+            "description": "Whether the user can add and remove logins here."
+          },
           "password": {
             "oneOf": [
               {
@@ -4003,9 +4199,14 @@
         "description": "The avatar of the signed-in user; the image is at `GET /account/avatar`."
       },
       "OwnLogin": {
-        "required": ["scheme"],
+        "required": ["loginId", "scheme"],
         "type": "object",
         "properties": {
+          "loginId": {
+            "examples": ["9f86d081884c7d659a2feaa0c55ad015"],
+            "type": "string",
+            "description": "The login, to remove it."
+          },
           "scheme": {
             "examples": ["oidc"],
             "type": "string",
@@ -4790,6 +4991,8 @@
           "canEdit",
           "canSetOneTimePassword",
           "canInvite",
+          "canRemoveLogins",
+          "canMerge",
           "canReadRoles",
           "canReadSessions",
           "canEndSessions",
@@ -4826,6 +5029,16 @@
             "examples": [true],
             "type": "boolean",
             "description": "Whether the caller may invite people, to the tenant or to a unit; false in an app without invitations."
+          },
+          "canRemoveLogins": {
+            "examples": [true],
+            "type": "boolean",
+            "description": "Whether the caller may take logins from users; false in an app without `AddLoginLinks`."
+          },
+          "canMerge": {
+            "examples": [true],
+            "type": "boolean",
+            "description": "Whether the caller may make one user of two; false in an app that does not allow it."
           },
           "canReadRoles": {
             "examples": [true],
@@ -4867,6 +5080,11 @@
             "type": "string",
             "description": "The name shown in the app."
           },
+          "email": {
+            "examples": ["ada@example.com"],
+            "type": ["null", "string"],
+            "description": "The email address: two users can have one name."
+          },
           "isEnabled": {
             "examples": [true],
             "type": "boolean",
@@ -4882,9 +5100,14 @@
         "description": "A user in a list."
       },
       "UserLoginItem": {
-        "required": ["scheme"],
+        "required": ["loginId", "scheme"],
         "type": "object",
         "properties": {
+          "loginId": {
+            "examples": ["9f86d081884c7d659a2feaa0c55ad015"],
+            "type": "string",
+            "description": "The login, to remove it."
+          },
           "scheme": {
             "examples": ["Moderato.Bff.OpenIdConnect"],
             "type": "string",

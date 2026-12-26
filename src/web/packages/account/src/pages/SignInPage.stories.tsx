@@ -128,7 +128,7 @@ export const Refused: StoryObj = {
 export const SignInFailed: StoryObj = {
   render: () => (
     <AccountProviders i18n={inEnglish} goTo={() => undefined}>
-      <RefusedPage appName="Contoso Orders" hasFailed onStartAgain={() => undefined} />
+      <RefusedPage appName="Contoso Orders" reason="failed" onStartAgain={() => undefined} />
     </AccountProviders>
   ),
 };

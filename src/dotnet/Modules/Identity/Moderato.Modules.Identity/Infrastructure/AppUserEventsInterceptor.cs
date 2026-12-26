@@ -7,6 +7,7 @@ using Moderato.Auditing.Abstractions;
 using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
+using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Infrastructure;
@@ -50,6 +51,7 @@ internal sealed class AppUserEventsInterceptor(
         foreach (var publish in changes)
             publish(outbox);
         RecordRoleChanges(entries);
+        RecordLoginChanges(entries);
 
         var known = entries.Select(entry => entry.Entity).ToHashSet(ReferenceEqualityComparer.Instance);
         _staged = [.. tracker.Entries().Where(entry => !known.Contains(entry.Entity))];
@@ -71,16 +73,54 @@ internal sealed class AppUserEventsInterceptor(
         }
     }
 
+    // A new user with its first login is a sign-in, which has its own record.
+    private void RecordLoginChanges(List<EntityEntry> entries)
+    {
+        var created = Of<IdentityModuleUser>(entries, EntityState.Added).Select(user => user.Id).ToHashSet();
+        foreach (var login in ChangedLogins(entries, EntityState.Added).Where(row => !created.Contains(row.UserId)))
+            Record(IdentityAuditKeys.LoginAdded, login);
+        foreach (var login in ChangedLogins(entries, EntityState.Deleted))
+            Record(IdentityAuditKeys.LoginRemoved, login);
+    }
+
+    private void Record(string key, IdentityUserLogin<Guid> login) =>
+        services.GetRequiredKeyedService<IAuditRecorder>(IdentityModuleTables.Schema).Record(
+            key,
+            new Dictionary<string, AuditValue> { ["provider"] = login.LoginProvider },
+            AuditCategory.Security,
+            new AuditSubject(SecurityEventRecorder.UserEntityType, login.UserId.ToString()));
+
+    // Not the logins that move to another user: the merge has its own event and record.
+    private static IEnumerable<IdentityUserLogin<Guid>> ChangedLogins(List<EntityEntry> entries, EntityState state)
+    {
+        var others = Of<IdentityUserLogin<Guid>>(
+                entries,
+                state == EntityState.Added ? EntityState.Deleted : EntityState.Added)
+            .Select(login => (login.LoginProvider, login.ProviderKey))
+            .ToHashSet();
+        return Of<IdentityUserLogin<Guid>>(entries, state)
+            .Where(login => !others.Contains((login.LoginProvider, login.ProviderKey)));
+    }
+
     private static IEnumerable<Action<IOutbox>> Changes(List<EntityEntry> entries)
     {
         foreach (var user in Of<IdentityModuleUser>(entries, EntityState.Added))
             yield return Event(user.Id, new AppUserCreatedIntegrationEvent(user.Id));
 
-        foreach (var login in Of<IdentityUserLogin<Guid>>(entries, EntityState.Added))
+        foreach (var login in ChangedLogins(entries, EntityState.Added))
             yield return Event(login.UserId, new LoginAddedIntegrationEvent(login.UserId, login.LoginProvider));
 
-        foreach (var login in Of<IdentityUserLogin<Guid>>(entries, EntityState.Deleted))
+        foreach (var login in ChangedLogins(entries, EntityState.Deleted))
             yield return Event(login.UserId, new LoginRemovedIntegrationEvent(login.UserId, login.LoginProvider));
+
+        foreach (var user in entries.Where(entry => entry.State == EntityState.Modified
+            && entry.Entity is IdentityModuleUser
+            && entry.Property(nameof(IdentityModuleUser.MergedIntoId)).IsModified))
+        {
+            var merged = (IdentityModuleUser)user.Entity;
+            if (merged.MergedIntoId is { } surviving)
+                yield return Event(surviving, new AppUsersMergedIntegrationEvent(surviving, merged.Id));
+        }
 
         // Who changes roles loads all roles of that user for the same level, so the tracked ones are all of them. The
         // event lists the roles of the tenant (or the app), not those on a unit.

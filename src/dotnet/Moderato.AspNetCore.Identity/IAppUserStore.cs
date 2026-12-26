@@ -26,6 +26,14 @@ public interface IAppUserStore
     /// <returns>The app user, or <see langword="null"/> when the login is unknown.</returns>
     ValueTask<AppUser?> FindByLoginAsync(string loginProvider, string providerKey, CancellationToken ct);
 
+    /// <summary>The app users with this email address, in the tenant of the scope: a new login with the address of one
+    /// of them follows <see cref="ModeratoIdentityOptions.KnownEmail"/>. Default: none, the store keeps no
+    /// addresses.</summary>
+    /// <param name="email">The address, compared without case.</param>
+    /// <param name="ct">The cancellation token.</param>
+    ValueTask<IReadOnlyList<AppUserEmail>> FindByEmailAsync(string email, CancellationToken ct) =>
+        ValueTask.FromResult<IReadOnlyList<AppUserEmail>>([]);
+
     /// <summary>Adds an app user together with its first login, in one step: a login (provider + key) belongs to one
     /// app user, so the store keeps it unique (a unique index) and creates nothing when the login is taken, e.g. by a
     /// concurrent first sign-in.</summary>

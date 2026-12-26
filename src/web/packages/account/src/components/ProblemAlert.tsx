@@ -28,6 +28,14 @@ export function ProblemAlert({ problem, otherText }: ProblemAlertProps) {
           : t('problem.tooManyAttemptsSeconds', { count });
       case 'authorization-server.permission-group-required':
         return t('consent.groupRequired');
+      case 'identity.login-code-wrong':
+        return t('problem.codeWrong');
+      case 'identity.login-code-limited':
+        return unit === 'minutes'
+          ? t('problem.tooManyCodesMinutes', { count })
+          : t('problem.tooManyCodesSeconds', { count });
+      case 'identity.merge-refused':
+        return t('problem.mergeRefused');
       case 'bff.sign-in-step-mismatch':
         return t('problem.expired');
       default:

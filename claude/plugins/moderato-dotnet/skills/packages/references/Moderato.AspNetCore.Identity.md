@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.Identity
 
-Status: app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in; stored by the [identity module](Moderato.Modules.Identity.md). Not yet: merge (#231), `windows`/`local` schemes, `/bff/login/add`, `Rule` policy, groups role source.
+Status: app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in, more logins per user; stored by the [identity module](Moderato.Modules.Identity.md). Not yet: `windows`/`local` schemes, `Rule` policy, groups role source.
 
 Identity building blocks on top of [`Moderato.AspNetCore.Bff`](Moderato.AspNetCore.Bff.md) (ADR-0036, ADR-0039): every sign-in becomes a *login* (`UserLoginInfo`) of an *app user*; the session's `sub` is the app user id (`AppUserId`: `[StronglyTypedId(GuidKind.V7)]`, its catalog `IdentityStronglyTypedValues` registered by `AddModeratoIdentity`); its permissions come from the one *role source* and the *role providers*. Terms: `docs/GLOSSARY.md`.
 
@@ -16,6 +16,7 @@ builder.AddIdentityModule(identity => identity       // the store; tests: i.UseI
     .UseUsersPerTenant());                           // an app with tenants must choose
 builder.AddModeratoIdentity(i => i
     .UseAppUserResolver<StudentNumberResolver>()     // optional: unknown login → existing app user
+    .WhenEmailIsKnown(BffDefaults.OpenIdConnectScheme, KnownEmailLinking.CodeByMail)   // required, see below
     .AddRole("admin", BankingPermissions.All)        // Code role provider (fixed system roles)
     .AddPersonaSignIn());                            // integration tests: /bff/login?scheme=persona&persona=<id>
 ```
@@ -33,7 +34,7 @@ builder.AddModeratoIdentity(i => i
 |-|-|
 |Login|OpenID Connect: provider `<scheme>\|<iss>`, key `oid` (Entra ID) else `sub`. Persona: provider `persona`, key = persona id|
 |Known login|Its app user|
-|Unknown login|`IAppUserResolver` (if registered) → existing enabled app user, login added (disabled: refused, no login). Else the scheme's sign-in policy: `Open` creates the app user with `DefaultRoles`; `InviteOnly` (default; `persona`: `Open`) refuses, except a sign-in from the link of an [invitation](Moderato.Modules.Identity.AccountMail.md#invitations) (`IAppUserInvitations`, implemented by the identity module); own `ISignInPolicy` via `UseSignInPolicy<T>(scheme)`|
+|Unknown login|`IAppUserResolver` (if registered) → existing enabled app user, login added (disabled: refused, no login). Else [a known address](#a-new-login-with-the-address-of-a-user) → the choice of the app. Else the scheme's sign-in policy: `Open` creates the app user with `DefaultRoles`; `InviteOnly` (default; `persona`: `Open`) refuses, except a sign-in from the link of an [invitation](Moderato.Modules.Identity.AccountMail.md#invitations) (`IAppUserInvitations`, implemented by the identity module); own `ISignInPolicy` via `UseSignInPolicy<T>(scheme)`|
 |Disabled app user / refused|No session. OpenID Connect: 302 to `/sign-in-refused` (of the requested tenant). Persona: 403 `identity.sign-in-refused`|
 |Roles|Role source at each sign-in; claims and an own source are copied onto the app user, stored roles are never written back; personas take the roles of `personas.json`|
 |Session|BFF claims (`name`, `email`, tenant, `bff_sid`, `bff_scheme`) + `sub` = app user id + `permission` per role provider grant (Configuration + Code + own; unmapped roles grant nothing)|
@@ -49,6 +50,25 @@ Tenant: sign-in and role refresh run in a scope of their own, in the tenant the 
 Member of a tenant: the identity provider's tenant claim, or, when the ID token names no tenant and the store has users per tenant (`IAppUserStore.HasUsersPerTenant`), a known login in the tenant the sign-in asks for (`/bff/login?tenant=<id>`, tenant path) or its named first admin (`IFirstTenantAdmin`, the identity module). Anyone else ends on `/bff/tenant-no-access`, also with the policy `Open`: the visitor chooses that tenant, not the provider.
 
 `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id`: filter "my" items on `ICurrentUser.UserId` in the handler (object-level authorization).
+
+## A new login with the address of a user
+Somebody signs in with an unknown login whose e-mail address is of a user of the same tenant. The app chooses per provider what happens; without a choice the host does not start: `i.WhenEmailIsKnown(scheme, linking)` or `KnownEmail:<scheme>`.
+
+|`KnownEmailLinking`|What the person does|
+|-|-|
+|`Refuse`|Nothing is linked and no second user is made; `/sign-in-refused?reason=email-known` says to sign in the old way|
+|`CodeByMail`|Types the code that is mailed to the known address|
+|`OldSignIn`|Signs in once with the old login: both are proved. Strongest|
+|`CodeByMail \| OldSignIn`|Both, the code first|
+|`Automatic`|Nothing: the login is linked at once|
+
+- **`Automatic`: who controls the address at that provider gets the account**, with all its roles. Only for a provider that you trust to give an address to one person, such as the own Entra ID tenant; never for a provider where people choose their address or an address is given out again. It is set per provider, never for all.
+- Every way needs an address that is verified on both sides (`email_verified`, Entra ID: `xms_edov`) and one enabled user with it; else it counts as `Refuse`. The address of a user of another tenant says nothing.
+- Everything but `Refuse` needs [`AddLoginLinks()`](Moderato.Modules.Identity.AccountMail.md#more-logins-per-user): the person gets a mail about every new login.
+- A code works 10 minutes; at most 5 codes and 10 attempts per user and hour, also from another browser.
+- An own store implements `FindByEmailAsync`; the default finds nobody.
+
+`GET /bff/login/add?returnUrl=` adds a login to the signed-in user and comes back with `?login=added`, `own`, `in-use`, `refused`, `stopped` or `merged`. A login of another user is `in-use`, or with `AllowMerging()` the question to make one of the two.
 
 ## Who manages users and roles (ADR-0062)
 |Mode|In code|What happens|
@@ -86,6 +106,7 @@ Static roles: `AddRole(role, permissions)`, or `AddRole(role, RoleLevels.Tenant 
 |-|-|-|
 |`Schemes:<scheme>:SignIn`|`InviteOnly` (`persona`: `Open`)|Sign-in policy of a first sign-in|
 |`Schemes:<scheme>:DefaultRoles`|—|Roles of an app user `Open` creates|
+|`KnownEmail:<scheme>`|none: required|What a known address does, such as `CodeByMail, OldSignIn`|
 |`RoleSource:Kind` · `ClaimType` · `Schemes`|`Database` · `roles` · —|The role source; `Claims` needs `Schemes`|
 |`RoleMap`|—|External role (value of `ClaimType`) → Moderato roles|
 |`ClaimMappings`|—|`ClaimType` + `Value` → `Role`, for claims of other types, such as Entra ID groups; an incomplete one stops the start|

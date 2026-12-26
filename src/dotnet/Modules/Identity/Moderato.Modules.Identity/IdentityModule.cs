@@ -65,6 +65,8 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
             services.AddSingleton(new UserAdministration(CanManageRoles: settings.Roles is not null)
             {
                 CanInvite = settings.Features.Any(feature => feature.CanInvite),
+                CanRemoveLogins = settings.Features.Any(feature => feature.CanChangeLogins),
+                CanMerge = settings.Features.Any(feature => feature.CanMerge),
             });
 
         services.AddSingleton(settings.Roles?.Settings ?? new ManagedRoles());
@@ -135,7 +137,11 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         {
             AddAccountPage(
                 services,
-                page.Build() with { CanChangeEmail = settings.Features.Any(feature => feature.CanChangeEmail) });
+                page.Build() with
+                {
+                    CanChangeEmail = settings.Features.Any(feature => feature.CanChangeEmail),
+                    CanChangeLogins = settings.Features.Any(feature => feature.CanChangeLogins),
+                });
         }
 
 

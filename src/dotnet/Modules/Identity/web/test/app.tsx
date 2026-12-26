@@ -24,6 +24,8 @@ export const fullAccess = {
   canEdit: true,
   canSetOneTimePassword: true,
   canInvite: true,
+  canRemoveLogins: true,
+  canMerge: true,
   canReadRoles: true,
   canReadSessions: true,
   canEndSessions: true,

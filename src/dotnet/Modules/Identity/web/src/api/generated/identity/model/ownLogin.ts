@@ -9,6 +9,8 @@
  * An account somewhere else that signs this user in.
  */
 export interface OwnLogin {
+  /** The login, to remove it. */
+  loginId: string;
   /** The sign-in scheme. */
   scheme: string;
   /**

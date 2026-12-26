@@ -13,5 +13,9 @@
   "identity.invitation-without-role": "Kies minstens één rol op de eenheid.",
   "identity.invitation-local-in-tenant": "Mensen met een wachtwoord van deze app kunnen niet voor een tenant worden uitgenodigd.",
   "mail.identity.invitation.name": "Uitnodiging",
-  "mail.identity.invitation.description": "Verstuurd naar iemand die een beheerder uitnodigt."
+  "mail.identity.invitation.description": "Verstuurd naar iemand die een beheerder uitnodigt.",
+  "mail.identity.login-code.name": "Code om een login toe te voegen",
+  "mail.identity.login-code.description": "Verstuurd als iemand zich aanmeldt met een nieuwe login die het adres van een gebruiker heeft.",
+  "mail.identity.login-added.name": "Login toegevoegd",
+  "mail.identity.login-added.description": "Verstuurd aan een gebruiker die zich met een extra login kan aanmelden."
 }

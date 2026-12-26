@@ -144,6 +144,8 @@ export interface AuditMessages {
   'audit.security.sessions-ended': { count: number };
   /** Sign-in failed: {reason} */
   'audit.security.sign-in-failed': { reason: string | number | boolean | null };
+  /** a user already has this email address */
+  'audit.security.sign-in-failed.reason.email-known': NoParameters;
   /** the user is blocked */
   'audit.security.sign-in-failed.reason.disabled': NoParameters;
   /** no access to this app */
@@ -264,6 +266,12 @@ export interface AuditMessages {
   'audit.identity.invitation-withdrawn': NoParameters;
   /** Accepted an invitation */
   'audit.identity.invitation-accepted': NoParameters;
+  /** Login added */
+  'audit.identity.login-added': NoParameters;
+  /** Login removed */
+  'audit.identity.login-removed': NoParameters;
+  /** Merged with another user */
+  'audit.identity.users-merged': NoParameters;
   /** Changed the text of a mail */
   'audit.mail-templates.text-changed': NoParameters;
   /** Went back to the original text of a mail */

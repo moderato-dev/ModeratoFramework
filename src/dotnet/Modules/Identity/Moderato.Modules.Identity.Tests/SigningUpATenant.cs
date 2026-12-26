@@ -242,7 +242,9 @@ public sealed class SigningUpATenant(
             Email = email,
             IsEmailVerified = isVerified,
         });
-        if (callback.Headers.Location?.OriginalString == BffDefaults.SignInRefusedPath)
+        // Or with the reason: a user of the tenant has the address.
+        var page = callback.Headers.Location!.OriginalString;
+        if (page.StartsWith(BffDefaults.SignInRefusedPath, StringComparison.Ordinal))
             return null;
 
         using var response = await browser.FetchAsync("/me");

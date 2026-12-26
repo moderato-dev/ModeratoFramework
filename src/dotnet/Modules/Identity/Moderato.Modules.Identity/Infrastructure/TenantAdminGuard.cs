@@ -28,7 +28,13 @@ internal static class TenantAdminGuard
                 || (user.State == EntityState.Modified && !user.Entity.IsEnabled
                     && user.Property(u => u.IsEnabled).IsModified))
             .Select(user => user.Entity.Id);
-        return withoutRole.Concat(withoutAccess).ToHashSet();
+        var leaving = withoutRole.Concat(withoutAccess).ToHashSet();
+        // Merging two users: the role goes to the one that stays, in the same save.
+        var isReplaced = leaving.Count > 0 && tracker.Entries<AppUserRoleRow>()
+            .Where(row => row.State == EntityState.Added && row.Entity.UnitId is null && row.Entity.Role == adminRole)
+            .Any(row => tracker.Entries<IdentityModuleUser>().Any(
+                user => user.Entity.Id == row.Entity.UserId && user.Entity.IsEnabled));
+        return isReplaced ? [] : leaving;
     }
 
     public static async Task<int> SaveAsync(
