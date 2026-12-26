@@ -8,6 +8,7 @@
   "files.already-uploaded": "De inhoud van dit bestand is al geüpload. Start een nieuwe upload voor een nieuwe versie.",
   "files.content-mismatch": "De inhoud van dit bestand is niet van het type {extension}. Kies het oorspronkelijke bestand.",
   "files.empty": "Dit bestand is leeg.",
+  "files.image-too-large": "Deze afbeelding is te groot: hoogstens {maxPixels} miljoen pixels (bijvoorbeeld 7.000 × 7.000). Kies een kleinere afbeelding.",
   "files.name-invalid": "Deze bestandsnaam is niet geldig. Gebruik hoogstens {maximum} tekens, zonder schuine strepen.",
   "files.not-clean": "{state, select, infected {Dit bestand is geweigerd: het bevat malware.} scanFailed {Dit bestand kon niet gecontroleerd worden. Upload het opnieuw.} other {Dit bestand kan niet gebruikt worden: het is nog niet gecontroleerd of de controle vond een probleem.}}",
   "files.not-found": "Deze upload bestaat niet of is verlopen. Upload het bestand opnieuw.",

@@ -26,6 +26,7 @@ What a module's handlers and endpoints see of files: the upload definition, `IFi
 |`NotFound`|404|No such upload of this user, or expired|
 |`InvalidName` · `Empty` · `TooLarge` · `TypeNotAllowed` · `SizeMismatch`|400|The upload breaks a limit|
 |`ContentMismatch`|400|The content is not of the type of the extension: a renamed file|
+|`ImageTooLarge`|400|An upload with `Variants` holds more than 50 million pixels: refused when the content arrives (the old file stays)|
 |`NotUploaded` · `AlreadyUploaded`|409|Completed without content · content sent twice|
 
 Codes `files.*`, translated in en, nl, fr, de.

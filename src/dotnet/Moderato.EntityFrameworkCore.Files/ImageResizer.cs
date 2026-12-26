@@ -10,6 +10,15 @@ internal static class ImageResizer
 
     private const int Quality = 80;
 
+    // True: the header says more pixels than we unpack. Not an image: false (the type check is elsewhere).
+    public static bool HasTooManyPixels(Stream content)
+    {
+        using var codec = SKCodec.Create(content);
+#pragma warning disable CA1508
+        return codec is not null && (long)codec.Info.Width * codec.Info.Height > MaxPixels;
+#pragma warning restore CA1508
+    }
+
     // Null: the content is no image, or has too many pixels.
     public static byte[]? Resize(byte[] content, int maxWidth, int maxHeight)
     {

@@ -17,6 +17,8 @@
   "@files.content-mismatch": { "description": "FileErrors.ContentMismatch (Moderato.Files.Abstractions)." },
   "files.empty": "This file is empty.",
   "@files.empty": { "description": "FileErrors.Empty (Moderato.Files.Abstractions)." },
+  "files.image-too-large": "This picture is too large: at most {maxPixels} million pixels (for example 7,000 × 7,000). Choose a smaller picture.",
+  "@files.image-too-large": { "description": "FileErrors.ImageTooLarge (Moderato.Files.Abstractions)." },
   "files.name-invalid": "This file name is not valid. Use at most {maximum} characters, without slashes.",
   "@files.name-invalid": { "description": "FileErrors.InvalidName (Moderato.Files.Abstractions)." },
   "files.not-clean": "{state, select, infected {This file is refused: it holds malware.} scanFailed {This file could not be checked. Upload it again.} other {This file cannot be used: it is not checked yet, or the check found a problem.}}",

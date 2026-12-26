@@ -13,6 +13,7 @@ internal static class FileErrorMessages
         FileErrors.TooLarge e => With(("size", e.Size), ("maximum", e.Maximum)),
         FileErrors.TypeNotAllowed e => With(("extension", e.Extension), ("allowed", e.Allowed)),
         FileErrors.ContentMismatch e => With(("extension", e.Extension)),
+        FileErrors.ImageTooLarge e => With(("maxPixels", e.MaxPixels / 1_000_000)),
         _ => null,
     };
 
