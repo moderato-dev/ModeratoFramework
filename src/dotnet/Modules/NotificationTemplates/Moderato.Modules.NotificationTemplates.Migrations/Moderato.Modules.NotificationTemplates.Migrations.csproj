@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host Migrator: the migrations of the notification template module.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Moderato.Migrations/Moderato.Migrations.csproj" />
+  </ItemGroup>
+</Project>

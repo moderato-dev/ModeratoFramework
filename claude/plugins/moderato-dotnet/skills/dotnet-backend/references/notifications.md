@@ -16,6 +16,7 @@ One type per notification, in code; queued through the module's outbox like mail
 - Required (`IsRequired`): cannot be switched off, mail at once, no unsubscribe button.
 - A mail carries the RFC 8058 one-click unsubscribe; the client app chooses via `Unsubscribe`: this type, or all optional mails.
 - Actions from mail or push open the notification in the app; the app names what each does and the page of each item: [shell](../../../../moderato-react/skills/react-frontend/references/shell.md) (`NotificationTargets`). Only an action with `CanRunDirectly` has a direct link (one user, one action, limited in time; permission checked at the click).
+- Admins change texts on a screen: opt-in [Modules.NotificationTemplates](../../packages/references/Moderato.Modules.NotificationTemplates.md), a text per channel (app, mail, push) and language; the app chooses per type who may (nobody, platform, tenant, both). Separate from the mail texts. Text in code stays the original; fields are the plain values of the type record.
 - Summary choices per type: `MailChoices`; one choice = the user cannot pick.
 - Push types say `LockScreen`: no default; a type that did not say shows the neutral text.
 - Channels are their own packages the app chooses: [Notifications.Mail](../../packages/references/Moderato.Notifications.Mail.md), [Notifications.Push](../../packages/references/Moderato.Notifications.Push.md) (devices, payload, tap opens `/notifications/<id>`); an app writes its own with `INotificationChannel`.

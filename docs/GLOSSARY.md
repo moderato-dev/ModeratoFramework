@@ -135,6 +135,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Mail model contract|The fields a mail type's model offers plus the context variables every mail has; editors use it (`MailTemplateCatalog`)|-|ADR-0070|
 |One-click unsubscribe|`List-Unsubscribe` with a POST address (RFC 8058) on optional notification mails; works without page or sign-in|-|ADR-0070|
 |Failed mail|A mail that failed after all attempts: kept encrypted, listed for admins by type, time and error, never content|Dead letter|ADR-0070|
+|Notification text|The title and body of a notification type in one channel and language: in code a translation, or a changed Markdown text with `{{ field }}` placeholders from the notification template module (`NotificationTextRules`)|-|ADR-0071|
 |Notification type|One notification in code: a record with its data, key, channels, actions and translatable text; queued with `notifications.To(..).Send(..).Queue()`|-|ADR-0071|
 |Summary mail|One mail that bundles the unread notifications of a user on a schedule (daily, weekly or own days)|Digest|ADR-0071|
 |Message type (wire name)|`<module>.<kebab-name>.v<n>`, declared on the contract as `static MessageType` (`IIntegrationEvent<TSelf>`); new version (new type) on breaking change|CloudEvents `type`|ADR-0019, MOD0601|

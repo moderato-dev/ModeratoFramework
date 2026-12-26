@@ -133,6 +133,8 @@
   "audit.mail-templates.text-changed": "Text einer E-Mail geändert",
   "audit.mail-templates.text-reset": "Zum Originaltext einer E-Mail zurückgekehrt",
   "audit.mail-templates.test-sent": "Test-E-Mail an sich selbst gesendet",
+  "audit.notification-templates.text-changed": "Text einer Benachrichtigung geändert",
+  "audit.notification-templates.text-reset": "Zum Originaltext einer Benachrichtigung zurückgekehrt",
   "audit.tenants.created": "Mandant erstellt",
   "audit.tenants.profile-changed": "Mandantenprofil geändert",
   "audit.tenants.renamed": "Mandant umbenannt",

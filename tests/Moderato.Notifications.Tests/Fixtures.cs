@@ -213,10 +213,12 @@ internal sealed class Harness
         Router = new NotificationRouter(Policy, Preferences);
         Dispatcher = new NotificationDispatcher(
             Types, Router, Users, new DutchTranslator(), [Inbox, Mail],
-            NullLogger<NotificationDispatcher>.Instance, Digests);
+            NullLogger<NotificationDispatcher>.Instance, Digests, TextSource);
         Links = new NotificationLinks(
             Types, Policy, Preferences, new PlainSigner(), Options.Create(new NotificationOptions()));
     }
+
+    public FakeTextSource TextSource { get; } = new();
 
     public FakePolicy Policy { get; } = new();
 
@@ -254,4 +256,13 @@ internal sealed class FixedTime(
 ) : TimeProvider
 {
     public override DateTimeOffset GetUtcNow() => now;
+}
+
+internal sealed class FakeTextSource : INotificationTextSource
+{
+    public Dictionary<(string Type, string Channel, string Language), NotificationTextOverride> Texts { get; } = [];
+
+    public Task<NotificationTextOverride?> FindAsync(
+        string typeKey, string channel, string language, Guid? tenantId, CancellationToken cancellationToken) =>
+        Task.FromResult(Texts.GetValueOrDefault((typeKey, channel, language)));
 }

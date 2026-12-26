@@ -134,6 +134,8 @@
   "audit.mail-templates.text-changed": "Changed the text of a mail",
   "audit.mail-templates.text-reset": "Went back to the original text of a mail",
   "audit.mail-templates.test-sent": "Sent a test mail to themselves",
+  "audit.notification-templates.text-changed": "Changed the text of a notification",
+  "audit.notification-templates.text-reset": "Went back to the original text of a notification",
   "audit.tenants.created": "Created a tenant",
   "audit.tenants.profile-changed": "Changed the profile of the tenant",
   "audit.tenants.renamed": "Renamed a tenant",
