@@ -260,7 +260,8 @@ public sealed class GoingThroughTheSignInSteps
 
         public Task<bool> IsNeededAsync(SignInFlow flow, CancellationToken ct) => Task.FromResult(true);
 
-        public object? Describe(SignInFlow flow) => null;
+        public Task<object?> DescribeAsync(SignInFlow flow, CancellationToken ct) =>
+            Task.FromResult<object?>(null);
 
         public Task<SignInStepResult> CompleteAsync(
             HttpContext context,

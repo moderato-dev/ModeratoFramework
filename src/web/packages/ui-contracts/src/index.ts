@@ -7,6 +7,7 @@ export * from './actions/ToggleButtonGroup/ToggleButtonGroup.contract.js';
 export * from './data/Board/Board.contract.js';
 export * from './data/DescriptionList/DescriptionList.contract.js';
 export * from './data/FileList/FileList.contract.js';
+export * from './data/QrCode/QrCode.contract.js';
 export * from './data/Table/Table.contract.js';
 export * from './data/Tree/Tree.contract.js';
 export * from './feedback/Alert/Alert.contract.js';

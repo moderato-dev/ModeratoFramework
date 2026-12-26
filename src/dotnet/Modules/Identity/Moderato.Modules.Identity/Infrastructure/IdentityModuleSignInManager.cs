@@ -29,4 +29,9 @@ internal sealed class IdentityModuleSignInManager(
 {
     public override async Task<bool> CanSignInAsync(IdentityModuleUser user) =>
         user.IsEnabled && await base.CanSignInAsync(user);
+
+    // Identity asks its own code providers, which this module does not use: a right password would then forget the
+    // wrong codes, and the lockout would not limit guessing them.
+    public override Task<bool> IsTwoFactorEnabledAsync(IdentityModuleUser user) =>
+        Task.FromResult(user.TwoFactorEnabled);
 }

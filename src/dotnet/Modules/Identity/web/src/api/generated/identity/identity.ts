@@ -6,11 +6,13 @@
  */
 import type {
   AcceptInvitationRequest,
+  AddPasskeyRequest,
   AssignRoleParams,
   AssignableUnitsResponse,
   ChangeEmailRequest,
   ChangeOwnPasswordRequest,
   ConfirmEmailChangeRequest,
+  ConfirmPasswordRequest,
   CopyRoleRequest,
   DefaultRolePreviewResponse,
   EditUserRequest,
@@ -31,24 +33,33 @@ import type {
   ListUserSessionsParams,
   MakeRoleDefaultRequest,
   MergeUsersRequest,
+  NewAuthenticatorResponse,
+  NewPasskeyResponse,
   OneTimePasswordResponse,
   OpenInvitationRequest,
   OpenInvitationResponse,
   OwnAccountResponse,
+  OwnPasskeysResponse,
   OwnPasswordRules,
+  OwnTwoFactorResponse,
   PagedResultOfInvitationItem,
   PagedResultOfUnitMemberItem,
   PagedResultOfUserListItem,
   PagedResultOfUserSessionItem,
+  PasskeyAddedResponse,
   PermissionListResponse,
+  RecoveryCodesResponse,
+  RemovePasskeyRequest,
   RemoveRoleParams,
   ResetPasswordRequest,
   RoleListResponse,
   RoleResponse,
   SaveOwnProfileRequest,
   SaveRoleRequest,
+  SetAuthenticatorRequest,
   SetOwnAvatarRequest,
   StartFileUploadRequest,
+  StartPasskeyRequest,
   StartedFileUploadResponse,
   Stream,
   SwitchUsersRequest,
@@ -482,6 +493,223 @@ export const confirmEmailChange = async (confirmEmailChangeRequest: ConfirmEmail
   {
     ...options,
     ...jsonRequestOptions('POST', confirmEmailChangeRequest, options?.headers)
+  }
+);}
+
+
+export const getGetOwnTwoFactorUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/two-factor`
+}
+
+/**
+ * @summary The second step of the signed-in user.
+ */
+export const getOwnTwoFactor = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnTwoFactorResponse> => {
+
+  return apiFetch<OwnTwoFactorResponse>(getGetOwnTwoFactorUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getStartOwnAuthenticatorUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/two-factor/authenticator/start`
+}
+
+/**
+ * @summary Gives a key for a new authenticator app; nothing changes until its first code.
+ */
+export const startOwnAuthenticator = async (confirmPasswordRequest: ConfirmPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<NewAuthenticatorResponse> => {
+
+  return apiFetch<NewAuthenticatorResponse>(getStartOwnAuthenticatorUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', confirmPasswordRequest, options?.headers)
+  }
+);}
+
+
+export const getSetOwnAuthenticatorUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/two-factor/authenticator`
+}
+
+/**
+ * @summary Turns the second step on with the first code of the authenticator app.
+ */
+export const setOwnAuthenticator = async (setAuthenticatorRequest: SetAuthenticatorRequest, options?: Parameters<typeof apiFetch>[1]): Promise<RecoveryCodesResponse> => {
+
+  return apiFetch<RecoveryCodesResponse>(getSetOwnAuthenticatorUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', setAuthenticatorRequest, options?.headers)
+  }
+);}
+
+
+export const getTurnOffOwnTwoFactorUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/two-factor/turn-off`
+}
+
+/**
+ * @summary Turns the second step of the signed-in user off.
+ */
+export const turnOffOwnTwoFactor = async (confirmPasswordRequest: ConfirmPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getTurnOffOwnTwoFactorUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', confirmPasswordRequest, options?.headers)
+  }
+);}
+
+
+export const getReplaceOwnRecoveryCodesUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/two-factor/recovery-codes`
+}
+
+/**
+ * @summary Makes new recovery codes, shown once; the old ones stop working.
+ */
+export const replaceOwnRecoveryCodes = async (confirmPasswordRequest: ConfirmPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<RecoveryCodesResponse> => {
+
+  return apiFetch<RecoveryCodesResponse>(getReplaceOwnRecoveryCodesUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', confirmPasswordRequest, options?.headers)
+  }
+);}
+
+
+export const getResetTwoFactorUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/two-factor/reset`
+}
+
+/**
+ * @summary Takes the second step of a local account away: the user is signed out everywhere, gets a mail and sets up a new one at the next sign-in.
+ */
+export const resetTwoFactor = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getResetTwoFactorUrl(userId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getListOwnPasskeysUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/passkeys`
+}
+
+/**
+ * @summary The passkeys of the signed-in user.
+ */
+export const listOwnPasskeys = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnPasskeysResponse> => {
+
+  return apiFetch<OwnPasskeysResponse>(getListOwnPasskeysUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getAddOwnPasskeyUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/passkeys`
+}
+
+/**
+ * @summary Adds the passkey the browser made.
+ */
+export const addOwnPasskey = async (addPasskeyRequest: AddPasskeyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<PasskeyAddedResponse> => {
+
+  return apiFetch<PasskeyAddedResponse>(getAddOwnPasskeyUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', addPasskeyRequest, options?.headers)
+  }
+);}
+
+
+export const getStartOwnPasskeyUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/passkeys/start`
+}
+
+/**
+ * @summary Gives the browser what it needs to make a passkey.
+ */
+export const startOwnPasskey = async (startPasskeyRequest: StartPasskeyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<NewPasskeyResponse> => {
+
+  return apiFetch<NewPasskeyResponse>(getStartOwnPasskeyUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', startPasskeyRequest, options?.headers)
+  }
+);}
+
+
+export const getRemoveOwnPasskeyUrl = (passkeyId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/account/passkeys/${encodeURIComponent(String(passkeyId))}/remove`
+}
+
+/**
+ * @summary Removes a passkey: it cannot sign in any more.
+ */
+export const removeOwnPasskey = async (passkeyId: string,
+    removePasskeyRequest: RemovePasskeyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getRemoveOwnPasskeyUrl(passkeyId),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', removePasskeyRequest, options?.headers)
   }
 );}
 

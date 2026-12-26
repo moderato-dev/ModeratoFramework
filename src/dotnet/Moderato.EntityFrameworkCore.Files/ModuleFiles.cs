@@ -119,7 +119,8 @@ internal sealed partial class ModuleFiles<TDbContext>(
             return null;
 
         // A signed link says nothing about the blob: look first, or a missing variant becomes a storage 404.
-        if (download is FileRedirect && !await ExistsAsync(file.Container, path, cancellationToken).ConfigureAwait(false))
+        if (download is FileRedirect
+            && !await ExistsAsync(file.Container, path, cancellationToken).ConfigureAwait(false))
             return null;
 
         return new DeliveredFile(stored, download);

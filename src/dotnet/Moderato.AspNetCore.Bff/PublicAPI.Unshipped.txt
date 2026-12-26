@@ -184,6 +184,7 @@ const Moderato.AspNetCore.Bff.BffPermissions.SettingsManageTenant = "bff.setting
 const Moderato.AspNetCore.Bff.BffProblemCodes.CredentialsRefused = "bff.credentials-refused" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.CsrfHeaderRequired = "bff.csrf-header-required" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.LogoutSessionMismatch = "bff.logout-session-mismatch" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.PasskeyRefused = "bff.passkey-refused" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.PasswordRefused = "bff.password-refused" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInRateLimited = "bff.sign-in-rate-limited" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInStepMismatch = "bff.sign-in-step-mismatch" -> string!

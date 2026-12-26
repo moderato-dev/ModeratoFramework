@@ -32,6 +32,8 @@ internal sealed class ReadUsers(
             CanInvite = administration.CanInvite && await reach.GetHeldAsync(
                 IdentityPermissions.UsersInvite,
                 cancellationToken) is null or { Count: > 0 },
+            CanResetTwoFactor = administration.CanResetTwoFactor
+                && await CanAsync(IdentityPermissions.UsersResetTwoFactor, cancellationToken),
             CanRemoveLogins = administration.CanRemoveLogins
                 && await CanAsync(IdentityPermissions.UsersRemoveLogin, cancellationToken),
             CanMerge = administration.CanMerge && await CanAsync(IdentityPermissions.UsersMerge, cancellationToken),

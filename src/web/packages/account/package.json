@@ -17,6 +17,10 @@
       "types": "./dist/connect/index.d.ts",
       "default": "./dist/connect/index.js"
     },
+    "./two-factor": {
+      "types": "./dist/two-factor/index.d.ts",
+      "default": "./dist/two-factor/index.js"
+    },
     "./vite": {
       "types": "./dist/vite/index.d.ts",
       "default": "./dist/vite/index.js"

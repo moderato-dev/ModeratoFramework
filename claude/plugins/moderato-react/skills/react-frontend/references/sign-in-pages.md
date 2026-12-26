@@ -12,8 +12,9 @@
 ## What the user sees
 |Page|When|
 |-|-|
-|First page|A choice of ways to sign in, or local accounts: user name, a button per provider, "Continue as <user>". One provider only: never shown, `/bff/login` goes straight there|
+|First page|A choice of ways to sign in, or local accounts: user name, a button per provider, "Continue as <user>", "Sign in with a passkey" with [passkeys](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.Passkeys.md). One provider only: never shown, `/bff/login` goes straight there|
 |Password|After the user name|
+|A second step; a new one after a reset|Only with [two-factor](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.TwoFactor.md) and `twoFactorSteps`; the ways back the app chose are under the code|
 |Choose your own password|The password was a one-time one: first admin, invited user|
 |Choose the organisation, give access|An application connects ([authorization server](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.md#consent)); only with `connectSteps`|
 |Forgot password (`/account/forgot-password`), new password (`/account/reset-password`), confirm a new address (`/account/confirm-email`)|Local accounts, only with [account mails](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.AccountMail.md): the link on the password page and the links in the mails|
@@ -29,5 +30,5 @@ Too many attempts or too many requests (429): the page stays and says how long t
 - `account/` imports no shell, no feature, no API client and nothing of the app's `src/` (lint: `no-restricted-imports`). No analytics, no tag manager, no code from another address.
 - Sending the user to sign in: `/bff/login?returnUrl=…` (the shell does it), never `/account` itself.
 - An app route never starts with `/account`.
-- A step of a Moderato package: `startAccount({ steps })`, for the authorization server `connectSteps` from `@moderato-dev/account/connect`; a step missing in the build stops the sign-in. Own steps of an app: not yet, the server has no place for them.
+- A step of a Moderato package: `startAccount({ steps })`, `connectSteps` from `@moderato-dev/account/connect` (authorization server), `twoFactorSteps` from `/two-factor`; a step missing in the build stops the sign-in. Own steps of an app: not yet, the server has no place for them.
 - Tests: the flow in E2E ([frontend-testing](../../frontend-testing/SKILL.md)); a persona needs `sign-in-<scheme>` first when there is a choice.

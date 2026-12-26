@@ -21,6 +21,8 @@ const at = (step: string, data: object, problem?: SignInProblem): SignInFlow => 
     identify: answer,
     checkPassword: answer,
     complete: answer,
+    usePasskey: answer,
+    completeWithPasskey: answer,
   };
 };
 

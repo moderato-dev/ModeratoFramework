@@ -1,0 +1,117 @@
+#nullable enable
+Moderato.Modules.Identity.Passkeys.AddPasskeyRequest
+Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.<Clone>$() -> Moderato.Modules.Identity.Passkeys.AddPasskeyRequest!
+Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.AddPasskeyRequest() -> void
+Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.Credential.get -> string!
+Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.Credential.init -> void
+Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.Equals(Moderato.Modules.Identity.Passkeys.AddPasskeyRequest? other) -> bool
+Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.Name.get -> string?
+Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.Name.init -> void
+Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.SetUpToken.get -> string!
+Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.SetUpToken.init -> void
+Moderato.Modules.Identity.Passkeys.NewPasskeyResponse
+Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.<Clone>$() -> Moderato.Modules.Identity.Passkeys.NewPasskeyResponse!
+Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.Equals(Moderato.Modules.Identity.Passkeys.NewPasskeyResponse? other) -> bool
+Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.NewPasskeyResponse() -> void
+Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.Options.get -> string!
+Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.Options.init -> void
+Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.SetUpToken.get -> string!
+Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.SetUpToken.init -> void
+Moderato.Modules.Identity.Passkeys.OwnPasskey
+Moderato.Modules.Identity.Passkeys.OwnPasskey.<Clone>$() -> Moderato.Modules.Identity.Passkeys.OwnPasskey!
+Moderato.Modules.Identity.Passkeys.OwnPasskey.AddedAt.get -> System.DateTimeOffset
+Moderato.Modules.Identity.Passkeys.OwnPasskey.AddedAt.init -> void
+Moderato.Modules.Identity.Passkeys.OwnPasskey.Equals(Moderato.Modules.Identity.Passkeys.OwnPasskey? other) -> bool
+Moderato.Modules.Identity.Passkeys.OwnPasskey.Name.get -> string?
+Moderato.Modules.Identity.Passkeys.OwnPasskey.Name.init -> void
+Moderato.Modules.Identity.Passkeys.OwnPasskey.OwnPasskey() -> void
+Moderato.Modules.Identity.Passkeys.OwnPasskey.PasskeyId.get -> string!
+Moderato.Modules.Identity.Passkeys.OwnPasskey.PasskeyId.init -> void
+Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse
+Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.<Clone>$() -> Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse!
+Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.Equals(Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse? other) -> bool
+Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.IsAvailable.get -> bool
+Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.IsAvailable.init -> void
+Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.IsSecondStep.get -> bool
+Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.IsSecondStep.init -> void
+Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.OwnPasskeysResponse() -> void
+Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.Passkeys.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Passkeys.OwnPasskey!>!
+Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.Passkeys.init -> void
+Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse
+Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse.<Clone>$() -> Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse!
+Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse.Equals(Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse? other) -> bool
+Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse.PasskeyAddedResponse() -> void
+Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse.RecoveryCodes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse.RecoveryCodes.init -> void
+Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError
+Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError.Equals(Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError? other) -> bool
+Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError.PasskeyNotAddedError() -> void
+Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError
+Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError.Equals(Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError? other) -> bool
+Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError.PasskeyNotFoundError() -> void
+Moderato.Modules.Identity.Passkeys.PasskeysExtensions
+Moderato.Modules.Identity.Passkeys.PasskeyUse
+Moderato.Modules.Identity.Passkeys.PasskeyUse.SecondStep = 2 -> Moderato.Modules.Identity.Passkeys.PasskeyUse
+Moderato.Modules.Identity.Passkeys.PasskeyUse.SignIn = 1 -> Moderato.Modules.Identity.Passkeys.PasskeyUse
+Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest
+Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest.<Clone>$() -> Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest!
+Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest.CurrentPassword.get -> string!
+Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest.CurrentPassword.init -> void
+Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest.Equals(Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest? other) -> bool
+Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest.RemovePasskeyRequest() -> void
+Moderato.Modules.Identity.Passkeys.StartPasskeyRequest
+Moderato.Modules.Identity.Passkeys.StartPasskeyRequest.<Clone>$() -> Moderato.Modules.Identity.Passkeys.StartPasskeyRequest!
+Moderato.Modules.Identity.Passkeys.StartPasskeyRequest.CurrentPassword.get -> string!
+Moderato.Modules.Identity.Passkeys.StartPasskeyRequest.CurrentPassword.init -> void
+Moderato.Modules.Identity.Passkeys.StartPasskeyRequest.Equals(Moderato.Modules.Identity.Passkeys.StartPasskeyRequest? other) -> bool
+Moderato.Modules.Identity.Passkeys.StartPasskeyRequest.StartPasskeyRequest() -> void
+override Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.ToString() -> string!
+override Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.GetHashCode() -> int
+override Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.ToString() -> string!
+override Moderato.Modules.Identity.Passkeys.OwnPasskey.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Passkeys.OwnPasskey.GetHashCode() -> int
+override Moderato.Modules.Identity.Passkeys.OwnPasskey.ToString() -> string!
+override Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.GetHashCode() -> int
+override Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.ToString() -> string!
+override Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse.GetHashCode() -> int
+override Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse.ToString() -> string!
+override Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError.<Clone>$() -> Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError!
+override Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError.GetHashCode() -> int
+override Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError.ToString() -> string!
+override Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError.<Clone>$() -> Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError!
+override Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError.GetHashCode() -> int
+override Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError.ToString() -> string!
+override Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest.ToString() -> string!
+override Moderato.Modules.Identity.Passkeys.StartPasskeyRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Passkeys.StartPasskeyRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.Passkeys.StartPasskeyRequest.ToString() -> string!
+override sealed Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
+static Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.operator !=(Moderato.Modules.Identity.Passkeys.AddPasskeyRequest? left, Moderato.Modules.Identity.Passkeys.AddPasskeyRequest? right) -> bool
+static Moderato.Modules.Identity.Passkeys.AddPasskeyRequest.operator ==(Moderato.Modules.Identity.Passkeys.AddPasskeyRequest? left, Moderato.Modules.Identity.Passkeys.AddPasskeyRequest? right) -> bool
+static Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.operator !=(Moderato.Modules.Identity.Passkeys.NewPasskeyResponse? left, Moderato.Modules.Identity.Passkeys.NewPasskeyResponse? right) -> bool
+static Moderato.Modules.Identity.Passkeys.NewPasskeyResponse.operator ==(Moderato.Modules.Identity.Passkeys.NewPasskeyResponse? left, Moderato.Modules.Identity.Passkeys.NewPasskeyResponse? right) -> bool
+static Moderato.Modules.Identity.Passkeys.OwnPasskey.operator !=(Moderato.Modules.Identity.Passkeys.OwnPasskey? left, Moderato.Modules.Identity.Passkeys.OwnPasskey? right) -> bool
+static Moderato.Modules.Identity.Passkeys.OwnPasskey.operator ==(Moderato.Modules.Identity.Passkeys.OwnPasskey? left, Moderato.Modules.Identity.Passkeys.OwnPasskey? right) -> bool
+static Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.operator !=(Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse? left, Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse? right) -> bool
+static Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse.operator ==(Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse? left, Moderato.Modules.Identity.Passkeys.OwnPasskeysResponse? right) -> bool
+static Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse.operator !=(Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse? left, Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse? right) -> bool
+static Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse.operator ==(Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse? left, Moderato.Modules.Identity.Passkeys.PasskeyAddedResponse? right) -> bool
+static Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError.operator !=(Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError? left, Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError? right) -> bool
+static Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError.operator ==(Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError? left, Moderato.Modules.Identity.Passkeys.PasskeyNotAddedError? right) -> bool
+static Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError.operator !=(Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError? left, Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError? right) -> bool
+static Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError.operator ==(Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError? left, Moderato.Modules.Identity.Passkeys.PasskeyNotFoundError? right) -> bool
+static Moderato.Modules.Identity.Passkeys.PasskeysExtensions.AddPasskeys(this Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder! identity, Moderato.Modules.Identity.Passkeys.PasskeyUse use) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+static Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest.operator !=(Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest? left, Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest? right) -> bool
+static Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest.operator ==(Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest? left, Moderato.Modules.Identity.Passkeys.RemovePasskeyRequest? right) -> bool
+static Moderato.Modules.Identity.Passkeys.StartPasskeyRequest.operator !=(Moderato.Modules.Identity.Passkeys.StartPasskeyRequest? left, Moderato.Modules.Identity.Passkeys.StartPasskeyRequest? right) -> bool
+static Moderato.Modules.Identity.Passkeys.StartPasskeyRequest.operator ==(Moderato.Modules.Identity.Passkeys.StartPasskeyRequest? left, Moderato.Modules.Identity.Passkeys.StartPasskeyRequest? right) -> bool

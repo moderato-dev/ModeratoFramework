@@ -1,4 +1,4 @@
-import { defineFeature, type AdminPart } from '@moderato-dev/shell';
+import { defineFeature, lazyPage, type AccountSection, type AdminPart } from '@moderato-dev/shell';
 import { accountPage } from './accountPage.js';
 import { usersPermissions } from './lib/usersPermissions.js';
 import { rolesPermissions } from './lib/rolesPermissions.js';
@@ -79,6 +79,24 @@ export const identityFeature = defineFeature({
     },
   ],
 });
+
+/** For `accountPage([...])`, only with `AddTwoFactor` on the server: the user's own second step. */
+export const twoFactorSection: AccountSection = {
+  id: 'two-factor',
+  component: lazyPage(
+    () => import('./sections/TwoFactorSection/TwoFactorSection.js'),
+    'TwoFactorSection',
+  ),
+};
+
+/** For `accountPage([...])`, only with `AddPasskeys` on the server: the user's own passkeys. */
+export const passkeysSection: AccountSection = {
+  id: 'passkeys',
+  component: lazyPage(
+    () => import('./sections/PasskeysSection/PasskeysSection.js'),
+    'PasskeysSection',
+  ),
+};
 
 /** The own account without sections of other modules: `accountPage([])`. */
 export const accountFeature = accountPage([]);

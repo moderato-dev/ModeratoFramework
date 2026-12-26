@@ -65,6 +65,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
             services.AddSingleton(new UserAdministration(CanManageRoles: settings.Roles is not null)
             {
                 CanInvite = settings.Features.Any(feature => feature.CanInvite),
+                CanResetTwoFactor = settings.Features.Any(feature => feature.CanResetTwoFactor),
                 CanRemoveLogins = settings.Features.Any(feature => feature.CanChangeLogins),
                 CanMerge = settings.Features.Any(feature => feature.CanMerge),
             });
@@ -97,6 +98,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         services.AddScoped<ReadUserPermissions>();
         services.AddScoped<RoleChoices>();
         services.AddScoped<IOneTimePasswords, OneTimePasswords>();
+        services.AddScoped<OwnPasswordCheck>();
         services.AddScoped<EditUser>();
         services.AddScoped<ManageUsers>();
         services.AddScoped<IUserSessionReadStore, UserSessionReadStore>();

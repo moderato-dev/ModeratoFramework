@@ -15,6 +15,7 @@ internal static class UserMappings
         IsExternal = user.IsExternal,
         HasPassword = user.HasPassword,
         HasOneTimePassword = user.HasOneTimePassword,
+        HasTwoFactor = user.HasTwoFactor,
         Logins = [.. user.Logins.Select(ToItem)],
         LastSignInAt = user.LastSignInAt,
     };

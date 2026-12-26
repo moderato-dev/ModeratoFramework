@@ -26,16 +26,16 @@ internal sealed class ChangePasswordStep(
     public Task<bool> IsNeededAsync(SignInFlow flow, CancellationToken ct) =>
         localSignIn.MustChangePasswordAsync(flow.UserId!);
 
-    public object Describe(SignInFlow flow)
+    public Task<object?> DescribeAsync(SignInFlow flow, CancellationToken ct)
     {
         var rules = identity.Value.Password;
-        return new PasswordRules(
+        return Task.FromResult<object?>(new PasswordRules(
             rules.RequiredLength,
             rules.RequiredUniqueChars,
             rules.RequireDigit,
             rules.RequireLowercase,
             rules.RequireUppercase,
-            rules.RequireNonAlphanumeric);
+            rules.RequireNonAlphanumeric));
     }
 
     public async Task<SignInStepResult> CompleteAsync(

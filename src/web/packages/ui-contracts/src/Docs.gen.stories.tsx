@@ -31,6 +31,7 @@ export const Breadcrumb: Story = { render: () => <ContractDocs name="Breadcrumb"
 export const Pagination: Story = { render: () => <ContractDocs name="Pagination" /> };
 export const DescriptionList: Story = { render: () => <ContractDocs name="DescriptionList" /> };
 export const FileList: Story = { render: () => <ContractDocs name="FileList" /> };
+export const QrCode: Story = { render: () => <ContractDocs name="QrCode" /> };
 export const Spinner: Story = { render: () => <ContractDocs name="Spinner" /> };
 export const Progress: Story = { render: () => <ContractDocs name="Progress" /> };
 export const Alert: Story = { render: () => <ContractDocs name="Alert" /> };

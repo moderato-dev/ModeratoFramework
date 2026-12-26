@@ -51,6 +51,10 @@ public static class IdentityPermissions
     /// <summary>Give a local account a one-time password; its old password stops working.</summary>
     public const string UsersSetOneTimePassword = "identity.users.set-one-time-password";
 
+    /// <summary>Reset the second step of a local account that lost it
+    /// (<c>AddTwoFactor(…, ways => ways.UseAdministratorReset())</c>).</summary>
+    public const string UsersResetTwoFactor = "identity.users.reset-two-factor";
+
     /// <summary>Invite a person by mail, and see, send again and withdraw invitations
     /// (<c>AddInvitations</c>).</summary>
     public const string UsersInvite = "identity.users.invite";
@@ -87,6 +91,7 @@ public static class IdentityPermissions
         UsersEnable,
         UsersEdit,
         UsersSetOneTimePassword,
+        UsersResetTwoFactor,
         UsersInvite,
         UsersRemoveLogin,
         UsersMerge,

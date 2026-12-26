@@ -21,6 +21,9 @@ public static class BffProblemCodes
     /// </summary>
     public const string CredentialsRefused = "bff.credentials-refused";
 
+    /// <summary>400: the passkey is not known, not valid, or its account may not sign in now.</summary>
+    public const string PasskeyRefused = "bff.passkey-refused";
+
     /// <summary>400: the new password does not follow the rules; <c>reasons</c> has Identity's codes.</summary>
     public const string PasswordRefused = "bff.password-refused";
 

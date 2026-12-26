@@ -6,6 +6,7 @@ import type { ToggleButtonGroupProps } from './actions/ToggleButtonGroup/ToggleB
 import type { BoardProps } from './data/Board/Board.contract.js';
 import type { DescriptionListProps } from './data/DescriptionList/DescriptionList.contract.js';
 import type { FileListProps } from './data/FileList/FileList.contract.js';
+import type { QrCodeProps } from './data/QrCode/QrCode.contract.js';
 import type { TableProps } from './data/Table/Table.contract.js';
 import type { TreeProps } from './data/Tree/Tree.contract.js';
 import type { AlertProps } from './feedback/Alert/Alert.contract.js';
@@ -75,6 +76,7 @@ export interface UiComponents {
   Board: ComponentType<BoardProps>;
   DescriptionList: ComponentType<DescriptionListProps>;
   FileList: ComponentType<FileListProps>;
+  QrCode: ComponentType<QrCodeProps>;
   Spinner: ComponentType<SpinnerProps>;
   Progress: ComponentType<ProgressProps>;
   Alert: ComponentType<AlertProps>;
@@ -123,6 +125,7 @@ export const contractNames = [
   'Table',
   'DescriptionList',
   'FileList',
+  'QrCode',
   'Spinner',
   'Progress',
   'Alert',

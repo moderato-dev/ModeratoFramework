@@ -42,7 +42,8 @@ public static class BffEndpointRouteBuilderExtensions
         var known = app.ServiceProvider.GetRequiredService<IServiceProviderIsService>();
         SignInFlowEndpoints.Map(
             group,
-            hasLocalAccounts: known.IsService(typeof(LocalSignIn)));
+            hasLocalAccounts: known.IsService(typeof(LocalSignIn)),
+            hasPasskeys: known.IsService(typeof(IPasskeySignIn)));
         ProviderLogoutEndpoints.Map(group);
         if (known.IsService(typeof(IUserSessions)))
             UserSessionEndpoints.Map(group);

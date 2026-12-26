@@ -63,7 +63,7 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         services.AddDataProtection();   // the token providers' protector
         services.Configure<IdentityOptions>(identity =>
         {
-            identity.Stores.SchemaVersion = IdentitySchemaVersions.Version1;
+            identity.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
             // Any character: an email address is a user name too, and o'brien@contoso.com is not in the default list.
             identity.User.AllowedUserNameCharacters = "";
         });

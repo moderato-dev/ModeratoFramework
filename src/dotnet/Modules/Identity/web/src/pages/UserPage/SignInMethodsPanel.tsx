@@ -7,6 +7,7 @@ import { RemoveLoginButton } from '../../components/RemoveLoginButton.js';
 import { RemoveLoginDialog } from '../../components/RemoveLoginDialog.js';
 import { MergeUsersDialog } from './MergeUsersDialog.js';
 import { OneTimePasswordDialog } from './OneTimePasswordDialog.js';
+import { ResetTwoFactorDialog } from './ResetTwoFactorDialog.js';
 
 interface SignInMethodsPanelProps {
   user: UserResponse;
@@ -23,7 +24,7 @@ interface SignInMethod {
 
 export function SignInMethodsPanel({ user, access }: SignInMethodsPanelProps) {
   const { t } = useTranslation('identity');
-  const [dialog, setDialog] = useState<'password' | 'merge'>();
+  const [dialog, setDialog] = useState<'password' | 'reset-two-factor' | 'merge'>();
   const [removed, setRemoved] = useState<{ loginId: string; name: string }>();
   const methods: SignInMethod[] = [
     ...(user.hasPassword
@@ -34,6 +35,9 @@ export function SignInMethodsPanel({ user, access }: SignInMethodsPanelProps) {
             detail: user.hasOneTimePassword ? t('methods.oneTime') : t('methods.own'),
           },
         ]
+      : []),
+    ...(user.hasTwoFactor
+      ? [{ id: 'two-factor', name: t('methods.twoFactor'), detail: t('methods.twoFactorOn') }]
       : []),
     ...user.logins.map((login) => ({
       id: login.loginId,
@@ -47,7 +51,7 @@ export function SignInMethodsPanel({ user, access }: SignInMethodsPanelProps) {
     { id: 'detail', header: t('methods.detail'), cell: (method) => method.detail },
   ];
   // The last one stays: nobody could sign in as this user any more.
-  if (access.canRemoveLogins && methods.length > 1) {
+  if (access.canRemoveLogins && user.logins.length + (user.hasPassword ? 1 : 0) > 1) {
     columns.push({
       id: 'action',
       header: t('column.action'),
@@ -63,6 +67,7 @@ export function SignInMethodsPanel({ user, access }: SignInMethodsPanelProps) {
     });
   }
   const canSetPassword = access.canSetOneTimePassword && !user.isExternal && !user.isOwnAccount;
+  const canResetTwoFactor = access.canResetTwoFactor && user.hasTwoFactor && !user.isOwnAccount;
   const canMerge = access.canMerge && user.isEnabled && !user.isOwnAccount;
   const close = () => {
     setDialog(undefined);
@@ -78,8 +83,8 @@ export function SignInMethodsPanel({ user, access }: SignInMethodsPanelProps) {
         getRowId={(method) => method.id}
         emptyState={<EmptyState title={t('methods.empty')} />}
       />
-      {canSetPassword || canMerge ? (
-        <Stack direction="row" gap="sm">
+      {canSetPassword || canResetTwoFactor || canMerge ? (
+        <Stack direction="row" gap="sm" wrap>
           {canSetPassword ? (
             <Button
               testId="set-one-time-password"
@@ -88,6 +93,16 @@ export function SignInMethodsPanel({ user, access }: SignInMethodsPanelProps) {
               }}
             >
               {t('oneTime.open')}
+            </Button>
+          ) : null}
+          {canResetTwoFactor ? (
+            <Button
+              testId="reset-two-factor"
+              onPress={() => {
+                setDialog('reset-two-factor');
+              }}
+            >
+              {t('resetTwoFactor.open')}
             </Button>
           ) : null}
           {canMerge ? (
@@ -104,6 +119,7 @@ export function SignInMethodsPanel({ user, access }: SignInMethodsPanelProps) {
         </Stack>
       ) : null}
       {dialog === 'password' ? <OneTimePasswordDialog user={user} onClose={close} /> : null}
+      {dialog === 'reset-two-factor' ? <ResetTwoFactorDialog user={user} onClose={close} /> : null}
       {dialog === 'merge' ? <MergeUsersDialog user={user} onClose={close} /> : null}
       {removed ? (
         <RemoveLoginDialog login={removed} userId={user.appUserId} onClose={close} />

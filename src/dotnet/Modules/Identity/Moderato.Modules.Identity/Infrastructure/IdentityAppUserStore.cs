@@ -46,7 +46,12 @@ internal sealed class IdentityAppUserStore(
             .ToListAsync(ct);
         var users = new List<AppUserEmail>();
         foreach (var row in rows)
-            users.Add(new AppUserEmail(await ToAppUserAsync(row, ct), row.EmailConfirmed));
+        {
+            // A new login would go around the second step: only its owner adds one, from the account page.
+            var canLink = row.EmailConfirmed && !row.TwoFactorEnabled;
+            users.Add(new AppUserEmail(await ToAppUserAsync(row, ct), canLink));
+        }
+
         return users;
     }
 
