@@ -70,7 +70,7 @@ internal sealed class SafeDepositBoxEntityTypeConfiguration : IEntityTypeConfigu
 With higher units the database refuses a combination that does not exist: a foreign key over the unit and its parent. The migration:
 <!-- snippet: unit-migration -->
 ```csharp
-// Banking.Database.Migrations/CreateSafeDepositBoxesTable.cs
+// Banking.Database.Migrations/Migrations/M_20261224_0001_CreateSafeDepositBoxesTable.cs
 public override void Up()
 {
     Create.Table("Regions").InSchema(SchemaName)

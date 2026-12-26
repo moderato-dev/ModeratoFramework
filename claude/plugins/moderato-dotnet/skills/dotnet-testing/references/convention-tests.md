@@ -74,6 +74,7 @@ public sealed class DeclaringTheUnitOfEveryEntity(
 |EF Core maps the aggregate itself, no row class (ADR-0050)|`AggregatesAreMappedDirectly()`|MOD0403 (no `JsonSerializer` in persistence)|
 |No query goes past the tenant and unit filter: no unnamed `IgnoreQueryFilters()`, no raw SQL, no list over units with self-made `VisibleUnits`; on purpose: pass the type|`QueriesKeepTheIsolationFilters(params filteredByHand)`|ADR-0065; both filters also refuse at run time|
 |Migrations assembly carries the marker (ADR-0005)|`MigrationsAssemblyIsMarked()`|`Migrations(...)`: `<M>.Database.Migrations`|
+|Migration classes named after their version, in a `Migrations` folder|`MigrationsAreNumbered()`|`Migrations(...)`: `<M>.Database.Migrations`|
 |Folder (= namespace) per aggregate: events `Events/`, errors `Errors/` (each `DomainError` nested in a static `<Aggregate>Errors`), event handlers `EventHandlers/`, jobs + args `Jobs/`; no folder per use case in Application/Api|`FoldersFollowTheAggregate()`|ADR-0001|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|MOD0201|
 |Enums in contracts are strings on the wire|`EnumsAreStringsOnTheWire()`|[api.md](../../dotnet-backend/references/api.md)|

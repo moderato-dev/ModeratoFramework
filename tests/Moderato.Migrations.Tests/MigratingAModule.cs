@@ -1,4 +1,4 @@
-using Moderato.Migrations.Bff;
+using Moderato.Migrations.Bff.Migrations;
 using Moderato.Migrations.Tests.Fixtures;
 
 namespace Moderato.Migrations.Tests;
@@ -47,7 +47,7 @@ public sealed class MigratingAModule(
             ConnectionString,
             BffSessionStoreMigrations.Schema,
             typeof(CreateMarker).Assembly,   // also holds CreateOrders, in another namespace
-            typeof(CreateBffSessions).Namespace,
+            typeof(M_20261217_0001_CreateBffSessions).Namespace,
             loggerFactory: null,
             tags: [CreateMarker.Tag]);
 

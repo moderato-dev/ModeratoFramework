@@ -12,7 +12,7 @@ using Moderato.Context;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
 
-namespace Moderato.Modules.AuthorizationServer.Infrastructure.Database;
+namespace Moderato.Modules.AuthorizationServer;
 
 [SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection.")]
 internal sealed class PersonalKeys(

@@ -1,6 +1,6 @@
 #nullable enable
-Moderato.Migrations.Bff.EndBffSessionsOfTextTenantIds
-Moderato.Migrations.Bff.EndBffSessionsOfTextTenantIds.EndBffSessionsOfTextTenantIds() -> void
+Moderato.Migrations.Bff.Migrations.M_20261223_0001_EndBffSessionsOfTextTenantIds
+Moderato.Migrations.Bff.Migrations.M_20261223_0001_EndBffSessionsOfTextTenantIds.M_20261223_0001_EndBffSessionsOfTextTenantIds() -> void
 Moderato.Migrations.FileTableScripts
 Moderato.Migrations.IdempotencyTableScripts
 Moderato.Migrations.ModuleMigrations
@@ -21,8 +21,8 @@ Moderato.Migrations.ModuleVersionTable.UniqueIndexName.get -> string!
 Moderato.Migrations.OutboxTableScripts
 Moderato.Migrations.TenantIdMigration
 Moderato.Migrations.TenantIdMigration.TenantIdMigration(string! schema) -> void
-override Moderato.Migrations.Bff.EndBffSessionsOfTextTenantIds.Down() -> void
-override Moderato.Migrations.Bff.EndBffSessionsOfTextTenantIds.Up() -> void
+override Moderato.Migrations.Bff.Migrations.M_20261223_0001_EndBffSessionsOfTextTenantIds.Down() -> void
+override Moderato.Migrations.Bff.Migrations.M_20261223_0001_EndBffSessionsOfTextTenantIds.Up() -> void
 override Moderato.Migrations.TenantIdMigration.Down() -> void
 override Moderato.Migrations.TenantIdMigration.Up() -> void
 static Moderato.Migrations.FileTableScripts.CreateV1(string! schema) -> string!
@@ -33,10 +33,10 @@ static Moderato.Migrations.OutboxTableScripts.CreateV1(string! schema) -> string
 static readonly Moderato.Migrations.ModuleMigrations.LockTimeout -> System.TimeSpan
 const Moderato.Migrations.BffSessionStoreMigrations.Schema = "bff" -> string!
 Moderato.Migrations.BffSessionStoreMigrations
-Moderato.Migrations.Bff.CreateBffSessions
-Moderato.Migrations.Bff.CreateBffSessions.CreateBffSessions() -> void
-override Moderato.Migrations.Bff.CreateBffSessions.Down() -> void
-override Moderato.Migrations.Bff.CreateBffSessions.Up() -> void
+Moderato.Migrations.Bff.Migrations.M_20261217_0001_CreateBffSessions
+Moderato.Migrations.Bff.Migrations.M_20261217_0001_CreateBffSessions.M_20261217_0001_CreateBffSessions() -> void
+override Moderato.Migrations.Bff.Migrations.M_20261217_0001_CreateBffSessions.Down() -> void
+override Moderato.Migrations.Bff.Migrations.M_20261217_0001_CreateBffSessions.Up() -> void
 static Moderato.Migrations.BffSessionStoreMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void
 const Moderato.Migrations.ModeratoMigrator.ConnectionStringsSection = "ConnectionStrings" -> string!
 const Moderato.Migrations.ModeratoMigrator.DefaultConnectionStringName = "Default" -> string!
@@ -56,7 +56,7 @@ static Moderato.Migrations.ModeratoMigrator.MigrateAsync(Microsoft.Extensions.Co
 static Moderato.Migrations.ModeratoMigrator.RunAsync(string![]! args, System.Action<Moderato.Migrations.MigratorBuilder!>! configure) -> System.Threading.Tasks.Task<int>!
 Moderato.Migrations.MigratorBuilder.Configuration.get -> Microsoft.Extensions.Configuration.IConfiguration!
 Moderato.Migrations.MigratorBuilder.MigratorBuilder(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
-Moderato.Migrations.Bff.CreateBffUserSessions
-Moderato.Migrations.Bff.CreateBffUserSessions.CreateBffUserSessions() -> void
-override Moderato.Migrations.Bff.CreateBffUserSessions.Down() -> void
-override Moderato.Migrations.Bff.CreateBffUserSessions.Up() -> void
+Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions
+Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions.M_20261225_0001_CreateBffUserSessions() -> void
+override Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions.Down() -> void
+override Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions.Up() -> void

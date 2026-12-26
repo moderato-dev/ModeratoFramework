@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.Modules.AuthorizationServer.Infrastructure.Database;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 

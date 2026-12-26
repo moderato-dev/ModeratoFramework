@@ -1,4 +1,3 @@
-using Moderato.Modules.AuthorizationServer.Infrastructure.Database;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
 using System.Text.Encodings.Web;

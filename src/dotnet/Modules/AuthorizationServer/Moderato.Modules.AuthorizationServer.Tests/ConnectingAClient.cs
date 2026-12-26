@@ -1,4 +1,3 @@
-using Moderato.Modules.AuthorizationServer.Infrastructure.Database;
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;

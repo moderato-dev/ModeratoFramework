@@ -1,5 +1,4 @@
 using Moderato.AspNetCore.Identity;
-using Moderato.Modules.AuthorizationServer.Infrastructure.Database;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Units.Primitives;
 

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Moderato.Modules.AuthorizationServer.Infrastructure.Database.Configurations;
+namespace Moderato.Modules.AuthorizationServer;
 
 internal sealed class PersonalKeyEntityTypeConfiguration : IEntityTypeConfiguration<PersonalKeyRow>
 {

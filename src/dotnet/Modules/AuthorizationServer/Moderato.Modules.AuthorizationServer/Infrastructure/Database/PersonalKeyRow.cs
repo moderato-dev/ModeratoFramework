@@ -1,6 +1,6 @@
 using Moderato.Units.Primitives;
 
-namespace Moderato.Modules.AuthorizationServer.Infrastructure.Database;
+namespace Moderato.Modules.AuthorizationServer;
 
 // One personal key. Only the hash of the secret is kept.
 // Tenants, Units and Groups: names (unit IDs in form D) separated by spaces.

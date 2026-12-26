@@ -106,9 +106,9 @@ public static ModuleMessagingBuilder UseBankingDatabase(this ModuleMessagingBuil
 
 <!-- snippet: create-banking-tables -->
 ```csharp
-// Banking.Database.Migrations/CreateBankingTables.cs — FluentMigrator; framework tables from their frozen V1 scripts.
+// Banking.Database.Migrations/Migrations/M_20260301_0001_CreateBankingTables.cs — FluentMigrator; framework tables from their frozen V1 scripts.
 [Migration(2026_03_01_0001, "banking: customers, accounts, outbox, inbox, idempotency")]
-public sealed class CreateBankingTables : Migration
+public sealed class M_20260301_0001_CreateBankingTables : Migration
 {
     private const string SchemaName = BankingNames.Schema;
 

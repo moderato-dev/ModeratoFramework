@@ -6,7 +6,6 @@ using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.Modularity;
-using Moderato.Modules.AuthorizationServer.Infrastructure.Database;
 using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;

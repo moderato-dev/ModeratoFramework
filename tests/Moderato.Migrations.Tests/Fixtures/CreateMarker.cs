@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace Moderato.Migrations.Bff;
+namespace Moderato.Migrations.Bff.Migrations;
 
 /// <summary>
 /// A migration in the namespace of the session store. Tagged: the runs of the other tests leave it out.

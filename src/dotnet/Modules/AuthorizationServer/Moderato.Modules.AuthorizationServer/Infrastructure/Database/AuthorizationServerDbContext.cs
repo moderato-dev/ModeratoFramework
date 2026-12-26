@@ -1,8 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.Modules.AuthorizationServer.Infrastructure.Database.Configurations;
 
-namespace Moderato.Modules.AuthorizationServer.Infrastructure.Database;
+namespace Moderato.Modules.AuthorizationServer;
 
 // OpenIddict's own tables: applications, authorizations, scopes and tokens (read them through OpenIddict's managers),
 // the personal keys, and the outbox for the notifications.

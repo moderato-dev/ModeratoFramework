@@ -15,7 +15,7 @@ migrator.AddReferencedModules().AddNotificationTemplates();   // ConnectionStrin
 |-|-|
 |`migrator.AddNotificationTemplates(connectionStringName = "NotificationTemplates")`|The migrations as a step of `ModeratoMigrator` ([Moderato.Migrations](Moderato.Migrations.md))|
 |`NotificationTemplatesMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending migrations (tests) · `notificationTemplates`|
-|`CreateNotificationTemplates`|Version 1; public only because FluentMigrator finds exported migrations|
+|`M_20261226_0001_CreateNotificationTemplates`|Version 1; public only because FluentMigrator finds exported migrations|
 
 ## Rules
 - A changed layout ships as a new migration in this package.

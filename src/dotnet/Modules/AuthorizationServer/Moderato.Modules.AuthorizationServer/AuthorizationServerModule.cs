@@ -8,7 +8,6 @@ using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
-using Moderato.Modules.AuthorizationServer.Infrastructure.Database;
 using Moderato.Modules.AuthorizationServer.Management;
 using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Notifications;

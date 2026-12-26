@@ -1,4 +1,3 @@
-using Moderato.Modules.AuthorizationServer.Infrastructure.Database;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;

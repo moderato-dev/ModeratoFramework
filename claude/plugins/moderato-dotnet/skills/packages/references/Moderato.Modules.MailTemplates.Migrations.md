@@ -15,7 +15,7 @@ migrator.AddReferencedModules().AddMailTemplates();   // ConnectionStrings:MailT
 |-|-|
 |`migrator.AddMailTemplates(connectionStringName = "MailTemplates")`|The migrations as a step of `ModeratoMigrator` ([Moderato.Migrations](Moderato.Migrations.md))|
 |`MailTemplatesMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending migrations (tests) · `mailTemplates`|
-|`CreateMailTemplates`|Version 1; public only because FluentMigrator finds exported migrations|
+|`M_20261225_0002_CreateMailTemplates`|Version 1; public only because FluentMigrator finds exported migrations|
 
 ## Rules
 - A changed layout ships as a new migration in this package.
