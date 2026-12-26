@@ -1,9 +1,11 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Units;
 using Moderato.Context;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Units;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
@@ -67,17 +69,7 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
     {
         await using var app = await StartWithUnitsAsync();
         using var browser = await app.SignInAsync("uma");
-        using var made = await browser.SendJsonAsync(
-            HttpMethod.Post,
-            Keys,
-            new
-            {
-                name = "Factory",
-                expiresAt = app.App.Time.GetUtcNow().AddDays(1),
-                permissionGroups = new[] { ConnectApp.Read },
-                unitIds = new[] { Core.Value, Harbour.Value },
-            });
-        Assert.Equal(HttpStatusCode.OK, made.StatusCode);
+        await StoreKeyAsync(app, "uma", Core, Harbour);
 
         using var listed = await browser.FetchAsync(Keys);
         var key = Assert.Single((await listed.JsonAsync()).GetProperty("items").EnumerateArray());
@@ -85,6 +77,65 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
         Assert.Equal(
             ["Core", Harbour.Value.ToString("D")],
             key.GetProperty("unitNames").EnumerateArray().Select(Text));
+    }
+
+    [Fact]
+    public async Task A_key_is_limited_to_units_the_form_offers()
+    {
+        await using var app = await StartWithUnitsAsync();
+        using var browser = await app.SignInAsync("vera");
+
+        using var made = await browser.SendJsonAsync(HttpMethod.Post, Keys, NewKey("Factory", app, Core, Studio));
+
+        Assert.Equal(HttpStatusCode.OK, made.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_unit_the_form_does_not_offer_is_refused_with_the_same_answer_as_an_unknown_unit()
+    {
+        await using var app = await StartWithUnitsAsync();
+        using var browser = await app.SignInAsync("wim");
+        var unknown = await RefusalAsync(UnitId.From(Guid.CreateVersion7()));
+
+        Assert.NotEmpty(unknown);
+        Assert.Equal(unknown, await RefusalAsync(Harbour));
+        Assert.Equal(unknown, await RefusalAsync(Labs));
+        Assert.Equal(unknown, await RefusalAsync(Legacy));
+        Assert.Equal(unknown, await RefusalAsync(Core, Harbour));
+        using var listed = await browser.FetchAsync(Keys);
+        Assert.Empty((await listed.JsonAsync()).GetProperty("items").EnumerateArray());
+
+        async Task<string> RefusalAsync(params UnitId[] units)
+        {
+            using var refused = await browser.SendJsonAsync(HttpMethod.Post, Keys, NewKey("Factory", app, units));
+            return await UnitErrorAsync(refused);
+        }
+    }
+
+    [Fact]
+    public async Task A_key_is_not_duplicated_when_the_form_would_not_offer_its_units()
+    {
+        await using var app = await StartWithUnitsAsync();
+        using var browser = await app.SignInAsync("xena");
+        var seen = await StoreKeyAsync(app, "xena", Core);
+        var otherTenant = await StoreKeyAsync(app, "xena", Harbour);
+        var notSeen = await StoreKeyAsync(app, "xena", Labs);
+        var unknown = await StoreKeyAsync(app, "xena", UnitId.From(Guid.CreateVersion7()));
+
+        using var copy = await DuplicateAsync(seen);
+        using var ofOtherTenant = await DuplicateAsync(otherTenant);
+        using var ofNotSeen = await DuplicateAsync(notSeen);
+        using var ofUnknown = await DuplicateAsync(unknown);
+
+        Assert.Equal(HttpStatusCode.OK, copy.StatusCode);
+        var refusal = await UnitErrorAsync(ofUnknown);
+        Assert.Equal(refusal, await UnitErrorAsync(ofOtherTenant));
+        Assert.Equal(refusal, await UnitErrorAsync(ofNotSeen));
+
+        Task<HttpResponseMessage> DuplicateAsync(Guid id) => browser.SendJsonAsync(
+            HttpMethod.Post,
+            $"{Keys}/{id}/duplicate",
+            new { expiresAt = app.App.Time.GetUtcNow().AddDays(2) });
     }
 
     [Fact]
@@ -176,12 +227,38 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
         Assert.Equal(HttpStatusCode.NotFound, copy.StatusCode);
     }
 
-    private static object NewKey(string name, ConnectApp app) => new
+    private static object NewKey(string name, ConnectApp app, params UnitId[] units) => new
     {
         name,
         expiresAt = app.App.Time.GetUtcNow().AddDays(1),
         permissionGroups = new[] { ConnectApp.Read },
+        unitIds = units.Select(unit => unit.Value).ToArray(),
     };
+
+    private static async Task<string> UnitErrorAsync(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var error = Assert.Single((await response.JsonAsync()).GetProperty("errors").EnumerateObject());
+        Assert.Equal("unitIds", error.Name, ignoreCase: true);
+        return error.Value.GetRawText();
+    }
+
+    // Past the check of the endpoint, as a key made before a unit was moved or a role was taken away.
+    private static async Task<Guid> StoreKeyAsync(ConnectApp app, string user, params UnitId[] units)
+    {
+        var id = AppUserId.Parse((await app.WhoAmIAsync(await app.ConnectAsync(user))).UserId!, null);
+        await using var scope = app.App.Services.CreateAsyncScope();
+        var created = await scope.ServiceProvider.GetRequiredService<IPersonalKeys>().CreateAsync(
+            id,
+            "oidc",
+            new NewPersonalKey("Factory", app.App.Time.GetUtcNow().AddDays(1), [ConnectApp.Read])
+            {
+                Tenants = [TenantId.Parse(TestTenants.Acme, null)],
+                Units = units,
+            },
+            Cancel);
+        return created.Key.Id;
+    }
 
     private static string? Text(JsonElement element) => element.GetString();
 

@@ -20,6 +20,8 @@ internal sealed class ManagePersonalKeys(
     ICurrentUser currentUser
 )
 {
+    private const string UnitsRefused = "A key can only be limited to units of this organization that you may see.";
+
     public async Task<PagedResult<PersonalKeyItem>> ListAsync(
         ManagedReach reach,
         PageRequest page,
@@ -47,13 +49,12 @@ internal sealed class ManagePersonalKeys(
 
     public async Task<PersonalKeyOptionsResponse> OptionsAsync(ClaimsPrincipal session, CancellationToken ct)
     {
-        var tenants = TenantIdsOf(session);
         var limit = limits.For(TenantsOf(session));
         return new PersonalKeyOptionsResponse
         {
             PermissionGroups = limit.IsAllowed ? [.. limit.Groups.Order(StringComparer.Ordinal)] : [],
             MaximumLifetimeDays = (int)limit.Longest.TotalDays,
-            Units = await units.VisibleAsync(tenants.Count > 0 ? tenants[0] : null, ct),
+            Units = await OfferedUnitsAsync(session, ct),
         };
     }
 
@@ -61,23 +62,51 @@ internal sealed class ManagePersonalKeys(
     public async Task<CreatedPersonalKeyResponse> CreateAsync(
         ClaimsPrincipal session,
         CreatePersonalKeyRequest request,
-        CancellationToken ct) =>
-        ResponseOf(await keys.CreateAsync(
+        CancellationToken ct)
+    {
+        var unitIds = request.UnitIds ?? [];
+        await CheckUnitsAsync(session, unitIds, ct);
+        return ResponseOf(await keys.CreateAsync(
             User,
             SchemeOf(session),
             new NewPersonalKey(request.Name, request.ExpiresAt, request.PermissionGroups)
             {
                 Tenants = TenantIdsOf(session),
-                Units = [.. (request.UnitIds ?? []).Select(UnitId.From)],
+                Units = [.. unitIds.Select(UnitId.From)],
             },
             ct));
+    }
 
     // Null: the user has no such working key.
     public async Task<CreatedPersonalKeyResponse?> DuplicateAsync(
+        ClaimsPrincipal session,
         Guid personalKeyId,
         DuplicatePersonalKeyRequest request,
-        CancellationToken ct) =>
-        await keys.DuplicateAsync(User, personalKeyId, request.ExpiresAt, ct) is { } copy ? ResponseOf(copy) : null;
+        CancellationToken ct)
+    {
+        var own = await keys.ListAsync(User, ct);
+        if (own.FirstOrDefault(key => key.Id == personalKeyId && key.RevokedAt is null) is not { } source)
+            return null;
+
+        await CheckUnitsAsync(session, [.. source.Units.Select(unit => unit.Value)], ct);
+        return await keys.DuplicateAsync(User, personalKeyId, request.ExpiresAt, ct) is { } copy
+            ? ResponseOf(copy)
+            : null;
+    }
+
+    // The same units as the options offer; one message, so it never tells that a unit exists elsewhere.
+    private async Task CheckUnitsAsync(ClaimsPrincipal session, IReadOnlyList<Guid> unitIds, CancellationToken ct)
+    {
+        if (unitIds.Count == 0)
+            return;
+
+        var offered = (await OfferedUnitsAsync(session, ct)).Select(unit => unit.UnitId).ToHashSet();
+        if (!unitIds.All(offered.Contains))
+            throw new ArgumentException(UnitsRefused, nameof(unitIds));
+    }
+
+    private Task<PersonalKeyUnitOption[]> OfferedUnitsAsync(ClaimsPrincipal session, CancellationToken ct) =>
+        units.VisibleAsync(TenantIdsOf(session) is [var tenant, ..] ? tenant : null, ct);
 
     private AppUserId User => AppUserId.Parse(currentUser.UserId!, null);
 
