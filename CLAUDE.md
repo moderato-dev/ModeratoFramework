@@ -7,8 +7,8 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |Path|What|
 |-|-|
 |`claude/plugins/`|Skills, references, checklists: the conventions apps are built from|
-|`src/dotnet/<Group>/`|`Moderato.*` packages; `Moderato.Sdk`, analyzers in `Tooling/` (`src/README.md`)|
-|`src/dotnet/Modules/<Module>/`|A family: its libraries and its framework module `Moderato.Modules.<Module>*` with tests and its frontend `web/` (`@moderato-dev/module-*`, ADR-0012)|
+|`src/dotnet/`|`Moderato.*` packages, `Moderato.Sdk`, analyzers (`src/README.md`)|
+|`src/dotnet/Modules/<Module>/`|A framework module: packages, tests and its frontend `web/` (`@moderato-dev/module-*`, ADR-0012)|
 |`src/web/`|Shared `@moderato-dev/*` packages, playground|
 |`templates/`|`dotnet new moderato-app/-module/-feature`, copyable project files|
 |`tests/`|Package tests (a module's: in its folder); `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
