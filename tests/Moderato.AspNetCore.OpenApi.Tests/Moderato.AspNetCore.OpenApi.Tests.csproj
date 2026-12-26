@@ -11,7 +11,7 @@
     <ProjectReference Include="../../src/dotnet/AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <!-- Packages that attach header metadata: the document reads it through the Endpoints interfaces only. -->
     <ProjectReference Include="../../src/dotnet/AspNetCore/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
-    <ProjectReference Include="../../src/dotnet/Modules/Idempotency/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Idempotency/Moderato.Idempotency.AspNetCore/Moderato.Idempotency.AspNetCore.csproj" />
     <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <!-- The IDs in Fixtures/ are real generator output, as in a module's Domain.Shared. -->
     <ProjectReference Include="../../src/dotnet/Core/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"

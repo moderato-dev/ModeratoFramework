@@ -21,9 +21,9 @@
     <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
-    <ProjectReference Include="../../Modules/Idempotency/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
-    <ProjectReference Include="../../Modules/MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
-    <ProjectReference Include="../../Modules/Units/Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
+    <ProjectReference Include="../../Modules/Idempotency/Moderato.Idempotency.AspNetCore/Moderato.Idempotency.AspNetCore.csproj" />
+    <ProjectReference Include="../../Modules/MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
+    <ProjectReference Include="../../Modules/Units/Moderato.Units.AspNetCore/Moderato.Units.AspNetCore.csproj" />
     <ProjectReference Include="../../Modules/Audit/Moderato.Auditing/Moderato.Auditing.csproj" />
     <ProjectReference Include="../../Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <ProjectReference Include="../../Core/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />

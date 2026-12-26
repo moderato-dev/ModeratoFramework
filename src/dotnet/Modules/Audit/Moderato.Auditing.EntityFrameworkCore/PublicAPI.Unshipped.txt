@@ -1,0 +1,19 @@
+#nullable enable
+const Moderato.Auditing.EntityFrameworkCore.AuditColumns.ChangedAt = "ChangedAt" -> string!
+const Moderato.Auditing.EntityFrameworkCore.AuditColumns.ChangedBy = "ChangedBy" -> string!
+const Moderato.Auditing.EntityFrameworkCore.AuditColumns.CreatedAt = "CreatedAt" -> string!
+const Moderato.Auditing.EntityFrameworkCore.AuditColumns.CreatedBy = "CreatedBy" -> string!
+const Moderato.Auditing.EntityFrameworkCore.AuditColumns.UserIdMaxLength = 128 -> int
+const Moderato.Auditing.EntityFrameworkCore.EntityFrameworkAuditing.UnscopedKey = "audit.unscoped" -> string!
+Moderato.Auditing.EntityFrameworkCore.AuditColumns
+Moderato.Auditing.EntityFrameworkCore.AuditedEntitiesBuilder
+Moderato.Auditing.EntityFrameworkCore.AuditedEntitiesBuilder.AuditedEntitiesBuilder() -> void
+Moderato.Auditing.EntityFrameworkCore.AuditedEntitiesBuilder.Entity<TRow>(string! entityType, System.Func<TRow!, object!>! id, System.Action<Moderato.Auditing.EntityFrameworkCore.AuditedEntityBuilder<TRow!>!>? configure = null) -> Moderato.Auditing.EntityFrameworkCore.AuditedEntitiesBuilder!
+Moderato.Auditing.EntityFrameworkCore.AuditedEntityBuilder<TRow>
+Moderato.Auditing.EntityFrameworkCore.AuditedEntityBuilder<TRow>.AuditedEntityBuilder() -> void
+Moderato.Auditing.EntityFrameworkCore.AuditedEntityBuilder<TRow>.Field(string! property, string! field) -> Moderato.Auditing.EntityFrameworkCore.AuditedEntityBuilder<TRow!>!
+Moderato.Auditing.EntityFrameworkCore.EntityFrameworkAuditing
+static Moderato.Auditing.EntityFrameworkCore.AuditColumns.HasAuditColumns<TRow>(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TRow!>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TRow!>!
+static Moderato.Auditing.EntityFrameworkCore.EntityFrameworkAuditing.UseEntityFrameworkAuditing<TDbContext>(this Moderato.Messaging.ModuleMessagingBuilder! builder, System.Action<Moderato.Auditing.EntityFrameworkCore.AuditedEntitiesBuilder!>! configure) -> Moderato.Messaging.ModuleMessagingBuilder!
+static Moderato.Auditing.EntityFrameworkCore.AuditColumns.HasAuditColumns<TOwner, TDependent>(this Microsoft.EntityFrameworkCore.Metadata.Builders.OwnedNavigationBuilder<TOwner!, TDependent!>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.OwnedNavigationBuilder<TOwner!, TDependent!>!
+static Moderato.Auditing.EntityFrameworkCore.EntityFrameworkAuditing.AuditedTypes<TDbContext>(System.IServiceProvider! services) -> System.Collections.Generic.IReadOnlyCollection<System.Type!>!

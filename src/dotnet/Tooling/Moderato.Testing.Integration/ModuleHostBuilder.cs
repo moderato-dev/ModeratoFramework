@@ -8,19 +8,19 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
-using Moderato.AspNetCore.Idempotency;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.AspNetCore.Units;
 using Moderato.Auditing;
+using Moderato.Idempotency.AspNetCore;
 using Moderato.Jobs;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.MultiTenancy;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.ServiceDefaults;
 using Moderato.Settings;
+using Moderato.Units.AspNetCore;
 
 namespace Moderato.Testing.Integration;
 

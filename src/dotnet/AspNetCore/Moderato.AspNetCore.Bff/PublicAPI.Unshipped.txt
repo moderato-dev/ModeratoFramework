@@ -239,7 +239,7 @@ static Moderato.AspNetCore.Bff.BffSchemesResponse.operator !=(Moderato.AspNetCor
 static Moderato.AspNetCore.Bff.BffSchemesResponse.operator ==(Moderato.AspNetCore.Bff.BffSchemesResponse? left, Moderato.AspNetCore.Bff.BffSchemesResponse? right) -> bool
 static Moderato.AspNetCore.Bff.BffSignInScheme.operator !=(Moderato.AspNetCore.Bff.BffSignInScheme? left, Moderato.AspNetCore.Bff.BffSignInScheme? right) -> bool
 static Moderato.AspNetCore.Bff.BffSignInScheme.operator ==(Moderato.AspNetCore.Bff.BffSignInScheme? left, Moderato.AspNetCore.Bff.BffSignInScheme? right) -> bool
-static Moderato.AspNetCore.Bff.BffTenantResolutionBuilderExtensions.UseSessionChoice(this Moderato.AspNetCore.MultiTenancy.TenantResolutionBuilder! tenants) -> Moderato.AspNetCore.MultiTenancy.TenantResolutionBuilder!
+static Moderato.AspNetCore.Bff.BffTenantResolutionBuilderExtensions.UseSessionChoice(this Moderato.MultiTenancy.AspNetCore.TenantResolutionBuilder! tenants) -> Moderato.MultiTenancy.AspNetCore.TenantResolutionBuilder!
 static Moderato.AspNetCore.Bff.BffUserProfile.operator !=(Moderato.AspNetCore.Bff.BffUserProfile? left, Moderato.AspNetCore.Bff.BffUserProfile? right) -> bool
 static Moderato.AspNetCore.Bff.BffUserProfile.operator ==(Moderato.AspNetCore.Bff.BffUserProfile? left, Moderato.AspNetCore.Bff.BffUserProfile? right) -> bool
 static Moderato.AspNetCore.Bff.BffUserResponse.operator !=(Moderato.AspNetCore.Bff.BffUserResponse? left, Moderato.AspNetCore.Bff.BffUserResponse? right) -> bool

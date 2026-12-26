@@ -25,7 +25,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 //#if (isCommand)
-using Moderato.AspNetCore.Auditing;
+using Moderato.Auditing.AspNetCore;
 //#endif
 using Moderato.AspNetCore.Endpoints;
 //#if (isGet)

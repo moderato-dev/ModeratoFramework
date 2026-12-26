@@ -3,7 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 

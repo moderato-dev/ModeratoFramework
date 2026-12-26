@@ -1,7 +1,7 @@
 namespace Moderato.Migrations;
 
 /// <summary>
-/// The frozen DDL of a module's idempotency records (<c>Moderato.EntityFrameworkCore.Idempotency</c> maps the
+/// The frozen DDL of a module's idempotency records (<c>Moderato.Idempotency.EntityFrameworkCore</c> maps the
 /// version 2 table), for the module's migration:
 /// <c>Execute.Sql(IdempotencyTableScripts.CreateV2(BankingNames.Schema))</c>.
 /// </summary>

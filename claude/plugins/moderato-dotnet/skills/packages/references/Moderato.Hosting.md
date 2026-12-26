@@ -28,8 +28,8 @@ Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Mode
 |-|-|-|
 |Defaults|`builder.AddModeratoDefaults(cultures)`: service defaults, auditing, localization + request cultures, Problem Details, endpoints (incl. `AddAuthorization`), ETags, idempotency, OpenAPI conventions, current user|`Moderato.Hosting`|
 |Rate limits|`builder.AddModeratoRateLimits(limits => ...)` (below); required|`Moderato.Hosting`|
-|Multi-tenancy|`builder.AddModeratoMultiTenancy(tenants => ...)` with one or more [tenant resolvers](Moderato.AspNetCore.MultiTenancy.md#choose-the-resolvers)|`Moderato.AspNetCore.MultiTenancy`|
-|Units|`builder.AddModeratoUnits(units => ...)`: how a request names its unit|[`Moderato.AspNetCore.Units`](Moderato.AspNetCore.Units.md)|
+|Multi-tenancy|`builder.AddModeratoMultiTenancy(tenants => ...)` with one or more [tenant resolvers](Moderato.MultiTenancy.AspNetCore.md#choose-the-resolvers)|`Moderato.MultiTenancy.AspNetCore`|
+|Units|`builder.AddModeratoUnits(units => ...)`: how a request names its unit|[`Moderato.Units.AspNetCore`](Moderato.Units.AspNetCore.md)|
 |Cookie BFF|`builder.AddModeratoBff()` (+ `AddModeratoBffWindowsSignIn()`, `AddModeratoBffLocalSignIn<TUser>()`, a session store)|`Moderato.AspNetCore.Bff`|
 |Bearer tokens|`builder.AddModeratoBearer()` (`Authentication:Schemes:Bearer`)|`Moderato.Hosting`|
 |No sign-in|`builder.Services.AddModeratoNoSignIn()`|`Moderato.AspNetCore.Endpoints`|

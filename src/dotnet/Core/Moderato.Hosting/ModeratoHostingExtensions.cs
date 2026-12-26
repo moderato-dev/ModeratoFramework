@@ -4,14 +4,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
-using Moderato.AspNetCore.Idempotency;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.AspNetCore.Units;
 using Moderato.Auditing;
+using Moderato.Idempotency.AspNetCore;
 using Moderato.Localization;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.ServiceDefaults;
+using Moderato.Units.AspNetCore;
 
 namespace Moderato.Hosting;
 

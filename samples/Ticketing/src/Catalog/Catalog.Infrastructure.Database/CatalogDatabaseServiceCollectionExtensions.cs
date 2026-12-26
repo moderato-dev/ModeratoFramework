@@ -8,9 +8,9 @@ using Catalog.Infrastructure.Database.Performances;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.MultiTenancy;
-using Moderato.EntityFrameworkCore.Units;
+using Moderato.Idempotency.EntityFrameworkCore;
+using Moderato.MultiTenancy.EntityFrameworkCore;
+using Moderato.Units.EntityFrameworkCore;
 
 namespace Catalog.Infrastructure.Database;
 

@@ -1,5 +1,5 @@
-using Moderato.EntityFrameworkCore.Idempotency;
 using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Idempotency.EntityFrameworkCore;
 using Moderato.Jobs.Abstractions;
 
 namespace Banking.Infrastructure.Database.Maintenance;

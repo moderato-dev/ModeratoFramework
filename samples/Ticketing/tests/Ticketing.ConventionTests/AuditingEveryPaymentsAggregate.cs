@@ -1,4 +1,4 @@
-using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Testing.Architecture;
 using Payments.Domain.Payments;
 using Payments.Infrastructure.Database;

@@ -49,8 +49,8 @@ Full migration: [example-infrastructure.md](../../dotnet-backend/references/exam
 |`[assembly: ModuleMigrationsAssembly(migrations, connectionStringName)]`|Marks `<M>.Database.Migrations` for the Migrator's generated `AddReferencedModules()`: one step `migrations.MigrateUp` in the database `connectionStringName`; an unmarked assembly is not run|
 |`ModuleVersionTable(schema)`|FluentMigrator's `IVersionTableMetaData` for that history; owns the schema (creates it before the first migration)|
 |`OutboxTableScripts.CreateV1(schema)`|Outbox, inbox and their HiLo sequence (`Moderato.EntityFrameworkCore.Outbox`); frozen|
-|`IdempotencyTableScripts.CreateV2(schema)`|Idempotency records (`Moderato.EntityFrameworkCore.Idempotency`); frozen. `CreateV1`: text tenant ids, for migrations that already ran|
-|`FileTableScripts.CreateV1(schema)`|File records (`Moderato.EntityFrameworkCore.Files`), for the module that keeps them; frozen|
+|`IdempotencyTableScripts.CreateV2(schema)`|Idempotency records (`Moderato.Idempotency.EntityFrameworkCore`); frozen. `CreateV1`: text tenant ids, for migrations that already ran|
+|`FileTableScripts.CreateV1(schema)`|File records (`Moderato.Files.EntityFrameworkCore`), for the module that keeps them; frozen|
 |`TenantIdMigration(schema)`|Base of a module migration, one transaction: every text column `TenantId` of the schema becomes `uniqueidentifier` (indexes, primary key and unique constraints rebuilt), waiting outbox messages and idempotency records follow. Reads slug → id from the Migrator's `Moderato:MultiTenancy:Tenants`, only when old rows exist; a text without a tenant stops it and changes nothing. A foreign key on `TenantId` is not handled: override `Up`|
 |`BffSessionStoreMigrations.MigrateUp(connectionString)`|The BFF session tables: `bff.Sessions` (layout of `dotnet sql-cache create`) and `bff.UserSessions` ( [Moderato.AspNetCore.Bff.SqlServer](Moderato.AspNetCore.Bff.SqlServer.md)), history `bff.VersionInfo`; in the Migrator: `.AddBffSessions()`|
 

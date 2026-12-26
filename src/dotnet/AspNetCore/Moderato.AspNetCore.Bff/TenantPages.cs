@@ -4,9 +4,9 @@ using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Localization;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Bff;

@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.StronglyTypedValues;
 

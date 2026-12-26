@@ -11,6 +11,6 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <ProjectReference Include="../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <!-- UnitAssert: the unit level of every entity. -->
-    <ProjectReference Include="../../Modules/Units/Moderato.EntityFrameworkCore.Units/Moderato.EntityFrameworkCore.Units.csproj" />
+    <ProjectReference Include="../../Modules/Units/Moderato.Units.EntityFrameworkCore/Moderato.Units.EntityFrameworkCore.csproj" />
   </ItemGroup>
 </Project>

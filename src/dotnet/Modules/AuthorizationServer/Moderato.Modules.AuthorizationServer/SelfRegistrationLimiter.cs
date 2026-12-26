@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.AuthorizationServer;
 

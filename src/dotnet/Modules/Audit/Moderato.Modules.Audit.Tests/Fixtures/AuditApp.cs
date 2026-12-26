@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.Primitives;
 using Moderato.Context;
@@ -16,6 +15,7 @@ using Moderato.Modularity;
 using Moderato.Modules.Audit.Infrastructure;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 
@@ -156,7 +156,7 @@ public sealed class AuditApp : IAsyncDisposable
         return next(context);
     }
 
-    // Stands in for the unit resolution of Moderato.AspNetCore.Units.
+    // Stands in for the unit resolution of Moderato.Units.AspNetCore.
     private static Task SetUnit(HttpContext context, RequestDelegate next)
     {
         if (Guid.TryParse(context.Request.Headers[UnitHeader], out var unitId))

@@ -1,12 +1,12 @@
 using Catalog.Application.Contracts.SigningUp;
 using Catalog.Domain.Shared.Halls.Errors;
 using Microsoft.AspNetCore.Mvc;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.ServiceDefaults;
 
 namespace Ticketing.Host.SigningUp;

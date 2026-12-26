@@ -46,7 +46,7 @@ describe('The texts of the events of the framework', () => {
     [
       'Modules/Identity/Moderato.Modules.Identity',
       'Moderato.AspNetCore.Mcp',
-      'Moderato.EntityFrameworkCore.Files',
+      'Moderato.Files.EntityFrameworkCore',
     ].flatMap((project) => languages.map((language) => [project, language] as const)),
   )('are those of %s (%s)', (project, language) => {
     const own = textsOf('Modules/Audit/web/src', language);

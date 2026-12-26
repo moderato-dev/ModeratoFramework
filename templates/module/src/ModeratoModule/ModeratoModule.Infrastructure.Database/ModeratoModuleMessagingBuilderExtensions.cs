@@ -1,4 +1,4 @@
-using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
 

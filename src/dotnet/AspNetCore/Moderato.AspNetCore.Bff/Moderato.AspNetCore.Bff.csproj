@@ -9,7 +9,7 @@
     <!-- Reads a signed-in Windows account again (IWindowsDirectory); used on Windows hosts only. -->
     <PackageReference Include="System.DirectoryServices.AccountManagement" />
     <!-- Tenant claim type and SkipTenantResolution on the BFF endpoints. -->
-    <ProjectReference Include="../../Modules/MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../../Modules/MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
     <!-- Permission claim type (PermissionOptions.ClaimType). -->
     <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <!-- Sign-ins are security events (ISecurityEventRecorder, when the host has one). -->

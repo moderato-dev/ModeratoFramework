@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.Files;
+using Moderato.Files.EntityFrameworkCore;
 using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Modules.Files.Application;

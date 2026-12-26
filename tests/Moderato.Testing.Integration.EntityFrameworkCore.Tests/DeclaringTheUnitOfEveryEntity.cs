@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.Units;
 using Moderato.Units;
+using Moderato.Units.EntityFrameworkCore;
 using Moderato.Units.Primitives;
 using Xunit.Sdk;
 

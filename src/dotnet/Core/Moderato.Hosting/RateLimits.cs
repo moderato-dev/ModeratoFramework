@@ -6,9 +6,9 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Context;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Hosting;
 

@@ -8,11 +8,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.AspNetCore.Units;
 using Moderato.Context;
 using Moderato.MultiTenancy;
+using Moderato.MultiTenancy.AspNetCore;
+using Moderato.Units.AspNetCore;
 
 namespace Moderato.AspNetCore.Identity.Tests;
 

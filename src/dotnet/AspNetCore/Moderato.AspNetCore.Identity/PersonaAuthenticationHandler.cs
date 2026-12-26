@@ -11,8 +11,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Moderato.AspNetCore.Bff;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Identity;

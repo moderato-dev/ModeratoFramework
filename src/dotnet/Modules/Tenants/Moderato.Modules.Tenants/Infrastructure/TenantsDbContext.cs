@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Contracts;
-using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.Modules.Tenants.Domain;
 using Moderato.StronglyTypedValues;
+using Moderato.StronglyTypedValues.EntityFrameworkCore;
 
 namespace Moderato.Modules.Tenants.Infrastructure;
 

@@ -59,7 +59,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Files`|`IFileStorage`: files in configured containers, kept apart per tenant; adapter ports `IBlobStore` and `IFileScanner` (malware); opt-in in the host (ADR-0059)|
 |`Moderato.Files.FileSystem`|File storage in directories (local, one server)|
 |`Moderato.Mail.Abstractions` · `Moderato.Mail`|`IMail` builder, `IMailTemplate`, `MailSender`, `IMailTransport` · sending: current text, language, sender profiles, throttling per tenant and provider; opt-in (ADR-0070)|
-|`Moderato.Notifications.Abstractions` · `Moderato.Notifications` · `.Messaging` · `.Inbox` · `.Mail` · `.Push` · `AspNetCore.Notifications`|Notification types in code, `INotifications` builder, channel port · routes with tenant limits and user choices, dispatching, summary mails, one-click unsubscribe, action links; app inbox with read state, archive, retention and its endpoints; mail channel with summary mails; web push channel; opt-in (ADR-0071)|
+|`Moderato.Notifications.Abstractions` · `Moderato.Notifications` · `.Messaging` · `.Inbox` · `.Mail` · `.Push` · `.AspNetCore`|Notification types in code, `INotifications` builder, channel port · routes with tenant limits and user choices, dispatching, summary mails, one-click unsubscribe, action links; app inbox with read state, archive, retention and its endpoints; mail channel with summary mails; web push channel; opt-in (ADR-0071)|
 |`Moderato.WebPush`|Encrypts, signs (VAPID) and sends web push messages; no packages besides .NET; the push channel uses it (ADR-0071)|
 
 ## Level 2: integrations that bind a technology
@@ -70,13 +70,13 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.Endpoints`|`IEndpoint`, `IModuleWithEndpoints`, `MapModules`, `MapQuery`, permissions, header metadata|`Modularity`, `Contracts`|
 |`Moderato.AspNetCore.ProblemDetails` · `.ETags` · `.Idempotency` · `.Auditing` · `.MultiTenancy` · `.OpenApi`|One concern each (problems, ETag/If-Match/PATCH, `Idempotency-Key`, `.Audited`, user + tenant resolution, OpenAPI 3.2)|ASP.NET Core, `.Endpoints`/`Localization`|
 |`Moderato.AspNetCore.Mcp`|Tools and resources of the modules for AI clients over MCP, a permission per tool (ADR-0067); opt-in|`.Endpoints`, `.MultiTenancy`, `Modularity`, MCP C# SDK|
-|`Moderato.AspNetCore.Units`|The unit of the request (path or own resolver), links into a unit, the lists of the breadcrumb (ADR-0065); opt-in|`Units`, `.Endpoints`, `Localization`|
+|`Moderato.Units.AspNetCore`|The unit of the request (path or own resolver), links into a unit, the lists of the breadcrumb (ADR-0065); opt-in|`Units`, `.Endpoints`, `Localization`|
 |`Moderato.AspNetCore.Identity`|App users + logins on the BFF session: sign-in policies, `IAppUserResolver`, one role source, role providers, role refresh, persona sign-in (ADR-0036); opt-in in the host|`.Bff`|
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.AspNetCore.Bff.SqlServer`|The BFF session store in SQL Server (keyed `IDistributedCache`, table `bff.Sessions`; ADR-0047); opt-in in the host|`.Bff`, Microsoft SQL Server cache|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency` · `.Querying`|One concern each|EF Core (SQL Server)|
-|`Moderato.EntityFrameworkCore.Files` · `Moderato.AspNetCore.Files`|File records, malware scan, pick-up, audited downloads, cleanup · upload endpoints, download result; opt-in in the module (not in a layer package)|EF Core (SQL Server), `.Files`, `.Auditing`, `.Messaging` · `.Files.Abstractions`|
-|`Moderato.EntityFrameworkCore.Units`|`IsOwnedBy<TUnit>()`: key column, filter and save guard per unit, lists over units (ADR-0065); opt-in|EF Core, `Units`, `.MultiTenancy`|
+|`Moderato.Files.EntityFrameworkCore` · `Moderato.Files.AspNetCore`|File records, malware scan, pick-up, audited downloads, cleanup · upload endpoints, download result; opt-in in the module (not in a layer package)|EF Core (SQL Server), `.Files`, `.Auditing`, `.Messaging` · `.Files.Abstractions`|
+|`Moderato.Units.EntityFrameworkCore`|`IsOwnedBy<TUnit>()`: key column, filter and save guard per unit, lists over units (ADR-0065); opt-in|EF Core, `Units`, `.MultiTenancy`|
 |`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
 |`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoRateLimits` (calls per user and per application), `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, `Settings`, ASP.NET Core JwtBearer|
@@ -99,7 +99,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Modules.Identity.TwoFactor` · `Moderato.Modules.Identity.Passkeys`|Opt-in, local accounts: a second step with an authenticator app and the ways back the app chooses ([page](Moderato.Modules.Identity.TwoFactor.md)) · passkeys, as the sign-in or as the second step ([page](Moderato.Modules.Identity.Passkeys.md))|
 |`Moderato.Modules.Identity.Contracts` · `Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0062): the app users, logins and roles in ASP.NET Core Identity on EF Core, schema `identity`; users per tenant or one pool; accounts of the BFF's `local` sign-in; publishes app user events · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Files` · `.Migrations`|Central files module (ADR-0059): keeps the file records of the listed modules, cleans up every night · its migrations|
-|`Moderato.Mail.Templates` · `Moderato.AspNetCore.Mail`|Markdown mails with sandboxed Fluid placeholders in a code-owned master layout, building blocks, model contracts · the one-click unsubscribe endpoint (ADR-0070)|
+|`Moderato.Mail.Templates` · `Moderato.Mail.AspNetCore`|Markdown mails with sandboxed Fluid placeholders in a code-owned master layout, building blocks, model contracts · the one-click unsubscribe endpoint (ADR-0070)|
 |`Moderato.Mail.Smtp` · `Moderato.Mail.AzureCommunication`|Mail providers, one chosen by the app: SMTP (MailKit, Mailpit in dev) · Azure Communication Services (managed identity) (ADR-0070)|
 |`Moderato.Mail.Messaging` · `Moderato.Modules.Mail` · `.Migrations`|Queues mail through a module's outbox, encrypted (Data Protection) · central mail module (ADR-0070): send job with retries, list of failed mails, schema `mail` · its migrations|
 |`Moderato.Modules.MailTemplates` · `.Migrations`|Optional: admins change the Markdown text of mails per language, platform and tenant, with versions, preview and test mail (ADR-0070) · its migrations|
@@ -117,8 +117,8 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`….Domain`|`Layer.Domain.Shared` + Domain|
 |`….Contracts`|Results, StronglyTypedValues (+generator), Contracts|
 |`….Application`|Results, Context, Authorization, `Auditing`/`Jobs`/`Messaging`/`Settings.Abstractions`, Localization|
-|`….Api`|`AspNetCore.*` except `.Bff` and `.MultiTenancy` (Endpoints, ProblemDetails, OpenApi, ETags, Idempotency, Auditing)|
-|`….Infrastructure.EfCore`|`EntityFrameworkCore.*` except `.MultiTenancy` (StronglyTypedValues, Concurrency, Outbox, Auditing, Idempotency, Querying) + Messaging|
+|`….Api`|`AspNetCore.*` (Endpoints, ProblemDetails, OpenApi, ETags; not Bff) + `Idempotency.AspNetCore`, `Auditing.AspNetCore`|
+|`….Infrastructure.EfCore`|`EntityFrameworkCore.*` (Concurrency, Outbox, Querying) + `StronglyTypedValues.EntityFrameworkCore`, `Auditing.EntityFrameworkCore`, `Idempotency.EntityFrameworkCore`, Messaging|
 |`….Module`|Modularity, Messaging, Jobs, Auditing, Settings, Localization|
 |`….Host`|Modularity (+generator), ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
 |`….Testing`|all `Testing.*` + xunit.v3|

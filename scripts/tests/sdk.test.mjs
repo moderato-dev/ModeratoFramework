@@ -164,8 +164,8 @@ describe('Moderato.Sdk', () => {
       ['Moderato.Layer.Domain', 'Moderato.MultiTenancy.Primitives'],
       ['Moderato.Layer.Contracts', 'Moderato.MultiTenancy.Primitives'],
       ['Moderato.Layer.Application', 'Moderato.MultiTenancy.Abstractions'],
-      ['Moderato.Layer.Api', 'Moderato.AspNetCore.MultiTenancy'],
-      ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.EntityFrameworkCore.MultiTenancy'],
+      ['Moderato.Layer.Api', 'Moderato.MultiTenancy.AspNetCore'],
+      ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.MultiTenancy.EntityFrameworkCore'],
       ['Moderato.Layer.Host', 'Moderato.MultiTenancy'],
     ]) test(`when on, adds ${family} next to ${layer}`, () => {
       assert.deepEqual(references(layer, ['-p:ModeratoMultiTenancy=true']), [layer, family].sort());
@@ -179,10 +179,10 @@ describe('Moderato.Sdk', () => {
       ['Moderato.Layer.Domain.Shared', 'Moderato.Units.Primitives'],
       ['Moderato.Layer.Domain', 'Moderato.Units.Primitives'],
       ['Moderato.Layer.Contracts', 'Moderato.Units.Primitives'],
-      ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.EntityFrameworkCore.Units'],
+      ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.Units.EntityFrameworkCore'],
       ['Moderato.Layer.Application', 'Moderato.Units.Abstractions'],
-      ['Moderato.Layer.Api', 'Moderato.AspNetCore.Units'],
-      ['Moderato.Layer.Host', 'Moderato.AspNetCore.Units', 'Moderato.Units'],
+      ['Moderato.Layer.Api', 'Moderato.Units.AspNetCore'],
+      ['Moderato.Layer.Host', 'Moderato.Units.AspNetCore', 'Moderato.Units'],
     ]) test(`ModeratoUnits adds ${family.join(' and ')} next to ${layer}`, () => {
       assert.deepEqual(references(layer, ['-p:ModeratoUnits=true']), [layer, ...family].sort());
     });

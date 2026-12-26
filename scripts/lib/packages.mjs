@@ -41,7 +41,8 @@ const LEVEL_TABLE = {
   1: ['Domain', 'Context', 'Authorization', 'Modularity', 'Modularity.Generators', 'Localization', 'MultiTenancy', 'Units', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess', 'Files', 'Files.FileSystem', 'Settings', 'Mail', 'Notifications', 'Notifications.Inbox', 'WebPush'],
   2: ['Http', 'ServiceDefaults', 'Migrations', 'Jobs.Hangfire', 'Messaging.AzureServiceBus', 'Files.AzureBlob', 'Files.S3', 'Settings.AzureKeyVault', 'Mail.Messaging', 'Mail.Smtp', 'Mail.AzureCommunication', 'Mail.Templates', 'Notifications.Messaging', 'Notifications.Mail', 'Notifications.Push'],
 };
-const SUFFIX_LEVEL = { Primitives: 0, Abstractions: 1 };
+const SUFFIX_LEVEL = { Primitives: 0, Abstractions: 1, AspNetCore: 2, EntityFrameworkCore: 2 };
+const TECHNOLOGIES = ['AspNetCore', 'EntityFrameworkCore'];
 // Families that sit on one level as a whole (family = the name segment after `Moderato.`).
 const FAMILY_LEVEL = { Hosting: 2, AspNetCore: 2, EntityFrameworkCore: 2, Testing: 2, Modules: 3, Layer: 'bundle', Sdk: 'tooling', Analyzers: 'tooling', Templates: 'tooling', Cli: 'tooling' };
 // Level-1 packages every level-1 package may use.
@@ -64,11 +65,14 @@ export function packageLevel(id) {
   return level === undefined ? FAMILY_LEVEL[segments[0]] : Number(level);
 }
 
-// Family: `Jobs` for Moderato.Jobs.InMemory; a module (`Modules.Audit`) for level 3; the package itself in src/web.
+// Family: `Jobs` for Moderato.Jobs.InMemory; the technology for Moderato.Files.AspNetCore, so it uses AspNetCore.Endpoints but never
+// Files.EntityFrameworkCore; a module (`Modules.Audit`) for level 3; the package itself in src/web.
 const family = (id) => {
   if (id.startsWith('@moderato-dev/')) return id;
-  const [first, second] = id.replace(/^Moderato\./, '').split('.');
-  return first === 'Modules' ? `Modules.${second}` : first;
+  const segments = id.replace(/^Moderato\./, '').split('.');
+  const [first, second] = segments;
+  if (first === 'Modules') return `Modules.${second}`;
+  return first !== 'Testing' && TECHNOLOGIES.includes(segments.at(-1)) ? segments.at(-1) : first;
 };
 
 /** Why `from` may not reference `to` under ADR-0042 (names both packages and the rule), or undefined when allowed. */
@@ -127,8 +131,7 @@ const GROUP_OF_FAMILY = {
 export function packageGroup(id) {
   const module = MODULE_PROJECT.exec(id)?.[1];
   if (module) return `Modules/${module}`;
-  const [first, second] = id.replace(/^Moderato\./, '').split('.');
-  const name = ['AspNetCore', 'EntityFrameworkCore'].includes(first) && (second in MODULE_FAMILIES || second in GROUP_OF_FAMILY) ? second : first;
+  const [name] = id.replace(/^Moderato\./, '').split('.');
   if (name in MODULE_FAMILIES) return `Modules/${MODULE_FAMILIES[name]}`;
   if (name in GROUP_OF_FAMILY) return GROUP_OF_FAMILY[name];
   throw new Error(`${id} has no group folder: add its family to the group table in scripts/lib/packages.mjs (ADR-0012)`);

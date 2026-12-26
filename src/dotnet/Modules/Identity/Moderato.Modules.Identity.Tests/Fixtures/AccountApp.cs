@@ -10,7 +10,6 @@ using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Files;
 using Moderato.Files.FileSystem;
 using Moderato.Jobs;
@@ -19,6 +18,7 @@ using Moderato.Messaging;
 using Moderato.Modules.Files;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.Identity.Tests;
 

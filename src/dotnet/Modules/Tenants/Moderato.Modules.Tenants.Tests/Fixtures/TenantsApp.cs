@@ -7,7 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.Abstractions;
 using Moderato.Messaging;
@@ -16,6 +15,7 @@ using Moderato.Modules.Audit;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Infrastructure;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 

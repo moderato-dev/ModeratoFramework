@@ -29,7 +29,7 @@ using Moderato.Modules.Identity.Infrastructure;
 using Moderato.Modules.Tenants;
 #endif
 #if (!singleTenant)
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.AspNetCore;
 #endif
 using Moderato.AspNetCore.OpenApi;
 using Moderato.Hosting;

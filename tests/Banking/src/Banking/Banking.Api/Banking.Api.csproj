@@ -10,6 +10,6 @@
     <!-- Tools for AI clients (AccountTools); only in an app with MCP. -->
     <ProjectReference Include="$(ModeratoSource)AspNetCore/Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <!-- App: comes with ModeratoMultiTenancy=true. -->
-    <ProjectReference Include="$(ModeratoSource)Modules/MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
   </ItemGroup>
 </Project>

@@ -1,8 +1,8 @@
 using Catalog.Application.Contracts.Halls;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.Auditing;
 using Moderato.Auditing;
+using Moderato.Auditing.AspNetCore;
 
 namespace Ticketing.ConventionTests;
 

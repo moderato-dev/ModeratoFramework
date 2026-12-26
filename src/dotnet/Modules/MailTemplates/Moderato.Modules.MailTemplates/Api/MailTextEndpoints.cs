@@ -3,13 +3,13 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Auditing.AspNetCore;
 using Moderato.Contracts;
 using Moderato.Modules.MailTemplates.Application;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.MailTemplates.Api;
 

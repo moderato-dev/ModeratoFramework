@@ -21,7 +21,7 @@ var tenant = await catalog.FindAsync(tenantId, cancellationToken);   // null = u
 |-|-|
 |`ITenantContext`|`TenantId? TenantId`: the scope's tenant; `null` = host scope|
 |`IsHostScope` · `RequiredTenantId`|Extension members on `ITenantContext`|
-|`ITenantLinks`|`PathOfAsync(tenantId, path)`, `UriOfAsync(tenantId, appUrl, path)`: a link into a tenant from a mail, push or job; registered by the tenant resolution ([AspNetCore.MultiTenancy](Moderato.AspNetCore.MultiTenancy.md)), so a host that sends mail needs it too|
+|`ITenantLinks`|`PathOfAsync(tenantId, path)`, `UriOfAsync(tenantId, appUrl, path)`: a link into a tenant from a mail, push or job; registered by the tenant resolution ([MultiTenancy.AspNetCore](Moderato.MultiTenancy.AspNetCore.md)), so a host that sends mail needs it too|
 |`ITenantCatalog`|`GetAllAsync` (ordered by ID), `FindAsync`, `FindBySlugAsync` (also a former slug that still redirects: redirect when `tenant.Slug` differs); asked per request, message and job: answer from memory|
 |`TenantInfo(TenantId Id, TenantSlug Slug, string Name)`|A catalog entry; `Status`, `IsSuspended`|
 

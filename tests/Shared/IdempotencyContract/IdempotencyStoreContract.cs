@@ -2,7 +2,7 @@ using System.Text;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Idempotency.Abstractions;
 
-namespace Moderato.AspNetCore.Idempotency.Contract;
+namespace Moderato.Idempotency.AspNetCore.Contract;
 
 /// <summary>An idempotency store under test, over one shared database (or memory).</summary>
 public interface IIdempotencyStoreFixture : IAsyncDisposable

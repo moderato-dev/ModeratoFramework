@@ -14,10 +14,10 @@
     <ProjectReference Include="../../Jobs/Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
     <ProjectReference Include="../../Audit/Moderato.Auditing/Moderato.Auditing.csproj" />
     <ProjectReference Include="../../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
-    <ProjectReference Include="../../Audit/Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.Auditing.EntityFrameworkCore/Moderato.Auditing.EntityFrameworkCore.csproj" />
     <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
-    <ProjectReference Include="../../MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
     <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>

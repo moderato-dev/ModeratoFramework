@@ -9,11 +9,11 @@ using Banking.Module;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Moderato.AspNetCore.Units;
 using Moderato.Http;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
 using Moderato.Testing.Integration.Mcp;
+using Moderato.Units.AspNetCore;
 
 namespace Banking.IntegrationTests.Fixtures;
 

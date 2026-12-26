@@ -11,7 +11,7 @@
     <ProjectReference Include="../../src/dotnet/AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <!-- ITenantContext implementation and the tenant catalog. -->
     <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <ProjectReference Include="../../src/dotnet/Modules/Units/Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Units/Moderato.Units.AspNetCore/Moderato.Units.AspNetCore.csproj" />
     <!-- FakeOidcProvider and AssertProblemAsync. -->
     <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <!-- The BFF tests' cookie-keeping browser. -->

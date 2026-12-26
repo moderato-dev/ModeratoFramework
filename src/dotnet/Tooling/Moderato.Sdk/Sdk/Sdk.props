@@ -72,28 +72,28 @@
     <PackageVersion Include="Moderato.Modularity.Generators" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.ProblemDetails" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.ETags" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.AspNetCore.Idempotency" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.AspNetCore.Auditing" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.AspNetCore.MultiTenancy" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Idempotency.AspNetCore" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Auditing.AspNetCore" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.MultiTenancy.AspNetCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.OpenApi" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Endpoints" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Bff" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Identity" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Bff.SqlServer" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.AspNetCore.Files" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.AspNetCore.Units" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files.AspNetCore" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Units.AspNetCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Mcp" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.AspNetCore.Mail" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.AspNetCore.Notifications" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Mail.AspNetCore" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Notifications.AspNetCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Outbox" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Concurrency" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.EntityFrameworkCore.MultiTenancy" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.EntityFrameworkCore.Auditing" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.EntityFrameworkCore.StronglyTypedValues" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.EntityFrameworkCore.Idempotency" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.MultiTenancy.EntityFrameworkCore" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Auditing.EntityFrameworkCore" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.StronglyTypedValues.EntityFrameworkCore" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Idempotency.EntityFrameworkCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Querying" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.EntityFrameworkCore.Files" Version="$(ModeratoVersion)" />
-    <PackageVersion Include="Moderato.EntityFrameworkCore.Units" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files.EntityFrameworkCore" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Units.EntityFrameworkCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Http" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.ServiceDefaults" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Audit.Contracts" Version="$(ModeratoVersion)" />

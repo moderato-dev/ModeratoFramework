@@ -5,7 +5,7 @@ The web push channel (PWA) of notifications (ADR-0071): sends to the devices of 
 ## Install
 1. `<PackageReference Include="Moderato.Notifications.Push" />`
 2. `services.AddModeratoWebPush(o => …)` (VAPID keys, subject) and `services.AddModeratoNotificationPush()`.
-3. Register an `IPushDeviceStore` (port in `Moderato.Notifications.Abstractions`; the app's persistence saves `PushDevice`: user, endpoint, two keys; `InMemoryPushDeviceStore` for development and tests). The browser hands over its `PushSubscription` once the user allowed push: `app.MapNotificationPush()` ([AspNetCore.Notifications](Moderato.AspNetCore.Notifications.md)) saves it with `AddAsync`; the shell's `<PushToggle />` and the template's `public/sw.js` are the browser side.
+3. Register an `IPushDeviceStore` (port in `Moderato.Notifications.Abstractions`; the app's persistence saves `PushDevice`: user, endpoint, two keys; `InMemoryPushDeviceStore` for development and tests). The browser hands over its `PushSubscription` once the user allowed push: `app.MapNotificationPush()` ([Notifications.AspNetCore](Moderato.Notifications.AspNetCore.md)) saves it with `AddAsync`; the shell's `<PushToggle />` and the template's `public/sw.js` are the browser side.
 
 ## Use
 |Type|What|

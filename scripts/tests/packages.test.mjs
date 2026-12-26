@@ -39,7 +39,7 @@ describe('packageLevel places every package on its ADR-0042 level', () => {
   const cases = {
     'Moderato.Results': 0, 'Moderato.StronglyTypedValues': 0, 'Moderato.StronglyTypedValues.Generators': 0, 'Moderato.Localization.Generators': 0, 'Moderato.Contracts': 0,
     'Moderato.Domain': 1, 'Moderato.Context': 1, 'Moderato.Modularity': 1, 'Moderato.Localization': 1, 'Moderato.Jobs': 1, 'Moderato.Jobs.InMemory': 1, 'Moderato.Messaging.InProcess': 1,
-    'Moderato.Http': 2, 'Moderato.Migrations': 2, 'Moderato.Jobs.Hangfire': 2, 'Moderato.AspNetCore.Identity': 2, 'Moderato.EntityFrameworkCore.StronglyTypedValues': 2, 'Moderato.Testing.Integration.EntityFrameworkCore': 2, 'Moderato.Hosting': 2,
+    'Moderato.Http': 2, 'Moderato.Migrations': 2, 'Moderato.Jobs.Hangfire': 2, 'Moderato.AspNetCore.Identity': 2, 'Moderato.StronglyTypedValues.EntityFrameworkCore': 2, 'Moderato.Testing.Integration.EntityFrameworkCore': 2, 'Moderato.Hosting': 2,
     'Moderato.Modules.Audit': 3, 'Moderato.Modules.Audit.Migrations': 3,
     'Moderato.Sdk': 'tooling', 'Moderato.Analyzers.CodeFixes': 'tooling', 'Moderato.Templates': 'tooling', 'Moderato.Cli': 'tooling', 'Moderato.Layer.Host': 'bundle',
     '@moderato-dev/ui-contracts': 0, '@moderato-dev/api': 1, '@moderato-dev/shell': 2, '@moderato-dev/module-audit': 3, '@moderato-dev/generators': 'tooling',
@@ -60,6 +60,8 @@ describe('levelRuleViolation: a package references only lower levels (ADR-0042)'
     ['Moderato.Jobs', 'Moderato.MultiTenancy.Abstractions', "level 1: another family's .Abstractions"],
     ['Moderato.Messaging.Abstractions', 'Moderato.Domain', 'level 1: a foundation'],
     ['Moderato.AspNetCore.Bff', 'Moderato.AspNetCore.Endpoints', 'level 2: own family'],
+    ['Moderato.Files.AspNetCore', 'Moderato.AspNetCore.Endpoints', 'level 2: same technology'],
+    ['Moderato.Testing.Integration.EntityFrameworkCore', 'Moderato.Files.EntityFrameworkCore', 'level 2: test support, not a family of its technology'],
     ['Moderato.Testing.Integration', 'Moderato.AspNetCore.Endpoints', 'level 2: test support composes a host like an app'],
     ['Moderato.Hosting', 'Moderato.ServiceDefaults', 'level 2: host composition composes the level-2 integrations'],
     ['Moderato.Hosting', 'Moderato.AspNetCore.Endpoints', 'level 2: host composition composes the level-2 integrations'],
@@ -72,8 +74,8 @@ describe('levelRuleViolation: a package references only lower levels (ADR-0042)'
   ];
   for (const [from, to, why] of allowed) test(`${from} may reference ${to} (${why})`, () => assert.equal(levelRuleViolation(from, to), undefined));
   const refused = [
-    ['Moderato.EntityFrameworkCore.Auditing', 'Moderato.Modules.Audit.Contracts', /higher level/],
-    ['Moderato.EntityFrameworkCore.Idempotency', 'Moderato.AspNetCore.Idempotency', /level 2.*own family/],
+    ['Moderato.Auditing.EntityFrameworkCore', 'Moderato.Modules.Audit.Contracts', /higher level/],
+    ['Moderato.Idempotency.EntityFrameworkCore', 'Moderato.Idempotency.AspNetCore', /level 2.*own family/],
     ['Moderato.Jobs', 'Moderato.Messaging', /level 1.*own family.*Abstractions.*foundation/],
     ['Moderato.Modules.Billing', 'Moderato.Modules.Identity', /another module only through its contracts/],
     ['Moderato.Modules.Billing', 'Moderato.Modules.Audit.Contracts', /never through the audit module/],
@@ -128,10 +130,10 @@ describe('packagePaths', () => {
 
 describe('packageGroup', () => {
   const cases = {
-    'Moderato.Results': 'Core', 'Moderato.WebPush': 'Core', 'Moderato.EntityFrameworkCore.StronglyTypedValues': 'Core',
+    'Moderato.Results': 'Core', 'Moderato.WebPush': 'Core', 'Moderato.StronglyTypedValues.EntityFrameworkCore': 'Core',
     'Moderato.AspNetCore.Bff.SqlServer': 'AspNetCore', 'Moderato.EntityFrameworkCore.Outbox': 'EntityFrameworkCore',
     'Moderato.Layer.Domain.Shared': 'Layers', 'Moderato.Testing.Integration.Mcp': 'Tooling', 'Moderato.Analyzers.CodeFixes': 'Tooling',
-    'Moderato.Files.S3': 'Modules/Files', 'Moderato.Modules.Files.Migrations': 'Modules/Files', 'Moderato.AspNetCore.Files': 'Modules/Files',
+    'Moderato.Files.S3': 'Modules/Files', 'Moderato.Modules.Files.Migrations': 'Modules/Files', 'Moderato.Files.AspNetCore': 'Modules/Files',
     'Moderato.Auditing.Primitives': 'Modules/Audit', 'Moderato.Modules.Audit': 'Modules/Audit',
   };
   for (const [id, group] of Object.entries(cases)) test(`${id} lies in ${group}`, () => assert.equal(packageGroup(id), group));

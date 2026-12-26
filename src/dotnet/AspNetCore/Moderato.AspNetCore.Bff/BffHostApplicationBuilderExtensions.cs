@@ -15,8 +15,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Localization;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 

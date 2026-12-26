@@ -25,7 +25,7 @@
     <!-- StringLengths. -->
     <ProjectReference Include="../../../Core/Moderato.Contracts/Moderato.Contracts.csproj" />
     <!-- Security events: audit records through the module's own outbox (ADR-0004). -->
-    <ProjectReference Include="../../Audit/Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.Auditing.EntityFrameworkCore/Moderato.Auditing.EntityFrameworkCore.csproj" />
     <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <!-- Translations (locales/*.json). -->
     <ProjectReference Include="../../Localization/Moderato.Localization/Moderato.Localization.csproj" />
@@ -46,12 +46,12 @@
     <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
     <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
-    <ProjectReference Include="../../Audit/Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.Auditing.AspNetCore/Moderato.Auditing.AspNetCore.csproj" />
   </ItemGroup>
   <!-- Avatars (AddAccountPage). -->
   <ItemGroup>
-    <ProjectReference Include="../../Files/Moderato.EntityFrameworkCore.Files/Moderato.EntityFrameworkCore.Files.csproj" />
-    <ProjectReference Include="../../Files/Moderato.AspNetCore.Files/Moderato.AspNetCore.Files.csproj" />
+    <ProjectReference Include="../../Files/Moderato.Files.EntityFrameworkCore/Moderato.Files.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../Files/Moderato.Files.AspNetCore/Moderato.Files.AspNetCore.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Moderato.Modules.Identity.AccountMail" />

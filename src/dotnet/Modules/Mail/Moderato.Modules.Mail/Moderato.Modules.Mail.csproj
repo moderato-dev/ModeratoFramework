@@ -16,7 +16,7 @@
     <ProjectReference Include="../../Jobs/Moderato.Jobs/Moderato.Jobs.csproj" />
     <!-- IModuleWithEndpoints, permissions. -->
     <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
-    <ProjectReference Include="../../MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
     <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <InternalsVisibleTo Include="Moderato.Modules.Mail.Tests" />
   </ItemGroup>

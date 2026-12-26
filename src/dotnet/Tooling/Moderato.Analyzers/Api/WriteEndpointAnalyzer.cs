@@ -14,8 +14,8 @@ namespace Moderato.Analyzers.Api;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class WriteEndpointAnalyzer : DiagnosticAnalyzer
 {
-    private const string AuditedPackage = "Moderato.AspNetCore.Auditing.AuditedMetadata";
-    private const string IdempotencyPackage = "Moderato.AspNetCore.Idempotency.IdempotencyKeyMetadata";
+    private const string AuditedPackage = "Moderato.Auditing.AspNetCore.AuditedMetadata";
+    private const string IdempotencyPackage = "Moderato.Idempotency.AspNetCore.IdempotencyKeyMetadata";
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
         ImmutableArray.Create(Descriptors.WriteEndpointNotAudited, Descriptors.CreateWithoutIdempotencyKey);

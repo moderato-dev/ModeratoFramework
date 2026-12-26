@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Testing.Integration;
 

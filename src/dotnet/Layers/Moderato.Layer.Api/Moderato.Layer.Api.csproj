@@ -11,7 +11,7 @@
     <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../../Modules/Idempotency/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../../Modules/Audit/Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Idempotency/Moderato.Idempotency.AspNetCore/Moderato.Idempotency.AspNetCore.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Audit/Moderato.Auditing.AspNetCore/Moderato.Auditing.AspNetCore.csproj" PrivateAssets="none" />
   </ItemGroup>
 </Project>

@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using Moderato.AspNetCore.MultiTenancy;
-using Moderato.AspNetCore.Units;
+using Moderato.MultiTenancy.AspNetCore;
+using Moderato.Units.AspNetCore;
 
 namespace Moderato.Hosting;
 

@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.Units;
 using Moderato.Units;
+using Moderato.Units.EntityFrameworkCore;
 using Xunit;
 
 namespace Moderato.Testing.Integration.EntityFrameworkCore;
@@ -39,5 +39,7 @@ public static class UnitAssert
     // Outbox, inbox and idempotency rows: the framework isolates them itself.
     private static bool IsOfTheFramework(IReadOnlyEntityType entityType) =>
         entityType.ClrType.Assembly.GetName().Name is { } name
-        && name.StartsWith("Moderato.EntityFrameworkCore.", StringComparison.Ordinal);
+        && (name.StartsWith("Moderato.EntityFrameworkCore.", StringComparison.Ordinal)
+            || (name.StartsWith("Moderato.", StringComparison.Ordinal)
+                && name.EndsWith(".EntityFrameworkCore", StringComparison.Ordinal)));
 }

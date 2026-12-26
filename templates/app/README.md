@@ -39,7 +39,7 @@ Generated with `--tenant-resolvers TENANT_RESOLVERS`: the lines in `AddModeratoM
 - Path: `https://localhost:7180/t/<tenant>/...`. Another format (`/org/{tenant}`): `Program.cs`, `tenantPath` in `src/web/public/config.json` and the proxy in `src/web/vite.config.ts` (the last two for the dev server).
 <!--#endif -->
 <!--#if (bySubdomain) -->
-- Subdomain: `https://<tenant>.localhost:7180` (accept the certificate warning once: the development certificate is for `localhost`). Replace `example.com` in `Program.cs` by your domain; DNS, certificate and redirect URIs: `Moderato.AspNetCore.MultiTenancy` page, Subdomain.
+- Subdomain: `https://<tenant>.localhost:7180` (accept the certificate warning once: the development certificate is for `localhost`). Replace `example.com` in `Program.cs` by your domain; DNS, certificate and redirect URIs: `Moderato.MultiTenancy.AspNetCore` page, Subdomain.
 <!--#endif -->
 <!--#if (byHeader) -->
 - Header: `tenant-id: <tenant id>`, for API and service calls.

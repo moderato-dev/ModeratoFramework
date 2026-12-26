@@ -7,10 +7,10 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <ProjectReference Include="../../src/dotnet/AspNetCore/Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
-    <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
     <!-- The start page next to an MCP endpoint on a host of its own. -->
     <ProjectReference Include="../../src/dotnet/Core/Moderato.Hosting/Moderato.Hosting.csproj" />
-    <ProjectReference Include="../../src/dotnet/Modules/Units/Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Units/Moderato.Units.AspNetCore/Moderato.Units.AspNetCore.csproj" />
     <!-- Test sign-in with permission and tenant claims. -->
     <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <!-- The ID in Orders.cs is real generator output. -->

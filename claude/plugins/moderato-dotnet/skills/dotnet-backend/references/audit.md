@@ -21,7 +21,7 @@
 11. App-specific data (the model of an AI call): `scopes.Current?.Extend("aiModel", model.Name)`; never a framework column, never personal data.
 12. Calls of AI clients (MCP) are recorded for you: `audit.mcp.tool-called`, `audit.mcp.tool-refused`, in the module of the tool ([Moderato.AspNetCore.Mcp](../../packages/references/Moderato.AspNetCore.Mcp.Calls.md)).
 
-A module audits through `Moderato.Auditing` and `Moderato.EntityFrameworkCore.Auditing` only; a reference to `Moderato.Modules.Audit*` fails (MOD0502, `ModulesReferenceOnlyContracts()`): the audit module can move to another process.
+A module audits through `Moderato.Auditing` and `Moderato.Auditing.EntityFrameworkCore` only; a reference to `Moderato.Modules.Audit*` fails (MOD0502, `ModulesReferenceOnlyContracts()`): the audit module can move to another process.
 
 ## Rights (search returns only what the caller may see; no right at all: 403)
 |Records|Permission|

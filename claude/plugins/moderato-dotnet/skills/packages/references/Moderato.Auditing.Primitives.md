@@ -8,7 +8,7 @@ For Domain.Shared, Module, contracts and messages (producers and the audit modul
 
 ## Use
 ```csharp
-// Producer (Moderato.EntityFrameworkCore.Auditing): current scope + policy → record → IAuditRecordSink (Moderato.Auditing)
+// Producer (Moderato.Auditing.EntityFrameworkCore): current scope + policy → record → IAuditRecordSink (Moderato.Auditing)
 sink.Add(new AuditRecord
 {
     Id = Guid.CreateVersion7(Now),

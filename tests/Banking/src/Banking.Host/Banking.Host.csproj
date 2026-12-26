@@ -23,8 +23,8 @@
     <ProjectReference Include="$(ModeratoSource)AspNetCore/Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <!-- Multi-tenant: an app gets these two through <ModeratoMultiTenancy>true</ModeratoMultiTenancy> (Moderato.Sdk). -->
     <ProjectReference Include="$(ModeratoSource)Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Modules/Units/Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Modules/MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Units/Moderato.Units.AspNetCore/Moderato.Units.AspNetCore.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
     <ProjectReference Include="$(ModeratoSource)Modules/Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
     <ProjectReference Include="$(ModeratoSource)Modules/Messaging/Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
     <ProjectReference Include="$(ModeratoSource)Modules/Settings/Moderato.Settings.AzureKeyVault/Moderato.Settings.AzureKeyVault.csproj" />

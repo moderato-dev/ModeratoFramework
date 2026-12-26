@@ -4,17 +4,17 @@ using Catalog.Domain.Performances;
 using Catalog.Domain.Shared;
 using Catalog.Domain.Shared.Halls;
 using Microsoft.EntityFrameworkCore;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Contracts;
-using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
-using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
-using Moderato.EntityFrameworkCore.Units;
+using Moderato.Idempotency.EntityFrameworkCore;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 using Moderato.StronglyTypedValues;
+using Moderato.StronglyTypedValues.EntityFrameworkCore;
 using Moderato.Units;
+using Moderato.Units.EntityFrameworkCore;
 
 namespace Catalog.Infrastructure.Database;
 

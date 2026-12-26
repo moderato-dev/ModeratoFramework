@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Time.Testing;
 using Moderato.Idempotency.Abstractions;
 
-namespace Moderato.AspNetCore.Idempotency.Contract;
+namespace Moderato.Idempotency.AspNetCore.Contract;
 
 /// <summary>
 /// A store whose claim commits with the handler's changes in one transaction (EF Core: the module's DbContext).

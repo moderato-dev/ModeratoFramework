@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Server;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Context;
 using Moderato.Modularity;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.AspNetCore.Mcp;
 

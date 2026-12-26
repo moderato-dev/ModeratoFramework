@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.Auditing.AspNetCore;
 using Moderato.Contracts;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.AuthorizationServer.Management;
 

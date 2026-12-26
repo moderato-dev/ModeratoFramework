@@ -3,10 +3,9 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Auditing;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Auditing.Primitives;
-using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Localization;
 using Moderato.Messaging;
@@ -15,6 +14,7 @@ using Moderato.Modules.Platform.Api;
 using Moderato.Modules.Platform.Application;
 using Moderato.Modules.Platform.Contracts;
 using Moderato.Modules.Platform.Infrastructure;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.Platform;
 

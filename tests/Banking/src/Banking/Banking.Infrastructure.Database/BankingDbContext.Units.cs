@@ -4,10 +4,10 @@ using Banking.Domain.Customers;
 using Banking.Domain.SafeDepositBoxes;
 using Banking.Domain.Transfers;
 using Microsoft.EntityFrameworkCore;
-using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Concurrency;
-using Moderato.EntityFrameworkCore.MultiTenancy;
-using Moderato.EntityFrameworkCore.Units;
+using Moderato.MultiTenancy.EntityFrameworkCore;
+using Moderato.Units.EntityFrameworkCore;
 
 namespace Banking.Infrastructure.Database;
 

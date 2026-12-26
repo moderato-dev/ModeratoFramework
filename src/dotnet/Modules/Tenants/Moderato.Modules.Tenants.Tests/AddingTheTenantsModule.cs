@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Migrations;
 using Moderato.Modularity;
 using Moderato.Modules.Tenants.Infrastructure;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.Tenants.Tests;
 

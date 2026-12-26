@@ -7,11 +7,11 @@
   </PropertyGroup>
   <!-- For <M>.Infrastructure.Database: the EF Core packages and the messaging runtime the outbox plugs into. -->
   <ItemGroup>
-    <ProjectReference Include="../../Core/Moderato.EntityFrameworkCore.StronglyTypedValues/Moderato.EntityFrameworkCore.StronglyTypedValues.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Core/Moderato.StronglyTypedValues.EntityFrameworkCore/Moderato.StronglyTypedValues.EntityFrameworkCore.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../../Modules/Audit/Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" PrivateAssets="none" />
-    <ProjectReference Include="../../Modules/Idempotency/Moderato.EntityFrameworkCore.Idempotency/Moderato.EntityFrameworkCore.Idempotency.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Audit/Moderato.Auditing.EntityFrameworkCore/Moderato.Auditing.EntityFrameworkCore.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Idempotency/Moderato.Idempotency.EntityFrameworkCore/Moderato.Idempotency.EntityFrameworkCore.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../Modules/Messaging/Moderato.Messaging/Moderato.Messaging.csproj" PrivateAssets="none" />
   </ItemGroup>

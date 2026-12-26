@@ -20,7 +20,7 @@
     <!-- IModuleWithEndpoints, MapQuery, permissions. -->
     <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <!-- SkipTenantResolution on the security event views, which cross tenants. -->
-    <ProjectReference Include="../../MultiTenancy/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
     <!-- Rights per unit and the names of units, in an app that has them. -->
     <ProjectReference Include="../../Units/Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
     <!-- The scope's tenant: records are stored with theirs and searched per tenant. -->

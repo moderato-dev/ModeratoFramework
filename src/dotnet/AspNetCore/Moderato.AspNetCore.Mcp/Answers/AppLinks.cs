@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
-using Moderato.AspNetCore.MultiTenancy;
-using Moderato.AspNetCore.Units;
 using Moderato.Context;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Units.Abstractions;
+using Moderato.Units.AspNetCore;
 using Moderato.Units.Primitives;
 
 namespace Moderato.AspNetCore.Mcp;

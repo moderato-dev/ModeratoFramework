@@ -1,6 +1,6 @@
 # Files (ADR-0059)
 
-Upload first, then the action uses the file; every download goes through the owning module's endpoint. Opt-in packages: [Files.Abstractions](../../packages/references/Moderato.Files.Abstractions.md) (Application), [AspNetCore.Files](../../packages/references/Moderato.AspNetCore.Files.md) (Api), [EntityFrameworkCore.Files](../../packages/references/Moderato.EntityFrameworkCore.Files.md) (Infrastructure.Database), [Files](../../packages/references/Moderato.Files.md) + one adapter (host).
+Upload first, then the action uses the file; every download goes through the owning module's endpoint. Opt-in packages: [Files.Abstractions](../../packages/references/Moderato.Files.Abstractions.md) (Application), [Files.AspNetCore](../../packages/references/Moderato.Files.AspNetCore.md) (Api), [Files.EntityFrameworkCore](../../packages/references/Moderato.Files.EntityFrameworkCore.md) (Infrastructure.Database), [Files](../../packages/references/Moderato.Files.md) + one adapter (host).
 
 ## Steps
 |Step|Who|What|
@@ -145,5 +145,5 @@ fileId: z.uuid(t('floorplan.notReady')),   // optional: z.nullable(z.uuid(…))
 - Deleting the owner through the DbContext deletes its files; keep them with `OwnerDeletion.KeepFiles`. `ExecuteDelete` needs `files.RemoveAll(owner)`.
 - Every upload has its own folder or shares one within its module: the start fails when two modules use one folder.
 - Never remove a definition while files wait for their action: the cleanup works in the registered folders.
-- Malware: moved to the `quarantine` container, kept 30 days, audited (`audit.files.infected`, category `security`); the uploader sees the state, the administrators get the metric alert ([scan](../../packages/references/Moderato.EntityFrameworkCore.Files.md#scan)).
+- Malware: moved to the `quarantine` container, kept 30 days, audited (`audit.files.infected`, category `security`); the uploader sees the state, the administrators get the metric alert ([scan](../../packages/references/Moderato.Files.EntityFrameworkCore.md#scan)).
 - Tests: `UseDevScanner()` finds the EICAR test text anywhere in a file; poll `GET {fileId}` until `Clean`.
