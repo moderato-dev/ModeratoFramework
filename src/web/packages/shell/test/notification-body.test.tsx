@@ -26,4 +26,11 @@ describe('The body of a notification', () => {
       'two',
     ]);
   });
+
+  it('shows an unclosed bold followed by many escaped characters without freezing', () => {
+    const text = `**${'\\_'.repeat(50)}`;
+    const started = Date.now();
+    expect(show(text).textContent).toBe(`**${'_'.repeat(50)}`);
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
 });
