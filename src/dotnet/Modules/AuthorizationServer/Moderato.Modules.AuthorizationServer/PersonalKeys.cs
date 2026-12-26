@@ -227,7 +227,7 @@ internal sealed class PersonalKeys(
     private static bool IsIn(PersonalKeyRow row, TenantId? tenant) =>
         tenant is not { } id || row.TenantIds.Contains(id.ToString(), StringComparer.OrdinalIgnoreCase);
 
-    private static ArgumentException Invalid(string message, string parameter) => new(message, parameter);
+    private static RefusedPersonalKeyException Invalid(string reason, string parameter) => new(reason, parameter);
 
     private static PersonalKeyInfo InfoOf(PersonalKeyRow row) => new(
         row.Id,

@@ -102,7 +102,7 @@ internal sealed class ManagePersonalKeys(
 
         var offered = (await OfferedUnitsAsync(session, ct)).Select(unit => unit.UnitId).ToHashSet();
         if (!unitIds.All(offered.Contains))
-            throw new ArgumentException(UnitsRefused, nameof(unitIds));
+            throw new RefusedPersonalKeyException(UnitsRefused, nameof(unitIds));
     }
 
     private Task<PersonalKeyUnitOption[]> OfferedUnitsAsync(ClaimsPrincipal session, CancellationToken ct) =>

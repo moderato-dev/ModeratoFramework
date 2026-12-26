@@ -97,7 +97,7 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
         using var browser = await app.SignInAsync("wim");
         var unknown = await RefusalAsync(UnitId.From(Guid.CreateVersion7()));
 
-        Assert.NotEmpty(unknown);
+        Assert.Equal("""["A key can only be limited to units of this organization that you may see."]""", unknown);
         Assert.Equal(unknown, await RefusalAsync(Harbour));
         Assert.Equal(unknown, await RefusalAsync(Labs));
         Assert.Equal(unknown, await RefusalAsync(Legacy));
@@ -167,6 +167,9 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
             new { name = "Bad", expiresAt = app.App.Time.GetUtcNow().AddDays(1), permissionGroups = BadGroups });
 
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        var error = await refused.Content.ReadAsStringAsync(Cancel);
+        Assert.Contains("A personal key cannot have the permission group", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("Parameter", error, StringComparison.Ordinal);
     }
 
     [Fact]

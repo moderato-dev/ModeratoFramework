@@ -82,7 +82,7 @@ public sealed class UsingAPersonalKey(
         await using var app = await StartAsync();
         var (user, keys) = await UserAsync(app, "di");
 
-        var refused = await Assert.ThrowsAsync<ArgumentException>(
+        var refused = await Assert.ThrowsAnyAsync<ArgumentException>(
             () => keys.CreateAsync(user, "test", NewKey(app) with { PermissionGroups = [ConnectApp.Open] }, Cancel));
 
         Assert.Contains(ConnectApp.Open, refused.Message, StringComparison.Ordinal);
@@ -210,7 +210,7 @@ public sealed class UsingAPersonalKey(
         LimitsOf(app).TenantPersonalKeys[TestTenants.Acme] = new PersonalKeyTenantLimits { IsAllowed = false };
 
         Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(app, created.Secret));
-        await Assert.ThrowsAsync<ArgumentException>(() => keys.CreateAsync(user, "test", NewKey(app), Cancel));
+        await Assert.ThrowsAnyAsync<ArgumentException>(() => keys.CreateAsync(user, "test", NewKey(app), Cancel));
     }
 
     [Fact]
@@ -227,8 +227,8 @@ public sealed class UsingAPersonalKey(
         var tooMuch = NewKey(app) with { PermissionGroups = [ConnectApp.Open] };
         var tooLong = NewKey(app) with { ExpiresAt = app.App.Time.GetUtcNow().AddDays(400) };
 
-        await Assert.ThrowsAsync<ArgumentException>(() => keys.CreateAsync(user, "test", tooMuch, Cancel));
-        await Assert.ThrowsAsync<ArgumentException>(() => keys.CreateAsync(user, "test", tooLong, Cancel));
+        await Assert.ThrowsAnyAsync<ArgumentException>(() => keys.CreateAsync(user, "test", tooMuch, Cancel));
+        await Assert.ThrowsAnyAsync<ArgumentException>(() => keys.CreateAsync(user, "test", tooLong, Cancel));
     }
 
     [Fact]
@@ -349,7 +349,7 @@ public sealed class UsingAPersonalKey(
         var (user, keys) = await UserAsync(app, "mia");
         var key = NewKey(app) with { ExpiresAt = app.App.Time.GetUtcNow().AddDays(days) };
 
-        await Assert.ThrowsAsync<ArgumentException>(() => keys.CreateAsync(user, "test", key, Cancel));
+        await Assert.ThrowsAnyAsync<ArgumentException>(() => keys.CreateAsync(user, "test", key, Cancel));
     }
 
     [Fact]
@@ -444,7 +444,7 @@ public sealed class UsingAPersonalKey(
         await using var app = await StartAsync();
         var (user, keys) = await UserAsync(app, "und");
 
-        await Assert.ThrowsAsync<ArgumentException>(
+        await Assert.ThrowsAnyAsync<ArgumentException>(
             () => keys.CreateAsync(user, "test", NewKey(app) with { Units = [Core] }, Cancel));
     }
 
@@ -519,7 +519,7 @@ public sealed class UsingAPersonalKey(
         await using var app = await StartAsync();
         var (user, keys) = await UserAsync(app, "uli");
 
-        await Assert.ThrowsAsync<ArgumentException>(
+        await Assert.ThrowsAnyAsync<ArgumentException>(
             () => keys.CreateAsync(user, "test", NewKey(app) with { Units = [default] }, Cancel));
     }
 
