@@ -49,7 +49,7 @@ internal sealed class UserNames(
         return [.. found.Select(user => new UserName(user.Id.ToString(), Label(user.DisplayName, user.Email, user.UserName)))];
     }
 
-    /// <summary>The display name, else the e-mail address, else the user name.</summary>
+    // The display name, else the e-mail address, else the user name.
     private static string Label(string displayName, string? email, string? userName) =>
         new[] { displayName, email, userName }.FirstOrDefault(name => !string.IsNullOrWhiteSpace(name)) ?? "";
 }
