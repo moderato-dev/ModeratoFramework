@@ -105,6 +105,16 @@ describe('The invitations', () => {
     });
   });
 
+  it('select the role whose name is clicked', async () => {
+    await openPage();
+    await userEvent.click(screen.getByTestId('invite'));
+
+    await userEvent.click(await screen.findByText('Teller'));
+
+    expect(screen.getByTestId('invite-role-teller')).toBeChecked();
+    expect(screen.getByTestId('invite-role-auditor')).not.toBeChecked();
+  });
+
   it('go to an address with roles', async () => {
     const { changes } = await openPage();
 
