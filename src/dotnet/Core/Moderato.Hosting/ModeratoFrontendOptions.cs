@@ -11,7 +11,7 @@ public sealed class ModeratoFrontendOptions
 
     /// <summary>
     /// Folder with the built web app (<c>index.html</c>), relative to the content root. Default: <c>wwwroot</c> (a
-    /// publish puts the build there), else <c>../web/dist</c> (<c>dotnet run</c> after <c>pnpm build</c>). No build
+    /// publish puts the build there), else <c>../web/app/dist</c> (<c>dotnet run</c> after <c>pnpm build</c>). No build
     /// there: the host serves the API only.
     /// </summary>
     public string? Path { get; set; }

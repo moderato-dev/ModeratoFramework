@@ -51,7 +51,7 @@ const CLI = [
 // E2E-fast: the frontend, a module's API, the sign-in or the templates.
 const E2E = [
   'src/web/**', MODULE_WEB, 'src/dotnet/AspNetCore/Moderato.AspNetCore.Bff/**', 'src/dotnet/Tooling/Moderato.Testing.Integration/FakeOidc/**', 'templates/**',
-  'samples/Ticketing/src/web/**', 'samples/Ticketing/src/web-*/**', 'samples/Ticketing/src/e2e/**',
+  'samples/Ticketing/src/web/**',
   'samples/Ticketing/src/*/*.Api/**', 'samples/Ticketing/src/Ticketing.Host/**', 'samples/Ticketing/tools/**',
   'samples/Ticketing/scripts/e2e/**', 'samples/Ticketing/personas.json',
 ];

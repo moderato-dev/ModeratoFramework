@@ -1,9 +1,9 @@
 # Generated (compared byte-for-byte by api:check / i18n validate) or build output.
 **/*.gen.ts
 **/generated/**
-src/web-api/src/
+src/web/api/src/
 # Written by `pnpm gen:feature` (JSON.stringify).
-src/e2e/areas.json
+src/web/e2e/areas.json
 **/dist/**
 **/storybook-static/**
 **/node_modules/**

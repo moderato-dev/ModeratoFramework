@@ -10,7 +10,7 @@ Amendment (#428, owner 2026-12-23): the list is an own file, `.browserslistrc`, 
 - A hand-written feature check is not maintainable. The host's CSP (`script-src 'self'`) blocks inline scripts.
 
 ## Decision
-- **One source**: the app's `src/web/.browserslistrc` (template default `baseline widely available`; an app may set e.g. `last 2 versions`). A `browserslist` key in `package.json` works too; both at once is an error in browserslist.
+- **One source**: the app's `src/web/app/.browserslistrc` (template default `baseline widely available`; an app may set e.g. `last 2 versions`). A `browserslist` key in `package.json` works too; both at once is an error in browserslist.
 - **Build target** = `browserslistToEsbuild()` (`@moderato-dev/shell/vite`), from that list.
 - **Block explicitly**: `moderatoBrowserSupport()` (`@moderato-dev/shell/vite`) generates at build time:
   - `/browser-check.js`: user-agent pattern (`browserslist-useragent-regexp`, `allowHigherVersions`) → `location.replace('/unsupported.html')`; ES5, a failing check also redirects.

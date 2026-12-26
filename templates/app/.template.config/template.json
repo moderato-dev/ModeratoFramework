@@ -540,7 +540,7 @@
           "exclude": [
             "tools/FakeOidc/**",
             "personas.json",
-            "src/e2e/tests/shared/personas.ts",
+            "src/web/e2e/tests/shared/personas.ts",
             "tests/ModeratoApp.ConventionTests/UsingTheFakeIdentityProvider.cs",
             "src/ModeratoApp.Host/appsettings.Testing.json"
           ]
@@ -548,14 +548,14 @@
         {
           "condition": "(!bff)",
           "exclude": [
-            "src/web/account/**",
-            "src/e2e/tests/sign-in/**"
+            "src/web/app/account/**",
+            "src/web/e2e/tests/sign-in/**"
           ]
         },
         {
           "condition": "(!authLocal)",
           "exclude": [
-            "src/e2e/tests/sign-in/first-admin.spec.ts",
+            "src/web/e2e/tests/sign-in/first-admin.spec.ts",
             "tests/ModeratoApp.FlowTests/SigningInAsTheFirstAdmin.cs"
           ]
         },

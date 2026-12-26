@@ -10,8 +10,8 @@ builder.AddIdentityModule(identity => identity
     .UseSqlServerConnectionString("Default").AddAccountPage().ManageUsers()
     .AddTwoFactor("Shop", ways => ways.UseRecoveryCodes().UseAdministratorReset()));   // "Shop": the name in the authenticator app
 ```
-3. `src/web/account/main.tsx`: `startAccount({ …, steps: twoFactorSteps })`, from `@moderato-dev/account/two-factor`; next to others: `steps: { ...connectSteps, ...twoFactorSteps }`. Without it a user with a second step cannot sign in.
-4. `src/web/src/features.ts`: `accountPage([twoFactorSection, …])`, from `@moderato-dev/module-identity`.
+3. `src/web/app/account/main.tsx`: `startAccount({ …, steps: twoFactorSteps })`, from `@moderato-dev/account/two-factor`; next to others: `steps: { ...connectSteps, ...twoFactorSteps }`. Without it a user with a second step cannot sign in.
+4. `src/web/app/src/features.ts`: `accountPage([twoFactorSection, …])`, from `@moderato-dev/module-identity`.
 5. Run the Migrator (`identity.SecondSteps`).
 
 ## Ways back

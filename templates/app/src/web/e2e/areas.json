@@ -1,0 +1,24 @@
+{
+  "all": [
+    "src/ModeratoApp.Host/",
+    "src/web/app/",
+    "src/web/api/",
+    "src/web/shared/",
+    "src/web/e2e/tests/shared/",
+    "src/web/e2e/playwright.config.ts",
+    "src/web/e2e/package.json",
+    "scripts/e2e/",
+    "languages.json",
+    "personas.json",
+    "tools/",
+    "Directory.Build.props",
+    "Directory.Packages.props",
+    "global.json",
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "areas": {
+    "@app": ["src/web/e2e/tests/home/", "src/web/e2e/tests/sign-in/"],
+    "@browser": ["src/web/e2e/tests/browser-support/"]
+  }
+}

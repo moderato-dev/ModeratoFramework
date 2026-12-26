@@ -20,7 +20,7 @@ const businessImports = [
     message: 'UI components do not depend on the shell.',
   },
   {
-    group: ['**/web-features/**', '@*/features-*'],
+    group: ['**/web/features/**', '@*/features-*'],
     message: 'UI components never import features.',
   },
 ];
@@ -121,7 +121,7 @@ const accountImports = [
     message: 'The sign-in pages run before there is a session: no shell or API client (ADR-0069).',
   },
   {
-    group: ['**/web-features/**', '@*/features-*', '@moderato-dev/module-*', '@tanstack/*'],
+    group: ['**/web/features/**', '@*/features-*', '@moderato-dev/module-*', '@tanstack/*'],
     message: 'The sign-in pages hold no feature code (ADR-0069).',
   },
 ];

@@ -49,7 +49,7 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
         type: 'input',
         name: 'directory',
         message: 'Parent directory of feature packages',
-        default: 'src/web-features',
+        default: 'src/web/features',
       },
       {
         type: 'input',
@@ -103,7 +103,7 @@ export function registerModeratoGenerators(
         const wroteE2e = writeFeatureE2e(appRoot, { name: a.name });
         const wiredAreas = wireFeatureIntoAreasFile(appRoot, { kebab, directory: a.directory });
         const e2e = wroteE2e
-          ? ` End-to-end flows in src/e2e/tests/${kebab}/ (spec, actions, pages/).`
+          ? ` End-to-end flows in src/web/e2e/tests/${kebab}/ (spec, actions, pages/).`
           : '';
         const area = wiredAreas
           ? ` Area @${kebab} added to the end-to-end areas.json (add the module's folder).`

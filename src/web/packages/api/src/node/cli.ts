@@ -14,7 +14,7 @@ const usage = `Usage: moderato-api <generate|check> --input <openapi dir> --outp
   check      Exit 1 when the folder differs from what generate would write (CI drift check)
 
   --input    The host's openapi folder: each <module>.json; the combined <App>.Host.json is not read. Or one <module>.json
-  --output   The generated folder, e.g. src (of the src/web-api package; marked linguist-generated in .gitattributes)
+  --output   The generated folder, e.g. src (of the src/web/api package; marked linguist-generated in .gitattributes)
   --fetch    Module that exports apiFetch, as imported from the generated folder (e.g. ../../fetch.js); default the shell's instance`;
 
 function ensureGitattributes(cwd: string, output: string): void {

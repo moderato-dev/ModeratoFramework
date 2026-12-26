@@ -89,7 +89,7 @@ describe('The feature template', () => {
     expect(pkg.scripts['build']).toContain('moderato-i18n check');
   });
 
-  it("calls its module through the app's one API client, generated once in src/web-api (#284)", () => {
+  it("calls its module through the app's one API client, generated once in src/web/api (#284)", () => {
     expect(pkg.dependencies['@acme/api']).toBe('workspace:*');
     expect(JSON.stringify(pkg.scripts)).not.toContain('moderato-api');
     expect(pkg.devDependencies['orval']).toBeUndefined();
@@ -255,12 +255,12 @@ describe('Rendering a feature', () => {
   it('writeFeature writes the files and refuses an existing feature', async () => {
     const app = mkdtempSync(join(tmpdir(), 'moderato-feature-'));
     try {
-      const root = await writeFeature(join(app, 'src', 'web-features'), options, existsSync);
+      const root = await writeFeature(join(app, 'src', 'web', 'features'), options, existsSync);
       expect(readFileSync(join(root, 'src/queries.ts'), 'utf8')).toContain(
         'listCustomerNotesQuery',
       );
       await expect(
-        writeFeature(join(app, 'src', 'web-features'), options, existsSync),
+        writeFeature(join(app, 'src', 'web', 'features'), options, existsSync),
       ).rejects.toThrow(/already exists/);
     } finally {
       rmSync(app, { recursive: true, force: true });

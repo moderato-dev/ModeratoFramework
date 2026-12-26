@@ -154,8 +154,8 @@ try {
   for (const [file, text] of [
     ['src/TenantModule.Host/Program.cs', 'AddTenantsModule('], ['src/TenantModule.Host/Program.cs', '.UseUsersPerTenant()'], ['src/TenantModule.Worker/AppModules.cs', 'AddTenantsModule('],
     ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddTenants()'], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddIdentity(hasUsersPerTenant: true)'],
-    ['src/TenantModule.Host/Program.cs', 'app.MapModeratoMcp('], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddAuthorizationServer()'], ['src/web/account/main.tsx', 'steps: connectSteps'],
-    ['src/TenantModule.Host/Seeding/DemoData.cs', '"fabrikam")'], ['src/web/src/home.tsx', '<TenantChooser>'], ['src/web/src/Layout.tsx', '<TenantSwitcher />'], ['src/web/src/features.ts', 'tenantsFeature,'], ['src/web/src/features.ts', 'identityFeature,'],
+    ['src/TenantModule.Host/Program.cs', 'app.MapModeratoMcp('], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddAuthorizationServer()'], ['src/web/app/account/main.tsx', 'steps: connectSteps'],
+    ['src/TenantModule.Host/Seeding/DemoData.cs', '"fabrikam")'], ['src/web/app/src/home.tsx', '<TenantChooser>'], ['src/web/app/src/Layout.tsx', '<TenantSwitcher />'], ['src/web/app/src/features.ts', 'tenantsFeature,'], ['src/web/app/src/features.ts', 'identityFeature,'],
   ]) if (!tenantModule(...file.split('/')).includes(text)) throw new Error(`--tenant-catalog database: ${file} lacks ${text}`);
   if (!JSON.parse(tenantModule('personas.json')).some((persona) => persona.id === 'platform' && !persona.tenantId)) throw new Error('--tenant-catalog database: personas.json has no platform admin');
   for (const host of ['Host', 'Worker']) if (tenantModule('src', `TenantModule.${host}`, 'appsettings.json').includes('"Tenants"')) throw new Error(`--tenant-catalog database: the ${host} still lists tenants`);
@@ -244,7 +244,7 @@ try {
     const output = run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows, env: withToken });
     if (cmd === 'build' && /\bWARN|\bwarning\b|chunks are larger/i.test(output)) { console.error(output); throw new Error('the web build of a fresh app warns'); }
   }
-  const wordsClient = ['src', 'web-api', 'src', kebab(WORDS_MODULE), 'index.ts'];   // what `pnpm gen:feature` imports
+  const wordsClient = ['src', 'web', 'api', 'src', kebab(WORDS_MODULE), 'index.ts'];   // what `pnpm gen:feature` imports
   if (!existsSync(noSignIn(...wordsClient))) throw new Error(`module ${WORDS_MODULE}: api:generate did not write ${wordsClient.join('/')}`);
   console.log('   pnpm install, api:generate, build (no warnings), lint, typecheck, test, size: ok (web app without sign-in and feature pages)');
   addNoSignInFeature('ListSuppliers', 'Supplier', false);   // its own area: a second query on /products would need its own route
@@ -369,7 +369,7 @@ try {
   pnpm(['gen:feature', '--args', FRONTEND_FEATURE, MODULE]);
   // The generator lists the feature's end-to-end area next to the template's @app (#58).
   const e2eAreas = JSON.parse(read('src', 'e2e', 'areas.json')).areas;
-  if (!e2eAreas[`@${FRONTEND_FEATURE}`]?.includes(`src/web-features/${FRONTEND_FEATURE}/`) || !e2eAreas['@app']) throw new Error(`pnpm gen:feature did not add @${FRONTEND_FEATURE} to src/e2e/areas.json: ${JSON.stringify(e2eAreas)}`);
+  if (!e2eAreas[`@${FRONTEND_FEATURE}`]?.includes(`src/web/features/${FRONTEND_FEATURE}/`) || !e2eAreas['@app']) throw new Error(`pnpm gen:feature did not add @${FRONTEND_FEATURE} to src/web/e2e/areas.json: ${JSON.stringify(e2eAreas)}`);
   const wiredWeb = wireFeatureIntoWebApp({ scope: `@${APP.toLowerCase()}`, feature: FRONTEND_FEATURE }, {
     packageJson: read('src', 'web', 'package.json'),
     features: read('src', 'web', 'src', 'features.ts'),

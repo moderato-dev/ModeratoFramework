@@ -26,7 +26,7 @@ for (const file of ['templates/app/turbo.json', 'samples/Ticketing/turbo.json'])
   test(`${file}: another app language rebuilds the frontend and runs every end-to-end area`, () => {
     const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
     assert.ok(JSON.parse(read(file)).globalDependencies?.includes('languages.json'));
-    assert.ok(JSON.parse(read(file.replace('turbo.json', 'src/e2e/areas.json'))).all.includes('languages.json'));
+    assert.ok(JSON.parse(read(file.replace('turbo.json', 'src/web/e2e/areas.json'))).all.includes('languages.json'));
   });
 }
 

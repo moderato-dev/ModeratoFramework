@@ -66,7 +66,7 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['samples/Ticketing/src/Catalog/Catalog.Api/Endpoints.cs']), only('e2e')));
   test('a Ticketing web app, feature package or end-to-end test runs only E2E-fast', () =>
     assert.deepEqual(
-      affectedJobs(['samples/Ticketing/src/web/src/main.tsx', 'samples/Ticketing/src/web-features/booking/src/index.ts', 'samples/Ticketing/src/e2e/tests/booking.spec.ts']),
+      affectedJobs(['samples/Ticketing/src/web/app/src/main.tsx', 'samples/Ticketing/src/web/features/booking/src/index.ts', 'samples/Ticketing/src/web/e2e/tests/booking.spec.ts']),
       only('e2e'),
     ));
   test('a script test runs no build job (the always-on checks run it)', () =>

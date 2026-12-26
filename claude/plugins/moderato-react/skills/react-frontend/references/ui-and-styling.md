@@ -10,7 +10,7 @@
 
 ## Binding at build time (ADR-0040)
 ```ts
-// src/web/vite.config.ts
+// src/web/app/vite.config.ts
 moderatoUi({
   combine: ['@moderato-dev/ui-tailwind', '@moderato-dev/ui-map-leaflet', './src/ui/index.ts'],   // base, UI modules, own components: one set
   replace: { Button: './src/ui/Button.tsx' },   // swap one on purpose; the file exports `Button`
@@ -59,13 +59,13 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 |`vivid`|Colourful and modern: white panels on a tinted page|
 
 ```ts
-// src/web/src/main.tsx and src/web/account/main.tsx
+// src/web/app/src/main.tsx and src/web/app/account/main.tsx
 import '@moderato-dev/ui-tailwind/styles.css';
 import '@moderato-dev/ui-tailwind/styles/compact.css';   // one style; without this line the neutral look
 import './theme.css';                                    // only to change single tokens; account/main.tsx: '../src/theme.css'
 ```
 ```css
-/* src/web/src/theme.css: tokens on :root, never a class of a component */
+/* src/web/app/src/theme.css: tokens on :root, never a class of a component */
 :root { --color-primary: light-dark(#0b6e4f, #7ee2b8); --radius-control: 0; }
 ```
 - A style is only token values, light and dark; the order of the imports does not matter. A colour you change yourself: check its contrast (Accessibility).

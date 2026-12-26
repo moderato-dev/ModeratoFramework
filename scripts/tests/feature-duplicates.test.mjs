@@ -7,7 +7,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '../..');
-const files = ['samples/Ticketing/src/web-features/*/src/**/*.{ts,tsx}', 'src/web/features/*/src/**/*.{ts,tsx}']
+const files = ['samples/Ticketing/src/web/features/*/src/**/*.{ts,tsx}', 'src/web/features/*/src/**/*.{ts,tsx}']
   .flatMap((glob) => globSync(glob, { cwd: root }))
   .map((path) => path.replaceAll('\\', '/'))
   .filter((path) => !/\.(test|stories|gen)\.tsx?$/.test(path))
@@ -30,7 +30,7 @@ describe('the frontend features', () => {
   });
 
   test("import a text of the app's shared package instead of repeating it", () => {
-    const shared = globSync('samples/Ticketing/src/web-shared/src/**/*.ts', { cwd: root })
+    const shared = globSync('samples/Ticketing/src/web/shared/src/**/*.ts', { cwd: root })
       .flatMap((path) => [...readFileSync(join(root, path), 'utf8').matchAll(/^export const \w+ = ('[^']+');/gm)])
       .map(([, value]) => value);
     assert.ok(shared.length > 0);

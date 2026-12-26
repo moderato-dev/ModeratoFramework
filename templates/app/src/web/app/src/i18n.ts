@@ -1,5 +1,5 @@
 import { createI18n, defineNamespace, pickLanguage } from '@moderato-dev/i18n';
-import languages from '../../../languages.json' with { type: 'json' };
+import languages from '../../../../languages.json' with { type: 'json' };
 import { featureMessages } from './features.js';
 import './locales/messages.gen.js';
 

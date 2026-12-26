@@ -6,7 +6,7 @@ Two places with the same look, one page each from the shell:
 |`tenantSettings([...])`|`/settings`|Admin of an organisation|What this organisation chose|
 |`platformSettings([...])`|`/platform-settings`|Platform admin|Defaults, limits and locks for every organisation; an app without tenants uses only this one|
 
-A module builds its section by hand and exports it; the app lists the sections, in the order it wants. Nothing appears by itself, no generated form. Values and permissions: `dotnet-backend` [settings.md](../../../../moderato-dotnet/skills/dotnet-backend/references/settings.md). Full example: Ticketing `src/web-features/backoffice/src/settings`.
+A module builds its section by hand and exports it; the app lists the sections, in the order it wants. Nothing appears by itself, no generated form. Values and permissions: `dotnet-backend` [settings.md](../../../../moderato-dotnet/skills/dotnet-backend/references/settings.md). Full example: Ticketing `src/web/features/backoffice/src/settings`.
 
 ## 1. Backend: the response of the section
 Each setting goes with its `SettingOrigin` (`Moderato.Contracts`: `setIn`, `lockedBy`), mapped from `ISettingInspector.Inspect(...)`:
@@ -31,7 +31,7 @@ public static class AccountLimitMappings
 
 ## 2. The feature exports the section
 ```ts
-// samples/Ticketing/src/web-features/backoffice/src/settings/index.ts
+// samples/Ticketing/src/web/features/backoffice/src/settings/index.ts
 export const orderSettingsSection: SettingsSection = {
   id: 'orders', // /settings/orders
   label: 'Orders',
@@ -45,7 +45,7 @@ export const orderSettingsSection: SettingsSection = {
 
 ## 3. The app lists it
 ```ts
-// samples/Ticketing/src/web/src/features.ts
+// samples/Ticketing/src/web/app/src/features.ts
 tenantSettings([orderSettingsSection]),
 platformSettings([platformOrderSettingsSection]),
 ```
@@ -54,7 +54,7 @@ Add the paths `/settings` and `/platform-settings` to the navigation labels of `
 ## 4. The form
 An ordinary edit form ([forms-and-errors.md](forms-and-errors.md)) in a `Card` with `headingLevel={2}` (the page has the `h1`):
 ```tsx
-// samples/Ticketing/src/web-features/backoffice/src/settings/OrderSettingsSection/OrderSettingsForm.tsx
+// samples/Ticketing/src/web/features/backoffice/src/settings/OrderSettingsSection/OrderSettingsForm.tsx
 const setting = useSettingField();
 <NumberField {...bindField<number | null>(field)} {...setting(settings.maxSeatsPerOrderOrigin, t('settings.orders.seatsHelp', { max }))} label={…} />
 ```

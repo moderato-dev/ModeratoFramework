@@ -39,7 +39,7 @@ From the app's own code, alone or with a first admin and own data: `ITenants` ([
 No endpoint lists the users of all tenants, and the rest of a tenant's data stays closed for the platform.
 
 ## Screens
-`@moderato-dev/module-tenants` (en, nl, fr, de), for users without a tenant who have `tenants.read`; example `samples/Ticketing/src/web/src/`.
+`@moderato-dev/module-tenants` (en, nl, fr, de), for users without a tenant who have `tenants.read`; example `samples/Ticketing/src/web/app/src/`.
 
 |Export|Where|
 |-|-|

@@ -177,7 +177,7 @@ describe('validating messages shared with the backend', () => {
     writeFileSync(join(root, path), JSON.stringify(content));
   };
   const backend = 'src/Catalog/Catalog.Domain.Shared/locales';
-  const web = 'src/web-features/catalog';
+  const web = 'src/web/features/catalog';
   const validate = (backendText: string, text: string, translation = text): string[] => {
     root = mkdtempSync(join(tmpdir(), 'moderato-i18n-shared-'));
     write(`${backend}/en.json`, { 'halls.full': backendText });
@@ -284,7 +284,7 @@ describe('the moderato-i18n CLI', () => {
 
   it('takes the base language from the nearest languages.json above the package (the app list)', () => {
     work = mkdtempSync(join(tmpdir(), 'moderato-i18n-app-'));
-    const dir = join(work, 'src/web-features/accounts');
+    const dir = join(work, 'src/web/features/accounts');
     cpSync(valid, dir, { recursive: true });
     writeFileSync(join(work, 'languages.json'), JSON.stringify({ base: 'nl', extra: ['en'] }));
     writeFileSync(

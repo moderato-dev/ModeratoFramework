@@ -3,10 +3,10 @@ import { dirname, join } from 'node:path';
 import { featureNames, type FeatureNames } from './names.js';
 
 /** Where the app keeps its end-to-end flows: a folder per feature, `shared/` for sign-in and personas. */
-export const e2eTestsPath = 'src/e2e/tests';
+export const e2eTestsPath = 'src/web/e2e/tests';
 
 /**
- * The end-to-end folder of a new feature (`src/e2e/tests/<kebab>/`): its spec, its actions and a page object per page.
+ * The end-to-end folder of a new feature (`src/web/e2e/tests/<kebab>/`): its spec, its actions and a page object per page.
  * Locators: test id for actions and state, role for structure, never translated text.
  */
 export function featureE2e(options: { name: string }): Record<string, string> {
@@ -20,7 +20,7 @@ export function featureE2e(options: { name: string }): Record<string, string> {
   };
 }
 
-/** Writes the feature's end-to-end folder when the app has `src/e2e/tests` (the template ships it); false when it has none or the folder exists. */
+/** Writes the feature's end-to-end folder when the app has `src/web/e2e/tests` (the template ships it); false when it has none or the folder exists. */
 export function writeFeatureE2e(appRoot: string, options: { name: string }): boolean {
   const { kebab } = featureNames(options.name);
   if (!existsSync(join(appRoot, e2eTestsPath)) || existsSync(join(appRoot, e2eTestsPath, kebab))) {
@@ -66,7 +66,7 @@ export async function open${n.item.pascal}(page: Page, id: string): Promise<${n.
 
 const listPageObject = (n: FeatureNames) => `import type { Locator, Page } from '@playwright/test';
 
-/** Layer 1: the list page of ${n.title.toLowerCase()} (src/web-features/${n.kebab}, ${n.pascal}ListPage). */
+/** Layer 1: the list page of ${n.title.toLowerCase()} (src/web/features/${n.kebab}, ${n.pascal}ListPage). */
 export class ${n.pascal}ListPage {
   readonly items: Locator;
   readonly search: Locator;
@@ -82,7 +82,7 @@ const detailPageObject = (
   n: FeatureNames,
 ) => `import type { Locator, Page } from '@playwright/test';
 
-/** Layer 1: the page of one of ${n.title.toLowerCase()} (src/web-features/${n.kebab}, ${n.pascal}DetailPage). */
+/** Layer 1: the page of one of ${n.title.toLowerCase()} (src/web/features/${n.kebab}, ${n.pascal}DetailPage). */
 export class ${n.pascal}DetailPage {
   readonly title: Locator;
 

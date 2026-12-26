@@ -113,7 +113,7 @@ describe('a UI adapter package', () => {
     ['@moderato-dev/api', "export { createApiClient } from '@moderato-dev/api';\n"],
     ['@moderato-dev/shell', "export { useAuth } from '@moderato-dev/shell';\n"],
     ['a feature', "export { X } from '@acme/features-accounts';\n"],
-    ['a feature folder', "export { X } from '../../web-features/accounts/src/index.js';\n"],
+    ['a feature folder', "export { X } from '../../web/features/accounts/src/index.js';\n"],
   ])('may not import business code: %s', async (_, code) => {
     expect(await lint('ui-adapter', 'ui-acme', 'src/index.ts', code)).toContain(
       'no-restricted-imports',

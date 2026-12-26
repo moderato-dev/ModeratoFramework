@@ -85,5 +85,5 @@ export const featureMessages: NamespaceDefinition[] = [
   identityMessages,
   applicationsMessages,
   auditMessages,
-  auditTexts(import.meta.glob('../../*/*.Domain.Shared/locales/*.json', { import: 'default' })),
+  auditTexts(import.meta.glob('../../../*/*.Domain.Shared/locales/*.json', { import: 'default' })),
 ];

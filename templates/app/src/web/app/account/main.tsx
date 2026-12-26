@@ -4,7 +4,7 @@ import { startAccount } from '@moderato-dev/account';
 //#if (aiClients)
 import { connectSteps } from '@moderato-dev/account/connect';
 //#endif
-import languages from '../../../languages.json' with { type: 'json' };
+import languages from '../../../../languages.json' with { type: 'json' };
 
 // The sign-in pages (/account): their own bundle, with nothing of the app in it (ADR-0069).
 await startAccount({

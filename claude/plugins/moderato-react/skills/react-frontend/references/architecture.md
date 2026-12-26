@@ -15,50 +15,50 @@
 |`@moderato-dev/module-<module>`|The screens of a framework module, such as `module-tenants` and `module-identity`: its feature, messages and blocks for the layout ([page](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Tenants.md#screens))|
 |`@moderato-dev/generators`|`registerModeratoGenerators(plop, fixed?)`: the `moderato-feature` generator|
 |`@<app>/features-<name>`|A feature package (generated); exports a `Feature` and its i18n namespace|
-|`src/web`|Thin app: adapter, shell, features list, layout|
+|`src/web/app`|Thin app: adapter, shell, features list, layout|
 
 Source of truth: `src/web/packages/*/src`.
 
 ## The generated app (`dotnet new moderato-app`, `templates/app`)
 ```
 package.json  pnpm-workspace.yaml  turbo.json  .npmrc  turbo/generators/config.ts
-src/web/       index.html vite.config.ts size-budget.json public/config.json
+src/web/app/   index.html vite.config.ts size-budget.json public/config.json
   src/  main.tsx router.ts features.ts home.tsx Layout.tsx i18n.ts ui.gen.ts locales/{en,nl}.json
   test/ setup.ts (MSW, tests only) app.test.tsx
-src/e2e/        Playwright flows: areas.json, tests/<feature>/ + tests/shared/ (frontend-testing)
-src/web-api/    @<app>/api: the API client, generated (below)
-src/web-features/<name>/   one package per feature (generated)
-src/web-shared/ @<app>/shared: values more than one feature needs (add when needed)
+src/web/e2e/   Playwright flows: areas.json, tests/<feature>/ + tests/shared/ (frontend-testing)
+src/web/api/   @<app>/api: the API client, generated (below)
+src/web/features/<name>/   one package per feature (generated)
+src/web/shared/ @<app>/shared: values more than one feature needs (add when needed)
 ```
 - Root scripts: `build lint typecheck test size` (turbo), `format` · `format:check` (Prettier), `gen:feature` (output formatted with the app's Prettier), `api:generate`, `api:check`.
-- `api:generate` / `api:check`: `moderato-api` on the module documents in `src/<App>.Host/openapi/` (written by `dotnet build`, committed; the combined `<App>.Host.json` is not read) into `src/web-api/src`; its `build` runs the check and the turbo `build` task lists the documents as an input, so a changed one re-runs it. Run `dotnet build` before the first `pnpm build`.
-- Flow: `dotnet build` → OpenAPI document per module → `pnpm api:generate` → `src/web-api` → `import … from '@<app>/api/<module>'`. After generating (module = its name in kebab-case; `linguist-generated`):
+- `api:generate` / `api:check`: `moderato-api` on the module documents in `src/<App>.Host/openapi/` (written by `dotnet build`, committed; the combined `<App>.Host.json` is not read) into `src/web/api/src`; its `build` runs the check and the turbo `build` task lists the documents as an input, so a changed one re-runs it. Run `dotnet build` before the first `pnpm build`.
+- Flow: `dotnet build` → OpenAPI document per module → `pnpm api:generate` → `src/web/api` → `import … from '@<app>/api/<module>'`. After generating (module = its name in kebab-case; `linguist-generated`):
 ```
-src/web-api/src/
+src/web/api/src/
   catalog/catalog.ts     one fetch function per operationId
   catalog/queries.ts     catalogQueries scope; getPerformanceQuery(id) (GET, QUERY) · cancelPerformanceMutation(id, request?) (POST, PUT, PATCH, DELETE)
   catalog/index.ts       @<app>/api/catalog
   catalog/model/         one file per model of the module, exported by @<app>/api/catalog; two modules may use one name
   fetch.ts               the shell's appFetch
 ```
-- Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `src/web/dist` (`Moderato:Frontend:Path`).
+- Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `src/web/app/dist` (`Moderato:Frontend:Path`).
 - Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`): one build, any environment; the host adds `environment` (`AddModeratoFrontend`, ADR-0054).
 
 ## New feature
 ```bash
-pnpm gen:feature --args customer-notes Notes   # (name, backend module) creates src/web-features/customer-notes
-                                               # + src/e2e/tests/customer-notes/ (spec, actions, pages/) and its areas.json entry
+pnpm gen:feature --args customer-notes Notes   # (name, backend module) creates src/web/features/customer-notes
+                                               # + src/web/e2e/tests/customer-notes/ (spec, actions, pages/) and its areas.json entry
 ```
 The feature imports its queries from `@<app>/api/<Module in kebab-case>`: it builds once the module's document holds the operations it uses (`dotnet build`, then `pnpm api:generate`).
 Then by hand (the generator prints them):
-1. `package.json` of `src/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
-2. `src/web/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).
+1. `package.json` of `src/web/app`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
+2. `src/web/app/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).
 3. The starter pages call `list<Name>Query` (search, paging) and `get<Item>Query`: `dotnet new moderato-feature --kind query` (`List<Name>`) and `--kind get` (`Get<Item>`, the feature name in the singular); rewrite the pages against the real operations, `pnpm --filter @<app>/features-customer-notes generate` after a locale change (message types); permission `notes.customer-notes.list` (of `--kind query`) guards the navigation entry.
 4. Make the generated tests pass for the real pages (unit and end-to-end: a page object per page, `testId` on actions and state), translate `nl`.
 
 ## Feature layout (generated; `src/web/packages/generators/src/feature/`)
 ```
-customer-notes/      (src/web-features/)
+customer-notes/      (src/web/features/)
   src/
     queries.ts                     the list query: URL state (`?q=` → `Search`) → listCustomerNotesQuery, and getCustomerNoteQuery (from @<app>/api/notes)
     locales/{en,nl,fr,de}.json     base language en; messages.gen.ts is generated
@@ -80,7 +80,7 @@ One component per file (lint `moderato/one-component`); the file name says what 
 |`…Table`|Rows of one list (`OrderLinesTable`)|`Table`|
 |`…Alert`|A message about the state of the page (`OrderStatusAlert`)|`Alert`|
 |`…Section`|A titled block without a submit: read-only data or one action (`OrderPriceSection`)|`Card`, `DescriptionList`|
-Shared helpers live in the packages, never copied per feature: `useFormat().money` (i18n), `FormProblem` (shell), `pollWhile`, `defaultPageSize` (api). An app value two features need (currency, the pattern of a code) → `src/web-shared` (`@<app>/shared`, add when needed: hand-written, values only, no components). A limit the backend enforces and the page shows comes with the response (`seatMap.maxSeatsPerOrder`), not as a copied number.
+Shared helpers live in the packages, never copied per feature: `useFormat().money` (i18n), `FormProblem` (shell), `pollWhile`, `defaultPageSize` (api). An app value two features need (currency, the pattern of a code) → `src/web/shared` (`@<app>/shared`, add when needed: hand-written, values only, no components). A limit the backend enforces and the page shows comes with the response (`seatMap.maxSeatsPerOrder`), not as a copied number.
 `package.json` scripts: `generate`, `build` (= `moderato-i18n check` + `tsc`), `lint` (= eslint + `moderato-i18n validate`), `typecheck`, `test`.
 
 ## Routing
@@ -112,7 +112,7 @@ One of several permissions is enough: `permission: (granted) => …`. A right a 
 export const routeTree = rootRoute.addChildren(routesOf(features));
 export const router = createAppRouter(routeTree, queryClient);
 ```
-- Pages are lazy (`lazyPage` of the shell, never `lazyRouteComponent`: that one reloads the tab by itself after a deploy; in the feature's `routes.ts`): one chunk per page, loaded when the user shows intent (hover or focus on a link: `createAppRouter` sets `defaultPreload: 'intent'`) with the route's loader data. The size budget guards both: `index-*.js` is the startup chunk, `{ "files": "dist/assets/*Page-*.js", "maxGzipKb": 5, "each": true }` fails when a page is not split off (no match) or grows (without `each` the limit is for the sum). `pnpm test` in `src/web` needs the features built (they are imported through `dist`; turbo orders it, `pnpm --filter <web> test` alone does not). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
+- Pages are lazy (`lazyPage` of the shell, never `lazyRouteComponent`: that one reloads the tab by itself after a deploy; in the feature's `routes.ts`): one chunk per page, loaded when the user shows intent (hover or focus on a link: `createAppRouter` sets `defaultPreload: 'intent'`) with the route's loader data. The size budget guards both: `index-*.js` is the startup chunk, `{ "files": "dist/assets/*Page-*.js", "maxGzipKb": 5, "each": true }` fails when a page is not split off (no match) or grows (without `each` the limit is for the sum). `pnpm test` in `src/web/app` needs the features built (they are imported through `dist`; turbo orders it, `pnpm --filter <web> test` alone does not). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
 - Pages read URL state with `useRouteSearch(route)` / `useRouteParams(route)` (typed without a registered router); a list page with `useListSearch(route)` (shell).
 
 ## Micro-frontends
