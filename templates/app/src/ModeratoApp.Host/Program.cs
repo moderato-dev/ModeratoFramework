@@ -91,7 +91,7 @@ builder.AddModeratoBffWindowsSignIn();
 #endif
 #if (authLocal)
 // The pepper of the stored passwords: without it nobody can sign in, so back it up.
-builder.AddModeratoSharedSecret(HostSettings.PasswordPepperKey);
+builder.AddModeratoSharedSecret(IdentityModuleBuilder.PasswordPepperKey);
 builder.AddIdentityModule(identity => identity
     .UseSqlServerConnectionString(
         HostSettings.IdentityConnectionStringName,

@@ -78,7 +78,7 @@ resource web 'Microsoft.Web/sites@2024-04-01' = {
       appSettings: [
         { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: insights.properties.ConnectionString }
         //#if (authLocal)
-        { name: 'KeyVault__Uri', value: vault.properties.vaultUri }
+        { name: 'KeyVaultUri', value: vault.properties.vaultUri }
         //#endif
         { name: 'ASPNETCORE_ENVIRONMENT', value: environment == 'prd' ? 'Production' : 'Staging' }
       ]

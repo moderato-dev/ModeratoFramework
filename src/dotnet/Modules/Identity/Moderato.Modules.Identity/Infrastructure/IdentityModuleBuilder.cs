@@ -8,6 +8,10 @@ namespace Moderato.Modules.Identity.Infrastructure;
 /// <summary>The host's settings of the identity module: its database and, with tenants, the user scope.</summary>
 public sealed class IdentityModuleBuilder
 {
+    /// <summary>The setting of the first password pepper, a secret an app with local accounts needs:
+    /// <c>builder.AddModeratoSharedSecret(IdentityModuleBuilder.PasswordPepperKey)</c>.</summary>
+    public const string PasswordPepperKey = $"{PasswordHashingOptions.Section}:Peppers:v1";
+
     internal IdentityModuleBuilder()
     {
     }

@@ -5,11 +5,6 @@
     Adding a package here, or a major upgrade, needs human approval in the pull request (ADR-0006).
   -->
   <ItemGroup>
-    <!--#if (authLocal) -->
-    <!-- Secrets from Key Vault (Program.cs). -->
-    <PackageVersion Include="Azure.Extensions.AspNetCore.Configuration.Secrets" Version="1.5.2" />
-    <PackageVersion Include="Azure.Identity" Version="1.21.0" />
-    <!--#endif -->
     <!-- <PackageVersion Include="Some.Package" Version="1.2.3" /> -->
   </ItemGroup>
 

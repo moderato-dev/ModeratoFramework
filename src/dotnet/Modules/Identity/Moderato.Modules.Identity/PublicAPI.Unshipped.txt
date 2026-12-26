@@ -51,3 +51,4 @@ Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder
 Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder.UseCommonPasswords() -> Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder!
 Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder.UseHaveIBeenPwned() -> Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder!
 Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.RefuseBreachedPasswords(System.Action<Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder!>! configure) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+const Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.PasswordPepperKey = "Moderato:Identity:Passwords:Peppers:v1" -> string!

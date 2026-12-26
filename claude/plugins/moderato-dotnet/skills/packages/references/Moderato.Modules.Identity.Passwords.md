@@ -7,8 +7,8 @@ A password is stored as an Argon2id hash with a salt per user and the app's **pe
 ## Set the pepper
 One per app and environment, 32 characters or more: `openssl rand -base64 32`. The host with local sign-in does not start without it, nor does the Migrator add the first admin; both need the same one.
 ```csharp
-builder.AddModeratoSharedSecret("Moderato:Identity:Passwords:Peppers:v1");   // Development: generated into the user secrets
-if (builder.Configuration["KeyVault:Uri"] is { Length: > 0 } vault)          // Azure: secret Moderato--Identity--Passwords--Peppers--v1
+builder.AddModeratoSharedSecret(IdentityModuleBuilder.PasswordPepperKey);   // Development: generated into the user secrets
+if (builder.Configuration["KeyVaultUri"] is { Length: > 0 } vault)          // Azure: secret Moderato--Identity--Passwords--Peppers--v1
     builder.Configuration.AddAzureKeyVault(new Uri(vault), new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned));
 ```
 - `AddAzureKeyVault`: package `Azure.Extensions.AspNetCore.Configuration.Secrets`, role Key Vault Secrets User; add it before the lines that read the settings. Another store: its own configuration provider, or an environment variable (`Moderato__Identity__Passwords__Peppers__v1`).
