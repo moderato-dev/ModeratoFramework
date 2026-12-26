@@ -42,7 +42,7 @@ src/web/api/src/
   fetch.ts               the shell's appFetch
 ```
 - Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `src/web/app/dist` (`Moderato:Frontend:Path`).
-- Runtime config: the host serves `/config.json` (`environment`, `tenantPath`, `unitPaths`; ADR-0054), no file in the app; `public/config.json` only for a frontend on another origin (`apiBaseUrl`).
+- Runtime config: the host serves `/config.json` (`environment`, `tenantPath`, `unitPaths`; ADR-0054), no file in the app; `public/config.json` only for a frontend on another origin (`apiBaseUrl`) or for `telemetryEndpoint` / `auditTraceUrl` (only those keys; the host merges it).
 
 ## New feature
 ```bash

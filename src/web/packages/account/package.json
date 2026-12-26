@@ -36,7 +36,6 @@
     "storybook": "storybook dev -p 6007"
   },
   "peerDependencies": {
-    "@moderato-dev/api": "workspace:*",
     "@moderato-dev/i18n": "workspace:*",
     "@moderato-dev/ui-contracts": "workspace:*",
     "react": "^19.0.0",
@@ -49,7 +48,6 @@
     }
   },
   "devDependencies": {
-    "@moderato-dev/api": "workspace:*",
     "@moderato-dev/eslint-config": "workspace:*",
     "@moderato-dev/i18n": "workspace:*",
     "@moderato-dev/tsconfig": "workspace:*",
