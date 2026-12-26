@@ -2,7 +2,7 @@ using Banking.Domain.Accounts;
 using Banking.Domain.Customers;
 using Banking.Domain.SafeDepositBoxes;
 using Banking.Domain.Transfers;
-using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
 

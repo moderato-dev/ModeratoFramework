@@ -1,9 +1,9 @@
 # Moderato.Idempotency.Abstractions
 
-For store adapters (Infrastructure): the idempotency store port `IIdempotencyStore` and its key, request, response and claim types (ADR-0021, ADR-0042). No ASP.NET Core: a store (`Moderato.EntityFrameworkCore.Idempotency`) exists without the HTTP runtime ([Moderato.AspNetCore.Idempotency](Moderato.AspNetCore.Idempotency.md)).
+For store adapters (Infrastructure): the idempotency store port `IIdempotencyStore` and its key, request, response and claim types (ADR-0021, ADR-0042). No ASP.NET Core: a store (`Moderato.Idempotency.EntityFrameworkCore`) exists without the HTTP runtime ([Moderato.Idempotency.AspNetCore](Moderato.Idempotency.AspNetCore.md)).
 
 ## Install
-1. Arrives with `Moderato.AspNetCore.Idempotency` and `Moderato.EntityFrameworkCore.Idempotency`; reference it directly only to write a store.
+1. Arrives with `Moderato.Idempotency.AspNetCore` and `Moderato.Idempotency.EntityFrameworkCore`; reference it directly only to write a store.
 2. Nothing to register: types only.
 
 ## Use
@@ -23,4 +23,4 @@ Task AbandonAsync(IdempotencyKey key, CancellationToken cancellationToken);
 |`IdempotencyClaim` · `IdempotencyClaimStatus`|`Claimed`, `Completed(response)`, `InFlight`, `KeyReused`|
 
 ## Rules
-- Store sequence and contract tests: [Moderato.AspNetCore.Idempotency](Moderato.AspNetCore.Idempotency.md) (Store resolution and sequence).
+- Store sequence and contract tests: [Moderato.Idempotency.AspNetCore](Moderato.Idempotency.AspNetCore.md) (Store resolution and sequence).

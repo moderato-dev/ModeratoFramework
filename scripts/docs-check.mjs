@@ -58,7 +58,7 @@ for (const file of md.filter((f) => f.startsWith('claude/') || f.startsWith('src
 
 // Every check in the convention-test table exists in Moderato.Testing.Architecture
 const conventionDoc = 'claude/plugins/moderato-dotnet/skills/dotnet-testing/references/convention-tests.md';
-const architecture = join(root, 'src/dotnet/Moderato.Testing.Architecture');
+const architecture = join(root, 'src/dotnet/Tooling/Moderato.Testing.Architecture');
 const members = new Set(readdirSync(architecture).filter((f) => f.endsWith('.cs'))
   .flatMap((f) => [...definedMembers(readFileSync(join(architecture, f), 'utf8'))]));
 for (const name of conventionChecks(readFileSync(join(root, conventionDoc), 'utf8')))

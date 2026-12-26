@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.ServiceDefaults;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;

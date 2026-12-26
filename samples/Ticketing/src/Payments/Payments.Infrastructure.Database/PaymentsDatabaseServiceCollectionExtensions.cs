@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.Idempotency.EntityFrameworkCore;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 using Payments.Application.Payments;
 using Payments.Domain.Payments;
 using Payments.Domain.Shared;

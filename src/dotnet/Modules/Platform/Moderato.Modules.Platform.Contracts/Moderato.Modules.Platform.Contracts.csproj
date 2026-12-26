@@ -3,7 +3,7 @@
     <Description>For contracts and clients of the platform module: dead letter API types and permissions.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../Moderato.Contracts/Moderato.Contracts.csproj" />
-    <ProjectReference Include="../../../Moderato.Results/Moderato.Results.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Contracts/Moderato.Contracts.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Results/Moderato.Results.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Module project: modularity, messaging, jobs, auditing and localization.</Description>
+    <!-- Meta-package: no code, only dependencies on its parts. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <!-- For <M>.Module: the IModule registers messaging, jobs, audit policy and translations (ADR-0042). -->
+  <ItemGroup>
+    <ProjectReference Include="../../Core/Moderato.Modularity/Moderato.Modularity.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Messaging/Moderato.Messaging/Moderato.Messaging.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Jobs/Moderato.Jobs/Moderato.Jobs.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Audit/Moderato.Auditing/Moderato.Auditing.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Settings/Moderato.Settings/Moderato.Settings.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Localization/Moderato.Localization/Moderato.Localization.csproj" PrivateAssets="none" />
+  </ItemGroup>
+</Project>

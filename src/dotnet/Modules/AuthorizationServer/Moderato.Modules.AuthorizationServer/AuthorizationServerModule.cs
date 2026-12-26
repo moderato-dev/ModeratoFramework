@@ -2,14 +2,14 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Auditing;
-using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.AuthorizationServer.Management;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Notifications;
 using Moderato.Notifications.Messaging;
 

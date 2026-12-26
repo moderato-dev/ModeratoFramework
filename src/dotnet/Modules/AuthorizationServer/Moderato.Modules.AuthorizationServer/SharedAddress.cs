@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Extensions;
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.AspNetCore;
 using OpenIddict.Server;
 using OpenIddict.Validation;
 

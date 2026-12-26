@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Contracts;
-using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Settings;
 

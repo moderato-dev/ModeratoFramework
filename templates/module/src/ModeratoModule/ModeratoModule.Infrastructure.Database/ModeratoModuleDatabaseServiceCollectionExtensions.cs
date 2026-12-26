@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.Idempotency;
+using Moderato.Idempotency.EntityFrameworkCore;
 //#if (!singleTenant)
-using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 //#endif
 using ModeratoModule.Domain.Shared;
 

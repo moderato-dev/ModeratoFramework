@@ -1,5 +1,5 @@
 <Project>
   <!-- See Directory.Build.props. -->
-  <Import Project="../../../tests/Directory.Build.targets" Condition="$(MSBuildProjectName.EndsWith('.Tests'))" />
-  <Import Project="../Directory.Build.targets" Condition="!$(MSBuildProjectName.EndsWith('.Tests'))" />
+  <Import Project="../../../tests/Directory.Build.targets" Condition="$(MSBuildProjectName.StartsWith('Moderato.Modules.')) and $(MSBuildProjectName.EndsWith('.Tests'))" />
+  <Import Project="../Directory.Build.targets" Condition="!($(MSBuildProjectName.StartsWith('Moderato.Modules.')) and $(MSBuildProjectName.EndsWith('.Tests')))" />
 </Project>

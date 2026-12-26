@@ -1,27 +1,27 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol.Client;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.Mcp;
-using Moderato.Modularity;
-using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.AspNetCore.Mcp;
 using Moderato.Auditing.Abstractions;
+using Moderato.Modularity;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.MultiTenancy.Primitives;
-using Microsoft.EntityFrameworkCore;
 using Moderato.Units;
 using Moderato.Units.Abstractions;
+using Moderato.Units.AspNetCore;
 using Moderato.Units.Primitives;
-using Moderato.AspNetCore.Units;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 
 namespace Moderato.Modules.AuthorizationServer.Tests;
 

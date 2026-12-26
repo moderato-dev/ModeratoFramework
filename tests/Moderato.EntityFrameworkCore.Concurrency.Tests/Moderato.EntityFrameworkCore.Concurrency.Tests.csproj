@@ -14,14 +14,14 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
-    <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Testing/Moderato.Testing.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../src/dotnet/EntityFrameworkCore/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" />
+    <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing/Moderato.Testing.csproj" />
+    <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <!-- Example/: a module database with all EF Core conventions together (IDs, tenant isolation, versions), as the skill shows it. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.StronglyTypedValues/Moderato.EntityFrameworkCore.StronglyTypedValues.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.StronglyTypedValues.EntityFrameworkCore/Moderato.StronglyTypedValues.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.MultiTenancy.EntityFrameworkCore/Moderato.MultiTenancy.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <Using Include="Xunit" />
   </ItemGroup>

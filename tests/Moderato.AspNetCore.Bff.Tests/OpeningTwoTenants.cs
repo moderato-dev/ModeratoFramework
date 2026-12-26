@@ -2,8 +2,8 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Auditing.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 

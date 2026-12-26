@@ -10,9 +10,9 @@ using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Identity;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.AuthorizationServer.Tests;
 

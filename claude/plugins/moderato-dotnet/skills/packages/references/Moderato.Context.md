@@ -37,7 +37,7 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |`IContextGate`|`IsOpenAsync(headers, ct)`: may this work run now? `false` = the outbox relay and the job runtime keep it and ask again after a minute, without counting an attempt; `services.AddContextGate(factory)`|
 |`ContextGates`|For such runtimes: `scope.AreContextGatesOpenAsync(headers, ct)`, `RecheckDelay` (1 minute)|
 |`ICurrentOrigin` · `WorkOrigin`|Where the work comes from: `Application` (the app itself or a client ID), `Channel`, `SessionId`, `UnitId`, `ActingForUserId`; `WorkOrigin.None` = system work|
-|`CurrentOriginAccessor`|Scoped, settable `ICurrentOrigin`: `Set(accessor.Origin with { UnitId = unitId })`. The ASP.NET Core adapter fills it ([Moderato.AspNetCore.MultiTenancy](Moderato.AspNetCore.MultiTenancy.md))|
+|`CurrentOriginAccessor`|Scoped, settable `ICurrentOrigin`: `Set(accessor.Origin with { UnitId = unitId })`. The ASP.NET Core adapter fills it ([Moderato.MultiTenancy.AspNetCore](Moderato.MultiTenancy.AspNetCore.md))|
 |`WorkChannels`|`Web`, `Api`, `Mobile`, `Mcp`|
 
 ## Headers

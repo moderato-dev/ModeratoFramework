@@ -1,5 +1,5 @@
 <Project>
-  <Import Project="Moderato.Sdk/Sdk/Sdk.targets" />
+  <Import Project="Tooling/Moderato.Sdk/Sdk/Sdk.targets" />
 
   <!--
     Bootstrap: Sdk.targets adds PackageReference Moderato.Analyzers (what consumers get). In this repo the analyzers are
@@ -8,7 +8,7 @@
   -->
   <ItemGroup>
     <PackageReference Remove="Moderato.Analyzers" />
-    <ProjectReference Include="$(MSBuildThisFileDirectory)Moderato.Analyzers/Moderato.Analyzers.csproj"
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Tooling/Moderato.Analyzers/Moderato.Analyzers.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
                       Condition="'$(ModeratoAnalyzers)' != 'false' and '$(IsRoslynComponent)' != 'true'" />
   </ItemGroup>

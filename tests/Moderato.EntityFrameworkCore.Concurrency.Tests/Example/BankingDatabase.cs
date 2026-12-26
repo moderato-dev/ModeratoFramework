@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.MultiTenancy;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.StronglyTypedValues;
 using Moderato.Testing.Integration;

@@ -16,9 +16,9 @@
         "dependencies": {
           "ModelContextProtocol.AspNetCore": "2.5.0",
           "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
-          "Moderato.AspNetCore.MultiTenancy": "0.0.0-dev",
+          "Moderato.MultiTenancy.AspNetCore": "0.0.0-dev",
           "Moderato.AspNetCore.ProblemDetails": "0.0.0-dev",
-          "Moderato.AspNetCore.Units": "0.0.0-dev",
+          "Moderato.Units.AspNetCore": "0.0.0-dev",
           "Moderato.Auditing": "0.0.0-dev",
           "Moderato.Auditing.Abstractions": "0.0.0-dev",
           "Moderato.Context": "0.0.0-dev",
@@ -30,7 +30,7 @@
           "Moderato.Units.Abstractions": "0.0.0-dev"
         }
       },
-      "Moderato.AspNetCore.MultiTenancy": {
+      "Moderato.MultiTenancy.AspNetCore": {
         "type": "Direct",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
@@ -41,7 +41,7 @@
           "Moderato.MultiTenancy": "0.0.0-dev"
         }
       },
-      "Moderato.AspNetCore.Units": {
+      "Moderato.Units.AspNetCore": {
         "type": "Direct",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
@@ -61,10 +61,10 @@
         "dependencies": {
           "Microsoft.AspNetCore.JsonPatch.SystemTextJson": "11.0.1",
           "Microsoft.AspNetCore.OpenApi": "11.0.1",
-          "Moderato.AspNetCore.Auditing": "0.0.0-dev",
+          "Moderato.Auditing.AspNetCore": "0.0.0-dev",
           "Moderato.AspNetCore.ETags": "0.0.0-dev",
           "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
-          "Moderato.AspNetCore.Idempotency": "0.0.0-dev",
+          "Moderato.Idempotency.AspNetCore": "0.0.0-dev",
           "Moderato.AspNetCore.OpenApi": "0.0.0-dev",
           "Moderato.AspNetCore.ProblemDetails": "0.0.0-dev",
           "Scalar.AspNetCore": "3.5.0"
@@ -160,7 +160,7 @@
           "Microsoft.OpenApi": "[3.11.0, 4.0.0)"
         }
       },
-      "Moderato.AspNetCore.Auditing": {
+      "Moderato.Auditing.AspNetCore": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
@@ -194,7 +194,7 @@
           "Moderato.Results": "0.0.0-dev"
         }
       },
-      "Moderato.AspNetCore.Idempotency": {
+      "Moderato.Idempotency.AspNetCore": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",

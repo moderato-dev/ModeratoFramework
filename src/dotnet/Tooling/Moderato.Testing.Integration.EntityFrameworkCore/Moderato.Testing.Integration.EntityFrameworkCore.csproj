@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For integration test projects: the schema-versus-model test of a module with a DbContext.</Description>
+  </PropertyGroup>
+  <!--
+    EF Core test helpers for the integration tests of a module with a DbContext: the schema-vs-model test (ADR-0005).
+    Its own package so Moderato.Testing.Integration does not pull EF Core into every test project (fake OIDC, hosts without EF).
+  -->
+  <ItemGroup>
+    <!-- Reads the design-time relational model and SQL Server value generation (identity); SchemaAssert is SQL Server only. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <ProjectReference Include="../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <!-- UnitAssert: the unit level of every entity. -->
+    <ProjectReference Include="../../Modules/Units/Moderato.Units.EntityFrameworkCore/Moderato.Units.EntityFrameworkCore.csproj" />
+  </ItemGroup>
+</Project>

@@ -4,9 +4,7 @@ using Banking.Domain.Shared;
 using Banking.Host;
 using Banking.Module;
 using Moderato.AspNetCore.Mcp;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
-using Moderato.AspNetCore.Units;
 using Moderato.Hosting;
 using Moderato.Jobs;
 using Moderato.Jobs.Hangfire;
@@ -16,7 +14,9 @@ using Moderato.Messaging.AzureServiceBus;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Settings.AzureKeyVault;
+using Moderato.Units.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 

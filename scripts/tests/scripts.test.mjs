@@ -49,7 +49,7 @@ describe('entry points run on this platform', () => {
     const repo = mkdtempSync(join(tmpdir(), 'new-package-'));
     try {
       const real = join(scripts, '..');
-      for (const file of ['Moderato.slnx', 'src/dotnet/Moderato.Sdk/Sdk/Sdk.props', 'claude/plugins/moderato-dotnet/skills/packages/references/_template.md']) {
+      for (const file of ['Moderato.slnx', 'src/dotnet/Tooling/Moderato.Sdk/Sdk/Sdk.props', 'claude/plugins/moderato-dotnet/skills/packages/references/_template.md']) {
         mkdirSync(join(repo, file, '..'), { recursive: true });
         cpSync(join(real, file), join(repo, file));
       }
@@ -57,7 +57,7 @@ describe('entry points run on this platform', () => {
       const written = create();
       assert.match(written, /Written:/);
       for (const file of ['PublicAPI.Shipped.txt', 'PublicAPI.Unshipped.txt'])
-        assert.equal(readFileSync(join(repo, 'src/dotnet/Moderato.Results', file), 'utf8'), '#nullable enable\n', file);
+        assert.equal(readFileSync(join(repo, 'src/dotnet/Core/Moderato.Results', file), 'utf8'), '#nullable enable\n', file);
       assert.match(create(), /Moderato\.Results: nothing to do/);
     } finally { rmSync(repo, { recursive: true, force: true }); }
   });

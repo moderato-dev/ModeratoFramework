@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Testing.Integration;
 
 namespace Moderato.Modules.Audit.Tests;

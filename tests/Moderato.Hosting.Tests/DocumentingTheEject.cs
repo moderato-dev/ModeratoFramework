@@ -28,9 +28,9 @@ public sealed partial class DocumentingTheEject
             @"## What UseModerato does\r?\n(?<body>.*?)(\r?\n## |\z)",
             RegexOptions.Singleline).Groups["body"].Value;
         var useModerato = Method(
-            Read("src", "dotnet", "Moderato.Hosting", "ModeratoHostingExtensions.cs"),
+            Read("src", "dotnet", "Core", "Moderato.Hosting", "ModeratoHostingExtensions.cs"),
             "UseModerato");
-        var bff = Read("src", "dotnet", "Moderato.AspNetCore.Bff", "BffSignInPipeline.cs");
+        var bff = Read("src", "dotnet", "AspNetCore", "Moderato.AspNetCore.Bff", "BffSignInPipeline.cs");
 
         var code = Calls(useModerato)
             .SelectMany(call => call switch

@@ -33,24 +33,24 @@ const PACK = [
 ];
 
 const TEMPLATE = [
-  'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/web/packages/generators/**',
+  'templates/**', 'src/dotnet/Tooling/Moderato.Sdk/**', 'src/dotnet/Tooling/Moderato.Templates/**', 'src/web/packages/generators/**',
   // Packages the templates reference directly; a change deeper in their dependencies is caught by the nightly template-smoke.
-  'src/dotnet/Moderato.Layer.*/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Http/**', 'src/dotnet/Moderato.Jobs.Hangfire/**',
-  'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Modules/**', MODULE_TESTS, `!${MODULE_WEB}`, 'src/dotnet/Moderato.Testing/**',
+  'src/dotnet/Layers/**', 'src/dotnet/AspNetCore/Moderato.AspNetCore.Bff/**', 'src/dotnet/Core/Moderato.Http/**', 'src/dotnet/Modules/Jobs/Moderato.Jobs.Hangfire/**',
+  'src/dotnet/Modules/Messaging/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Core/Moderato.Migrations/**', 'src/dotnet/Modules/*/Moderato.Modules.*/**', MODULE_TESTS, `!${MODULE_WEB}`, 'src/dotnet/Tooling/Moderato.Testing/**',
   'src/dotnet/Directory.Build.*', 'Directory.Packages.props', 'global.json', 'version.json',
   'scripts/template-smoke.mjs', 'scripts/pack-local.mjs', 'scripts/pack-local-js.mjs', 'scripts/lib/templates.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/test-sql.mjs',
 ];
 
 // cli-smoke: the start CLI (#147) and the app template files it reads or edits; any other template change: nightly.
 const CLI = [
-  'src/dotnet/Moderato.Cli/**', 'scripts/cli-smoke.mjs', 'scripts/lib/pack-inputs.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/paths.mjs',
+  'src/dotnet/Tooling/Moderato.Cli/**', 'scripts/cli-smoke.mjs', 'scripts/lib/pack-inputs.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/paths.mjs',
   'scripts/pack-local*.mjs', 'scripts/lib/jspackages.mjs', 'version.json', 'global.json',
   'templates/app/.template.config/**', 'templates/app/CLAUDE.md', 'templates/app/.claude/**',
 ];
 
 // E2E-fast: the frontend, a module's API, the sign-in or the templates.
 const E2E = [
-  'src/web/**', MODULE_WEB, 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Testing.Integration/FakeOidc/**', 'templates/**',
+  'src/web/**', MODULE_WEB, 'src/dotnet/AspNetCore/Moderato.AspNetCore.Bff/**', 'src/dotnet/Tooling/Moderato.Testing.Integration/FakeOidc/**', 'templates/**',
   'samples/Ticketing/src/web/**', 'samples/Ticketing/src/web-*/**', 'samples/Ticketing/src/e2e/**',
   'samples/Ticketing/src/*/*.Api/**', 'samples/Ticketing/src/Ticketing.Host/**', 'samples/Ticketing/tools/**',
   'samples/Ticketing/scripts/e2e/**', 'samples/Ticketing/personas.json',

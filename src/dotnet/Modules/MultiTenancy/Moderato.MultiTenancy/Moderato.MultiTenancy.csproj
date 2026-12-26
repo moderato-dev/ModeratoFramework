@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Module project and host of multi-tenant apps: the settable tenant context and its context carrier.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Context/Moderato.Context.csproj" />
+  </ItemGroup>
+</Project>

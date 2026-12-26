@@ -10,13 +10,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Mail;
 using Moderato.Mail.Abstractions;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.Modules.Identity.Tests;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.Identity.AccountMail.Tests;
 

@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.Units;
+using Moderato.Units.AspNetCore;
 
 namespace Moderato.Modules.AuthorizationServer;
 

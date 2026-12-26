@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Modularity;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.AspNetCore.Mcp.Tests;
 

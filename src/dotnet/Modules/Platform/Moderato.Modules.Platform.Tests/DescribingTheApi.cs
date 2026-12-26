@@ -5,11 +5,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Testing.Integration;
 
 namespace Moderato.Modules.Platform.Tests;

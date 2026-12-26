@@ -1,0 +1,59 @@
+#nullable enable
+Moderato.Files.AspNetCore.FileDownloadResult
+Moderato.Files.AspNetCore.FileDownloadResult.ExecuteAsync(Microsoft.AspNetCore.Http.HttpContext! httpContext) -> System.Threading.Tasks.Task!
+Moderato.Files.AspNetCore.FileDownloadResultExtensions
+Moderato.Files.AspNetCore.FileUploadEndpointRouteBuilderExtensions
+Moderato.Files.AspNetCore.FileUploadResponse
+Moderato.Files.AspNetCore.FileUploadResponse.<Clone>$() -> Moderato.Files.AspNetCore.FileUploadResponse!
+Moderato.Files.AspNetCore.FileUploadResponse.Deconstruct(out System.Guid FileId, out string! Name, out long Size, out Moderato.Files.Abstractions.FileState State, out bool HasPreview) -> void
+Moderato.Files.AspNetCore.FileUploadResponse.Equals(Moderato.Files.AspNetCore.FileUploadResponse? other) -> bool
+Moderato.Files.AspNetCore.FileUploadResponse.FileId.get -> System.Guid
+Moderato.Files.AspNetCore.FileUploadResponse.FileId.init -> void
+Moderato.Files.AspNetCore.FileUploadResponse.FileUploadResponse(System.Guid FileId, string! Name, long Size, Moderato.Files.Abstractions.FileState State, bool HasPreview) -> void
+Moderato.Files.AspNetCore.FileUploadResponse.HasPreview.get -> bool
+Moderato.Files.AspNetCore.FileUploadResponse.HasPreview.init -> void
+Moderato.Files.AspNetCore.FileUploadResponse.Name.get -> string!
+Moderato.Files.AspNetCore.FileUploadResponse.Name.init -> void
+Moderato.Files.AspNetCore.FileUploadResponse.Size.get -> long
+Moderato.Files.AspNetCore.FileUploadResponse.Size.init -> void
+Moderato.Files.AspNetCore.FileUploadResponse.State.get -> Moderato.Files.Abstractions.FileState
+Moderato.Files.AspNetCore.FileUploadResponse.State.init -> void
+Moderato.Files.AspNetCore.StartedFileUploadResponse
+Moderato.Files.AspNetCore.StartedFileUploadResponse.<Clone>$() -> Moderato.Files.AspNetCore.StartedFileUploadResponse!
+Moderato.Files.AspNetCore.StartedFileUploadResponse.Deconstruct(out System.Guid FileId, out System.DateTimeOffset ExpiresAt, out System.Uri? Location, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Headers) -> void
+Moderato.Files.AspNetCore.StartedFileUploadResponse.Equals(Moderato.Files.AspNetCore.StartedFileUploadResponse? other) -> bool
+Moderato.Files.AspNetCore.StartedFileUploadResponse.ExpiresAt.get -> System.DateTimeOffset
+Moderato.Files.AspNetCore.StartedFileUploadResponse.ExpiresAt.init -> void
+Moderato.Files.AspNetCore.StartedFileUploadResponse.FileId.get -> System.Guid
+Moderato.Files.AspNetCore.StartedFileUploadResponse.FileId.init -> void
+Moderato.Files.AspNetCore.StartedFileUploadResponse.Headers.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Moderato.Files.AspNetCore.StartedFileUploadResponse.Headers.init -> void
+Moderato.Files.AspNetCore.StartedFileUploadResponse.Location.get -> System.Uri?
+Moderato.Files.AspNetCore.StartedFileUploadResponse.Location.init -> void
+Moderato.Files.AspNetCore.StartedFileUploadResponse.StartedFileUploadResponse(System.Guid FileId, System.DateTimeOffset ExpiresAt, System.Uri? Location, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Headers) -> void
+Moderato.Files.AspNetCore.StartFileUploadRequest
+Moderato.Files.AspNetCore.StartFileUploadRequest.<Clone>$() -> Moderato.Files.AspNetCore.StartFileUploadRequest!
+Moderato.Files.AspNetCore.StartFileUploadRequest.Deconstruct(out string! FileName, out long Size) -> void
+Moderato.Files.AspNetCore.StartFileUploadRequest.Equals(Moderato.Files.AspNetCore.StartFileUploadRequest? other) -> bool
+Moderato.Files.AspNetCore.StartFileUploadRequest.FileName.get -> string!
+Moderato.Files.AspNetCore.StartFileUploadRequest.FileName.init -> void
+Moderato.Files.AspNetCore.StartFileUploadRequest.Size.get -> long
+Moderato.Files.AspNetCore.StartFileUploadRequest.Size.init -> void
+Moderato.Files.AspNetCore.StartFileUploadRequest.StartFileUploadRequest(string! FileName, long Size) -> void
+override Moderato.Files.AspNetCore.FileUploadResponse.Equals(object? obj) -> bool
+override Moderato.Files.AspNetCore.FileUploadResponse.GetHashCode() -> int
+override Moderato.Files.AspNetCore.FileUploadResponse.ToString() -> string!
+override Moderato.Files.AspNetCore.StartedFileUploadResponse.Equals(object? obj) -> bool
+override Moderato.Files.AspNetCore.StartedFileUploadResponse.GetHashCode() -> int
+override Moderato.Files.AspNetCore.StartedFileUploadResponse.ToString() -> string!
+override Moderato.Files.AspNetCore.StartFileUploadRequest.Equals(object? obj) -> bool
+override Moderato.Files.AspNetCore.StartFileUploadRequest.GetHashCode() -> int
+override Moderato.Files.AspNetCore.StartFileUploadRequest.ToString() -> string!
+static Moderato.Files.AspNetCore.FileDownloadResultExtensions.ToFileResult(this System.Threading.Tasks.Task<Moderato.Files.Abstractions.DeliveredFile?>! download) -> System.Threading.Tasks.Task<Moderato.Files.AspNetCore.FileDownloadResult!>!
+static Moderato.Files.AspNetCore.FileUploadEndpointRouteBuilderExtensions.MapFileUpload(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app, string! pattern, Moderato.Files.Abstractions.FileUpload! upload) -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
+static Moderato.Files.AspNetCore.FileUploadResponse.operator !=(Moderato.Files.AspNetCore.FileUploadResponse? left, Moderato.Files.AspNetCore.FileUploadResponse? right) -> bool
+static Moderato.Files.AspNetCore.FileUploadResponse.operator ==(Moderato.Files.AspNetCore.FileUploadResponse? left, Moderato.Files.AspNetCore.FileUploadResponse? right) -> bool
+static Moderato.Files.AspNetCore.StartedFileUploadResponse.operator !=(Moderato.Files.AspNetCore.StartedFileUploadResponse? left, Moderato.Files.AspNetCore.StartedFileUploadResponse? right) -> bool
+static Moderato.Files.AspNetCore.StartedFileUploadResponse.operator ==(Moderato.Files.AspNetCore.StartedFileUploadResponse? left, Moderato.Files.AspNetCore.StartedFileUploadResponse? right) -> bool
+static Moderato.Files.AspNetCore.StartFileUploadRequest.operator !=(Moderato.Files.AspNetCore.StartFileUploadRequest? left, Moderato.Files.AspNetCore.StartFileUploadRequest? right) -> bool
+static Moderato.Files.AspNetCore.StartFileUploadRequest.operator ==(Moderato.Files.AspNetCore.StartFileUploadRequest? left, Moderato.Files.AspNetCore.StartFileUploadRequest? right) -> bool

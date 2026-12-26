@@ -7,11 +7,11 @@
     <ProjectReference Include="../Banking.Api/Banking.Api.csproj" />
     <ProjectReference Include="../Banking.Infrastructure.Database/Banking.Infrastructure.Database.csproj" />
     <ProjectReference Include="../Banking.Infrastructure.Sanctions/Banking.Infrastructure.Sanctions.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Modularity/Moderato.Modularity.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Messaging/Moderato.Messaging.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Jobs/Moderato.Jobs.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Auditing/Moderato.Auditing.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Localization/Moderato.Localization.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Settings/Moderato.Settings.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Core/Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Messaging/Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Jobs/Moderato.Jobs/Moderato.Jobs.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Audit/Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Localization/Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Settings/Moderato.Settings/Moderato.Settings.csproj" />
   </ItemGroup>
 </Project>

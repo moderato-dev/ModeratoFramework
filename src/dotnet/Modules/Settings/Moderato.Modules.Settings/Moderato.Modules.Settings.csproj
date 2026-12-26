@@ -7,17 +7,17 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <!-- SettingsDefinition, ISettingValueSource: what the modules define and read. -->
-    <ProjectReference Include="../../../Moderato.Settings/Moderato.Settings.csproj" />
-    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../Moderato.Settings/Moderato.Settings.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Modularity/Moderato.Modularity.csproj" />
     <!-- Every change is audited through the module's own outbox. -->
-    <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <ProjectReference Include="../../Messaging/Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.Auditing.EntityFrameworkCore/Moderato.Auditing.EntityFrameworkCore.csproj" />
     <!-- The job that corrects values after a limit got tighter, in the scope of each tenant. -->
-    <ProjectReference Include="../../../Moderato.Jobs/Moderato.Jobs.csproj" />
-    <ProjectReference Include="../../../Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../Jobs/Moderato.Jobs/Moderato.Jobs.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <!-- BuildTimeDocument: the build has no database to load from. -->
-    <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Moderato.Modules.Settings.Tests" />

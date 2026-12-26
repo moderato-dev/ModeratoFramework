@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For test projects: convention tests for a module by reflection, no external architecture library.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.assert" />
+    <!-- The rules name framework types: AggregateRoot, DomainError, IIntegrationEvent, PagedResult, IMessagingRegistry, IJobRegistry. -->
+    <ProjectReference Include="../../Core/Moderato.Domain/Moderato.Domain.csproj" />
+    <ProjectReference Include="../../Core/Moderato.Results/Moderato.Results.csproj" />
+    <ProjectReference Include="../../Core/Moderato.Contracts/Moderato.Contracts.csproj" />
+    <ProjectReference Include="../../Modules/Messaging/Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../Modules/Jobs/Moderato.Jobs/Moderato.Jobs.csproj" />
+    <!-- The runtime's ICU parser, linked: a text is read here as the app reads it. -->
+    <Compile Include="../../Modules/Localization/Moderato.Localization/MessageFormat/IcuMessage.cs" Link="MessageFormat/IcuMessage.cs" />
+    <Compile Include="../../Modules/Localization/Moderato.Localization/MessageFormat/IcuParser.cs" Link="MessageFormat/IcuParser.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Application code: IJob&lt;TArgs>, JobOutcome, IJobScheduler, schedules and retry policies.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- JobOutcome carries a DomainError and maps it by error kind (ADR-0018); Results is level 0. -->
+    <ProjectReference Include="../../../Core/Moderato.Results/Moderato.Results.csproj" />
+  </ItemGroup>
+</Project>

@@ -14,7 +14,7 @@
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../Moderato.Modules.Mail/Moderato.Modules.Mail.csproj" />
     <ProjectReference Include="../Moderato.Modules.Mail.Migrations/Moderato.Modules.Mail.Migrations.csproj" />
-    <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../../Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

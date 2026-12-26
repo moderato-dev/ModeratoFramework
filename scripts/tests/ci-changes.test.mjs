@@ -20,7 +20,7 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
   test('a package reference (read by the .NET tests, packed as the package README) runs the .NET job with pack-smoke', () =>
     assert.deepEqual(affectedJobs(['claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md']), only('dotnet', 'pack')));
   test('a package the templates reference directly also runs template-smoke', () => {
-    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Layer.Domain/Moderato.Layer.Domain.csproj']), only('dotnet', 'pack', 'template'));
+    assert.deepEqual(affectedJobs(['src/dotnet/Layers/Moderato.Layer.Domain/Moderato.Layer.Domain.csproj']), only('dotnet', 'pack', 'template'));
     assert.deepEqual(affectedJobs(['src/dotnet/Modules/Audit/Moderato.Modules.Audit/AuditModule.cs']), only('dotnet', 'pack', 'template'));
     assert.deepEqual(affectedJobs(['src/dotnet/Modules/Identity/Moderato.Modules.Identity/Infrastructure/IdentityModuleDbContext.cs']), only('dotnet', 'pack', 'template'));
   });
@@ -43,9 +43,9 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
   test('the shared localization contract runs both the .NET and the frontend job', () =>
     assert.deepEqual(affectedJobs(['tests/Shared/LocalizationContract/icu-formatting.json']), only('dotnet', 'frontend')));
   test('a package change runs the .NET job with pack-smoke', () =>
-    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Results/Result.cs']), only('dotnet', 'pack')));
+    assert.deepEqual(affectedJobs(['src/dotnet/Core/Moderato.Results/Result.cs']), only('dotnet', 'pack')));
   test('the start CLI runs cli-smoke with the .NET job and pack-smoke, not template-smoke', () =>
-    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Cli/CliApp.cs']), only('dotnet', 'pack', 'cli')));
+    assert.deepEqual(affectedJobs(['src/dotnet/Tooling/Moderato.Cli/CliApp.cs']), only('dotnet', 'pack', 'cli')));
   test('the CLI smoke script runs only cli-smoke', () =>
     assert.deepEqual(affectedJobs(['scripts/cli-smoke.mjs']), only('cli')));
   test('the app template files the CLI reads or edits also run cli-smoke', () => {
@@ -57,11 +57,11 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
   test('another app template file leaves cli-smoke to the nightly run', () =>
     assert.deepEqual(affectedJobs(['templates/app/src/ModeratoApp.Host/Program.cs']), only('dotnet', 'template', 'e2e')));
   test('an SDK change also runs template-smoke', () =>
-    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Sdk/Sdk/Sdk.props']), only('dotnet', 'pack', 'template')));
+    assert.deepEqual(affectedJobs(['src/dotnet/Tooling/Moderato.Sdk/Sdk/Sdk.props']), only('dotnet', 'pack', 'template')));
   test('a template change runs the .NET job, template-smoke and E2E-fast', () =>
     assert.deepEqual(affectedJobs(['templates/moderato-app/Program.cs']), only('dotnet', 'template', 'e2e')));
   test('the BFF runs E2E-fast and template-smoke with the .NET job and pack-smoke', () =>
-    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.AspNetCore.Bff/Bff.cs']), only('dotnet', 'pack', 'template', 'e2e')));
+    assert.deepEqual(affectedJobs(['src/dotnet/AspNetCore/Moderato.AspNetCore.Bff/Bff.cs']), only('dotnet', 'pack', 'template', 'e2e')));
   test('a Ticketing module API runs only E2E-fast (the sample is not in Moderato.slnx)', () =>
     assert.deepEqual(affectedJobs(['samples/Ticketing/src/Catalog/Catalog.Api/Endpoints.cs']), only('e2e')));
   test('a Ticketing web app, feature package or end-to-end test runs only E2E-fast', () =>
@@ -95,10 +95,10 @@ describe('scripts/ci/changes.mjs writes the job outputs', () => {
       const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: repo, stdio: 'pipe' });
       const write = (rel) => { mkdirSync(join(repo, dirname(rel)), { recursive: true }); writeFileSync(join(repo, rel), 'same content\n'.repeat(20)); };
       git('init', '-q');
-      write('src/dotnet/Moderato.Results/Notes.cs');
+      write('src/dotnet/Core/Moderato.Results/Notes.cs');
       git('add', '-A'); git('commit', '-qm', 'base');
       mkdirSync(join(repo, 'docs'));
-      git('mv', 'src/dotnet/Moderato.Results/Notes.cs', 'docs/Notes.cs');
+      git('mv', 'src/dotnet/Core/Moderato.Results/Notes.cs', 'docs/Notes.cs');
       git('commit', '-qm', 'move');
       const env = { ...process.env, GITHUB_EVENT_NAME: 'pull_request' };
       const out = execFileSync(process.execPath, [script], { cwd: repo, encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'ignore'] });

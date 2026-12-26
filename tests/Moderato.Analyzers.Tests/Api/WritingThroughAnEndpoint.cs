@@ -10,7 +10,7 @@ public sealed class WritingThroughAnEndpoint
 {
     private const string Auditing = """
 
-        namespace Moderato.AspNetCore.Auditing
+        namespace Moderato.Auditing.AspNetCore
         {
             public sealed class AuditedMetadata;
 
@@ -24,7 +24,7 @@ public sealed class WritingThroughAnEndpoint
 
     private const string Idempotency = """
 
-        namespace Moderato.AspNetCore.Idempotency
+        namespace Moderato.Idempotency.AspNetCore
         {
             public sealed class IdempotencyKeyMetadata;
 
@@ -69,9 +69,9 @@ public sealed class WritingThroughAnEndpoint
         """;
 
     private const string Usings = """
-        using Moderato.AspNetCore.Auditing;
+        using Moderato.Auditing.AspNetCore;
         using Moderato.AspNetCore.Endpoints;
-        using Moderato.AspNetCore.Idempotency;
+        using Moderato.Idempotency.AspNetCore;
 
         """;
 

@@ -26,10 +26,10 @@
           "Microsoft.Extensions.TimeProvider.Testing": "11.1.0",
           "Moderato.AspNetCore.ETags": "0.0.0-dev",
           "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
-          "Moderato.AspNetCore.Idempotency": "0.0.0-dev",
-          "Moderato.AspNetCore.MultiTenancy": "0.0.0-dev",
+          "Moderato.Idempotency.AspNetCore": "0.0.0-dev",
+          "Moderato.MultiTenancy.AspNetCore": "0.0.0-dev",
           "Moderato.AspNetCore.ProblemDetails": "0.0.0-dev",
-          "Moderato.AspNetCore.Units": "0.0.0-dev",
+          "Moderato.Units.AspNetCore": "0.0.0-dev",
           "Moderato.Auditing": "0.0.0-dev",
           "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Jobs.InMemory": "0.0.0-dev",
@@ -499,7 +499,7 @@
           "Moderato.Results": "0.0.0-dev"
         }
       },
-      "Moderato.AspNetCore.Idempotency": {
+      "Moderato.Idempotency.AspNetCore": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
@@ -512,7 +512,7 @@
           "Moderato.MultiTenancy.Abstractions": "0.0.0-dev"
         }
       },
-      "Moderato.AspNetCore.MultiTenancy": {
+      "Moderato.MultiTenancy.AspNetCore": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
@@ -534,7 +534,7 @@
           "Moderato.StronglyTypedValues": "0.0.0-dev"
         }
       },
-      "Moderato.AspNetCore.Units": {
+      "Moderato.Units.AspNetCore": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",

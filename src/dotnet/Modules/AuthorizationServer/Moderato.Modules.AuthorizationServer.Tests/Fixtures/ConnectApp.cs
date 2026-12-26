@@ -17,9 +17,9 @@ using Microsoft.IdentityModel.Tokens;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Context;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 

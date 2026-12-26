@@ -4,7 +4,7 @@ Contracts for strongly typed values (IDs and generated value objects): `[Strongl
 
 ## Install
 1. `<PackageReference Include="Moderato.StronglyTypedValues" />` (or via `Moderato.Layer.Domain` / `.Contracts`)
-2. Module `Install`: `services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog)` (singleton `IStronglyTypedValueCatalog` per catalog, each added once; `params`). Layers read `IEnumerable<IStronglyTypedValueCatalog>`: EF Core via [Moderato.EntityFrameworkCore.StronglyTypedValues](Moderato.EntityFrameworkCore.StronglyTypedValues.md), OpenAPI schemas. JSON needs no registration: every type carries a generated `[JsonConverter]`.
+2. Module `Install`: `services.AddStronglyTypedValues(BankingStronglyTypedValues.Catalog)` (singleton `IStronglyTypedValueCatalog` per catalog, each added once; `params`). Layers read `IEnumerable<IStronglyTypedValueCatalog>`: EF Core via [Moderato.StronglyTypedValues.EntityFrameworkCore](Moderato.StronglyTypedValues.EntityFrameworkCore.md), OpenAPI schemas. JSON needs no registration: every type carries a generated `[JsonConverter]`.
 
 ## Types
 |Type|Use|

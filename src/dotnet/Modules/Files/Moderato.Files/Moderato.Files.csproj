@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host and file packages: IFileStorage, containers and tenant isolation for files, and the blob port adapters implement (ADR-0059).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Files.Abstractions/Moderato.Files.Abstractions.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <InternalsVisibleTo Include="Moderato.Files.Tests" />
+  </ItemGroup>
+</Project>

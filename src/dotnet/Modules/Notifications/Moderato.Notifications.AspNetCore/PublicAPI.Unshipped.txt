@@ -1,0 +1,93 @@
+#nullable enable
+Moderato.Notifications.AspNetCore.InboxApiServiceCollectionExtensions
+Moderato.Notifications.AspNetCore.InboxDeviceRequest
+Moderato.Notifications.AspNetCore.InboxDeviceRequest.<Clone>$() -> Moderato.Notifications.AspNetCore.InboxDeviceRequest!
+Moderato.Notifications.AspNetCore.InboxDeviceRequest.Deconstruct(out string? Device) -> void
+Moderato.Notifications.AspNetCore.InboxDeviceRequest.Device.get -> string?
+Moderato.Notifications.AspNetCore.InboxDeviceRequest.Device.init -> void
+Moderato.Notifications.AspNetCore.InboxDeviceRequest.Equals(Moderato.Notifications.AspNetCore.InboxDeviceRequest? other) -> bool
+Moderato.Notifications.AspNetCore.InboxDeviceRequest.InboxDeviceRequest(string? Device) -> void
+Moderato.Notifications.AspNetCore.InboxEndpointRouteBuilderExtensions
+Moderato.Notifications.AspNetCore.InboxItemResponse
+Moderato.Notifications.AspNetCore.InboxItemResponse.<Clone>$() -> Moderato.Notifications.AspNetCore.InboxItemResponse!
+Moderato.Notifications.AspNetCore.InboxItemResponse.About.get -> Moderato.Notifications.Abstractions.NotificationEntityLink?
+Moderato.Notifications.AspNetCore.InboxItemResponse.About.init -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.Actions.get -> System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationDeliveryAction!>!
+Moderato.Notifications.AspNetCore.InboxItemResponse.Actions.init -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.ArchivedAt.get -> System.DateTimeOffset?
+Moderato.Notifications.AspNetCore.InboxItemResponse.ArchivedAt.init -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.Body.get -> string!
+Moderato.Notifications.AspNetCore.InboxItemResponse.Body.init -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.CreatedAt.get -> System.DateTimeOffset
+Moderato.Notifications.AspNetCore.InboxItemResponse.CreatedAt.init -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.Deconstruct(out System.Guid Id, out string! TypeKey, out string! Title, out string! Body, out System.DateTimeOffset CreatedAt, out Moderato.Notifications.Abstractions.NotificationEntityLink? About, out System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationDeliveryAction!>! Actions, out bool IsRead, out System.DateTimeOffset? ReadAt, out string? ReadOnDevice, out System.DateTimeOffset? ArchivedAt) -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.Equals(Moderato.Notifications.AspNetCore.InboxItemResponse? other) -> bool
+Moderato.Notifications.AspNetCore.InboxItemResponse.Id.get -> System.Guid
+Moderato.Notifications.AspNetCore.InboxItemResponse.Id.init -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.InboxItemResponse(System.Guid Id, string! TypeKey, string! Title, string! Body, System.DateTimeOffset CreatedAt, Moderato.Notifications.Abstractions.NotificationEntityLink? About, System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationDeliveryAction!>! Actions, bool IsRead, System.DateTimeOffset? ReadAt, string? ReadOnDevice, System.DateTimeOffset? ArchivedAt) -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.IsRead.get -> bool
+Moderato.Notifications.AspNetCore.InboxItemResponse.IsRead.init -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.ReadAt.get -> System.DateTimeOffset?
+Moderato.Notifications.AspNetCore.InboxItemResponse.ReadAt.init -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.ReadOnDevice.get -> string?
+Moderato.Notifications.AspNetCore.InboxItemResponse.ReadOnDevice.init -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.Title.get -> string!
+Moderato.Notifications.AspNetCore.InboxItemResponse.Title.init -> void
+Moderato.Notifications.AspNetCore.InboxItemResponse.TypeKey.get -> string!
+Moderato.Notifications.AspNetCore.InboxItemResponse.TypeKey.init -> void
+Moderato.Notifications.AspNetCore.InboxListResponse
+Moderato.Notifications.AspNetCore.InboxListResponse.<Clone>$() -> Moderato.Notifications.AspNetCore.InboxListResponse!
+Moderato.Notifications.AspNetCore.InboxListResponse.Deconstruct(out System.Collections.Generic.IReadOnlyList<Moderato.Notifications.AspNetCore.InboxItemResponse!>! Items, out bool HasMore) -> void
+Moderato.Notifications.AspNetCore.InboxListResponse.Equals(Moderato.Notifications.AspNetCore.InboxListResponse? other) -> bool
+Moderato.Notifications.AspNetCore.InboxListResponse.HasMore.get -> bool
+Moderato.Notifications.AspNetCore.InboxListResponse.HasMore.init -> void
+Moderato.Notifications.AspNetCore.InboxListResponse.InboxListResponse(System.Collections.Generic.IReadOnlyList<Moderato.Notifications.AspNetCore.InboxItemResponse!>! Items, bool HasMore) -> void
+Moderato.Notifications.AspNetCore.InboxListResponse.Items.get -> System.Collections.Generic.IReadOnlyList<Moderato.Notifications.AspNetCore.InboxItemResponse!>!
+Moderato.Notifications.AspNetCore.InboxListResponse.Items.init -> void
+override Moderato.Notifications.AspNetCore.InboxDeviceRequest.Equals(object? obj) -> bool
+override Moderato.Notifications.AspNetCore.InboxDeviceRequest.GetHashCode() -> int
+override Moderato.Notifications.AspNetCore.InboxDeviceRequest.ToString() -> string!
+override Moderato.Notifications.AspNetCore.InboxItemResponse.Equals(object? obj) -> bool
+override Moderato.Notifications.AspNetCore.InboxItemResponse.GetHashCode() -> int
+override Moderato.Notifications.AspNetCore.InboxItemResponse.ToString() -> string!
+override Moderato.Notifications.AspNetCore.InboxListResponse.Equals(object? obj) -> bool
+override Moderato.Notifications.AspNetCore.InboxListResponse.GetHashCode() -> int
+override Moderato.Notifications.AspNetCore.InboxListResponse.ToString() -> string!
+static Moderato.Notifications.AspNetCore.InboxApiServiceCollectionExtensions.AddModeratoNotificationInboxApi(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Notifications.AspNetCore.InboxDeviceRequest.operator !=(Moderato.Notifications.AspNetCore.InboxDeviceRequest? left, Moderato.Notifications.AspNetCore.InboxDeviceRequest? right) -> bool
+static Moderato.Notifications.AspNetCore.InboxDeviceRequest.operator ==(Moderato.Notifications.AspNetCore.InboxDeviceRequest? left, Moderato.Notifications.AspNetCore.InboxDeviceRequest? right) -> bool
+static Moderato.Notifications.AspNetCore.InboxEndpointRouteBuilderExtensions.MapNotificationInbox(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app, string! pattern = "/api/notifications") -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
+static Moderato.Notifications.AspNetCore.InboxItemResponse.operator !=(Moderato.Notifications.AspNetCore.InboxItemResponse? left, Moderato.Notifications.AspNetCore.InboxItemResponse? right) -> bool
+static Moderato.Notifications.AspNetCore.InboxItemResponse.operator ==(Moderato.Notifications.AspNetCore.InboxItemResponse? left, Moderato.Notifications.AspNetCore.InboxItemResponse? right) -> bool
+static Moderato.Notifications.AspNetCore.InboxListResponse.operator !=(Moderato.Notifications.AspNetCore.InboxListResponse? left, Moderato.Notifications.AspNetCore.InboxListResponse? right) -> bool
+static Moderato.Notifications.AspNetCore.InboxListResponse.operator ==(Moderato.Notifications.AspNetCore.InboxListResponse? left, Moderato.Notifications.AspNetCore.InboxListResponse? right) -> bool
+Moderato.Notifications.AspNetCore.PushDeviceRequest
+Moderato.Notifications.AspNetCore.PushDeviceRequest.<Clone>$() -> Moderato.Notifications.AspNetCore.PushDeviceRequest!
+Moderato.Notifications.AspNetCore.PushDeviceRequest.Auth.get -> string!
+Moderato.Notifications.AspNetCore.PushDeviceRequest.Auth.init -> void
+Moderato.Notifications.AspNetCore.PushDeviceRequest.Deconstruct(out string! Endpoint, out string! P256dh, out string! Auth) -> void
+Moderato.Notifications.AspNetCore.PushDeviceRequest.Endpoint.get -> string!
+Moderato.Notifications.AspNetCore.PushDeviceRequest.Endpoint.init -> void
+Moderato.Notifications.AspNetCore.PushDeviceRequest.Equals(Moderato.Notifications.AspNetCore.PushDeviceRequest? other) -> bool
+Moderato.Notifications.AspNetCore.PushDeviceRequest.P256dh.get -> string!
+Moderato.Notifications.AspNetCore.PushDeviceRequest.P256dh.init -> void
+Moderato.Notifications.AspNetCore.PushDeviceRequest.PushDeviceRequest(string! Endpoint, string! P256dh, string! Auth) -> void
+Moderato.Notifications.AspNetCore.PushEndpointRouteBuilderExtensions
+Moderato.Notifications.AspNetCore.PushKeyResponse
+Moderato.Notifications.AspNetCore.PushKeyResponse.<Clone>$() -> Moderato.Notifications.AspNetCore.PushKeyResponse!
+Moderato.Notifications.AspNetCore.PushKeyResponse.Deconstruct(out string! PublicKey) -> void
+Moderato.Notifications.AspNetCore.PushKeyResponse.Equals(Moderato.Notifications.AspNetCore.PushKeyResponse? other) -> bool
+Moderato.Notifications.AspNetCore.PushKeyResponse.PublicKey.get -> string!
+Moderato.Notifications.AspNetCore.PushKeyResponse.PublicKey.init -> void
+Moderato.Notifications.AspNetCore.PushKeyResponse.PushKeyResponse(string! PublicKey) -> void
+override Moderato.Notifications.AspNetCore.PushDeviceRequest.Equals(object? obj) -> bool
+override Moderato.Notifications.AspNetCore.PushDeviceRequest.GetHashCode() -> int
+override Moderato.Notifications.AspNetCore.PushDeviceRequest.ToString() -> string!
+override Moderato.Notifications.AspNetCore.PushKeyResponse.Equals(object? obj) -> bool
+override Moderato.Notifications.AspNetCore.PushKeyResponse.GetHashCode() -> int
+override Moderato.Notifications.AspNetCore.PushKeyResponse.ToString() -> string!
+static Moderato.Notifications.AspNetCore.PushDeviceRequest.operator !=(Moderato.Notifications.AspNetCore.PushDeviceRequest? left, Moderato.Notifications.AspNetCore.PushDeviceRequest? right) -> bool
+static Moderato.Notifications.AspNetCore.PushDeviceRequest.operator ==(Moderato.Notifications.AspNetCore.PushDeviceRequest? left, Moderato.Notifications.AspNetCore.PushDeviceRequest? right) -> bool
+static Moderato.Notifications.AspNetCore.PushEndpointRouteBuilderExtensions.MapNotificationPush(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app, string! pattern = "/api/notifications/push") -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
+static Moderato.Notifications.AspNetCore.PushKeyResponse.operator !=(Moderato.Notifications.AspNetCore.PushKeyResponse? left, Moderato.Notifications.AspNetCore.PushKeyResponse? right) -> bool
+static Moderato.Notifications.AspNetCore.PushKeyResponse.operator ==(Moderato.Notifications.AspNetCore.PushKeyResponse? left, Moderato.Notifications.AspNetCore.PushKeyResponse? right) -> bool

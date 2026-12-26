@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Moderato.EntityFrameworkCore.Files;
 using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Files.EntityFrameworkCore;
 
 namespace Moderato.Modules.Files.Infrastructure;
 

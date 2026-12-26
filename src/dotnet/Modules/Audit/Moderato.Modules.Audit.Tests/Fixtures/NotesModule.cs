@@ -6,19 +6,19 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.AspNetCore;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
-using Moderato.EntityFrameworkCore.Auditing;
-using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
 using Moderato.Messaging.Abstractions;
 using Moderato.Modularity;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 
 namespace Moderato.Modules.Audit.Tests.Fixtures;
 

@@ -120,7 +120,7 @@ public sealed class VisitingTheCatalog
     }
 
     /// <summary>
-    /// What <c>Moderato.EntityFrameworkCore.StronglyTypedValues</c> needs: <c>ValueConverter&lt;TId, TValue&gt;</c>
+    /// What <c>Moderato.StronglyTypedValues.EntityFrameworkCore</c> needs: <c>ValueConverter&lt;TId, TValue&gt;</c>
     /// takes expressions. An expression tree cannot call a static abstract member (CS8927), so <c>TId.From</c> goes
     /// through a generic helper.
     /// </summary>

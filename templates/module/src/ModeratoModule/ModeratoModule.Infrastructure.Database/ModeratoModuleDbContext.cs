@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
-using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
+using Moderato.Idempotency.EntityFrameworkCore;
+using Moderato.StronglyTypedValues.EntityFrameworkCore;
 //#if (!singleTenant)
-using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 //#endif
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.StronglyTypedValues;

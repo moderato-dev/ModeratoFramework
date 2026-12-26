@@ -63,7 +63,7 @@ return download switch
 |`Containers:<name>:Account`|default account|A named account of the adapter (`Accounts:<name>`)|
 |`DownloadLinkLifetime`|`00:01:00`|1 second to 1 hour|
 
-Uploads through `Moderato.EntityFrameworkCore.Files` need the containers `uploads` (the upload zone) and `quarantine` (infected files).
+Uploads through `Moderato.Files.EntityFrameworkCore` need the containers `uploads` (the upload zone) and `quarantine` (infected files).
 
 ## Scanner
 An app with uploads does not start without one of these in `AddModeratoFiles`:

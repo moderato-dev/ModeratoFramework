@@ -7,6 +7,6 @@
   -->
   <ItemGroup>
     <ProjectReference Include="../Banking.Domain.Shared/Banking.Domain.Shared.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Migrations/Moderato.Migrations.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Core/Moderato.Migrations/Moderato.Migrations.csproj" />
   </ItemGroup>
 </Project>

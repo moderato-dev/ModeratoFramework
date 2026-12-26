@@ -4,7 +4,7 @@ For handlers: create, rename, archive and restore units (ADR-0065), and where th
 
 ## Install
 1. `<ModeratoUnits>true</ModeratoUnits>` (next to `Moderato.Layer.Application`), or `<PackageReference Include="Moderato.Units.Abstractions" />`
-2. Host: `builder.AddModeratoUnits(units => ...)` ([Moderato.AspNetCore.Units](Moderato.AspNetCore.Units.md)). The module that stores the units: `services.AddUnitTree<TDbContext>(units => ...)` ([Moderato.EntityFrameworkCore.Units](Moderato.EntityFrameworkCore.Units.md)).
+2. Host: `builder.AddModeratoUnits(units => ...)` ([Moderato.Units.AspNetCore](Moderato.Units.AspNetCore.md)). The module that stores the units: `services.AddUnitTree<TDbContext>(units => ...)` ([Moderato.Units.EntityFrameworkCore](Moderato.Units.EntityFrameworkCore.md)).
 
 ## Use
 <!-- snippet: units-visible -->

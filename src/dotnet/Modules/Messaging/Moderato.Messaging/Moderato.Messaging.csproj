@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Module project, the host and adapters: the messaging runtime (registration, outbox write, relay).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
+    <ProjectReference Include="../../Jobs/Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Context/Moderato.Context.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Modularity/Moderato.Modularity.csproj" />
+    <InternalsVisibleTo Include="Moderato.Messaging.Tests" />
+  </ItemGroup>
+</Project>

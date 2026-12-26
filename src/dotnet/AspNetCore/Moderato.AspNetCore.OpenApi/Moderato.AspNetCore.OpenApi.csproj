@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host: the OpenAPI documents (one per module, one combined) the frontend client is generated from.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <!-- Typed IDs as primitives (IStronglyTypedValueCatalog visitor) and paging defaults (PageRequest). -->
+    <ProjectReference Include="../../Core/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <ProjectReference Include="../../Core/Moderato.Contracts/Moderato.Contracts.csproj" />
+    <!-- IRequestHeaderMetadata / IResponseHeaderMetadata: headers other packages attach (ETags, Idempotency), without referencing them. -->
+    <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <InternalsVisibleTo Include="Moderato.AspNetCore.OpenApi.Tests" />
+  </ItemGroup>
+</Project>

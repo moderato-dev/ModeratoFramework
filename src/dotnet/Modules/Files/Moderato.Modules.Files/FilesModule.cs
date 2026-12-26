@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.Auditing;
-using Moderato.EntityFrameworkCore.Files;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Files.EntityFrameworkCore;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
 using Moderato.Messaging;
