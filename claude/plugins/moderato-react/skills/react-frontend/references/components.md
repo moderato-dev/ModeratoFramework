@@ -29,6 +29,7 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [Pagination](components/Pagination.md): Walks through the pages of a list that the server returns in parts, below its `Table`.
 - [DescriptionList](components/DescriptionList.md): Facts about one thing as term and value: the read-only details of a record. Many records: `Table`.
 - [FileList](components/FileList.md): Files that are saved, with name, size, small image and download. To add files: `FileField`; nothing yet: `EmptyState`.
+- [QrCode](components/QrCode.md): A QR code for another device to scan, e.g. to set up an authenticator app. Show the same value as text beside it: not everybody can scan.
 - [Spinner](components/Spinner.md): A short wait of unknown length: content that loads. A task with known progress: `Progress`; a running action: `Button` with `isPending`.
 - [Progress](components/Progress.md): How far a longer task is: an upload, an export. A short wait of unknown length: `Spinner`.
 - [Alert](components/Alert.md): A message inside the page that stays: a failure, a warning, a notice. A short confirmation after an action: a toast (`ToastProvider`).

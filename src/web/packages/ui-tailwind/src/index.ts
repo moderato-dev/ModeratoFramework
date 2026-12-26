@@ -7,6 +7,7 @@ export { ToggleButtonGroup } from './actions/ToggleButtonGroup/ToggleButtonGroup
 export { Board } from './data/Board/Board.js';
 export { DescriptionList } from './data/DescriptionList/DescriptionList.js';
 export { FileList } from './data/FileList/FileList.js';
+export { QrCode } from './data/QrCode/QrCode.js';
 export { Table } from './data/Table/Table.js';
 export { Tree } from './data/Tree/Tree.js';
 export { Alert } from './feedback/Alert/Alert.js';
