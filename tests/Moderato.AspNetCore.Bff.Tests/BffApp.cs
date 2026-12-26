@@ -129,6 +129,7 @@ internal sealed class BffApp : IAsyncDisposable
         if (isMultiTenant)
             app.UseModeratoTenantResolution();
         app.UseAuthorization();
+        signIn.UseAfterAuthorization(app);
 
         var modules = signIn.MapEndpoints(app);
         modules.MapGet(
@@ -157,6 +158,11 @@ internal sealed class BffApp : IAsyncDisposable
         modules.MapGet(
             "/origin",
             (ICurrentOrigin origin) => TypedResults.Ok(origin.Origin.SessionId)).RequireAuthorization();
+        modules.MapDelete("/accounts", () => TypedResults.NoContent())
+            .RequireAuthorization(ReadAccounts)
+            .RequireRecentSignIn(TimeSpan.FromMinutes(5));
+        modules.MapGroup("/platform").RequireSignIn(SignInRequirement.With("staff"))
+            .MapGet("/tenants", () => TypedResults.Ok());
         modules.MapGet("/accounts/export", () => TypedResults.Ok("file")).RequireAuthorization(ReadAccounts)
             .WithMetadata(OpenedByBrowserMetadata.Instance);
         modules.MapGet("/status", () => TypedResults.Ok("up")).AllowAnonymous().SkipTenantResolution();

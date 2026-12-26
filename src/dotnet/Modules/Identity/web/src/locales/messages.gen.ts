@@ -510,6 +510,18 @@ export interface IdentityMessages {
   'merge.usersFailed': NoParameters;
   /** Merge */
   'merge.confirm': NoParameters;
+  /** Sign-in */
+  'signInRequirements.title': NoParameters;
+  /** Which roles need a second step */
+  'signInRequirements.description': NoParameters;
+  /** These roles sign in with a second step, such as a code of an authenticator app. Who has none yet sets it up at the next sign-in. You need a second step yourself to change this. */
+  'signInRequirements.help': NoParameters;
+  /** The app always asks this. */
+  'signInRequirements.fixed': NoParameters;
+  /** The requirements are loading */
+  'signInRequirements.loading': NoParameters;
+  /** Save */
+  'signInRequirements.save': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

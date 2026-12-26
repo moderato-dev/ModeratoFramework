@@ -13,6 +13,7 @@ import {
 
 export { accountPage } from './accountPage.js';
 export { identityMessages } from './i18n.js';
+export { signInRequirementsSettingsSection } from './settings/signInRequirementsSection.js';
 
 /** An admin of one unit has the right there only: their permissions do not tell. */
 const canReadUsers = async () => {

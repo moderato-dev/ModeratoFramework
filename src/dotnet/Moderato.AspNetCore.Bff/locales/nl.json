@@ -7,5 +7,10 @@
   "bff.passkey-refused": "Met deze passkey kun je hier niet aanmelden. Kies een andere manier.",
   "bff.password-refused": "Het nieuwe wachtwoord volgt de regels niet.",
   "bff.sign-in-step-mismatch": "Het aanmelden duurde te lang of is in een ander tabblad gewijzigd. Begin opnieuw.",
-  "bff.sign-in-rate-limited": "Te veel pogingen om aan te melden. Wacht even en probeer het opnieuw."
+  "bff.sign-in-rate-limited": "Te veel pogingen om aan te melden. Wacht even en probeer het opnieuw.",
+  "bff.second-step-required": "Gebruik een tweede stap om verder te gaan: een code van uw authenticator-app of een passkey.",
+  "bff.recent-sign-in-required": "Meld u opnieuw aan om verder te gaan: uw laatste aanmelding is hiervoor te lang geleden.",
+  "bff.other-sign-in-required": "Hiervoor moet u zich op een andere manier aanmelden.",
+  "bff.sign-in-not-reported": "Hiervoor is een tweede stap of een recente aanmelding nodig, maar uw identiteitsprovider meldt niet hoe of wanneer u zich hebt aangemeld. Meld u opnieuw aan; blijft deze melding, vraag het dan aan uw beheerder.",
+  "bff.sign-in-in-app-required": "Dit kan alleen in de app zelf, nadat u zich daar hebt aangemeld."
 }

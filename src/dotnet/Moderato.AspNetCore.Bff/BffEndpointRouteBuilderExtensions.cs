@@ -104,7 +104,7 @@ public static class BffEndpointRouteBuilderExtensions
                 "The URL or a header names another tenant than the tenant parameter.");
 
         var requested = named ?? (SessionTenants.IsMultiTenant(context) ? tenant : null);
-        if (ScreenLock.IsUnlock(target))
+        if (ScreenLock.IsUnlock(target) || StepUp.Of(target) is not null)
             requested ??= SessionTenants.IsMultiTenant(context) ? SessionTenants.TenantOf(context, context.User) : null;
         else if (!InvitationSignIn.IsKept(context, bff.Value) && await IsSignedInToAsync(context, store, requested))
             return TypedResults.LocalRedirect(
@@ -181,7 +181,7 @@ public static class BffEndpointRouteBuilderExtensions
             state.Items[BffTicketStore.KeyItem] = browser.Key;
         }
 
-        return ScreenLock.Mark(state, target);
+        return StepUp.Mark(ScreenLock.Mark(state, target), target);
     }
 
     private static async Task<IResult> Schemes(

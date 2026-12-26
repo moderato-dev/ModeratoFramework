@@ -243,6 +243,12 @@ public sealed class ModuleHostBuilder
         if (hasUnits)
             app.UseModeratoUnitResolution();
         app.UseAuthorization();
+        // The test user meets every sign-in requirement.
+        app.Use((context, next) =>
+        {
+            context.Features.Set(CheckedSignIn.Instance);
+            return next(context);
+        });
         app.UseModeratoIdempotency();
         app.MapModules();
         app.MapModeratoHealthEndpoints();

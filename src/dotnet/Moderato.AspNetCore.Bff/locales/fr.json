@@ -7,5 +7,10 @@
   "bff.passkey-refused": "Cette clé d’accès ne permet pas de se connecter ici. Choisissez une autre méthode.",
   "bff.password-refused": "Le nouveau mot de passe ne respecte pas les règles.",
   "bff.sign-in-step-mismatch": "La connexion a pris trop de temps ou a été modifiée dans un autre onglet. Recommencez.",
-  "bff.sign-in-rate-limited": "Trop de tentatives de connexion. Patientez un instant et réessayez."
+  "bff.sign-in-rate-limited": "Trop de tentatives de connexion. Patientez un instant et réessayez.",
+  "bff.second-step-required": "Utilisez une deuxième étape pour continuer : un code de votre application d'authentification ou une clé d'accès.",
+  "bff.recent-sign-in-required": "Reconnectez-vous pour continuer : votre dernière connexion est trop ancienne pour cette action.",
+  "bff.other-sign-in-required": "Il faut se connecter d'une autre manière pour cette action.",
+  "bff.sign-in-not-reported": "Il faut une deuxième étape ou une connexion récente, mais votre fournisseur d'identité n'indique pas comment ou quand vous vous êtes connecté. Reconnectez-vous ; si ce message reste, contactez votre administrateur.",
+  "bff.sign-in-in-app-required": "Cette action n'est possible que dans l'application elle-même, après connexion."
 }

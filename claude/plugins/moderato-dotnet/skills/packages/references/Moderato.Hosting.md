@@ -85,12 +85,13 @@ The eject: put these calls in place of the `UseModerato` line, in this order, an
 12. `app.UseModeratoRateLimits()`: the user, the application and the tenant are known; before authorization, so refused calls count too
 13. With `AddModeratoUnits()`: `app.UseModeratoUnitResolution()`: before authorization, so a permission is asked on the unit
 14. `app.UseAuthorization()`
-15. `app.UseModeratoIdempotency()`
-16. With `AddModeratoBff()`: `app.MapModeratoBff()`, then the modules on `app.MapGroup("").RequireBffCsrfHeader()`
-17. `.MapModules()` on the app, or on that group
-18. With `AddModeratoUnits()`: `app.MapModeratoUnitBreadcrumb()`
-19. `app.MapModeratoOpenApi()`
-20. `app.MapModeratoHealthEndpoints()`
+15. The sign-in package: `ISignInPipeline.UseAfterAuthorization(app)` ([sign-in requirements](Moderato.AspNetCore.Bff.SignInRequirements.md))
+16. `app.UseModeratoIdempotency()`
+17. With `AddModeratoBff()`: `app.MapModeratoBff()`, then the modules on `app.MapGroup("").RequireBffCsrfHeader()`
+18. `.MapModules()` on the app, or on that group
+19. With `AddModeratoUnits()`: `app.MapModeratoUnitBreadcrumb()`
+20. `app.MapModeratoOpenApi()`
+21. `app.MapModeratoHealthEndpoints()`
 
 ## Rules
 - A sign-in package plugs into `UseModerato` through `ISignInPipeline` ([Moderato.AspNetCore.Endpoints](Moderato.AspNetCore.Endpoints.md)): middleware after authentication, its endpoints, the module group. One per host.

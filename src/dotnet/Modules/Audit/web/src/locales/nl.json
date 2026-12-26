@@ -120,6 +120,7 @@
   "audit.identity.role-made-not-default": "Rol niet langer standaard voor nieuwe gebruikers",
   "audit.identity.role-assigned": "Rol aan een gebruiker gegeven",
   "audit.identity.role-removed": "Rol van een gebruiker afgenomen",
+  "audit.identity.sign-in-requirements-changed": "Gewijzigd welke rollen een tweede stap nodig hebben",
   "audit.identity.user-disabled": "Gebruiker geblokkeerd",
   "audit.identity.user-enabled": "Gebruiker gedeblokkeerd",
   "audit.identity.user-sessions-ended": "Gebruiker overal afgemeld",

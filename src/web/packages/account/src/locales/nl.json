@@ -114,7 +114,7 @@
   "waysBack.phone": "Stuur me een code per telefoon",
   "waysBack.administrator": "Geen andere manier? Vraag het aan je beheerder.",
   "setUp.title": "Stel een tweede stap in",
-  "setUp.body": "Je tweede stap is gereset. Stel een nieuwe in om verder te gaan: die beschermt je account als iemand je wachtwoord kent.",
+  "setUp.body": "Je hebt een tweede stap nodig om verder te gaan. Stel die nu in: die beschermt je account als iemand je wachtwoord kent.",
   "setUp.authenticator": "Een authenticator-app gebruiken",
   "setUp.passkey": "Een passkey gebruiken",
   "setUp.scan": "Scan deze code met je authenticator-app, of typ de sleutel over.",

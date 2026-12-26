@@ -86,6 +86,7 @@ internal sealed class PersonaAuthenticationHandler(
         }
 
         AppUserSignIn.Mark(properties);
+        SignInProof.OfApp(properties, persona.HasSecondStep, TimeProvider.GetUtcNow());
         await Context.SignInAsync(BffDefaults.CookieScheme, session, properties);
         Response.Redirect(await UrlInTenantAsync(tenant, properties.RedirectUri ?? "/"));
     }
@@ -164,7 +165,8 @@ internal sealed record Persona(
     string? Tenant,
     Guid? TenantId,
     IReadOnlyList<string>? Roles,
-    string? Email
+    string? Email,
+    bool HasSecondStep = false
 );
 
 internal static class BffClaimNames

@@ -1,39 +1,52 @@
 import type { SessionWatch, SessionWatchOptions } from './session.js';
 
 const signedInPath = '/bff/signed-in';
-const unlockedPath = `${signedInPath}?unlock=true`;
 
 const defaultIsStandaloneIos = (): boolean =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
-/** The sign-in of the session-expired dialog and of the lock screen: the page stays, except in an installed iOS app. */
-export function signInActions({
+const thisPage = () => {
+  const { pathname, search, hash } = window.location;
+  return pathname + search + hash;
+};
+
+/**
+ * Opens a sign-in although there may be a session; `reason` is the query of `/bff/signed-in` that says what it is for.
+ * The page stays, except in an installed iOS app: there the sign-in comes back to it.
+ */
+export function signInOpener({
   auth,
   bffBaseUrl = '',
   open = (url) => void window.open(url, '_blank'),
   isStandaloneIos = defaultIsStandaloneIos,
-}: SessionWatchOptions): Pick<SessionWatch, 'signIn' | 'unlock'> {
+}: SessionWatchOptions): (reason?: string, scheme?: string) => void {
   if (!auth) {
-    return { signIn: () => undefined, unlock: () => undefined };
+    return () => undefined;
   }
-  const openLogin = (returnUrl: string) => {
-    open(`${bffBaseUrl.replace(/\/$/, '')}/bff/login?returnUrl=${encodeURIComponent(returnUrl)}`);
+  return (reason, scheme) => {
+    const returnUrl = reason ? `${signedInPath}?${reason}` : signedInPath;
+    if (isStandaloneIos()) {
+      auth.login(reason && `${returnUrl}&to=${encodeURIComponent(thisPage())}`, scheme);
+      return;
+    }
+    const query = `returnUrl=${encodeURIComponent(returnUrl)}`;
+    open(
+      `${bffBaseUrl.replace(/\/$/, '')}/bff/login?${scheme ? `scheme=${encodeURIComponent(scheme)}&` : ''}${query}`,
+    );
   };
+}
+
+/** The sign-in of the session-expired dialog and of the lock screen. */
+export function signInActions(
+  options: SessionWatchOptions,
+): Pick<SessionWatch, 'signIn' | 'unlock'> {
+  const openSignIn = signInOpener(options);
   return {
-    signIn() {
-      if (isStandaloneIos()) {
-        auth.login();
-      } else {
-        openLogin(signedInPath);
-      }
+    signIn: () => {
+      openSignIn();
     },
-    unlock() {
-      if (isStandaloneIos()) {
-        const { pathname, search, hash } = window.location;
-        auth.login(`${unlockedPath}&to=${encodeURIComponent(pathname + search + hash)}`);
-      } else {
-        openLogin(unlockedPath);
-      }
+    unlock: () => {
+      openSignIn('unlock=true');
     },
   };
 }

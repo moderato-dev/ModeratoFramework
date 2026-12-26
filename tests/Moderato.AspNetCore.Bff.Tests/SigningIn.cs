@@ -118,7 +118,7 @@ public sealed class SigningIn
         var ticket = await app.StoredTicketAsync(browser);
         Assert.Equal(["id_token"], ticket.Properties.GetTokens().Select(token => token.Name));
         Assert.Equal(
-            ["sub", "name", "bff_sid", "bff_scheme", "email", "tenant_id", "permission", "permission"],
+            ["sub", "name", "bff_sid", "bff_scheme", "email", "tenant_id", "permission", "permission", "bff_role"],
             ticket.Principal.Claims.Select(claim => claim.Type));
     }
 

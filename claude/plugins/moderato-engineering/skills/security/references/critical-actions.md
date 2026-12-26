@@ -24,6 +24,7 @@ public sealed class RefundPaymentHandler(IPaymentRepository payments) { … }
 |No tool or resource uses the handler|Convention test `OnlyInAppUseCasesStayInTheApp()`|
 |An endpoint with the handler takes no access token, of any application: 401. With `AcceptAccessToken()` on it the endpoints fail on the first request|Runtime, and the same convention test|
 
+- In the app, ask the person to sign in again first: `RequireRecentSignIn(maxAge)` on the endpoint ([sign-in requirements](../../../../moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Bff.SignInRequirements.md)).
 - The mark is on the use case (`Moderato.Authorization`), not on the permission: the user keeps the permission, in the app.
 - Also closed for API clients. Must a program of your own do it: leave out the mark, and give the permission only to a group that application has.
 

@@ -9,6 +9,7 @@ import { createBffAuth } from './auth.js';
 import { loadRuntimeConfig } from './config.js';
 import { followDocumentLanguage } from './shell-i18n.js';
 import { createSessionWatch } from './session.js';
+import { stepUpOf } from './step-up.js';
 import { inTenant } from './tenant-path.js';
 import { pageAddress } from './unit-path.js';
 import { withUnitRename } from './unit-rename.js';
@@ -97,7 +98,12 @@ export async function startApp({
     onProblem: (problem) => {
       logProblem(problem);
       if (problem.kind === 'unauthorized') {
-        sessionWatch.expire();
+        const question = stepUpOf(problem);
+        if (question) {
+          sessionWatch.stepUp.ask(question);
+        } else {
+          sessionWatch.expire();
+        }
       }
     },
   });

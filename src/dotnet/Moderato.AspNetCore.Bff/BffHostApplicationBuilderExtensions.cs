@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
@@ -54,6 +55,8 @@ public static class BffHostApplicationBuilderExtensions
         services.Configure<WorkOriginOptions>(origin => origin.SessionIdClaimType ??= BffDefaults.SessionIdClaimType);
         AddSessionSettings(services, session);
         AddCookie(services);
+        services.TryAddSingleton<SignInRequirements>();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IAuthorizationHandler, AccessTokenRequirementHandler>());
         services.TryAddSingleton<ISignInPipeline, BffSignInPipeline>();
         AddOpenIdConnectWhenOn(services);
         services.TryAddSingleton(_ => new InMemorySessionCache());
@@ -372,6 +375,7 @@ public static class BffHostApplicationBuilderExtensions
                 return;
             }
 
+            SignInProof.OfProvider(context.Properties!, context.Principal!, bff);
             context.Properties!.Items[BffTicketStore.SignInItem] = SignInOf(context.Principal!, context.Scheme.Name);
             var principal = BffClaims.ToSessionPrincipal(
                 context.Principal!,
@@ -451,6 +455,9 @@ public static class BffHostApplicationBuilderExtensions
                 && (configuration.ScopesSupported.Count == 0
                 || configuration.ScopesSupported.Contains(OpenIdConnectScope.OfflineAccess)))
                 context.ProtocolMessage.Scope += $" {OpenIdConnectScope.OfflineAccess}";
+            if (bff.SecondStepAcrValues.Count > 0
+                && StepUp.Of(context.Properties.RedirectUri) is { HasSecondStep: true })
+                context.ProtocolMessage.AcrValues = string.Join(' ', bff.SecondStepAcrValues);
         };
         oidc.Events.OnRedirectToIdentityProviderForSignOut = context =>
         {

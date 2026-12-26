@@ -120,6 +120,7 @@
   "audit.identity.role-made-not-default": "Rôle plus attribué par défaut aux nouveaux utilisateurs",
   "audit.identity.role-assigned": "Rôle attribué à un utilisateur",
   "audit.identity.role-removed": "Rôle retiré à un utilisateur",
+  "audit.identity.sign-in-requirements-changed": "Rôles nécessitant une deuxième étape modifiés",
   "audit.identity.user-disabled": "Utilisateur bloqué",
   "audit.identity.user-enabled": "Utilisateur débloqué",
   "audit.identity.user-sessions-ended": "Utilisateur déconnecté partout",

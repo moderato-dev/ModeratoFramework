@@ -32,6 +32,7 @@ Moderato.AspNetCore.Endpoints.IResponseHeaderMetadata
 Moderato.AspNetCore.Endpoints.IResponseHeaderMetadata.Description.get -> string!
 Moderato.AspNetCore.Endpoints.IResponseHeaderMetadata.HeaderName.get -> string!
 Moderato.AspNetCore.Endpoints.IResponseHeaderMetadata.StatusCodes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Moderato.AspNetCore.Endpoints.ISignInPipeline.UseAfterAuthorization(Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> void
 Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata
 Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.<Clone>$() -> Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata!
 Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.Deconstruct(out string! ModuleName) -> void
@@ -65,6 +66,17 @@ Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.HeaderName.init -> void
 Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.ResponseHeaderMetadata(string! HeaderName, string! Description, params System.Collections.Generic.IReadOnlyList<int>! StatusCodes) -> void
 Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.StatusCodes.get -> System.Collections.Generic.IReadOnlyList<int>!
 Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.StatusCodes.init -> void
+Moderato.AspNetCore.Endpoints.SignInRequirement
+Moderato.AspNetCore.Endpoints.SignInRequirement.<Clone>$() -> Moderato.AspNetCore.Endpoints.SignInRequirement!
+Moderato.AspNetCore.Endpoints.SignInRequirement.Equals(Moderato.AspNetCore.Endpoints.SignInRequirement? other) -> bool
+Moderato.AspNetCore.Endpoints.SignInRequirement.HasSecondStep.get -> bool
+Moderato.AspNetCore.Endpoints.SignInRequirement.HasSecondStep.init -> void
+Moderato.AspNetCore.Endpoints.SignInRequirement.MaxAge.get -> System.TimeSpan?
+Moderato.AspNetCore.Endpoints.SignInRequirement.MaxAge.init -> void
+Moderato.AspNetCore.Endpoints.SignInRequirement.Scheme.get -> string?
+Moderato.AspNetCore.Endpoints.SignInRequirement.Scheme.init -> void
+Moderato.AspNetCore.Endpoints.SignInRequirement.SignInRequirement() -> void
+Moderato.AspNetCore.Endpoints.SignInRequirementEndpointConventionBuilderExtensions
 override Moderato.AspNetCore.Endpoints.EndpointInfo.Equals(object? obj) -> bool
 override Moderato.AspNetCore.Endpoints.EndpointInfo.GetHashCode() -> int
 override Moderato.AspNetCore.Endpoints.EndpointInfo.ToString() -> string!
@@ -74,6 +86,9 @@ override Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ToString() -> stri
 override Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.Equals(object? obj) -> bool
 override Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.GetHashCode() -> int
 override Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.ToString() -> string!
+override Moderato.AspNetCore.Endpoints.SignInRequirement.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Endpoints.SignInRequirement.GetHashCode() -> int
+override Moderato.AspNetCore.Endpoints.SignInRequirement.ToString() -> string!
 static Moderato.AspNetCore.Endpoints.AcceptAccessTokenEndpointConventionBuilderExtensions.RequireAccessToken<TBuilder>(this TBuilder builder) -> TBuilder
 static Moderato.AspNetCore.Endpoints.AnyPermissionEndpointConventionBuilderExtensions.RequireAnyPermission<TBuilder>(this TBuilder builder, params string![]! permissions) -> TBuilder
 static Moderato.AspNetCore.Endpoints.EndpointCatalog.Describe(System.IServiceProvider! services) -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Endpoints.EndpointInfo!>!
@@ -110,3 +125,10 @@ static Moderato.AspNetCore.Endpoints.AcceptsAccessTokenMetadata.Instance.get -> 
 Moderato.AspNetCore.Endpoints.EditableItemsMetadata
 const Moderato.AspNetCore.Endpoints.EditableItemsMetadata.ExtensionName = "x-moderato-editable-items" -> string!
 static Moderato.AspNetCore.Endpoints.EditableItemsMetadata.Instance.get -> Moderato.AspNetCore.Endpoints.EditableItemsMetadata!
+static Moderato.AspNetCore.Endpoints.SignInRequirement.operator !=(Moderato.AspNetCore.Endpoints.SignInRequirement? left, Moderato.AspNetCore.Endpoints.SignInRequirement? right) -> bool
+static Moderato.AspNetCore.Endpoints.SignInRequirement.operator ==(Moderato.AspNetCore.Endpoints.SignInRequirement? left, Moderato.AspNetCore.Endpoints.SignInRequirement? right) -> bool
+static Moderato.AspNetCore.Endpoints.SignInRequirement.Recent(System.TimeSpan maxAge) -> Moderato.AspNetCore.Endpoints.SignInRequirement!
+static Moderato.AspNetCore.Endpoints.SignInRequirement.SecondStep.get -> Moderato.AspNetCore.Endpoints.SignInRequirement!
+static Moderato.AspNetCore.Endpoints.SignInRequirement.With(string! scheme) -> Moderato.AspNetCore.Endpoints.SignInRequirement!
+static Moderato.AspNetCore.Endpoints.SignInRequirementEndpointConventionBuilderExtensions.RequireRecentSignIn<TBuilder>(this TBuilder builder, System.TimeSpan maxAge) -> TBuilder
+static Moderato.AspNetCore.Endpoints.SignInRequirementEndpointConventionBuilderExtensions.RequireSignIn<TBuilder>(this TBuilder builder, Moderato.AspNetCore.Endpoints.SignInRequirement! requirement) -> TBuilder

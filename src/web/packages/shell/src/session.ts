@@ -1,6 +1,7 @@
 import type { BffAuth, User } from './auth.js';
 import { defaultChannel, type SessionChannel } from './session-channel.js';
 import { signInActions } from './sign-in-actions.js';
+import { createStepUpWatch, type StepUpWatch } from './step-up.js';
 import { isSameUser } from './user-query.js';
 
 export interface SessionWatchOptions {
@@ -34,6 +35,8 @@ export interface SessionWatch {
   signIn: () => void;
   /** The lock screen's "Sign in": as `signIn`, and the user signs in again although the session is still there. */
   unlock: () => void;
+  /** The extra sign-in step the API asks for while the session goes on. */
+  stepUp: StepUpWatch;
   /** Tell the other tabs this one signs out (they show the dialog). */
   announceSignOut: () => void;
   /**
@@ -53,6 +56,7 @@ export function createSessionWatch({
 }: SessionWatchOptions): SessionWatch {
   const signedOut = `signed-out${tenantBase}` as const;
   const listeners = new Set<() => void>();
+  const stepUp = createStepUpWatch({ auth, bffBaseUrl, open, isStandaloneIos });
   const signedInListeners = new Set<(user: User) => void>();
   let expired = false;
   let channel: SessionChannel | undefined;
@@ -67,6 +71,7 @@ export function createSessionWatch({
   };
   const signedIn = (user: User) => {
     set(false);
+    stepUp.close();
     for (const listener of signedInListeners) {
       listener(user);
     }
@@ -126,6 +131,7 @@ export function createSessionWatch({
     },
     check,
     ...signInActions({ auth, bffBaseUrl, open, isStandaloneIos }),
+    stepUp,
     announceSignOut() {
       channel?.postMessage(signedOut);
     },

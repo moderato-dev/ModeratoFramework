@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.Units;
@@ -84,7 +85,7 @@ internal sealed class AccessTokenHandler(
         if (await users.FindAsync(accepted, Context.RequestAborted) is not { } user)
             return AuthenticateResult.Fail("The user of the access token can no longer use the app.");
 
-        var principal = PrincipalOf(accepted, user.Permissions);
+        var principal = PrincipalOf(accepted, user);
         if (Guid.TryParse(accepted.GetTokenId(), out var tokenId))
         {
             remembered.Add(
@@ -142,7 +143,7 @@ internal sealed class AccessTokenHandler(
         if (await users.FindAsync(accepted, Context.RequestAborted) is not { } user)
             return AuthenticateResult.Fail("The user of the key can no longer use the app.");
 
-        return Success(PrincipalOf(accepted, user.Permissions));
+        return Success(PrincipalOf(accepted, user));
     }
 
     protected override async Task HandleChallengeAsync(AuthenticationProperties properties)
@@ -157,7 +158,7 @@ internal sealed class AccessTokenHandler(
     }
 
     // Without the token's own bookkeeping claims. The permissions: what the user may do now, within the token's groups.
-    private ClaimsPrincipal PrincipalOf(ClaimsPrincipal accepted, IReadOnlyList<string> userPermissions)
+    private ClaimsPrincipal PrincipalOf(ClaimsPrincipal accepted, ConnectedUser user)
     {
         string[] kept =
             [Claims.Subject, Claims.Name, Claims.ClientId, ApplicationKinds.ChannelClaimType, users.TenantClaimType];
@@ -165,8 +166,10 @@ internal sealed class AccessTokenHandler(
         var claims = accepted.Claims.Where(claim => kept.Contains(claim.Type))
             .Select(claim => new Claim(claim.Type, claim.Value))
             .Append(new Claim(ModeratoClaimTypes.PermissionLimit, string.Join(' ', allowed)))
-            .Concat(userPermissions.Where(allowed.Contains).Select(
-                permission => new Claim(permissions.Value.ClaimType, permission)));
+            .Concat(user.Permissions.Where(allowed.Contains).Select(
+                permission => new Claim(permissions.Value.ClaimType, permission)))
+            .Concat(user.User.Roles.Union(user.User.UnitRoles).Select(
+                role => new Claim(BffDefaults.RoleClaimType, role)));
         return new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name, Claims.Name, Claims.Role));
     }
 

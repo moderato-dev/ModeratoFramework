@@ -66,7 +66,8 @@ internal sealed class SecondStepApp(
 
     public static async Task<SecondStepApp> StartAsync(
         string connectionString,
-        Action<IdentityModuleBuilder> configure)
+        Action<IdentityModuleBuilder> configure,
+        Action<SignInRequirementsBuilder>? requirements = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var recorded = new RecordedMail(time);
@@ -93,6 +94,7 @@ internal sealed class SecondStepApp(
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
         builder.AddModeratoBff();
+        builder.AddModeratoSignInRequirements(requirements ?? (_ => { }));
         builder.AddModeratoMessaging(
             messaging => messaging.UseInProcess().ConfigureRelay(relay => relay.IsEnabled = false));
         builder.Services.AddModeratoMail(builder.Configuration);
@@ -111,6 +113,7 @@ internal sealed class SecondStepApp(
         app.UseModeratoBff();
         app.UseModeratoCurrentUser();
         app.UseAuthorization();
+        app.Services.GetRequiredService<ISignInPipeline>().UseAfterAuthorization(app);
         app.MapModeratoBff();
         app.MapGroup("").RequireBffCsrfHeader().MapModules();
         await app.StartAsync(Cancel);

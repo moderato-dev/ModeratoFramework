@@ -102,6 +102,7 @@ public static class ModeratoHostingExtensions
         if (hasUnits)
             app.UseModeratoUnitResolution();
         app.UseAuthorization();
+        signIn?.UseAfterAuthorization(app);
         app.UseModeratoIdempotency();
 
         (signIn?.MapEndpoints(app) ?? app).MapModules();

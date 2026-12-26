@@ -14,6 +14,7 @@ import {
   identityFeature,
   identityMessages,
   rolesAdminPart,
+  signInRequirementsSettingsSection,
   usersAdminPart,
 } from '@moderato-dev/module-identity';
 import {
@@ -44,7 +45,12 @@ export const features = [
   applicationsFeature,
   accountPage([connectedApplicationsSection]),
   auditFeature,
-  tenantSettings([organisationSettingsSection, orderSettingsSection, mcpClientsSettingsSection]),
+  tenantSettings([
+    organisationSettingsSection,
+    orderSettingsSection,
+    mcpClientsSettingsSection,
+    signInRequirementsSettingsSection,
+  ]),
   // One place for the admin of an organisation: the screens above, by what the admin may open.
   adminArea([
     usersAdminPart,
@@ -64,7 +70,8 @@ export const features = [
       permission: (granted) =>
         granted.has('tenants.profile.read') ||
         granted.has('reservations.settings.manage-tenant') ||
-        granted.has('authorization-server.settings.manage-tenant'),
+        granted.has('authorization-server.settings.manage-tenant') ||
+        granted.has('bff.settings.manage-tenant'),
     },
   ]),
   platformSettings([platformOrderSettingsSection, platformMcpClientsSettingsSection]),

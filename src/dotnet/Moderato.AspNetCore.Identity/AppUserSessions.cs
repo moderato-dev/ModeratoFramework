@@ -60,7 +60,7 @@ internal sealed class AppUserSessions(
             Session = outcome.SignedIn is { } signedIn
                 ? SessionClaims.ForAppUser(
                     session,
-                    signedIn.User.Id,
+                    signedIn.User,
                     signedIn.Permissions,
                     permissions.Value.ClaimType)
                 : null,

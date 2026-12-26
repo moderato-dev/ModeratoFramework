@@ -101,6 +101,7 @@ public sealed class DescribingTheApi
         builder.AddModeratoIdentity(identity => identity
             .WhenEmailIsKnown(BffDefaults.OpenIdConnectScheme, KnownEmailLinking.Refuse)
             .AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All]));
+        builder.AddModeratoSignInRequirements(requirements => requirements.LetTenantsRequireMore());
         var app = builder.Build();
         app.MapModules();
         return app;

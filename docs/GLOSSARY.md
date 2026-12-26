@@ -47,7 +47,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Browser session|What one session cookie leads to: the sign-ins of that browser and one session per tenant; the tenant of the request picks it|`ITicketStore` with the `HttpContext`|ADR-0064|
 |Sign out everywhere|Ends every session of the browser session (`/bff/logout?…&everywhere=true`); of the app user in every browser: #235|-|ADR-0047, ADR-0064|
 |IdP logout|The identity provider ends the sessions of its own session (`sid`) or user: back-channel (logout token) or front-channel (`iss`, `sid`)|OIDC Back-Channel / Front-Channel Logout|ADR-0047, #37|
-|Recent sign-in (step-up)|An endpoint that needs the user to have authenticated within `maxAge` (and with `acr`); otherwise 401 `bff.recent-sign-in-required` and a new sign-in|`RequireRecentSignIn`; OIDC `max_age`, `acr_values`, `auth_time`|ADR-0047|
+|Sign-in requirement|What a sign-in must have been for a role, permission, part of the app or action: with a second step, recent, or of one scheme|`amr`, `acr`, `auth_time`|ADR-0047 (`SignInRequirement`, `AddModeratoSignInRequirements`)|
+|Extra sign-in step (step-up)|A new sign-in on top of the session, because a requirement is not met; the page stays|OIDC `prompt=login`, `max_age`, `acr_values`|ADR-0047 (`RequireRecentSignIn`, `/bff/signed-in?step-up=`)|
 |Session-expired dialog|The shell's dialog when the session is gone; signing in again in a new tab keeps the page and its form|`BroadcastChannel`|ADR-0047, #35|
 |App shell (offline)|The precached `index.html` + build assets an installed PWA starts from without network; data still comes from the API|Service worker (Workbox, `vite-plugin-pwa`), web app manifest|ADR-0047|
 |Sign-in policy|Who may sign in per scheme: `Open`, `InviteOnly`, `Rule`, own|-|ADR-0036 (`ISignInPolicy`)|

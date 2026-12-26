@@ -266,5 +266,11 @@
   "merge.required": "Choose a user.",
   "merge.noUsers": "No users found.",
   "merge.usersFailed": "The users could not be loaded.",
-  "merge.confirm": "Merge"
+  "merge.confirm": "Merge",
+  "signInRequirements.title": "Sign-in",
+  "signInRequirements.description": "Which roles need a second step",
+  "signInRequirements.help": "These roles sign in with a second step, such as a code of an authenticator app. Who has none yet sets it up at the next sign-in. You need a second step yourself to change this.",
+  "signInRequirements.fixed": "The app always asks this.",
+  "signInRequirements.loading": "The requirements are loading",
+  "signInRequirements.save": "Save"
 }

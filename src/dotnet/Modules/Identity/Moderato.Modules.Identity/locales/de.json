@@ -56,5 +56,7 @@
   "identity.merge-with-itself": "Wähle einen anderen Benutzer.",
   "identity.merge-own-account": "Du kannst dein eigenes Konto hier nicht zusammenführen. Füge die Anmeldung auf deiner Kontoseite hinzu.",
   "identity.merge-blocked-user": "Einer der beiden Benutzer ist gesperrt. Entsperre ihn zuerst.",
-  "identity.merge-local-account": "Der andere Benutzer hat ein Passwort dieser App, das nicht umziehen kann. Führe andersherum zusammen."
+  "identity.merge-local-account": "Der andere Benutzer hat ein Passwort dieser App, das nicht umziehen kann. Führe andersherum zusammen.",
+  "identity.roles-unknown": "Die App hat diese Rolle nicht.",
+  "identity.sign-in-requirement-fixed": "Die App verlangt für diese Rolle immer einen zweiten Schritt. Sie können ihn für mehr Rollen verlangen, nicht für weniger."
 }

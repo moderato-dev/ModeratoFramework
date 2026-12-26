@@ -16,5 +16,15 @@
   "bff.sign-in-step-mismatch": "Signing in took too long or was changed in another tab. Start again.",
   "@bff.sign-in-step-mismatch": { "description": "409: the sign-in is at another step or is over." },
   "bff.sign-in-rate-limited": "Too many attempts to sign in. Wait a moment and try again.",
-  "@bff.sign-in-rate-limited": { "description": "429 with Retry-After: too many attempts." }
+  "@bff.sign-in-rate-limited": { "description": "429 with Retry-After: too many attempts." },
+  "bff.second-step-required": "Use a second step to go on: a code of your authenticator app or a passkey.",
+  "@bff.second-step-required": { "description": "401: the sign-in needs a second step." },
+  "bff.recent-sign-in-required": "Sign in again to go on: your last sign-in is too long ago for this.",
+  "@bff.recent-sign-in-required": { "description": "401: the sign-in is too long ago." },
+  "bff.other-sign-in-required": "This needs another way to sign in.",
+  "@bff.other-sign-in-required": { "description": "401: another sign-in scheme is needed." },
+  "bff.sign-in-not-reported": "This needs a second step or a recent sign-in, but your identity provider does not say how or when you signed in. Sign in again; if this message stays, ask your administrator.",
+  "@bff.sign-in-not-reported": { "description": "401: the identity provider reports nothing about the sign-in." },
+  "bff.sign-in-in-app-required": "This can only be done in the app itself, after signing in there.",
+  "@bff.sign-in-in-app-required": { "description": "403: an access token cannot do this." }
 }

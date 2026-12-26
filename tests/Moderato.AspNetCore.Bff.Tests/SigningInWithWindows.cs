@@ -122,7 +122,7 @@ public sealed class SigningInWithWindows
         using var json = JsonDocument.Parse(
             await claims.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(
-            ["bff_scheme", "bff_sid", "name", "permission", "sub"],
+            ["bff_role", "bff_scheme", "bff_sid", "name", "permission", "sub"],
             json.RootElement.EnumerateArray().Select(claim => claim.GetString()).Order(StringComparer.Ordinal));
     }
 

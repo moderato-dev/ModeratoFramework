@@ -14,7 +14,7 @@
 |-|-|
 |First page|A choice of ways to sign in, or local accounts: user name, a button per provider, "Continue as <user>", "Sign in with a passkey" with [passkeys](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.Passkeys.md). One provider only: never shown, `/bff/login` goes straight there|
 |Password|After the user name|
-|A second step; a new one after a reset|Only with [two-factor](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.TwoFactor.md) and `twoFactorSteps`; the ways back the app chose are under the code|
+|A second step; a new one after a reset, or the first when the app requires one|Only with [two-factor](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.TwoFactor.md) and `twoFactorSteps`; the ways back the app chose are under the code|
 |Choose your own password|The password was a one-time one: first admin, invited user|
 |Choose the organisation, give access|An application connects ([authorization server](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.md#consent)); only with `connectSteps`|
 |Forgot password (`/account/forgot-password`), new password (`/account/reset-password`), confirm a new address (`/account/confirm-email`)|Local accounts, only with [account mails](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.AccountMail.md): the link on the password page and the links in the mails|

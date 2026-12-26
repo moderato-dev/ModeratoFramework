@@ -12,6 +12,8 @@ Moderato.AspNetCore.Identity.AppUser.IsEnabled.get -> bool
 Moderato.AspNetCore.Identity.AppUser.IsEnabled.init -> void
 Moderato.AspNetCore.Identity.AppUser.Roles.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.AspNetCore.Identity.AppUser.Roles.init -> void
+Moderato.AspNetCore.Identity.AppUser.UnitRoles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Identity.AppUser.UnitRoles.init -> void
 Moderato.AspNetCore.Identity.AppUserEmail
 Moderato.AspNetCore.Identity.AppUserEmail.<Clone>$() -> Moderato.AspNetCore.Identity.AppUserEmail!
 Moderato.AspNetCore.Identity.AppUserEmail.AppUserEmail(Moderato.AspNetCore.Identity.AppUser! User, bool IsVerified) -> void

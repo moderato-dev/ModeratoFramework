@@ -252,5 +252,11 @@
   "merge.required": "Choisissez un utilisateur.",
   "merge.noUsers": "Aucun utilisateur trouvé.",
   "merge.usersFailed": "Impossible de charger les utilisateurs.",
-  "merge.confirm": "Fusionner"
+  "merge.confirm": "Fusionner",
+  "signInRequirements.title": "Connexion",
+  "signInRequirements.description": "Quels rôles ont besoin d’une deuxième étape",
+  "signInRequirements.help": "Ces rôles se connectent avec une deuxième étape, comme un code d’une application d’authentification. Qui n’en a pas encore la configure à la prochaine connexion. Vous avez vous-même besoin d’une deuxième étape pour modifier ceci.",
+  "signInRequirements.fixed": "L’application le demande toujours.",
+  "signInRequirements.loading": "Chargement des exigences",
+  "signInRequirements.save": "Enregistrer"
 }

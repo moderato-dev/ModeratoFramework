@@ -243,7 +243,15 @@ public sealed class SigningInWithLocalAccounts
         var ticket = await app.StoredTicketAsync(browser);
 
         Assert.Equal(
-            [BffDefaults.SignInSchemeClaimType, BffDefaults.SessionIdClaimType, "email", "name", "permission", "sub"],
+            [
+                BffDefaults.RoleClaimType,
+                BffDefaults.SignInSchemeClaimType,
+                BffDefaults.SessionIdClaimType,
+                "email",
+                "name",
+                "permission",
+                "sub",
+            ],
             ticket.Principal.Claims.Select(claim => claim.Type).Distinct(StringComparer.Ordinal).Order(
                 StringComparer.Ordinal));
     }
