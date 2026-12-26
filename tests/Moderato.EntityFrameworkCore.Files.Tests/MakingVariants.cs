@@ -151,7 +151,7 @@ public sealed class MakingVariants(
         var folder = app.BlobsIn("documents").First(key => !key.Contains("--", StringComparison.Ordinal))
             .Split('/')[..2];
         await app.ExecuteAsync("UPDATE events.Files SET Folder = 'retired'");
-        var foreign = new BlobLocation(new(null, "documents"), $"{folder[0]}/{folder[1]}--thumbnail/{Guid.NewGuid()}");
+        var foreign = new BlobLocation(new(null, "documents"), $"{folder[0]}/retired--thumbnail/{Guid.NewGuid()}");
         await app.Store.WriteAsync(foreign, Stream.Null, Token);
 
         app.Time.Advance(TimeSpan.FromDays(7));
