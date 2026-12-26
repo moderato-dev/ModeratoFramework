@@ -61,11 +61,15 @@ public sealed class ManagingUsers(
         var db = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
         await db.Users.Where(user => user.Id == byEmail.Id)
             .ExecuteUpdateAsync(
-                update => update.SetProperty(user => user.DisplayName, "").SetProperty(user => user.Email, "ada@example.com"),
+                update => update
+                    .SetProperty(user => user.DisplayName, "")
+                    .SetProperty(user => user.Email, "ada@example.com"),
                 TestContext.Current.CancellationToken);
         await db.Users.Where(user => user.Id == byUserName.Id)
             .ExecuteUpdateAsync(
-                update => update.SetProperty(user => user.DisplayName, "").SetProperty(user => user.Email, (string?)null),
+                update => update
+                    .SetProperty(user => user.DisplayName, "")
+                    .SetProperty(user => user.Email, (string?)null),
                 TestContext.Current.CancellationToken);
         var names = scope.ServiceProvider.GetRequiredService<IUserNames>();
 
@@ -76,9 +80,13 @@ public sealed class ManagingUsers(
 
         Assert.Equal("ada@example.com", found[byEmail.Id.ToString()]);
         Assert.Equal(
-            await db.Users.Where(user => user.Id == byUserName.Id).Select(user => user.UserName).SingleAsync(TestContext.Current.CancellationToken),
+            await db.Users.Where(user => user.Id == byUserName.Id)
+                .Select(user => user.UserName)
+                .SingleAsync(TestContext.Current.CancellationToken),
             found[byUserName.Id.ToString()]);
-        Assert.Equal(found.Values.Order(), searched.Where(user => found.ContainsKey(user.UserId)).Select(user => user.Name).Order());
+        Assert.Equal(
+            found.Values.Order(),
+            searched.Where(user => found.ContainsKey(user.UserId)).Select(user => user.Name).Order());
     }
 
     [Fact]
@@ -92,13 +100,17 @@ public sealed class ManagingUsers(
         var db = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
         await db.Users.Where(user => user.Id == bare.Id)
             .ExecuteUpdateAsync(
-                update => update.SetProperty(user => user.DisplayName, "").SetProperty(user => user.Email, (string?)null),
+                update => update
+                    .SetProperty(user => user.DisplayName, "")
+                    .SetProperty(user => user.Email, (string?)null),
                 TestContext.Current.CancellationToken);
 
         var item = (await admin.UserItemsAsync()).Single(user => user.AppUserId == bare.Id);
 
         Assert.Equal(
-            await db.Users.Where(user => user.Id == bare.Id).Select(user => user.UserName).SingleAsync(TestContext.Current.CancellationToken),
+            await db.Users.Where(user => user.Id == bare.Id)
+                .Select(user => user.UserName)
+                .SingleAsync(TestContext.Current.CancellationToken),
             item.UserName);
         Assert.False(string.IsNullOrEmpty(item.UserName));
     }

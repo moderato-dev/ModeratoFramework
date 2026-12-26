@@ -46,7 +46,11 @@ internal sealed class UserNames(
             .ToListAsync(cancellationToken);
 
         // Not in the query: SQL Server writes a GUID in capitals, and user IDs are compared as text.
-        return [.. found.Select(user => new UserName(user.Id.ToString(), Label(user.DisplayName, user.Email, user.UserName)))];
+        return
+        [
+            .. found.Select(user =>
+                new UserName(user.Id.ToString(), Label(user.DisplayName, user.Email, user.UserName))),
+        ];
     }
 
     // The display name, else the e-mail address, else the user name.
