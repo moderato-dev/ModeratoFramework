@@ -109,7 +109,13 @@ describe('The invitations', () => {
     await openPage();
     await userEvent.click(screen.getByTestId('invite'));
 
-    await userEvent.click(await screen.findByText('Teller'));
+    const teller = await screen.findByTestId('invite-role-teller');
+    const label = (teller as HTMLInputElement).labels?.item(0);
+    if (!label) {
+      throw new Error('the role checkbox has no label');
+    }
+    expect(label).toHaveTextContent('Teller');
+    await userEvent.click(label);
 
     expect(screen.getByTestId('invite-role-teller')).toBeChecked();
     expect(screen.getByTestId('invite-role-auditor')).not.toBeChecked();
