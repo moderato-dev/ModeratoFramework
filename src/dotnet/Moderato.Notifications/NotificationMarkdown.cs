@@ -38,6 +38,12 @@ internal static class NotificationMarkdown
         var result = new StringBuilder(value.Length);
         foreach (var c in value)
         {
+            if (c is '\r' or '\n')
+            {
+                result.Append(' ');
+                continue;
+            }
+
             if ("\\`*_[]()<>#|~&".Contains(c, StringComparison.Ordinal))
                 result.Append('\\');
 

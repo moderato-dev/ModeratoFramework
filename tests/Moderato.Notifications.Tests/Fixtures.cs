@@ -24,7 +24,7 @@ internal sealed record TicketAssigned(string Ticket, string Id) : INotificationT
 
     public NotificationText Title => NotificationText.Of("tickets.assigned.title", ("ticket", Ticket));
 
-    public NotificationText Body => NotificationText.Of("tickets.assigned.body");
+    public NotificationText Body => NotificationText.Of("tickets.assigned.body", ("ticket", Ticket));
 
     NotificationEntityLink? INotificationType.About => new("ticket", Id);
 }

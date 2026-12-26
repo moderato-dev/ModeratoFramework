@@ -77,7 +77,14 @@ public sealed partial class NotificationDispatcher(
     {
         var message = model.Compose(channel);
         var title = translator.Translate(message.Title, language);
-        var body = translator.Translate(message.Body, language);
+        // A value of a field is text, never Markdown: the body is rendered as Markdown in every channel.
+        var body = translator.Translate(
+            message.Body with
+            {
+                Parameters = message.Body.Parameters.ToDictionary(
+                    p => p.Key, p => NotificationMarkdown.EscapeValue(p.Value), StringComparer.Ordinal),
+            },
+            language);
         // A text an admin wrote wins over the one in code; one that no longer fits the model is skipped.
         if (textSource is not null
             && await textSource.FindAsync(type.Key, channel, language, notification.TenantId, cancellationToken)

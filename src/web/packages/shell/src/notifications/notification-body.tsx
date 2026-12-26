@@ -1,26 +1,43 @@
 import { Text } from '@moderato-dev/ui-contracts/components';
 import { Fragment, type ReactNode } from 'react';
 
-const inline = /\\([\\`*_[\]()<>#|~&])|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+const escaped = /\\([\\`*_[\]()<>#|~&])/g;
+const inline =
+  /\\([\\`*_[\]()<>#|~&])|\*\*((?:\\.|.)+?)\*\*|\[((?:\\[\s\S]|[^\]\\])+)\]\(((?:\\[\s\S]|[^)\s\\])+)\)/g;
 const safeLink = /^(https?:|mailto:|tel:|\/(?!\/)|#)/i;
+
+const item = /^\s*[-*] /;
+
+// Text lines and runs of item lines of one block, so `Items:` followed by `- a` is a text and a list.
+function splitRuns(lines: string[]): { isList: boolean; lines: string[] }[] {
+  const runs: { isList: boolean; lines: string[] }[] = [];
+  for (const line of lines) {
+    const isList = item.test(line);
+    const last = runs.at(-1);
+    if (last?.isList === isList) {last.lines.push(line);}
+    else {runs.push({ isList, lines: [line] });}
+  }
+  return runs;
+}
 
 function inlineNodes(line: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   let last = 0;
   for (const match of line.matchAll(inline)) {
     nodes.push(line.slice(last, match.index));
+    const href = (match[4] ?? '').replace(escaped, '$1');
     if (match[1] !== undefined) {
       nodes.push(match[1]);
     } else if (match[2] !== undefined) {
-      nodes.push(<strong key={match.index}>{match[2]}</strong>);
-    } else if (safeLink.test(match[4] ?? '')) {
+      nodes.push(<strong key={match.index}>{inlineNodes(match[2])}</strong>);
+    } else if (safeLink.test(href)) {
       nodes.push(
-        <a key={match.index} href={match[4]} rel="noopener noreferrer">
-          {match[3]}
+        <a key={match.index} href={href} rel="noopener noreferrer">
+          {inlineNodes(match[3] ?? '')}
         </a>,
       );
     } else {
-      nodes.push(match[3]);
+      nodes.push(...inlineNodes(match[3] ?? ''));
     }
     last = match.index + match[0].length;
   }
@@ -41,14 +58,14 @@ export function NotificationBody({
   muted?: boolean;
   testId?: string;
 }) {
-  const blocks = text.split(/\n{2,}/).map((block) => block.split('\n'));
+  const blocks = text.split(/\n{2,}/).flatMap((block) => splitRuns(block.split('\n')));
   return (
     <div data-testid={testId}>
-      {blocks.map((lines, index) =>
-        lines.every((line) => /^\s*[-*] /.test(line)) ? (
+      {blocks.map(({ isList, lines }, index) =>
+        isList ? (
           <ul key={index}>
             {lines.map((line, i) => (
-              <li key={i}>{inlineNodes(line.replace(/^\s*[-*] /, ''))}</li>
+              <li key={i}>{inlineNodes(line.replace(item, ''))}</li>
             ))}
           </ul>
         ) : (
