@@ -82,7 +82,7 @@ internal sealed class SignInRequirements(
 }
 
 // A tool of an AI client has no endpoint of its own: its permission is checked here. An access token meets no
-// requirement; a session is asked for the extra step by the middleware, before UseAuthorization can refuse it with a 403.
+// requirement; the middleware asks a session for the extra step, before UseAuthorization can refuse it with a 403.
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
