@@ -11230,6 +11230,11 @@
         "type": "object",
         "properties": {
           "secondStepRoles": {
+            "examples": [
+              [
+                "teller"
+              ]
+            ],
             "type": "array",
             "items": {
               "type": "string"
@@ -12465,18 +12470,30 @@
         "type": "object",
         "properties": {
           "role": {
+            "examples": [
+              "teller"
+            ],
             "type": "string",
             "description": "The key of the role."
           },
           "name": {
+            "examples": [
+              "teller"
+            ],
             "type": "string",
             "description": "The name of the role."
           },
           "hasSecondStep": {
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether users with this role need a second step."
           },
           "isFixed": {
+            "examples": [
+              false
+            ],
             "type": "boolean",
             "description": "Whether the app or the platform asks it: it cannot be taken away here."
           }
@@ -12780,8 +12797,13 @@
             "description": "The email address: two users can have one name."
           },
           "userName": {
-            "examples": ["ada"],
-            "type": ["null", "string"],
+            "examples": [
+              "ada"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The user name: the last name to show when there is no display name or email address."
           },
           "isEnabled": {
