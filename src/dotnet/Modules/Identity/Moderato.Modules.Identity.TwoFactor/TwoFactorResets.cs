@@ -7,6 +7,7 @@ using Moderato.AspNetCore.Identity;
 using Moderato.Auditing.Abstractions;
 using Moderato.Auditing.Primitives;
 using Moderato.Mail.Abstractions;
+using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Infrastructure;
 
 namespace Moderato.Modules.Identity.TwoFactor;

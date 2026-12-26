@@ -149,14 +149,14 @@ internal sealed class DeadLetterSources(
         int attempts,
         string source,
         string? tenantId) => new()
-    {
-        Kind = kind,
-        Id = id,
-        Type = type,
-        At = at,
-        Error = ErrorSummary.Of(error),
-        Attempts = attempts,
-        Source = source,
-        TenantId = tenantId,
-    };
+        {
+            Kind = kind,
+            Id = id,
+            Type = type,
+            At = at,
+            Error = ErrorSummary.Of(error),
+            Attempts = attempts,
+            Source = source,
+            TenantId = tenantId,
+        };
 }

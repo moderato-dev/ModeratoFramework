@@ -74,7 +74,7 @@ public sealed class ChangingNotificationTexts
         var sample = (EveryPlainType)NotificationTextRules.Sample(NotificationTypeDefinition.Of<EveryPlainType>());
 
         Assert.Equal(EveryPlainType.Colour.Green, sample.Shade);
-        Assert.True(sample.Flag);
+        Assert.True(sample.IsOn);
         Assert.NotEqual(default, sample.Letter);
         Assert.NotNull(sample.Maybe);
         Assert.Equal(15, sample.When.Day);
@@ -127,7 +127,7 @@ internal sealed record EveryPlainType : INotificationType<EveryPlainType>
 
     public char Letter { get; init; }
 
-    public bool Flag { get; init; }
+    public bool IsOn { get; init; }
 
     public int? Maybe { get; init; }
 

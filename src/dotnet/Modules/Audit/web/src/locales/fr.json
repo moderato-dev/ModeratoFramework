@@ -166,6 +166,8 @@
   "audit.tenants.user-enabled": "Utilisateur du locataire débloqué",
   "audit.authorization-server.connection-ended": "Connexion d’une application terminée",
   "audit.authorization-server.connections-ended": "Toutes les connexions d’une application terminées",
+  "audit.authorization-server.personal-key-created": "Clé personnelle créée",
+  "audit.authorization-server.personal-key-duplicated": "Clé personnelle copiée",
   "audit.authorization-server.personal-key-revoked": "Clé personnelle révoquée",
   "audit.authorization-server.mcp-clients-changed": "Produits d’IA autorisés modifiés",
   "audit.entity.file": "Fichier",

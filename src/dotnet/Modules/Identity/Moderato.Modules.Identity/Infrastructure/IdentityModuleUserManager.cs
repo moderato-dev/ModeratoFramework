@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Moderato.Modules.Identity.Application;
 using Moderato.AspNetCore.Identity;
 
 namespace Moderato.Modules.Identity.Infrastructure;

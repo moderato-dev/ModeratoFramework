@@ -96,7 +96,8 @@ public sealed class MakingVariants(
         var (eventId, fileId) = await app.CreateEventWithPhotoAsync(client, ResizingAnImage.Webp(64, 32));
         var url = EventsApp.Url($"{eventId}/photo/thumbnail?fileId={fileId}");
         using var made = await client.GetAsync(url, Token);
-        foreach (var blob in app.Store.Blobs.Keys.Where(blob => blob.Key.Contains("--thumbnail", StringComparison.Ordinal)).ToList())
+        var thumbnails = app.Store.Blobs.Keys.Where(blob => blob.Key.Contains("--thumbnail", StringComparison.Ordinal));
+        foreach (var blob in thumbnails.ToList())
             app.Store.Blobs.Remove(blob);
 
         using var missing = await client.GetAsync(url, Token);

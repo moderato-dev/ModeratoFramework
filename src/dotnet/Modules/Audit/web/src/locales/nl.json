@@ -166,6 +166,8 @@
   "audit.tenants.user-enabled": "Gebruiker van de tenant gedeblokkeerd",
   "audit.authorization-server.connection-ended": "Verbinding van een applicatie beëindigd",
   "audit.authorization-server.connections-ended": "Alle verbindingen van een applicatie beëindigd",
+  "audit.authorization-server.personal-key-created": "Persoonlijke sleutel gemaakt",
+  "audit.authorization-server.personal-key-duplicated": "Persoonlijke sleutel gekopieerd",
   "audit.authorization-server.personal-key-revoked": "Persoonlijke sleutel ingetrokken",
   "audit.authorization-server.mcp-clients-changed": "Gewijzigd welke AI-producten mogen verbinden",
   "audit.entity.file": "Bestand",
