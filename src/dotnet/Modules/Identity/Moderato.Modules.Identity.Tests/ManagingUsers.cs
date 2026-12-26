@@ -82,6 +82,28 @@ public sealed class ManagingUsers(
     }
 
     [Fact]
+    public async Task The_users_list_gives_the_user_name_for_a_user_without_a_display_name_and_email_address()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("unnamed-admin", TestTenants.Acme, "admin");
+        using var bare = await app.SignInAsync("unnamed-user");
+        await using var scope = app.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(TestTenants.Acme, null));
+        var db = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
+        await db.Users.Where(user => user.Id == bare.Id)
+            .ExecuteUpdateAsync(
+                update => update.SetProperty(user => user.DisplayName, "").SetProperty(user => user.Email, (string?)null),
+                TestContext.Current.CancellationToken);
+
+        var item = (await admin.UserItemsAsync()).Single(user => user.AppUserId == bare.Id);
+
+        Assert.Equal(
+            await db.Users.Where(user => user.Id == bare.Id).Select(user => user.UserName).SingleAsync(TestContext.Current.CancellationToken),
+            item.UserName);
+        Assert.False(string.IsNullOrEmpty(item.UserName));
+    }
+
+    [Fact]
     public async Task A_disabled_user_is_out_at_once_until_enabled_again()
     {
         await using var app = await StartAsync();

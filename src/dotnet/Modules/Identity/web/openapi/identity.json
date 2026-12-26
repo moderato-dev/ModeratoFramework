@@ -4587,6 +4587,19 @@
         },
         "description": "Makes a role a default role."
       },
+      "MergeUsersRequest": {
+        "required": ["mergedAppUserId"],
+        "type": "object",
+        "properties": {
+          "mergedAppUserId": {
+            "examples": ["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"],
+            "type": "string",
+            "description": "The user that goes: its logins and roles move, and it is retired for good.",
+            "format": "uuid"
+          }
+        },
+        "description": "Makes one user of two."
+      },
       "NewAuthenticatorResponse": {
         "required": ["key", "uri", "setUpToken"],
         "type": "object",
@@ -4631,19 +4644,6 @@
           }
         },
         "description": "What the browser needs to make a passkey."
-      },
-      "MergeUsersRequest": {
-        "required": ["mergedAppUserId"],
-        "type": "object",
-        "properties": {
-          "mergedAppUserId": {
-            "examples": ["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"],
-            "type": "string",
-            "description": "The user that goes: its logins and roles move, and it is retired for good.",
-            "format": "uuid"
-          }
-        },
-        "description": "Makes one user of two."
       },
       "OneTimePasswordResponse": {
         "required": ["password"],
@@ -5879,6 +5879,11 @@
             "examples": ["ada@example.com"],
             "type": ["null", "string"],
             "description": "The email address: two users can have one name."
+          },
+          "userName": {
+            "examples": ["ada"],
+            "type": ["null", "string"],
+            "description": "The user name: the last name to show when there is no display name or email address."
           },
           "isEnabled": {
             "examples": [true],
