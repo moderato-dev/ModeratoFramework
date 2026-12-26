@@ -36,7 +36,7 @@ import { TemplateField } from '@moderato-dev/ui-markdown-contracts/components';
 |`blocks`|`readonly TemplateBlockOption[]`||Ready pieces of text, each a button above the field.|
 |`rows`|`number`||Height in lines; without it the text is one line, as a subject.|
 |`maxLength`|`number`||Most characters the user can type.|
-|`name` (required)|`string`||Name in the form; also used for the `id` and the link from the `ErrorSummary`.|
+|`name` (required)|`string`||Name in the form; the `ErrorSummary` finds the field by it.|
 |`label` (required)|`string`||Text above or next to the field, always visible.|
 |`description`|`string`||Help that stays visible below the field.|
 |`error`|`string \| undefined`||Translated error below the field; sets `aria-invalid`.|

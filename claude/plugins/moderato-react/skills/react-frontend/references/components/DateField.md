@@ -33,7 +33,7 @@ import { DateField } from '@moderato-dev/ui-contracts/components';
 |`value` (required)|`string \| null`||ISO calendar date `YYYY-MM-DD` (the API format), or `null`.|
 |`minValue`|`string`||First date the calendar offers (`YYYY-MM-DD`); put the limit in the form schema too.|
 |`maxValue`|`string`||Last date the calendar offers (`YYYY-MM-DD`); put the limit in the form schema too.|
-|`name` (required)|`string`||Name in the form; also used for the `id` and the link from the `ErrorSummary`.|
+|`name` (required)|`string`||Name in the form; the `ErrorSummary` finds the field by it.|
 |`label` (required)|`string`||Text above or next to the field, always visible.|
 |`description`|`string`||Help that stays visible below the field.|
 |`error`|`string \| undefined`||Translated error below the field; sets `aria-invalid`.|

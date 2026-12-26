@@ -1,4 +1,4 @@
-import { Checkbox, Switch } from '@moderato-dev/ui-contracts/components';
+import { Checkbox, Form, Switch } from '@moderato-dev/ui-contracts/components';
 import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -10,6 +10,21 @@ describe('Checkbox and Switch', () => {
     renderUi(<Checkbox name="terms" label="I accept" isSelected={false} onChange={onChange} />);
     await userEvent.click(screen.getByRole('checkbox', { name: 'I accept' }));
     expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it('the label of a checkbox selects that one, also when boxes share a name', async () => {
+    const onReader = vi.fn();
+    const onEditor = vi.fn();
+    renderUi(
+      <Form aria-label="Roles" onSubmit={vi.fn()}>
+        <Checkbox name="roles" label="Reader" isSelected={false} onChange={onReader} />
+        <Checkbox name="roles" label="Editor" isSelected={false} onChange={onEditor} />
+      </Form>,
+    );
+    await userEvent.click(screen.getByText('Editor'));
+    expect(onEditor).toHaveBeenCalledWith(true);
+    expect(onReader).not.toHaveBeenCalled();
+    expect(screen.getByRole('checkbox', { name: 'Reader' })).toBeInTheDocument();
   });
 
   it('an indeterminate checkbox is mixed', () => {

@@ -26,7 +26,14 @@ export function useFieldIds(
   description: string | undefined,
   error: string | undefined,
 ): FieldIds {
-  const id = useFieldId(name);
+  return fieldIdsOf(useFieldId(name), description, error);
+}
+
+export function fieldIdsOf(
+  id: string,
+  description: string | undefined,
+  error: string | undefined,
+): FieldIds {
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
