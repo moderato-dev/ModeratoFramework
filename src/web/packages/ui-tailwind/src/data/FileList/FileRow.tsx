@@ -3,6 +3,8 @@ import { useLocale } from 'react-aria-components';
 import styles from '../data.module.css';
 import { formatFileSize } from './file-size.js';
 
+const maxExtensionLength = 4;
+
 const extensionOf = (name: string) => (name.includes('.') ? name.split('.').pop() : '');
 
 /** One file in a list: small image or type, name, size, and what the list adds. */
@@ -43,7 +45,7 @@ export function FileRow({
         />
       ) : (
         <span className={styles['file__preview']} aria-hidden="true">
-          {extensionOf(name)?.slice(0, 4).toUpperCase()}
+          {extensionOf(name)?.slice(0, maxExtensionLength).toUpperCase()}
         </span>
       )}
       <div className={styles['file__text']}>

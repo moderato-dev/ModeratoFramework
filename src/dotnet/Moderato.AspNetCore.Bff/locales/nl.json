@@ -1,0 +1,10 @@
+{
+  "bff.csrf-header-required": "Dit verzoek heeft de header X-CSRF: 1 nodig.",
+  "bff.logout-session-mismatch": "Deze afmeldlink hoort niet bij je sessie. Meld je af via het menu van de app.",
+  "bff.unknown-sign-in-scheme": "De app kent deze manier van aanmelden niet.",
+  "bff.sign-in-user-name-required": "Vul je gebruikersnaam in, hoogstens 256 tekens.",
+  "bff.credentials-refused": "De gebruikersnaam of het wachtwoord klopt niet.",
+  "bff.password-refused": "Het nieuwe wachtwoord volgt de regels niet.",
+  "bff.sign-in-step-mismatch": "Het aanmelden duurde te lang of is in een ander tabblad gewijzigd. Begin opnieuw.",
+  "bff.sign-in-rate-limited": "Te veel pogingen om aan te melden. Wacht even en probeer het opnieuw."
+}

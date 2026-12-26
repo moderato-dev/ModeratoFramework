@@ -24,6 +24,8 @@ import { orderRoute, seatPickerRoute as route } from '../../routes.js';
 import { SeatMapSection } from './SeatMapSection.js';
 import { TicketTypesSection } from './TicketTypesSection.js';
 
+const httpConflict = 409;
+
 type TicketType = Model.TicketType;
 type Seat = Model.SeatMapSeat;
 
@@ -41,11 +43,11 @@ export function SeatPickerPage() {
   const hold = useApiMutation(placeOrderMutation(), {
     // Taken meanwhile: show the seats as they are now.
     onError: (error) =>
-      error.status === 409
+      error.status === httpConflict
         ? queryClient.invalidateQueries({ queryKey: reservationsQueries.key('getSeatMap') })
         : undefined,
   });
-  const isConflict = hold.error?.status === 409;
+  const isConflict = hold.error?.status === httpConflict;
 
   const price = (zone: string, type: TicketType) =>
     seatMap.prices.find((p) => p.zone === zone && p.ticketType === type)?.priceInCents ?? 0;

@@ -44,6 +44,7 @@ Client side of PATCH: `[{"op":"test","path":"/name","value":"Checking"},{"op":"r
 |`WithETag(version, context)`|On `IResult`: sets `ETag`; GET/HEAD + matching `If-None-Match` → 304; HEAD → body dropped|
 |`MapGetAndHead(pattern, handler)`|`MapMethods` with GET and HEAD|
 |`ProducesETag()`|`Produces(304)` + `ETagMetadata` (`IResponseHeaderMetadata` `ETag`, `IRequestHeaderMetadata` `If-None-Match`)|
+|`ProducesEditableItems()`|`EditableItemsMetadata`: the list's items are edited with `If-Match`; OpenAPI extension `x-moderato-editable-items`; the API conventions require an integer `version` per item|
 |`RequireIfMatch()`|Filter: missing 428, not one version tag 400; `IfMatchMetadata` (`IRequestHeaderMetadata`); `ProducesProblem(412/428)`|
 |`IfMatchVersion`|Parameter bound from `If-Match`: `Version`. Without `.RequireIfMatch()`: `InvalidOperationException`|
 |`ApplyWithTests(current)`|On `JsonPatchDocument<T>`: `Result<T, PatchError>`; returns a patched copy|

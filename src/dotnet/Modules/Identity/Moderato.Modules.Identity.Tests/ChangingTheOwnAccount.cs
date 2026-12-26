@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Bff;
+using Moderato.Contracts;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Tests;
@@ -12,6 +13,7 @@ public sealed class ChangingTheOwnAccount(
 ) : IClassFixture<AccountDatabase>
 {
     private const string OtherPassword = "Battery-staple-2";
+    private const string Sessions = "/api/moderato/identity/account/sessions";
 
     private static readonly byte[] Png =
         [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -148,6 +150,46 @@ public sealed class ChangingTheOwnAccount(
         using var here = await browser.FetchAsync(BffDefaults.UserPath);
         using var there = await phone.FetchAsync(BffDefaults.UserPath);
         Assert.Equal((HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized), (here.StatusCode, there.StatusCode));
+    }
+
+    [Fact]
+    public async Task This_device_is_marked_and_stays_signed_in_when_the_others_end()
+    {
+        const string userName = "others@contoso.test";
+        await using var app = await StartAsync();
+        using var browser = await SignInAsync(app, userName);
+        app.Time.Advance(TimeSpan.FromSeconds(1));
+        using var phone = await app.SignInAsync(userName);
+
+        var before = await OpenSessionsAsync(browser);
+        using var ended = await browser.FetchAsync($"{Sessions}?keepCurrent=true", HttpMethod.Delete);
+
+        await ended.AssertStatusAsync(HttpStatusCode.NoContent);
+        Assert.Equal([false, true], before.Select(session => session.IsCurrent));
+        Assert.True(Assert.Single(await OpenSessionsAsync(browser)).IsCurrent);
+        using var there = await phone.FetchAsync(BffDefaults.UserPath);
+        Assert.Equal(HttpStatusCode.Unauthorized, there.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_session_id_of_another_user_ends_nothing()
+    {
+        await using var app = await StartAsync();
+        using var browser = await SignInAsync(app, "curious@contoso.test");
+        using var stranger = await SignInAsync(app, "stranger@contoso.test");
+        var session = Assert.Single(await OpenSessionsAsync(stranger));
+
+        using var ended = await browser.FetchAsync($"{Sessions}/{session.UserSessionId}", HttpMethod.Delete);
+
+        await ended.AssertStatusAsync(HttpStatusCode.NoContent);
+        Assert.Single(await OpenSessionsAsync(stranger));
+    }
+
+    private static async Task<IReadOnlyList<UserSessionItem>> OpenSessionsAsync(Browser browser)
+    {
+        using var response = await browser.FetchAsync($"{Sessions}?isOpen=true");
+        await response.AssertStatusAsync(HttpStatusCode.OK);
+        return (await response.Content.ReadFromJsonAsync<PagedResult<UserSessionItem>>(Cancel))!.Items;
     }
 
     [Theory]

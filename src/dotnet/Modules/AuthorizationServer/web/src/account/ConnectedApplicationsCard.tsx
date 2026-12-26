@@ -1,9 +1,9 @@
 import { useTranslation } from '@moderato-dev/i18n';
+import { usePage } from '@moderato-dev/shell';
 import { Card, Pagination, Stack } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listOwnConnectionsQuery } from '../api/generated/authorization-server/index.js';
 import { ConnectionsTable } from '../components/ConnectionsTable.js';
-import { usePage } from '../lib/usePage.js';
 
 /** The applications the user gave access to their account. */
 export function ConnectedApplicationsCard() {

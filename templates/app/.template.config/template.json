@@ -478,6 +478,7 @@
           "condition": "(!worker)",
           "exclude": [
             "src/ModeratoApp.Worker/**",
+            "tests/ModeratoApp.ConventionTests/ProbingTheWorkerHealth.cs",
             "tests/ModeratoApp.ConventionTests/ServingTheSameTenantsInTheWorker.cs"
           ]
         },
@@ -591,6 +592,23 @@
             "endif": [
               "#endif",
               "<!--#endif"
+            ],
+            "trim": "true",
+            "wholeLine": "true"
+          }
+        }
+      ]
+    },
+    "**/*.bicep": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "actionableIf": [
+              "//#if"
+            ],
+            "endif": [
+              "//#endif"
             ],
             "trim": "true",
             "wholeLine": "true"

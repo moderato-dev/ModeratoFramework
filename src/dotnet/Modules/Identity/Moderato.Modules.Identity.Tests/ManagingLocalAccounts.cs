@@ -204,6 +204,7 @@ public sealed class ManagingLocalAccounts(
         foreach (var (index, permission) in IdentityPermissions.All.Append("orders.read").Index())
             settings[$"Moderato:Bff:RolePermissions:admin:{index}"] = permission;
         builder.Configuration.AddInMemoryCollection(settings);
+        builder.Configuration.AddTestPepper();
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         builder.Services.AddSingleton<TimeProvider>(time);
         builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, new FakeTimeCache(time));

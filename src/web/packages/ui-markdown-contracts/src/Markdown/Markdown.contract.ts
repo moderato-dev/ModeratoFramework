@@ -1,5 +1,8 @@
 import type { BaseProps } from '@moderato-dev/ui-contracts';
 
+/** Heading level of Markdown text. */
+export type MarkdownHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
 /**
  * Text that a user or an AI wrote in Markdown (an article, a description), shown with headings, lists, tables, code and diagrams. A text of the app itself: `Text`.
  * @keyboard Tab goes to the links, and to wide tables and code blocks, which scroll with the arrow keys.
@@ -15,5 +18,5 @@ export interface MarkdownProps extends BaseProps {
   /** The Markdown source. */
   text: string;
   /** Heading level of `#` in the text; `##` is one lower, down to level 6. @defaultValue `2` */
-  topHeadingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  topHeadingLevel?: MarkdownHeadingLevel;
 }

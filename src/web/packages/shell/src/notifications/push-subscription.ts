@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { appFetch } from '../api.js';
 
+const base64Group = 4;
+
 export type PushState = 'unsupported' | 'denied' | 'off' | 'on';
 
 export const defaultPushPath = '/api/notifications/push';
@@ -19,7 +21,7 @@ function keyBytes(base64Url: string): Uint8Array<ArrayBuffer> {
   const padded = base64Url
     .replace(/-/g, '+')
     .replace(/_/g, '/')
-    .padEnd(Math.ceil(base64Url.length / 4) * 4, '=');
+    .padEnd(Math.ceil(base64Url.length / base64Group) * base64Group, '=');
   return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
 }
 

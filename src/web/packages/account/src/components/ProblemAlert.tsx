@@ -2,6 +2,8 @@ import { retryWait, tooManyRequestsText, useTranslation } from '@moderato-dev/i1
 import { Alert } from '@moderato-dev/ui-contracts/components';
 import type { SignInProblem } from '../flow.js';
 
+const defaultRetryAfterSeconds = 60;
+
 export interface ProblemAlertProps {
   problem: SignInProblem | undefined;
   /** For a problem without its own text; default: signing in does not work now. */
@@ -15,7 +17,7 @@ export function ProblemAlert({ problem, otherText }: ProblemAlertProps) {
     return null;
   }
 
-  const { unit, count } = retryWait(problem.retryAfterSeconds ?? 60);
+  const { unit, count } = retryWait(problem.retryAfterSeconds ?? defaultRetryAfterSeconds);
   const text = () => {
     switch (problem.code) {
       case 'bff.credentials-refused':
@@ -26,6 +28,14 @@ export function ProblemAlert({ problem, otherText }: ProblemAlertProps) {
           : t('problem.tooManyAttemptsSeconds', { count });
       case 'authorization-server.permission-group-required':
         return t('consent.groupRequired');
+      case 'identity.login-code-wrong':
+        return t('problem.codeWrong');
+      case 'identity.login-code-limited':
+        return unit === 'minutes'
+          ? t('problem.tooManyCodesMinutes', { count })
+          : t('problem.tooManyCodesSeconds', { count });
+      case 'identity.merge-refused':
+        return t('problem.mergeRefused');
       case 'bff.sign-in-step-mismatch':
         return t('problem.expired');
       default:

@@ -23,6 +23,10 @@ public sealed record UserSessionItem
     /// <example>true</example>
     public required bool IsOpen { get; init; }
 
+    /// <summary>Whether it is the session of this request: "this device".</summary>
+    /// <example>false</example>
+    public required bool IsCurrent { get; init; }
+
     /// <summary>How the browser named itself and its device; empty when the sign-in is too old to keep it.</summary>
     /// <example>Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/147.0</example>
     public string? UserAgent { get; init; }

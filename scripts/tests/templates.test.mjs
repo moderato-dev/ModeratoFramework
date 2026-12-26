@@ -254,3 +254,9 @@ test('app template locale files parse with the conditional blocks removed (no tr
     assert.doesNotThrow(() => JSON.parse(without), `${file}.json without tenantDb`);
   }
 });
+
+test('app template requires the first password pepper in Development only, so it can be removed after a change (#232)', () => {
+  const host = readFileSync(new URL('../../templates/app/src/ModeratoApp.Host/Program.cs', import.meta.url), 'utf8');
+  assert.match(host, /if \(builder\.Environment\.IsDevelopment\(\)\)\r?\n\s+builder\.AddModeratoSharedSecret\(IdentityModuleBuilder\.PasswordPepperKey\);/);
+  assert.equal(host.match(/PasswordPepperKey/g).length, 1);
+});

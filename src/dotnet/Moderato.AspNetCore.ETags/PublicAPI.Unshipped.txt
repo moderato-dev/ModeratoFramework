@@ -73,3 +73,4 @@ static Moderato.AspNetCore.ETags.PatchConflictError.operator !=(Moderato.AspNetC
 static Moderato.AspNetCore.ETags.PatchConflictError.operator ==(Moderato.AspNetCore.ETags.PatchConflictError? left, Moderato.AspNetCore.ETags.PatchConflictError? right) -> bool
 static Moderato.AspNetCore.ETags.VersionETag.From(long version) -> Microsoft.Net.Http.Headers.EntityTagHeaderValue!
 static Moderato.AspNetCore.ETags.VersionETag.TryParse(string? value, out long version) -> bool
+static Moderato.AspNetCore.ETags.ETagEndpointConventionBuilderExtensions.ProducesEditableItems(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder! builder) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!

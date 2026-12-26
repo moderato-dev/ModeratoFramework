@@ -15,40 +15,67 @@ const account = {
     { key: 'jobTitle', label: 'Job title', maxLength: 20, isRequired: true, value: 'Analyst' },
   ],
   hasAvatars: false,
-  logins: [{ scheme: 'Moderato.Bff.OpenIdConnect', issuer: 'https://login.contoso.test' }],
+  canChangeLogins: false,
+  logins: [
+    { loginId: 'l1', scheme: 'Moderato.Bff.OpenIdConnect', issuer: 'https://login.contoso.test' },
+  ],
   password: { minLength: 8 },
   version: 3,
 };
 
-const sessions = {
-  items: [
-    {
-      userSessionId: 's1',
-      scheme: 'local',
-      signedInAt: '2026-12-01T10:00:00Z',
-      lastSeenAt: '2026-12-01T10:00:00Z',
-      isOpen: true,
-      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/130.0 Safari/537.36',
-    },
-  ],
-  page: 1,
-  pageSize: 10,
-  totalItems: 1,
-  totalPages: 1,
-};
+const chrome = 'Mozilla/5.0 (X11; Linux x86_64) Chrome/130.0 Safari/537.36';
+const session = (
+  userSessionId: string,
+  isOpen: boolean,
+  isCurrent: boolean,
+  userAgent: string,
+) => ({
+  userSessionId,
+  scheme: 'local',
+  signedInAt: '2026-12-01T10:00:00Z',
+  lastSeenAt: '2026-12-01T10:00:00Z',
+  isOpen,
+  isCurrent,
+  userAgent,
+});
+
+/** Two pages of open sessions, this one first, and one that ended. */
+function sessionsOf({ searchParams }: URL) {
+  const page = Number(searchParams.get('Page'));
+  const isOpen = searchParams.get('isOpen') === 'true';
+  const open =
+    page === 1 ? session('s1', true, true, chrome) : session('s2', true, false, 'Firefox');
+  const total = isOpen ? 2 : 1;
+  return {
+    items: [isOpen ? open : session('s0', false, false, 'Safari')],
+    page,
+    pageSize: 10,
+    totalItems: total,
+    totalPages: total,
+  };
+}
 
 function backend(
   refuseSave = false,
   fieldErrors?: Record<string, string[]>,
   canChangeEmail = true,
+  changed: object = {},
 ) {
-  const calls: { method: string; path: string; ifMatch: string | null; body: unknown }[] = [];
+  const calls: {
+    method: string;
+    path: string;
+    search: string;
+    ifMatch: string | null;
+    body: unknown;
+  }[] = [];
   const fetch = async (request: Request): Promise<Response> => {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
     const text = request.method === 'GET' ? '' : await request.text();
     calls.push({
       method: request.method,
       path: pathname,
+      search: url.search,
       ifMatch: request.headers.get('If-Match'),
       body: text ? (JSON.parse(text) as unknown) : null,
     });
@@ -60,7 +87,7 @@ function backend(
     }
     if (pathname.endsWith('/account/sessions')) {
       return request.method === 'GET'
-        ? Response.json(sessions)
+        ? Response.json(sessionsOf(url))
         : new Response(null, { status: 204 });
     }
     if (refuseSave && request.method === 'PUT') {
@@ -69,13 +96,13 @@ function backend(
         { status: 412, headers: { 'Content-Type': 'application/problem+json' } },
       );
     }
-    if (request.method === 'POST') {
+    if (request.method === 'POST' || request.method === 'DELETE') {
       return new Response(null, { status: 204 });
     }
     if (pathname.endsWith('/account/profile') || request.method === 'PUT') {
       return Response.json(account);
     }
-    return Response.json({ ...account, canChangeEmail });
+    return Response.json({ ...account, canChangeEmail, ...changed });
   };
   return { fetch, calls };
 }
@@ -90,7 +117,42 @@ describe('The own account', () => {
     expect(screen.getByTestId('logins')).toHaveTextContent(
       'Identity providerhttps://login.contoso.test',
     );
-    expect(await screen.findByTestId('sessions')).toHaveTextContent('Chrome, Linux');
+    await waitFor(() => {
+      expect(screen.getByTestId('sessions')).toHaveTextContent('Chrome, Linux');
+      expect(screen.getByTestId('ended-sessions')).toHaveTextContent('Safari');
+    });
+  });
+
+  it('marks this device and reaches an open session on another page to end it', async () => {
+    const { fetch, calls } = backend();
+    render((await renderAt('/my-account', { fetch })).element);
+
+    expect(await screen.findByTestId('this-device')).toHaveTextContent('This device');
+    await userEvent.click(screen.getByTestId('sessions-pagination-next'));
+    await userEvent.click(await screen.findByTestId('end-s2'));
+
+    expect(screen.queryByTestId('this-device')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        calls.some(
+          (call) => call.method === 'DELETE' && call.path.endsWith('/account/sessions/s2'),
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it('signs out the other devices and stays signed in here', async () => {
+    const { fetch, calls } = backend();
+    render((await renderAt('/my-account', { fetch })).element);
+
+    await userEvent.click(await screen.findByTestId('sessions-end-others'));
+
+    await waitFor(() => {
+      expect(calls.find((call) => call.method === 'DELETE')).toMatchObject({
+        path: expect.stringMatching(/\/account\/sessions$/) as string,
+        search: '?keepCurrent=true',
+      });
+    });
   });
 
   it('shows the cards of other modules after its own', async () => {

@@ -1,5 +1,7 @@
 import type { ApiProblem, ApiTransport } from '@moderato-dev/api';
 
+const msPerMinute = 60_000;
+
 /** The header with the app version on every API response (ADR-0046, `Moderato.ServiceDefaults`). */
 export const appVersionHeader = 'Moderato-App-Version';
 
@@ -82,7 +84,7 @@ export function createAppVersionWatch(
       document.addEventListener('visibilitychange', checkWhenVisible);
       const timer =
         checkIntervalMinutes > 0
-          ? setInterval(checkWhenVisible, checkIntervalMinutes * 60_000)
+          ? setInterval(checkWhenVisible, checkIntervalMinutes * msPerMinute)
           : undefined;
       return () => {
         document.removeEventListener('visibilitychange', checkWhenVisible);

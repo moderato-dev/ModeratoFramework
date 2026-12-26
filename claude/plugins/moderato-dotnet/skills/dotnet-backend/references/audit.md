@@ -2,7 +2,7 @@
 
 ## Scope
 - Always: created/changed by and when, per aggregate (`HasAuditColumns()`).
-- Full field history only where the domain needs it. Reads of sensitive data: configurable (`AuditedRead`).
+- Full field history only where the domain needs it. Reads of sensitive data: configurable (`AuditedRead`), fail-closed: one record per action (ids shown, who, application, channel) is stored before the data is returned; if that fails, the read fails. A convention test finds endpoints that return such an entity without it (`AuditedReadConvention`).
 
 ## Audit scopes
 1. Scope = business action: key + typed parameters (`audit.accounts.opened`, `{accountName}`); declarative `.Audited(key, lambda)` on the endpoint ([api.md](api.md#audit), MOD0803) or `IAuditScopeFactory.Begin(...)` in a handler; ambient (AsyncLocal).
@@ -41,6 +41,9 @@ A role on a unit shows only the records of that unit and those below it; records
 - Records go to the module's outbox in the same transaction → relay → wire contract `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent` in `Moderato.Auditing.Primitives`) → central audit module (at least once, stored once by `RecordId`). Broker later, same outbox.
 - Indexed on scope/trace, user, system actor, triggered-by user, object, unit, acting-for user, session; queried with `QUERY /api/moderato/audit/records`.
 - The audit module has its own schema, DbContext, outbox/inbox and a nullable tenant column (host work has no tenant).
+
+- Append-only: the database refuses a change or removal, as long as the host's identity has data rights only. Never write `UPDATE`/`DELETE` on `audit.AuditRecords`; a correction is a new record.
+- A period (partition) per month, made ahead by the app itself; search with a time range, it reads only those months ([Periods](../../packages/references/Moderato.Modules.Audit.md#periods)).
 
 ## Privacy and GDPR
 - Store user ID, not names; restricted access; configurable retention; per-field value exclusion (`ExcludeValue`).

@@ -20,7 +20,20 @@ export const externalAda: UserResponse = {
   userName: null,
   isExternal: true,
   hasPassword: false,
-  logins: [{ scheme: 'oidc', issuer: 'https://idp.example.com', displayName: 'Company account' }],
+  logins: [
+    {
+      loginId: 'l1',
+      scheme: 'oidc',
+      issuer: 'https://idp.example.com',
+      displayName: 'Company account',
+    },
+  ],
+};
+
+export const otherUser: UserResponse = {
+  ...localAda,
+  appUserId: '0193f000-0000-7000-8000-0000000000c2',
+  displayName: 'Ada L.',
 };
 
 export const antwerp = '0193f000-0000-7000-8000-0000000000a1';
@@ -76,6 +89,7 @@ export const openSession: UserSessionItem = {
   signedInAt: '2026-12-24T09:30:00+00:00',
   lastSeenAt: '2026-12-24T10:00:00+00:00',
   isOpen: true,
+  isCurrent: false,
   userAgent:
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
   ipAddress: '203.0.113.7',
@@ -108,6 +122,10 @@ export function userBackend({
   const fetch = async (request: Request): Promise<Response> => {
     const { pathname, search, searchParams } = new URL(request.url);
     const path = pathname.replace(/^.*\/identity/, '').replace(user.appUserId, 'ada');
+    if (request.method === 'QUERY') {
+      const items = [user, otherUser];
+      return Response.json({ items, page: 1, pageSize: 20, totalItems: items.length });
+    }
     if (request.method !== 'GET') {
       changes.push(`${request.method} ${path}${search} ${await request.text()}`.trim());
       if (refusal) {

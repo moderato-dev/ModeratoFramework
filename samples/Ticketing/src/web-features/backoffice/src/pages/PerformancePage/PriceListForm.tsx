@@ -17,6 +17,8 @@ import type * as Model from '@ticketing/api/catalog';
 import { currency } from '@ticketing/shared';
 import { priceListSchema, priceMax } from './priceListSchema.js';
 
+const centsPerEuro = 100;
+
 type TicketType = Model.TicketType;
 const ticketTypes: readonly TicketType[] = ['Adult', 'Child', 'Senior', 'Student'];
 
@@ -44,7 +46,7 @@ export function PriceListForm({
     defaultValues: {
       prices: cells.map<number | null>(({ zone, type }) => {
         const price = performance.prices.find((p) => p.zone === zone && p.ticketType === type);
-        return price ? price.priceInCents / 100 : null;
+        return price ? price.priceInCents / centsPerEuro : null;
       }),
     },
     ...schemaValidation(schema),
@@ -53,7 +55,7 @@ export function PriceListForm({
         const euros = value.prices[i];
         return euros === null || euros === undefined
           ? []
-          : [{ zone, ticketType: type, priceInCents: Math.round(euros * 100) }];
+          : [{ zone, ticketType: type, priceInCents: Math.round(euros * centsPerEuro) }];
       });
       save.mutate(
         { prices },

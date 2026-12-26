@@ -11,6 +11,10 @@ internal static class SignInPage
     public static string UrlOf(HttpRequest request, string returnUrl, TenantId? tenant) =>
         UrlOf(request, BffDefaults.SignInPagePath, returnUrl, tenant);
 
+    // Without the path base of the request, for SessionTenants.UrlInTenantAsync.
+    public static string PathOf(string returnUrl, TenantId? tenant) =>
+        $"{BffDefaults.SignInPagePath}?{Query(returnUrl, tenant)}";
+
     public static string UrlOf(HttpRequest request, string page, string returnUrl, TenantId? tenant) =>
         $"{request.PathBase}{page}?{Query(returnUrl, tenant)}";
 

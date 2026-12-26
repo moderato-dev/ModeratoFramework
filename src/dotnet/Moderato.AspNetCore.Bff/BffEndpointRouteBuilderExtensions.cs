@@ -18,7 +18,8 @@ namespace Moderato.AspNetCore.Bff;
 
 /// <summary>
 /// Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c>, <c>/bff/schemes</c>, <c>/bff/signed-in</c>,
-/// <c>/bff/sign-in</c> (the steps of the sign-in page) and, with <see cref="IUserSessions"/>, <c>/bff/sessions</c>.
+/// <c>/bff/sign-in</c> (the steps of the sign-in page), <c>/bff/backchannel-logout</c>,
+/// <c>/bff/frontchannel-logout</c> and, with <see cref="IUserSessions"/>, <c>/bff/sessions</c>.
 /// </summary>
 public static class BffEndpointRouteBuilderExtensions
 {
@@ -42,8 +43,11 @@ public static class BffEndpointRouteBuilderExtensions
         SignInFlowEndpoints.Map(
             group,
             hasLocalAccounts: known.IsService(typeof(LocalSignIn)));
+        ProviderLogoutEndpoints.Map(group);
         if (known.IsService(typeof(IUserSessions)))
             UserSessionEndpoints.Map(group);
+        foreach (var endpoints in app.ServiceProvider.GetServices<IBffEndpoints>())
+            endpoints.Map(group);
         return group;
     }
 
@@ -141,7 +145,7 @@ public static class BffEndpointRouteBuilderExtensions
     }
 
     // One redirect URI at the identity provider for every tenant path: /bff/signin-oidc, not /t/acme/bff/signin-oidc.
-    private static void ReturnToTheRegisteredUrl(HttpContext context)
+    internal static void ReturnToTheRegisteredUrl(HttpContext context)
     {
         if (context.Features.Get<TenantPathFeature>() is { } path
             && context.Features.Get<IAuthenticationFeature>() is { } authentication)
@@ -165,7 +169,7 @@ public static class BffEndpointRouteBuilderExtensions
         return true;
     }
 
-    private static AuthenticationProperties SignInState(HttpContext context, TenantId? requested, string target)
+    internal static AuthenticationProperties SignInState(HttpContext context, TenantId? requested, string target)
     {
         var state = new AuthenticationProperties { RedirectUri = target };
         if (requested is { } tenant)

@@ -43,5 +43,11 @@
   "identity.profile-read-only": "Het profiel van deze gebruiker is van de identity provider. Wijzig het daar.",
   "identity.no-local-account": "Deze gebruiker meldt zich aan met een identity provider en heeft hier geen wachtwoord.",
   "identity.own-password": "Je kunt je eigen account geen eenmalig wachtwoord geven. Wijzig in plaats daarvan je wachtwoord.",
-  "identity.roles-external": "De rollen komen van buiten deze app, zoals de identity provider. Wijzig ze daar."
+  "identity.roles-external": "De rollen komen van buiten deze app, zoals de identity provider. Wijzig ze daar.",
+  "identity.login-not-found": "Deze manier van aanmelden is er niet meer.",
+  "identity.last-login": "Dit is de laatste manier om aan te melden. Voeg eerst een andere toe.",
+  "identity.merge-with-itself": "Kies een andere gebruiker.",
+  "identity.merge-own-account": "Je kunt je eigen account hier niet samenvoegen. Voeg de login toe op je accountpagina.",
+  "identity.merge-blocked-user": "Een van de twee gebruikers is geblokkeerd. Deblokkeer die eerst.",
+  "identity.merge-local-account": "De andere gebruiker heeft een wachtwoord van deze app; dat kan niet mee. Voeg andersom samen."
 }

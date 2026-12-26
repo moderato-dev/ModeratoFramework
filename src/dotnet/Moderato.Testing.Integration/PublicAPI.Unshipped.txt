@@ -282,3 +282,7 @@ Moderato.Testing.Integration.ModuleHostBuilder.WithoutMultiTenancy() -> Moderato
 Moderato.Testing.Integration.FakeOidcUser.IsEmailVerified.get -> bool
 Moderato.Testing.Integration.FakeOidcUser.IsEmailVerified.init -> void
 Moderato.Testing.Integration.ModuleHostBuilder.MapEndpoints(System.Action<Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!>! map) -> Moderato.Testing.Integration.ModuleHostBuilder!
+Moderato.Testing.Integration.FakeOidcProvider.BlockUser(string! userId) -> void
+Moderato.Testing.Integration.FakeOidcProvider.ChangeUser(Moderato.Testing.Integration.FakeOidcUser! user) -> void
+Moderato.Testing.Integration.FakeOidcProvider.LogoutToken(string? userId, string? sessionId = null) -> string!
+Moderato.Testing.Integration.FakeOidcProvider.SessionsOf(string! userId) -> System.Collections.Generic.IReadOnlyList<string!>!

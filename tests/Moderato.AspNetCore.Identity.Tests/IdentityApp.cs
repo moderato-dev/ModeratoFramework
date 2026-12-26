@@ -80,6 +80,8 @@ internal sealed class IdentityApp : IAsyncDisposable
         {
             ["Moderato:Bff:Authority"] = identityProvider.Issuer,
             ["Moderato:Bff:ClientId"] = ClientId,
+            ["Moderato:Identity:Passwords:Peppers:v1"] = Guid.NewGuid().ToString(),
+            [$"Moderato:Identity:KnownEmail:{BffDefaults.OpenIdConnectScheme}"] = "Refuse",
             ["Moderato:Identity:RolePermissions:teller:0"] = ReadAccounts,
             ["Moderato:Identity:RolePermissions:teller:1"] = OpenAccounts,
             ["Moderato:Identity:RolePermissions:auditor:0"] = ReadAccounts,

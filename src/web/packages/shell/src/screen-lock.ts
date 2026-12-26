@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import type { User } from './auth.js';
 
+const msPerSecond = 1000;
+
 const activityEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
 const activityKey = 'moderato.lastActivity';
 const lockedKey = 'moderato.lockedAt';
@@ -31,7 +33,7 @@ function write(key: string, value: number) {
   }
 }
 
-const lockAfterMs = (user: User) => (user.lockAfterSeconds ?? 0) * 1000;
+const lockAfterMs = (user: User) => (user.lockAfterSeconds ?? 0) * msPerSecond;
 
 // Milliseconds until the screen locks; a sign-in counts as activity.
 function remainingMs(user: User, now: number): number {

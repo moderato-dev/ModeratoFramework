@@ -22,6 +22,13 @@ import { Heading } from '@moderato-dev/ui-contracts/components';
 
 |Name|Type|Default|What|
 |-|-|-|-|
-|`level` (required)|`1 \| 2 \| 3 \| 4 \| 5 \| 6`||Level in the page; `1` is the page title.|
+|`level` (required)|`HeadingLevel`||Level in the page; `1` is the page title.|
 |`children` (required)|`ReactNode`||The text.|
 |`testId`|`string`||Forwarded to `data-testid` for Playwright (`getByTestId`).|
+
+## Types
+
+```ts
+/** Heading level: `1` is the page title. */
+export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+```

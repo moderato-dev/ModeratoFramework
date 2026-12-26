@@ -14,6 +14,7 @@ import type {
   CopyRoleRequest,
   DefaultRolePreviewResponse,
   EditUserRequest,
+  EndOwnSessionsParams,
   FileUploadResponse,
   ForgotPasswordRequest,
   HeadListAssignableUnitsParams,
@@ -29,6 +30,7 @@ import type {
   ListUnitMembersParams,
   ListUserSessionsParams,
   MakeRoleDefaultRequest,
+  MergeUsersRequest,
   OneTimePasswordResponse,
   OpenInvitationRequest,
   OpenInvitationResponse,
@@ -190,7 +192,7 @@ export const getListOwnSessionsUrl = (params?: ListOwnSessionsParams,) => {
 }
 
 /**
- * @summary Lists the own sign-ins, the last one first, and which sessions are open.
+ * @summary Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.
  */
 export const listOwnSessions = async (params?: ListOwnSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
 
@@ -220,7 +222,7 @@ export const getHeadListOwnSessionsUrl = (params?: HeadListOwnSessionsParams,) =
 }
 
 /**
- * @summary Lists the own sign-ins, the last one first, and which sessions are open.
+ * @summary Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.
  */
 export const headListOwnSessions = async (params?: HeadListOwnSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
 
@@ -234,20 +236,27 @@ export const headListOwnSessions = async (params?: HeadListOwnSessionsParams, op
 );}
 
 
-export const getEndOwnSessionsUrl = () => {
+export const getEndOwnSessionsUrl = (params?: EndOwnSessionsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/moderato/identity/account/sessions`
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/account/sessions?${stringifiedParams}` : `/api/moderato/identity/account/sessions`
 }
 
 /**
- * @summary Signs the user out everywhere, this session included.
+ * @summary Signs the user out everywhere; keepCurrent=true: everywhere else.
  */
-export const endOwnSessions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+export const endOwnSessions = async (params?: EndOwnSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
 
-  return apiFetch<void>(getEndOwnSessionsUrl(),
+  return apiFetch<void>(getEndOwnSessionsUrl(params),
   {
     ...options,
     method: 'DELETE'
@@ -688,6 +697,76 @@ export const acceptInvitation = async (acceptInvitationRequest: AcceptInvitation
   {
     ...options,
     ...jsonRequestOptions('POST', acceptInvitationRequest, options?.headers)
+  }
+);}
+
+
+export const getRemoveOwnLoginUrl = (loginId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/account/logins/${encodeURIComponent(String(loginId))}`
+}
+
+/**
+ * @summary Takes a login from the own account, never the last one; the other own sessions end.
+ */
+export const removeOwnLogin = async (loginId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getRemoveOwnLoginUrl(loginId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getRemoveUserLoginUrl = (userId: string,
+    loginId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/logins/${encodeURIComponent(String(loginId))}`
+}
+
+/**
+ * @summary Takes a login from a user, never the last one; all sessions of the user end.
+ */
+export const removeUserLogin = async (userId: string,
+    loginId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getRemoveUserLoginUrl(userId,loginId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getMergeUsersUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/merge`
+}
+
+/**
+ * @summary Makes one user of two: the logins and roles of the other one move to this one.
+ */
+export const mergeUsers = async (userId: string,
+    mergeUsersRequest: MergeUsersRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getMergeUsersUrl(userId),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', mergeUsersRequest, options?.headers)
   }
 );}
 

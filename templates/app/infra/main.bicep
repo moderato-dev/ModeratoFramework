@@ -77,11 +77,52 @@ resource web 'Microsoft.Web/sites@2024-04-01' = {
       healthCheckPath: '/health/ready'
       appSettings: [
         { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: insights.properties.ConnectionString }
+        //#if (authLocal)
+        { name: 'KeyVaultUri', value: vault.properties.vaultUri }
+        //#endif
         { name: 'ASPNETCORE_ENVIRONMENT', value: environment == 'prd' ? 'Production' : 'Staging' }
       ]
     }
   }
 }
+
+//#if (authLocal)
+// The secrets of the app, such as the pepper of the stored passwords (README, Local accounts): a deleted one can be restored for 90 days.
+resource vault 'Microsoft.KeyVault/vaults@2023-07-01' = {
+  name: 'kv-${uniqueString(resourceGroup().id)}-${environment}'   // unique in Azure, at most 24 characters
+  location: location
+  tags: tags
+  properties: {
+    tenantId: tenant().tenantId
+    sku: { family: 'A', name: 'standard' }
+    enableRbacAuthorization: true
+    enableSoftDelete: true
+    softDeleteRetentionInDays: 90
+    enablePurgeProtection: true
+  }
+}
+
+var keyVaultSecretsUser = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '4633458b-17de-408a-b874-0445c86b69e6')
+
+resource webReadsSecrets 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: vault
+  name: guid(vault.id, web.id, keyVaultSecretsUser)
+  properties: {
+    principalId: web.identity.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: keyVaultSecretsUser
+  }
+}
+
+resource vaultLogs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
+  scope: vault
+  name: 'audit'
+  properties: {
+    workspaceId: workspace.id
+    logs: [{ categoryGroup: 'audit', enabled: true }]
+  }
+}
+//#endif
 
 resource sql 'Microsoft.Sql/servers@2023-08-01' = {
   name: 'sql-${suffix}'
@@ -145,3 +186,6 @@ output webAppHost string = web.properties.defaultHostName
 output webAppPrincipalId string = web.identity.principalId
 output sqlServerFqdn string = sql.properties.fullyQualifiedDomainName
 output databaseName string = database.name
+//#if (authLocal)
+output keyVaultName string = vault.name
+//#endif

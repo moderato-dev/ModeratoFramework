@@ -30,6 +30,7 @@ public sealed class ValidatingTheOptions
     [Theory]
     [InlineData("IdleTimeout", "00:00:00")]
     [InlineData("AbsoluteLifetime", "00:00:10")]
+    [InlineData("RecheckInterval", "00:00:00")]
     public async Task The_host_does_not_start_with_a_session_time_below_a_minute(string setting, string value)
     {
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(

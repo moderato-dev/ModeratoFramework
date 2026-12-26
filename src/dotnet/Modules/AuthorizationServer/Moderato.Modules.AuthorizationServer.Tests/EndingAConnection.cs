@@ -1,6 +1,8 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
+using Moderato.Settings;
+using Moderato.Settings.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Moderato.Modules.AuthorizationServer.Tests;
@@ -159,6 +161,53 @@ public sealed class EndingAConnection(
     }
 
     [Fact]
+    public async Task Another_password_ends_the_connections_and_the_application_must_ask_again()
+    {
+        await using var app = await ConnectApp.StartAsync(
+            fixture,
+            server: server => server.UseConsentMemory(ConsentMemory.RememberUntilChanged));
+        const string client = "asks-after-password";
+        await app.RegisterAsync(ConnectApp.Desktop with { ClientId = client, IsTrusted = false });
+        var tokens = await app.ConnectAsync("kim", clientId: client);
+        var other = await app.ConnectAsync("lou");
+
+        await ChangePasswordAsync(app, tokens);
+
+        using var refresh = await app.RefreshAsync(tokens, client);
+        using var browser = await app.SignInAsync("kim");
+        using var again = await browser.NavigateAsync(
+            ConnectApp.AuthorizeUrl(("client_id", client), ("scope", "offline_access")));
+        Assert.Equal(HttpStatusCode.Unauthorized, await app.StatusOfCallAsync(tokens));
+        Assert.Equal(Errors.InvalidGrant, await ConnectApp.ErrorInAsync(refresh));
+        Assert.True(ConnectApp.IsAskingTheUser(again));
+        Assert.Equal(HttpStatusCode.OK, await app.StatusOfCallAsync(other));
+    }
+
+    [Theory]
+    [InlineData("false", null, HttpStatusCode.OK)]
+    [InlineData("false", "true", HttpStatusCode.Unauthorized)]
+    [InlineData("true", "false", HttpStatusCode.Unauthorized)]   // a tenant can only be stricter
+    public async Task The_setting_decides_whether_a_connection_outlives_the_password(
+        string platform,
+        string? tenant,
+        HttpStatusCode expected)
+    {
+        var admin = new AdminChoices();
+        const string key = $"{ConnectionSettings.Section}:{nameof(ConnectionSettings.IsEndedByPasswordChange)}";
+        await using var app = await ConnectApp.StartAsync(
+            fixture,
+            services: services => services.AddSingleton<ISettingValueSource>(admin));
+        admin.SetKey(SettingLayer.Platform, ISettingValueSource.PlatformScope, key, platform);
+        if (tenant is not null)
+            admin.SetKey(SettingLayer.Tenant, TestTenants.Acme, key, tenant);
+        var tokens = await app.ConnectAsync("mia");
+
+        await ChangePasswordAsync(app, tokens);
+
+        Assert.Equal(expected, await app.StatusOfCallAsync(tokens));
+    }
+
+    [Fact]
     public async Task Blocking_a_user_ends_the_connections_for_good()
     {
         var app = fixture.App;
@@ -175,5 +224,14 @@ public sealed class EndingAConnection(
         using var refresh = await app.RefreshAsync(tokens);
         Assert.Equal(HttpStatusCode.Unauthorized, await app.StatusOfCallAsync(tokens));
         Assert.Equal(Errors.InvalidGrant, await ConnectApp.ErrorInAsync(refresh));
+    }
+
+    // As the identity module does after the password changed.
+    private static async Task ChangePasswordAsync(ConnectApp app, Tokens tokens)
+    {
+        var id = AppUserId.Parse((await app.WhoAmIAsync(tokens)).UserId!, null);
+        await using var scope = app.App.Services.CreateAsyncScope();
+        foreach (var access in scope.ServiceProvider.GetServices<IUserAccessEnder>())
+            await access.EndAfterPasswordChangeAsync(id, TestContext.Current.CancellationToken);
     }
 }

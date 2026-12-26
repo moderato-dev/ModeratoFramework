@@ -38,7 +38,7 @@ internal sealed class UserNames(
         CancellationToken cancellationToken)
     {
         var found = await db.Users.AsNoTracking()
-            .Where(user => user.DisplayName.Contains(search))
+            .Where(user => user.MergedIntoId == null && user.DisplayName.Contains(search))
             .OrderBy(user => user.DisplayName)
             .ThenBy(user => user.Id)
             .Take(maxCount)

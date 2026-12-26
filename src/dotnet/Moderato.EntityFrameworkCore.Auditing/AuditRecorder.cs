@@ -27,7 +27,30 @@ internal sealed class AuditRecorder<TDbContext>(
         AuditSubject? subject = null,
         CancellationToken cancellationToken = default)
     {
-        var record = NewRecord(key, parameters, category, subject);
+        await SaveAtOnceAsync(NewRecord(key, parameters, category, subject), cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    public async Task RecordCurrentScopeAndSaveAsync(
+        string entityType,
+        string? entityId = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(entityType);
+        _ = scope.GetRequiredService<IAuditContext>().Current
+            ?? throw new InvalidOperationException("A read is recorded inside an audit scope (.AuditedRead(...)).");
+        var now = scope.GetRequiredService<TimeProvider>().GetUtcNow();
+        var record = AuditRecordHeader.Of(scope, now, scope.GetService<ICurrentUser>()).ToRecord(
+            Guid.CreateVersion7(now),
+            module,
+            entityType,
+            entityId,
+            AuditAction.Read);
+        await SaveAtOnceAsync(record, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task SaveAtOnceAsync(AuditRecord record, CancellationToken cancellationToken)
+    {
         var headers = scope.GetRequiredService<IContextPropagator>().Capture();
         await using var own = scope.GetRequiredService<IServiceScopeFactory>().CreateAsyncScope();
         var services = own.ServiceProvider;

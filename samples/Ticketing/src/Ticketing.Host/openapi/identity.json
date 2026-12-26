@@ -281,9 +281,16 @@
         "tags": [
           "Identity"
         ],
-        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "summary": "Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.",
         "operationId": "ListOwnSessions",
         "parameters": [
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
           {
             "name": "Page",
             "in": "query",
@@ -338,9 +345,16 @@
         "tags": [
           "Identity"
         ],
-        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "summary": "Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.",
         "operationId": "HeadListOwnSessions",
         "parameters": [
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
           {
             "name": "Page",
             "in": "query",
@@ -395,8 +409,18 @@
         "tags": [
           "Identity"
         ],
-        "summary": "Signs the user out everywhere, this session included.",
+        "summary": "Signs the user out everywhere; keepCurrent=true: everywhere else.",
         "operationId": "EndOwnSessions",
+        "parameters": [
+          {
+            "name": "keepCurrent",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": "No Content"
@@ -803,6 +827,117 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/logins/{loginId}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Takes a login from the own account, never the last one; the other own sessions end.",
+        "operationId": "RemoveOwnLogin",
+        "parameters": [
+          {
+            "name": "loginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/logins/{loginId}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Takes a login from a user, never the last one; all sessions of the user end.",
+        "operationId": "RemoveUserLogin",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "loginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -3304,6 +3439,7 @@
           "fields",
           "hasAvatars",
           "logins",
+          "canChangeLogins",
           "version"
         ],
         "type": "object",
@@ -3411,6 +3547,13 @@
             },
             "description": "The ways this user signs in with an account somewhere else."
           },
+          "canChangeLogins": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the user can add and remove logins here."
+          },
           "password": {
             "oneOf": [
               {
@@ -3473,10 +3616,18 @@
       },
       "OwnLogin": {
         "required": [
+          "loginId",
           "scheme"
         ],
         "type": "object",
         "properties": {
+          "loginId": {
+            "examples": [
+              "9f86d081884c7d659a2feaa0c55ad015"
+            ],
+            "type": "string",
+            "description": "The login, to remove it."
+          },
           "scheme": {
             "examples": [
               "oidc"
@@ -4417,6 +4568,8 @@
           "canEdit",
           "canSetOneTimePassword",
           "canInvite",
+          "canRemoveLogins",
+          "canMerge",
           "canReadRoles",
           "canReadSessions",
           "canEndSessions",
@@ -4465,6 +4618,20 @@
             ],
             "type": "boolean",
             "description": "Whether the caller may invite people, to the tenant or to a unit; false in an app without invitations."
+          },
+          "canRemoveLogins": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may take logins from users; false in an app without `AddLoginLinks`."
+          },
+          "canMerge": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may make one user of two; false in an app that does not allow it."
           },
           "canReadRoles": {
             "examples": [
@@ -4520,6 +4687,16 @@
             "type": "string",
             "description": "The name shown in the app."
           },
+          "email": {
+            "examples": [
+              "ada@example.com"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The email address: two users can have one name."
+          },
           "isEnabled": {
             "examples": [
               true
@@ -4543,10 +4720,18 @@
       },
       "UserLoginItem": {
         "required": [
+          "loginId",
           "scheme"
         ],
         "type": "object",
         "properties": {
+          "loginId": {
+            "examples": [
+              "9f86d081884c7d659a2feaa0c55ad015"
+            ],
+            "type": "string",
+            "description": "The login, to remove it."
+          },
           "scheme": {
             "examples": [
               "Moderato.Bff.OpenIdConnect"
@@ -4824,7 +5009,8 @@
           "scheme",
           "signedInAt",
           "lastSeenAt",
-          "isOpen"
+          "isOpen",
+          "isCurrent"
         ],
         "type": "object",
         "properties": {
@@ -4865,6 +5051,13 @@
             ],
             "type": "boolean",
             "description": "Whether the user is still signed in there."
+          },
+          "isCurrent": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether it is the session of this request: \"this device\"."
           },
           "userAgent": {
             "examples": [

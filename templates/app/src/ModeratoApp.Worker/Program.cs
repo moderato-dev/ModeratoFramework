@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Moderato.Auditing;
 using Moderato.Localization;
 #if (!singleTenant)
@@ -27,7 +28,18 @@ public static class Program
         // languages.json
         builder.Services.AddModeratoLocalization(localization => localization.BaseLanguage = BaseLanguage());
         builder.AddAppModules();
+        AddHealthProbe(builder);
         return builder;
+    }
+
+    // The probe of Container Apps: off until Worker:HealthPort is set (set env Worker__HealthPort in the worker Container App, see the azure-bicep skill hosting.md; probes on the same port).
+    private static void AddHealthProbe(HostApplicationBuilder builder)
+    {
+        if (builder.Configuration.GetSection(WorkerOptions.Section).Get<WorkerOptions>()?.HealthPort is not { } port)
+            return;
+
+        builder.Services.AddHostedService(
+            provider => new WorkerHealthProbe(provider.GetRequiredService<HealthCheckService>(), port));
     }
 
     private static string BaseLanguage()

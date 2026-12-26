@@ -14,10 +14,19 @@ internal sealed class ManageOwnSessions(
     private Guid UserId =>
         Guid.TryParse(currentUser.UserId, CultureInfo.InvariantCulture, out var id) ? id : default;
 
-    public Task<PagedResult<UserSessionItem>> ListAsync(PageRequest page, CancellationToken cancellationToken) =>
-        sessions.ListAsync(UserId, isOpen: null, page, cancellationToken);
+    public Task<PagedResult<UserSessionItem>> ListAsync(
+        bool? isOpen,
+        PageRequest page,
+        CancellationToken cancellationToken) =>
+        sessions.ListAsync(UserId, isOpen, page, cancellationToken);
 
-    // One session, or null: all of them, also this one.
-    public Task EndAsync(Guid? sessionId, CancellationToken cancellationToken) =>
-        sessions.EndAsync(UserId, sessionId, cancellationToken);
+    public Task EndAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        sessions.EndAsync(
+            new EndedSessions(UserId, IdentityAuditKeys.OwnSessionEnded) { SessionId = sessionId },
+            cancellationToken);
+
+    public Task EndAllAsync(bool isCurrentKept, CancellationToken cancellationToken) =>
+        sessions.EndAsync(
+            new EndedSessions(UserId, IdentityAuditKeys.OwnSessionsEnded) { IsCurrentKept = isCurrentKept },
+            cancellationToken);
 }

@@ -63,6 +63,7 @@ export async function startAccount(options: StartAccountOptions): Promise<void> 
         {page === 'refused' && (
           <RefusedPage
             appName={appName}
+            reason={new URLSearchParams(window.location.search).get('reason')}
             onStartAgain={() => {
               goTo(`${base}/account`);
             }}

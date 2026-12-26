@@ -18,6 +18,7 @@ internal sealed class AppUserSignIn(
     IAppUserStore store,
     IRoleSource roleSource,
     IRolePermissions rolePermissions,
+    KnownEmails knownEmails,
     IServiceProvider services,
     IOptionsMonitor<ModeratoIdentityOptions> options,
     IOptions<PermissionOptions> permissions,
@@ -29,7 +30,7 @@ internal sealed class AppUserSignIn(
 
     public static void Mark(AuthenticationProperties properties) => properties.Items[SignedInItem] = "1";
 
-    public async Task<SignedIn?> SignInAsync(
+    public async Task<SignInOutcome> SignInAsync(
         string scheme,
         UserLoginInfo login,
         string displayName,
@@ -41,6 +42,23 @@ internal sealed class AppUserSignIn(
         var firstAdmin = fixedRoles is null ? services.GetService<IFirstTenantAdmin>() : null;
         var isFirstAdmin = firstAdmin is not null && await firstAdmin.IsNamedAsync(signIn, ct);
         var user = await FindByLoginAsync(login, ct) ?? await ResolveAsync(login, signIn, ct);
+        if (user is null
+            && fixedRoles is null
+            && await knownEmails.FindAsync(scheme, signIn, ct) is { } known)
+        {
+            if (known.Linking == KnownEmailLinking.Refuse)
+            {
+                await IdentitySecurityEvents.SignInFailedAsync(services, scheme, "email-known", tenant, user: null, ct);
+                return new SignInOutcome { IsEmailKnown = true };
+            }
+
+            if (known.Linking != KnownEmailLinking.Automatic)
+                return new SignInOutcome { Question = known };
+
+            await store.AddLoginAsync(known.User!.Value, login, ct);
+            user = await FindByLoginAsync(login, ct);
+        }
+
         if (InvitationClaim.Of(signIn) is { } invitation)
         {
             // Refused whatever the sign-in policy says: who opens a used link must not get in without its roles.
@@ -54,7 +72,7 @@ internal sealed class AppUserSignIn(
                     tenant,
                     user?.Id,
                     ct);
-                return null;
+                return new SignInOutcome();
             }
 
             user = await FindByLoginAsync(login, ct);
@@ -70,7 +88,7 @@ internal sealed class AppUserSignIn(
                 tenant,
                 user?.Id,
                 ct);
-            return null;
+            return new SignInOutcome();
         }
 
         await store.KeepProviderProfileAsync(user.Id, ProviderProfile.Of(signIn), ct);
@@ -81,12 +99,19 @@ internal sealed class AppUserSignIn(
         }
 
         user = fixedRoles is null
-            ? await WithSourceRolesAsync(user, scheme, signIn, ct)
-            : await CopyRolesAsync(user, fixedRoles, ct);
-        return new SignedIn(user, await rolePermissions.GetAsync(user.Roles, ct));
+            ? await WithSourceRolesAsync(user, scheme, signIn, store.SetRolesAsync, ct)
+            : await CopyRolesAsync(user, fixedRoles, store.SetRolesAsync, ct);
+        return new SignInOutcome
+        {
+            SignedIn = new SignedIn(user, await rolePermissions.GetAsync(user.Roles, ct)),
+        };
     }
 
-    public async Task<ClaimsPrincipal?> RefreshAsync(ClaimsPrincipal session, CancellationToken ct)
+    // signIn: what the provider or the directory says now; null: it was not asked.
+    public async Task<ClaimsPrincipal?> RefreshAsync(
+        ClaimsPrincipal session,
+        ClaimsPrincipal? signIn,
+        CancellationToken ct)
     {
         if (session.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value is not { } scheme
             || !AppUserId.TryParse(
@@ -99,15 +124,22 @@ internal sealed class AppUserSignIn(
         return SessionClaims.ForAppUser(
             session,
             user.Id,
-            await GetAsync(user, scheme, ct),
+            await GetAsync(user, scheme, signIn, ct),
             permissions.Value.ClaimType);
     }
 
-    public async ValueTask<IReadOnlyList<string>> GetAsync(AppUser user, string scheme, CancellationToken ct)
+    public ValueTask<IReadOnlyList<string>> GetAsync(AppUser user, string scheme, CancellationToken ct) =>
+        GetAsync(user, scheme, signIn: null, ct);
+
+    private async ValueTask<IReadOnlyList<string>> GetAsync(
+        AppUser user,
+        string scheme,
+        ClaimsPrincipal? signIn,
+        CancellationToken ct)
     {
         var current = scheme == IdentityDefaults.PersonaScheme
             ? user
-            : await WithSourceRolesAsync(user, scheme, null, ct);
+            : await WithSourceRolesAsync(user, scheme, signIn, store.RefreshRolesAsync, ct);
         return await rolePermissions.GetAsync(current.Roles, ct);
     }
 
@@ -152,32 +184,54 @@ internal sealed class AppUserSignIn(
         AppUser user,
         string scheme,
         ClaimsPrincipal? signIn,
+        SaveRoles save,
         CancellationToken ct) => roleSource switch
         {
             DatabaseRoleSource => user,
             ClaimsRoleSource claims when !claims.ReadsClaims(scheme, signIn) => user,
-            _ => await SyncRolesAsync(user, await roleSource.GetRolesAsync(user.Id, scheme, signIn, ct), ct),
+            _ => await SyncRolesAsync(user, await roleSource.GetRolesAsync(user.Id, scheme, signIn, ct), save, ct),
         };
 
-    private async Task<AppUser> SyncRolesAsync(AppUser user, IReadOnlyList<string> roles, CancellationToken ct)
+    private async Task<AppUser> SyncRolesAsync(
+        AppUser user,
+        IReadOnlyList<string> roles,
+        SaveRoles save,
+        CancellationToken ct)
     {
-        var synced = await CopyRolesAsync(user, roles, ct);
+        var synced = await CopyRolesAsync(user, roles, save, ct);
         await store.MarkRolesSyncedAsync(user.Id, ct);
         return synced;
     }
 
-    private async Task<AppUser> CopyRolesAsync(AppUser user, IReadOnlyList<string> roles, CancellationToken ct)
+    private static async Task<AppUser> CopyRolesAsync(
+        AppUser user,
+        IReadOnlyList<string> roles,
+        SaveRoles save,
+        CancellationToken ct)
     {
         var normalized = Normalize(roles);
         if (normalized.SequenceEqual(user.Roles, StringComparer.Ordinal))
             return user;
 
-        await store.SetRolesAsync(user.Id, normalized, ct);
+        await save(user.Id, normalized, ct);
         return user with { Roles = normalized };
     }
 
+    private delegate ValueTask SaveRoles(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct);
+
     private static string[] Normalize(IEnumerable<string> roles) =>
         [.. roles.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+}
+
+// Nothing: refused.
+internal sealed record SignInOutcome
+{
+    public SignedIn? SignedIn { get; init; }
+
+    // The person first proves that the user with this address is theirs.
+    public KnownEmail? Question { get; init; }
+
+    public bool IsEmailKnown { get; init; }
 }
 
 internal sealed record SignedIn(AppUser User, IReadOnlyList<string> Permissions);

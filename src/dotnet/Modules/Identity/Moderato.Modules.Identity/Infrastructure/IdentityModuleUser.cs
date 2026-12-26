@@ -39,6 +39,10 @@ public class IdentityModuleUser : IdentityUser<Guid>, IOneTimePasswordAccount
     /// <summary>A disabled user cannot sign in, and every session ends at once.</summary>
     public bool IsEnabled { get; set; } = true;
 
+    /// <summary>The user that this one became one with: it is retired and its id is never used again.
+    /// <see langword="null"/>: not merged.</summary>
+    public Guid? MergedIntoId { get; internal set; }
+
     /// <summary>The last sign-in with any scheme; <see langword="null"/>: never. Kept by the module.</summary>
     public DateTimeOffset? LastSignInAt { get; set; }
 

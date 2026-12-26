@@ -26,6 +26,14 @@ public interface IAppUserStore
     /// <returns>The app user, or <see langword="null"/> when the login is unknown.</returns>
     ValueTask<AppUser?> FindByLoginAsync(string loginProvider, string providerKey, CancellationToken ct);
 
+    /// <summary>The app users with this email address, in the tenant of the scope: a new login with the address of one
+    /// of them follows <see cref="ModeratoIdentityOptions.KnownEmail"/>. Default: none, the store keeps no
+    /// addresses.</summary>
+    /// <param name="email">The address, compared without case.</param>
+    /// <param name="ct">The cancellation token.</param>
+    ValueTask<IReadOnlyList<AppUserEmail>> FindByEmailAsync(string email, CancellationToken ct) =>
+        ValueTask.FromResult<IReadOnlyList<AppUserEmail>>([]);
+
     /// <summary>Adds an app user together with its first login, in one step: a login (provider + key) belongs to one
     /// app user, so the store keeps it unique (a unique index) and creates nothing when the login is taken, e.g. by a
     /// concurrent first sign-in.</summary>
@@ -42,6 +50,14 @@ public interface IAppUserStore
     /// user. Unchanged roles change nothing.</summary>
     ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct);
 
+    /// <summary>As <see cref="SetRolesAsync"/>, for roles the role source gives during a session. It does not end the
+    /// user's sessions: they follow the new roles. Default: <see cref="SetRolesAsync"/>.</summary>
+    /// <param name="user">The app user id.</param>
+    /// <param name="roles">The roles.</param>
+    /// <param name="ct">The cancellation token.</param>
+    ValueTask RefreshRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct) =>
+        SetRolesAsync(user, roles, ct);
+
     /// <summary>Keeps what the identity provider said at this sign-in, before the session starts. A value that is
     /// <see langword="null"/> changes nothing. Default: not kept.</summary>
     /// <param name="user">The app user id.</param>
@@ -49,6 +65,7 @@ public interface IAppUserStore
     /// <param name="ct">The cancellation token.</param>
     ValueTask KeepProviderProfileAsync(AppUserId user, ProviderProfile profile, CancellationToken ct) =>
         ValueTask.CompletedTask;
+
     /// <summary>The role source has just given the app user's roles, changed or not: an administrator sees when that
     /// last happened. A store that does not keep it does nothing.</summary>
     ValueTask MarkRolesSyncedAsync(AppUserId user, CancellationToken ct) => ValueTask.CompletedTask;

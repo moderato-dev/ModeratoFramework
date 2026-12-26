@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
@@ -25,6 +26,15 @@ public sealed class GetAccountEndpoint : IEndpoint
            .WithName("GetAccount")
            .WithSummary("Reads an account.")
            .RequireAuthorization(BankingPolicies.AccountsReadOrReadOwn)
+           // <snippet:audited-read>
+           // A scope only when the module's policy sets the entity to Reads; fail-closed; names the ids shown
+           .AuditedRead(
+               "audit.accounts.viewed",
+               "banking",
+               "account",
+               (AccountId accountId) => new() { ["accountId"] = accountId.ToString() },
+               (AccountResponse account) => [account.AccountId.ToString()])
+           // </snippet:audited-read>
            .Produces<AccountResponse>()
            .ProducesETag()
            .ProducesProblem(StatusCodes.Status404NotFound);

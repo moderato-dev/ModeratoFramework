@@ -43,6 +43,7 @@ export function refusalTexts(
     PasswordRequiresUpper: t('rule.uppercase'),
     PasswordRequiresNonAlphanumeric: t('rule.symbol'),
     PasswordUnchanged: t('rule.unchanged'),
+    PasswordBreached: t('rule.breached'),
   };
   const reasons = (problem.reasons ?? []).map(
     ({ code, description }) => texts[code] ?? description,

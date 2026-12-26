@@ -21,6 +21,6 @@ internal sealed class EndUserSessionEndpoint : IEndpoint
            .WithName("EndUserSession")
            .WithSummary("Ends one session of a user.")
            .RequireAuthorization(IdentityPermissions.SessionsEnd)
-           .Audited("audit.identity.user-session-ended")
+           .Audited(IdentityAuditKeys.UserSessionEnded)
            .ProducesProblem(StatusCodes.Status404NotFound);
 }

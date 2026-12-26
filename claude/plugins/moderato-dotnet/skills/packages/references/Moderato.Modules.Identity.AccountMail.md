@@ -1,6 +1,6 @@
 # Moderato.Modules.Identity.AccountMail
 
-Opt-in package of the identity module (ID-D10, ADR-0070), two features, each with its own line: `AddAccountMails()` (forgot password and email change with re-verification, local accounts) and [`AddInvitations(…)`](#invitations) (every way to sign in). Not referenced = no endpoints, no mail types.
+Opt-in package of the identity module (ID-D10, ADR-0070), three features, each with its own line: `AddAccountMails()` (forgot password and email change with re-verification, local accounts), [`AddInvitations(…)`](#invitations) (every way to sign in) and [`AddLoginLinks(…)`](#more-logins-per-user). Not referenced = no endpoints, no mail types.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Identity.AccountMail" />`
@@ -62,3 +62,32 @@ builder.AddIdentityModule(identity => identity
 - Tenants: the invitation is of the tenant of the administrator. Local accounts belong to no tenant: 422 `identity.invitation-local-in-tenant`. Roles on units need `AddUnitTree` and app users.
 - Critical action: `[OnlyInApp]`, no access token, no tool for AI clients. Audit: `audit.identity.invitation-sent`, `-sent-again`, `-withdrawn`, `-accepted`.
 - Not yet: copying a link by hand; a tenant by invitation (#276); self-registration (#234).
+
+## More logins per user
+`identity.AddLoginLinks()`: users add and remove logins on `/my-account`, administrators remove them. `AddLoginLinks(links => links.AllowMerging())`: two users of one person can also become one. Needs the mail module, as above. What a new login with a known address does: [`WhenEmailIsKnown`](Moderato.AspNetCore.Identity.md#a-new-login-with-the-address-of-a-user).
+
+|Action|How|Result|
+|-|-|-|
+|Add|`/bff/login/add`|`LoginAddedMail` to the person, saved together with the login|
+|Remove an own login|`DELETE /account/logins/{loginId}`|The other own sessions end|
+|Remove a login of a user|`DELETE /users/{userId}/logins/{loginId}`, `identity.users.remove-login`|Every session and connected application of the user ends|
+|Merge, by the person|`/bff/login/add` with the login of the other user, then a confirmation|The signed-in user stays|
+|Merge, by an administrator|`POST /users/{userId}/merge {mergedAppUserId}`, `identity.users.merge`|`userId` stays. Never with the own account (422 `identity.merge-own-account`)|
+
+- The last login of a user without a password stays (422 `identity.last-login`), also when two are removed at the same moment.
+- Administrators: the rules of [managing users](Moderato.Modules.Identity.md#manage-roles-in-the-app), for a merge about both users.
+- Audit: `audit.identity.login-added`, `-removed`, `audit.identity.users-merged`. Critical actions: `[OnlyInApp]`.
+
+What a merge does, in one transaction and within one tenant; nobody can undo it:
+
+|Of the user that goes|After it|
+|-|-|
+|Logins|Of the user that stays|
+|Roles, also on units|Added to those of the user that stays; more than the limit: refused. Roles from the provider come with the next sign-in|
+|Sessions|End; the sign-in history moves|
+|Connected applications, personal keys|End: the person connects them again|
+|Profile, avatar|Not taken over; the address only when the user that stays has none|
+|The user itself|Blocked for good and not in any list; its name stays for old records, its id is never used again|
+|Records in your modules|Re-point them on [`AppUsersMergedIntegrationEvent`](Moderato.Modules.Identity.Contracts.md), published once|
+
+Refused: a blocked user, or a user that goes with a password of the app (merge the other way round).

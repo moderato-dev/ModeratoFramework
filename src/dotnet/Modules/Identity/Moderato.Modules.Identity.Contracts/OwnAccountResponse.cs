@@ -48,6 +48,10 @@ public sealed record OwnAccountResponse
     /// <summary>The ways this user signs in with an account somewhere else.</summary>
     public required IReadOnlyList<OwnLogin> Logins { get; init; }
 
+    /// <summary>Whether the user can add and remove logins here.</summary>
+    /// <example>true</example>
+    public required bool CanChangeLogins { get; init; }
+
     /// <summary>The rules of a new password; empty: this user signs in without a password.</summary>
     public OwnPasswordRules? Password { get; init; }
 
@@ -99,6 +103,10 @@ public sealed record OwnAvatar
 /// <summary>An account somewhere else that signs this user in.</summary>
 public sealed record OwnLogin
 {
+    /// <summary>The login, to remove it.</summary>
+    /// <example>9f86d081884c7d659a2feaa0c55ad015</example>
+    public required string LoginId { get; init; }
+
     /// <summary>The sign-in scheme.</summary>
     /// <example>oidc</example>
     public required string Scheme { get; init; }
