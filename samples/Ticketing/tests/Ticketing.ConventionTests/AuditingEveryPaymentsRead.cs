@@ -10,10 +10,15 @@ public sealed class AuditingEveryPaymentsRead(
     AppHost host
 ) : IClassFixture<AppHost>
 {
+    private static readonly Dictionary<Type, (string Module, string Entity)> EntityTypes = new()
+    {
+        [typeof(PaymentResponse)] = (Payments.Domain.Shared.PaymentsNames.Module, "payment"),
+    };
+
     [Fact]
     public void Every_endpoint_that_returns_a_read_audited_entity_is_mapped_with_AuditedRead() =>
         Assert.Empty(AuditedReadConvention.FindUnaudited(
             host.Services.GetRequiredService<EndpointDataSource>().Endpoints,
             host.Services.GetRequiredService<IAuditPolicy>(),
-            new Dictionary<Type, (string Module, string Entity)> { [typeof(PaymentResponse)] = (Payments.Domain.Shared.PaymentsNames.Module, "payment") }));
+            EntityTypes));
 }

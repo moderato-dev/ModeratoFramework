@@ -9,7 +9,8 @@ public sealed class AuditingEveryModeratoModuleRead(
     AppHost host
 ) : IClassFixture<AppHost>
 {
-    // Add the response type of each entity the policy audits at Reads: [typeof(OrderResponse)] = (ModeratoModuleNames.Module, "order").
+    // Add the response type of each entity the policy audits at Reads:
+    // [typeof(OrderResponse)] = (ModeratoModuleNames.Module, "order"),
     private static readonly Dictionary<Type, (string Module, string Entity)> EntityTypes = new()
     {
     };

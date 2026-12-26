@@ -32,7 +32,8 @@ public static class Program
         return builder;
     }
 
-    // The probe of Container Apps: off until Worker:HealthPort is set (ready = the database answers; set env Worker__HealthPort in the worker Container App, see the azure-bicep skill hosting.md; probes on the same port).
+    // The probe of Container Apps, ready = the database answers. Off until Worker:HealthPort is set: env
+    // Worker__HealthPort in the worker Container App, probes on the same port (azure-bicep skill, hosting.md).
     private static void AddHealthProbe(HostApplicationBuilder builder)
     {
         if (builder.Configuration.GetSection(WorkerOptions.Section).Get<WorkerOptions>()?.HealthPort is not { } port)
