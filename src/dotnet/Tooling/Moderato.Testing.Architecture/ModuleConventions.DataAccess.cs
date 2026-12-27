@@ -10,9 +10,9 @@ public sealed partial class ModuleConventions
         + "ModuleMigrationsAssembly(typeof(<M>Migrations), ...)] and the type is in that assembly, or the Migrator "
             + "skips the module.";
     private const string MigrationsMarkerName = "Moderato.Migrations.ModuleMigrationsAssemblyAttribute";
-    private const string MigrationsNumberedRule = "A migration class sits in the Migrations folder of its Database.Migrations "
-        + "assembly and is named M_<yyyyMMdd>_<nnnn>_<Name> after its [Migration(yyyy_MM_dd_nnnn)] version: the order "
-        + "shows in the file and class names.";
+    private const string MigrationsNumberedRule = "A migration class sits in the Migrations folder of its "
+        + "Database.Migrations assembly and is named M_<yyyyMMdd>_<nnnn>_<Name> after its "
+        + "[Migration(yyyy_MM_dd_nnnn)] version: the order shows in the file and class names.";
     private const string MigrationAttributeName = "FluentMigrator.MigrationAttribute";
     private const string DirectMappingRule = "EF Core maps the aggregate itself: no <Aggregate>Row class, no ToDomain "
         + "copy (ADR-0050); a separate persistence model is named on purpose.";

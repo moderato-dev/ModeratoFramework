@@ -1,4 +1,3 @@
-using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Halls;
 using Microsoft.EntityFrameworkCore;

@@ -25,7 +25,7 @@ internal sealed class DiscountCodeEntityTypeConfiguration : IEntityTypeConfigura
         builder.IsTenantOwned();
         builder.HasIndex(TenantOwnership.TenantIdProperty, nameof(DiscountCode.Code))
             .IsUnique()
-            .HasDatabaseName(UniqueCodeIndex);
+            .HasDatabaseName(ReservationsDbContext.UniqueCodeIndex);
         builder.HasAuditColumns();
     }
 }
