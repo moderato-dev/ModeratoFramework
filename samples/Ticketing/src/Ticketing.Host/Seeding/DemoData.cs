@@ -1,9 +1,9 @@
 using Catalog.Application.Contracts.Halls;
-using Catalog.Application.Contracts.Venues;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Halls;
 using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances;
+using Catalog.Domain.Shared.Venues;
 using Moderato.Messaging;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts;
@@ -145,15 +145,21 @@ public static partial class DemoData
 
     private static async Task SeedVenuesAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
-        var units = services.GetRequiredService<IUnits>();
+        var venues = services.GetRequiredService<IUnitRepository<Venue>>();
         var time = services.GetRequiredService<TimeProvider>();
         foreach (var (slug, name) in Venues)
         {
-            var created = await units.CreateAsync(
-                new Venue { Id = UnitId.New(time), Slug = UnitSlug.From(slug), Name = name },
-                cancellationToken);
-            if (created.IsFailure && created.Error is not UnitSlugTakenError)
-                throw Failed(slug, created.Error);
+            var unitSlug = UnitSlug.From(slug);
+            if (await venues.SlugExistsAsync(unitSlug, cancellationToken))
+                continue;
+
+            var venue = Venue.Create(unitSlug, name, time);
+            if (venue.IsFailure)
+                throw Failed(slug, venue.Error);
+
+            var added = await venues.AddAsync(venue.Value, cancellationToken);
+            if (added.IsFailure)
+                throw Failed(slug, added.Error);
         }
     }
 

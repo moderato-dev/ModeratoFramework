@@ -1,5 +1,5 @@
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Branches;
+using Banking.Domain.Shared.Branches;
 using Banking.Domain.Shared;
 using Banking.Host;
 using Banking.Module;

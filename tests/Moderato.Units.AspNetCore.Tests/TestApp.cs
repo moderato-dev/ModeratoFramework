@@ -12,9 +12,18 @@ using Moderato.Units.Primitives;
 
 namespace Moderato.Units.AspNetCore.Tests;
 
-public sealed class Workspace : Unit;
+public sealed class Workspace(
+    UnitId id,
+    UnitSlug slug,
+    string name
+) : Unit(id, slug, name);
 
-public sealed class Project : Unit<Workspace>;
+public sealed class Project(
+    UnitId id,
+    UnitId parentId,
+    UnitSlug slug,
+    string name
+) : Unit<Workspace>(id, parentId, slug, name);
 
 /// <summary>A minimal API in the documented order. <c>core</c> (once <c>old-core</c>) has the projects <c>studio</c>
 /// and the archived <c>website</c>; <c>labs</c> has none.</summary>

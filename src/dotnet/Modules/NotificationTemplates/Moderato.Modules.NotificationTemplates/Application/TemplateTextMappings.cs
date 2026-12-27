@@ -9,9 +9,6 @@ internal static class TemplateTextMappings
     public static NotificationTextOverride ToText(this TemplateTextVersion version) =>
         new(version.Title!, version.Body!);
 
-    public static NotificationTextOverride ToText(this TemplateTextRequest request) =>
-        new(request.Title, request.Body);
-
     public static TemplateTextOrigin ToOrigin(this TemplateTextVersion? inUse) => inUse switch
     {
         null => TemplateTextOrigin.Original,

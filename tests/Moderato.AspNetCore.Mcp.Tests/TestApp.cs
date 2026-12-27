@@ -146,4 +146,8 @@ internal sealed class TestApp : IAsyncDisposable
     }
 }
 
-public sealed class Workspace : Unit;
+public sealed class Workspace(
+    UnitId id,
+    UnitSlug slug,
+    string name
+) : Unit(id, slug, name);

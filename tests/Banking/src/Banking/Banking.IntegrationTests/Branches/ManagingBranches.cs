@@ -3,6 +3,7 @@ using Banking.Application.Contracts;
 using Banking.Application.Contracts.Branches;
 using Banking.Domain.Customers;
 using Banking.Domain.SafeDepositBoxes;
+using Banking.Domain.Shared.Branches;
 using Banking.Domain.Shared.Customers;
 using Banking.Infrastructure.Database;
 using Banking.IntegrationTests.Fixtures;
@@ -23,27 +24,27 @@ public sealed class ManagingBranches(
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
-    private async Task<UnitId> RegionAsync()
+    private async Task<Region> RegionAsync()
     {
-        var region = TestBranches.Region(TestBranches.NewId());
+        var region = TestBranches.Region(api.Time);
         var created = await api.InTenantAsync(BankingApi.Acme, services =>
-            services.GetRequiredService<IUnits>().CreateAsync(region, Cancellation));
+            services.GetRequiredService<IUnitRepository<Region>>().AddAsync(region, Cancellation));
         Assert.True(created.IsSuccess);
-        return region.Id;
+        return region;
     }
 
-    private static async Task<UnitId> OpenAsync(HttpClient teller, UnitId region, string slug)
+    private static async Task<UnitId> OpenAsync(HttpClient teller, Region region, string slug)
     {
         using var response = await teller.PostAsync(
-            $"/api/banking/regions/{region}/branches",
+            $"/api/banking/regions/{region.Id}/branches",
             new { slug, name = "Ghent" });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<CreateBranchResponse>(BankingJson.Options, Cancellation))!
             .BranchId;
     }
 
-    private static Uri InBranch(UnitId region, string slug, string path) =>
-        new($"/r/{TestBranches.SlugOf(region)}/b/{slug}{path}", UriKind.Relative);
+    private static Uri InBranch(Region region, string slug, string path) =>
+        new($"/r/{region.Slug}/b/{slug}{path}", UriKind.Relative);
 
     [Fact]
     public async Task A_new_branch_has_its_own_address()
@@ -72,10 +73,11 @@ public sealed class ManagingBranches(
         await OpenAsync(teller, region, "ghent");
 
         using var again = await teller.PostAsync(
-            $"/api/banking/regions/{region}/branches",
+            $"/api/banking/regions/{region.Id}/branches",
             new { slug = "ghent", name = "Another" });
 
-        await again.AssertProblemAsync(HttpStatusCode.Conflict, "units.slug-taken");
+        var problem = await again.AssertProblemAsync(HttpStatusCode.Conflict, "units.slug-taken");
+        Assert.Contains("\"field\":\"Slug\"", problem.Extensions["fieldErrors"]?.ToString(), StringComparison.Ordinal);
         await OpenAsync(teller, await RegionAsync(), "ghent");
     }
 

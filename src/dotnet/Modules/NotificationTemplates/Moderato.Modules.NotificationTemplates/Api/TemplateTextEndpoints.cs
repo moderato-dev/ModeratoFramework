@@ -10,6 +10,7 @@ using Moderato.Auditing.AspNetCore;
 using Moderato.Contracts;
 using Moderato.Modules.NotificationTemplates.Application;
 using Moderato.MultiTenancy.AspNetCore;
+using Moderato.Notifications;
 
 namespace Moderato.Modules.NotificationTemplates.Api;
 
@@ -97,7 +98,14 @@ internal static class TemplateTextEndpoints
              [FromBody] TemplateTextRequest request, IfMatchVersion expected,
              [FromServices] ChangeTemplateText handler, [FromServices] TemplateTextScopes scopes,
              CancellationToken ct) =>
-                handler.ChangeAsync(scopeOf(scopes), typeKey, channel, language, request.ToText(), expected.Version, ct)
+                handler.ChangeAsync(
+                        scopeOf(scopes),
+                        typeKey,
+                        channel,
+                        language,
+                        new NotificationTextOverride(request.Title, request.Body),
+                        expected.Version,
+                        ct)
                     .ToResult(
                         _ => TypedResults.NoContent(),
                         error => error switch
@@ -146,7 +154,12 @@ internal static class TemplateTextEndpoints
             ([FromRoute] string typeKey, [FromRoute] string channel, [FromRoute] string language,
              [FromBody] TemplateTextRequest request, [FromServices] TryTemplateText handler,
              [FromServices] TemplateTextScopes scopes) =>
-                handler.PreviewAsync(scopeOf(scopes), typeKey, channel, language, request.ToText()).ToResult(
+                handler.PreviewAsync(
+                    scopeOf(scopes),
+                    typeKey,
+                    channel,
+                    language,
+                    new NotificationTextOverride(request.Title, request.Body)).ToResult(
                     text => TypedResults.Ok(new TemplatePreviewResponse { Title = text.Title, Body = text.Body }),
                     error => error switch
                     {

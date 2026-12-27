@@ -381,9 +381,18 @@ internal sealed class RolesApp(
     }
 }
 
-public sealed class District : Unit;
+public sealed class District(
+    UnitId id,
+    UnitSlug slug,
+    string name
+) : Unit(id, slug, name);
 
-public sealed class Branch : Unit<District>;
+public sealed class Branch(
+    UnitId id,
+    UnitId parentId,
+    UnitSlug slug,
+    string name
+) : Unit<District>(id, parentId, slug, name);
 
 public sealed class DistrictAndBranch : IUnitTree
 {

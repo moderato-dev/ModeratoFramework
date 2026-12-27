@@ -10,11 +10,11 @@
   "units.archived": "This part of the organisation is archived. You can read its data, not change it.",
   "@units.archived": { "description": "409: a write in an archived unit, and UnitArchivedError." },
   "units.not-found": "This part of the organisation does not exist.",
-  "@units.not-found": { "description": "UnitNotFoundError (IUnits)." },
+  "@units.not-found": { "description": "UnitNotFoundError (units)." },
   "units.slug-taken": "This name in the address is already used here.",
   "@units.slug-taken": { "description": "UnitSlugTakenError: another unit below the same parent has the slug, or still holds it after a rename." },
   "units.slug-invalid": "This is not a valid name for the address: use lowercase letters, digits and hyphens.",
   "@units.slug-invalid": { "description": "InvalidUnitSlugError: UnitSlug.Create rejected the value (UnitSlug.Pattern)." },
   "units.name-invalid": "Enter a name of at most 128 characters.",
-  "@units.name-invalid": { "description": "InvalidUnitNameError (IUnits)." }
+  "@units.name-invalid": { "description": "InvalidUnitNameError (units)." }
 }

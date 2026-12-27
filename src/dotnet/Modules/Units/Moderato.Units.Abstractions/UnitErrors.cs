@@ -7,25 +7,21 @@ namespace Moderato.Units.Abstractions;
 /// <param name="UnitId">The ID.</param>
 public sealed record UnitNotFoundError(UnitId UnitId) : NotFoundError("units.not-found");
 
-/// <summary>The unit, or a unit above it, is archived: read-only.</summary>
-/// <param name="UnitId">The archived unit.</param>
-public sealed record UnitArchivedError(UnitId UnitId) : StateConflictError(UnitArchivedException.Code);
-
 /// <summary>Another unit below the same parent uses the slug, or still holds it after a rename.</summary>
 /// <param name="Slug">The slug.</param>
 public sealed record UnitSlugTakenError(UnitSlug Slug) : StateConflictError("units.slug-taken");
 
-/// <summary>The name is empty or longer than 128 characters.</summary>
-public sealed record InvalidUnitNameError() : InvalidError("units.name-invalid");
+/// <summary>Why <c>IUnitRepository&lt;TUnit&gt;.SaveAsync</c> saved nothing.</summary>
+public union SaveUnitError(UnitSlugTakenError, ConcurrencyConflictError);
 
-/// <summary>Why <see cref="IUnits.CreateAsync"/> created nothing.</summary>
+/// <summary>Why a use case created no unit.</summary>
 public union CreateUnitError(
     InvalidUnitNameError,
     UnitNotFoundError,
     UnitArchivedError,
     UnitSlugTakenError);
 
-/// <summary>Why <see cref="IUnits.RenameAsync"/> changed nothing.</summary>
+/// <summary>Why a use case renamed no unit.</summary>
 public union RenameUnitError(
     InvalidUnitNameError,
     UnitNotFoundError,
@@ -33,8 +29,9 @@ public union RenameUnitError(
     UnitSlugTakenError,
     ConcurrencyConflictError);
 
-/// <summary>Why a unit was not archived or restored.</summary>
+/// <summary>Why a use case archived or restored no unit.</summary>
 public union ChangeUnitStatusError(
     UnitNotFoundError,
     UnitArchivedError,
+    UnitSlugTakenError,
     ConcurrencyConflictError);

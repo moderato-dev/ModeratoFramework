@@ -8,6 +8,7 @@ using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.AspNetCore;
 using Moderato.Contracts;
+using Moderato.Mail.Abstractions;
 using Moderato.Modules.MailTemplates.Application;
 using Moderato.MultiTenancy.AspNetCore;
 
@@ -93,7 +94,13 @@ internal static class MailTextEndpoints
             ([FromRoute] string mailType, [FromRoute] string language, [FromBody] MailTextRequest request,
              IfMatchVersion expected, [FromServices] ChangeMailText handler, [FromServices] MailTextScopes scopes,
              CancellationToken ct) =>
-                handler.ChangeAsync(scopeOf(scopes), mailType, language, request.ToText(), expected.Version, ct)
+                handler.ChangeAsync(
+                        scopeOf(scopes),
+                        mailType,
+                        language,
+                        new MarkdownMailText(request.Subject, request.Body),
+                        expected.Version,
+                        ct)
                     .ToResult(
                         _ => TypedResults.NoContent(),
                         error => error switch
@@ -140,7 +147,12 @@ internal static class MailTextEndpoints
         app.MapPost($"{OneText}/preview",
             ([FromRoute] string mailType, [FromRoute] string language, [FromBody] MailTextRequest request,
              [FromServices] TryMailText handler, [FromServices] MailTextScopes scopes, CancellationToken ct) =>
-                handler.PreviewAsync(scopeOf(scopes), mailType, language, request.ToText(), ct).ToResult(
+                handler.PreviewAsync(
+                    scopeOf(scopes),
+                    mailType,
+                    language,
+                    new MarkdownMailText(request.Subject, request.Body),
+                    ct).ToResult(
                     mail => TypedResults.Ok(mail.ToPreview()),
                     error => error switch
                     {
@@ -156,7 +168,12 @@ internal static class MailTextEndpoints
         app.MapPost($"{OneText}/test-mail",
             ([FromRoute] string mailType, [FromRoute] string language, [FromBody] MailTextRequest request,
              [FromServices] TryMailText handler, [FromServices] MailTextScopes scopes, CancellationToken ct) =>
-                handler.SendAsync(scopeOf(scopes), mailType, language, request.ToText(), ct).ToNoContent(
+                handler.SendAsync(
+                    scopeOf(scopes),
+                    mailType,
+                    language,
+                    new MarkdownMailText(request.Subject, request.Body),
+                    ct).ToNoContent(
                     error => error switch
                     {
                         InvalidMailTextError e => AtField(e),

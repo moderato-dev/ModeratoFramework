@@ -1,5 +1,5 @@
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Venues;
+using Catalog.Domain.Shared.Venues;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.Hosting;
 using Moderato.Jobs;

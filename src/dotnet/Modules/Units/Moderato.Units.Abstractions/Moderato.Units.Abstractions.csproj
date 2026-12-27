@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>For Application handlers of apps with units: create, rename, archive and restore units; permission scopes.</Description>
+    <Description>For Application handlers of apps with units: load and save units; permission scopes.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Moderato.Units.Primitives/Moderato.Units.Primitives.csproj" />

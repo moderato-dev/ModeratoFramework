@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.Branches;
+using Banking.Domain.Shared.Branches;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Moderato.MultiTenancy.EntityFrameworkCore;

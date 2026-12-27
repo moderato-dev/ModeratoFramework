@@ -1,21 +1,34 @@
 #nullable enable
+Moderato.Units.Primitives.InvalidUnitNameError
+Moderato.Units.Primitives.InvalidUnitNameError.Equals(Moderato.Units.Primitives.InvalidUnitNameError? other) -> bool
+Moderato.Units.Primitives.InvalidUnitNameError.InvalidUnitNameError() -> void
 Moderato.Units.Primitives.InvalidUnitSlugError
 Moderato.Units.Primitives.InvalidUnitSlugError.Equals(Moderato.Units.Primitives.InvalidUnitSlugError? other) -> bool
 Moderato.Units.Primitives.InvalidUnitSlugError.InvalidUnitSlugError() -> void
+Moderato.Units.Primitives.RenameUnitRuleError
+Moderato.Units.Primitives.RenameUnitRuleError.RenameUnitRuleError() -> void
+Moderato.Units.Primitives.RenameUnitRuleError.RenameUnitRuleError(Moderato.Units.Primitives.InvalidUnitNameError! value) -> void
+Moderato.Units.Primitives.RenameUnitRuleError.RenameUnitRuleError(Moderato.Units.Primitives.UnitArchivedError! value) -> void
+Moderato.Units.Primitives.RenameUnitRuleError.Value.get -> object?
 Moderato.Units.Primitives.Unit
+Moderato.Units.Primitives.Unit.Archive(System.TimeProvider! time) -> Moderato.Results.Result<Moderato.Units.Primitives.UnitArchivedError!>
 Moderato.Units.Primitives.Unit.ArchivedAt.get -> System.DateTimeOffset?
-Moderato.Units.Primitives.Unit.ArchivedAt.init -> void
 Moderato.Units.Primitives.Unit.Id.get -> Moderato.Units.Primitives.UnitId
-Moderato.Units.Primitives.Unit.Id.init -> void
+Moderato.Units.Primitives.Unit.IsArchived.get -> bool
 Moderato.Units.Primitives.Unit.Name.get -> string!
-Moderato.Units.Primitives.Unit.Name.init -> void
+Moderato.Units.Primitives.Unit.Rename(Moderato.Units.Primitives.UnitSlug slug, string! name) -> Moderato.Results.Result<Moderato.Units.Primitives.RenameUnitRuleError>
+Moderato.Units.Primitives.Unit.Restore() -> Moderato.Results.Result<Moderato.Units.Primitives.UnitArchivedError!>
 Moderato.Units.Primitives.Unit.Slug.get -> Moderato.Units.Primitives.UnitSlug
-Moderato.Units.Primitives.Unit.Slug.init -> void
-Moderato.Units.Primitives.Unit.Unit() -> void
+Moderato.Units.Primitives.Unit.Unit(Moderato.Units.Primitives.UnitId id, Moderato.Units.Primitives.UnitSlug slug, string! name) -> void
 Moderato.Units.Primitives.Unit<TParent>
 Moderato.Units.Primitives.Unit<TParent>.ParentId.get -> Moderato.Units.Primitives.UnitId
-Moderato.Units.Primitives.Unit<TParent>.ParentId.init -> void
-Moderato.Units.Primitives.Unit<TParent>.Unit() -> void
+Moderato.Units.Primitives.Unit<TParent>.Unit(Moderato.Units.Primitives.UnitId id, Moderato.Units.Primitives.UnitId parentId, Moderato.Units.Primitives.UnitSlug slug, string! name) -> void
+Moderato.Units.Primitives.UnitArchivedError
+Moderato.Units.Primitives.UnitArchivedError.Deconstruct(out Moderato.Units.Primitives.UnitId UnitId) -> void
+Moderato.Units.Primitives.UnitArchivedError.Equals(Moderato.Units.Primitives.UnitArchivedError? other) -> bool
+Moderato.Units.Primitives.UnitArchivedError.UnitArchivedError(Moderato.Units.Primitives.UnitId UnitId) -> void
+Moderato.Units.Primitives.UnitArchivedError.UnitId.get -> Moderato.Units.Primitives.UnitId
+Moderato.Units.Primitives.UnitArchivedError.UnitId.init -> void
 Moderato.Units.Primitives.UnitId
 Moderato.Units.Primitives.UnitId.Deconstruct(out System.Guid Value) -> void
 Moderato.Units.Primitives.UnitId.Equals(Moderato.Units.Primitives.UnitId other) -> bool
@@ -34,18 +47,34 @@ Moderato.Units.Primitives.UnitSlugJsonConverter
 Moderato.Units.Primitives.UnitSlugJsonConverter.UnitSlugJsonConverter() -> void
 Moderato.Units.Primitives.UnitsStronglyTypedValues
 Moderato.Units.Primitives.UnitsStronglyTypedValues.Accept(Moderato.StronglyTypedValues.IStronglyTypedValueVisitor! visitor) -> void
+const Moderato.Units.Primitives.Unit.NameMaxLength = 128 -> int
 const Moderato.Units.Primitives.UnitSlug.Pattern = "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$" -> string!
+override Moderato.Units.Primitives.InvalidUnitNameError.<Clone>$() -> Moderato.Units.Primitives.InvalidUnitNameError!
+override Moderato.Units.Primitives.InvalidUnitNameError.Equals(object? obj) -> bool
+override Moderato.Units.Primitives.InvalidUnitNameError.GetHashCode() -> int
+override Moderato.Units.Primitives.InvalidUnitNameError.ToString() -> string!
 override Moderato.Units.Primitives.InvalidUnitSlugError.<Clone>$() -> Moderato.Units.Primitives.InvalidUnitSlugError!
 override Moderato.Units.Primitives.InvalidUnitSlugError.Equals(object? obj) -> bool
 override Moderato.Units.Primitives.InvalidUnitSlugError.GetHashCode() -> int
 override Moderato.Units.Primitives.InvalidUnitSlugError.ToString() -> string!
+override Moderato.Units.Primitives.UnitArchivedError.<Clone>$() -> Moderato.Units.Primitives.UnitArchivedError!
+override Moderato.Units.Primitives.UnitArchivedError.Equals(object? obj) -> bool
+override Moderato.Units.Primitives.UnitArchivedError.GetHashCode() -> int
+override Moderato.Units.Primitives.UnitArchivedError.ToString() -> string!
 override Moderato.Units.Primitives.UnitId.GetHashCode() -> int
 override Moderato.Units.Primitives.UnitId.ToString() -> string!
 override Moderato.Units.Primitives.UnitSlug.GetHashCode() -> int
 override Moderato.Units.Primitives.UnitSlug.ToString() -> string!
+override sealed Moderato.Units.Primitives.InvalidUnitNameError.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Units.Primitives.InvalidUnitSlugError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Units.Primitives.UnitArchivedError.Equals(Moderato.Results.StateConflictError? other) -> bool
+static Moderato.Units.Primitives.InvalidUnitNameError.operator !=(Moderato.Units.Primitives.InvalidUnitNameError? left, Moderato.Units.Primitives.InvalidUnitNameError? right) -> bool
+static Moderato.Units.Primitives.InvalidUnitNameError.operator ==(Moderato.Units.Primitives.InvalidUnitNameError? left, Moderato.Units.Primitives.InvalidUnitNameError? right) -> bool
 static Moderato.Units.Primitives.InvalidUnitSlugError.operator !=(Moderato.Units.Primitives.InvalidUnitSlugError? left, Moderato.Units.Primitives.InvalidUnitSlugError? right) -> bool
 static Moderato.Units.Primitives.InvalidUnitSlugError.operator ==(Moderato.Units.Primitives.InvalidUnitSlugError? left, Moderato.Units.Primitives.InvalidUnitSlugError? right) -> bool
+static Moderato.Units.Primitives.Unit.IsValidName(string? name) -> bool
+static Moderato.Units.Primitives.UnitArchivedError.operator !=(Moderato.Units.Primitives.UnitArchivedError? left, Moderato.Units.Primitives.UnitArchivedError? right) -> bool
+static Moderato.Units.Primitives.UnitArchivedError.operator ==(Moderato.Units.Primitives.UnitArchivedError? left, Moderato.Units.Primitives.UnitArchivedError? right) -> bool
 static Moderato.Units.Primitives.UnitId.From(System.Guid value) -> Moderato.Units.Primitives.UnitId
 static Moderato.Units.Primitives.UnitId.New(System.TimeProvider! time) -> Moderato.Units.Primitives.UnitId
 static Moderato.Units.Primitives.UnitId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Moderato.Units.Primitives.UnitId

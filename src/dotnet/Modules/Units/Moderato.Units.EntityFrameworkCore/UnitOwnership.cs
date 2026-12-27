@@ -23,7 +23,6 @@ public static class UnitOwnership
     internal const string FormerSlugsProperty = "FormerSlugs";
 
     private const int SlugMaxLength = 63;
-    private const int NameMaxLength = 128;
 
     private static readonly Expression<Func<bool>> NotConfigured = () => ThrowNotConfigured();
 
@@ -76,7 +75,7 @@ public static class UnitOwnership
         builder.HasKey(unit => unit.Id);
         builder.Property(unit => unit.Slug).HasConversion<UnitSlugConverter>().HasMaxLength(SlugMaxLength)
             .IsUnicode(false).IsConcurrencyToken();
-        builder.Property(unit => unit.Name).HasMaxLength(NameMaxLength);
+        builder.Property(unit => unit.Name).HasMaxLength(Unit.NameMaxLength);
         builder.Property(unit => unit.ArchivedAt).IsConcurrencyToken();
         builder.Property<string?>(FormerSlugsProperty).HasColumnType("varchar(max)").IsUnicode(false);
         builder.HasAnnotation(UnitAnnotation, true);
@@ -109,9 +108,6 @@ public static class UnitOwnership
 
     // One name per entity: a list over units widens its own rows, never those of another entity in the query.
     internal static string FilterNameOf(string entityName) => $"{QueryFilterName}:{entityName}";
-
-    internal static bool IsValidName(string? name) =>
-        !string.IsNullOrWhiteSpace(name) && name.Trim().Length <= NameMaxLength;
 
     internal static string KeyOf(Type unitType) => $"{unitType.Name}Id";
 

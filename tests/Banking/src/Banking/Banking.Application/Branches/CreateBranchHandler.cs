@@ -1,5 +1,6 @@
 using Banking.Application.Contracts;
 using Banking.Application.Contracts.Branches;
+using Banking.Domain.Shared.Branches;
 using Moderato.Results;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
@@ -9,7 +10,8 @@ namespace Banking.Application.Branches;
 // <snippet:create-unit>
 public sealed class CreateBranchHandler(
     IUnitAccess access,
-    IUnits units,
+    IUnitRepository<Region> regions,
+    IUnitRepository<Branch> branches,
     TimeProvider time
 )
 {
@@ -18,17 +20,23 @@ public sealed class CreateBranchHandler(
         CreateBranchRequest request,
         CancellationToken cancellationToken)
     {
-        // IUnits checks no permission: the use case does, on the parent.
+        // The repository checks no permission: the use case does, on the parent.
         var visible = await access.GetAsync(BankingPermissions.BranchesCreate, cancellationToken);
-        if (!visible.Contains(regionId))
+        if (!visible.Contains(regionId) || await regions.GetAsync(regionId, cancellationToken) is not { } region)
             return new UnitNotFoundError(regionId);
 
-        var branch = request.ToBranch(UnitId.New(time), regionId);
-        var created = await units.CreateAsync(branch, cancellationToken);
-        if (created.IsFailure)
-            return created.Failure;
+        if (await branches.SlugExistsBelowAsync(regionId, request.Slug, cancellationToken))
+            return new UnitSlugTakenError(request.Slug);
 
-        return new CreateBranchResponse { BranchId = branch.Id };
+        var branch = Branch.Create(region, request.Slug, request.Name, time);
+        if (branch.IsFailure)
+            return branch.Failure;
+
+        var added = await branches.AddAsync(branch.Value, cancellationToken);
+        if (added.IsFailure)
+            return added.Failure;
+
+        return new CreateBranchResponse { BranchId = branch.Value.Id };
     }
 }
 // </snippet:create-unit>

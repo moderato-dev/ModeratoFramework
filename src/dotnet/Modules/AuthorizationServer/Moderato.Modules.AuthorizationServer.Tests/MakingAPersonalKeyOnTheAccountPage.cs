@@ -311,9 +311,18 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
 
     private static readonly string[] BadGroups = ["nope"];
 
-    internal sealed class Workspace : Unit;
+    internal sealed class Workspace(
+        UnitId id,
+        UnitSlug slug,
+        string name
+    ) : Unit(id, slug, name);
 
-    internal sealed class Project : Unit<Workspace>;
+    internal sealed class Project(
+        UnitId id,
+        UnitId parentId,
+        UnitSlug slug,
+        string name
+    ) : Unit<Workspace>(id, parentId, slug, name);
 
     // The user may see Core with what is below it, Old (archived) with Legacy, and Harbour; not Labs.
     private sealed class SeenAccess(

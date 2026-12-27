@@ -10,6 +10,7 @@ using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.AspNetCore;
 using Moderato.Idempotency.AspNetCore;
 using Moderato.Units.Abstractions;
+using Moderato.Units.Primitives;
 
 namespace Catalog.Api.Venues;
 
