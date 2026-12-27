@@ -24,8 +24,8 @@ Moderato.Modules.Tenants.Contracts.FormerSlugItem.FreeFrom.get -> System.DateTim
 Moderato.Modules.Tenants.Contracts.FormerSlugItem.FreeFrom.init -> void
 Moderato.Modules.Tenants.Contracts.FormerSlugItem.Slug.get -> Moderato.MultiTenancy.Primitives.TenantSlug
 Moderato.Modules.Tenants.Contracts.FormerSlugItem.Slug.init -> void
-Moderato.Modules.Tenants.Contracts.ITenants
-Moderato.Modules.Tenants.Contracts.ITenants.CreateAsync(Moderato.Modules.Tenants.Contracts.NewTenant! tenant, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Tenants.Contracts.TenantResponse!, Moderato.Modules.Tenants.Contracts.CreateTenantError>>!
+Moderato.Modules.Tenants.Contracts.ITenantCreator
+Moderato.Modules.Tenants.Contracts.ITenantCreator.CreateAsync(Moderato.Modules.Tenants.Contracts.NewTenant! tenant, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Tenants.Contracts.TenantResponse!, Moderato.Modules.Tenants.Contracts.CreateTenantError>>!
 Moderato.Modules.Tenants.Contracts.InvalidTenantNameError
 Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.Equals(Moderato.Modules.Tenants.Contracts.InvalidTenantNameError? other) -> bool
 Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.InvalidTenantNameError() -> void
@@ -217,7 +217,7 @@ Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.Equals(Moderato.M
 override Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError!
 Moderato.Modules.Tenants.Contracts.CreateTenantRequest.FirstAdminEmail.get -> string?
 Moderato.Modules.Tenants.Contracts.CreateTenantRequest.FirstAdminEmail.init -> void
-Moderato.Modules.Tenants.Contracts.ITenants.CreateAsync<TError>(Moderato.Modules.Tenants.Contracts.NewTenant! tenant, System.Func<Moderato.Modules.Tenants.Contracts.CreateTenantError, TError>! toError, System.Func<System.IServiceProvider!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Moderato.Results.Result<TError>>!>! setUp, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Tenants.Contracts.TenantResponse!, TError>>!
+Moderato.Modules.Tenants.Contracts.ITenantCreator.CreateAsync<TError>(Moderato.Modules.Tenants.Contracts.NewTenant! tenant, System.Func<Moderato.Modules.Tenants.Contracts.CreateTenantError, TError>! toError, System.Func<System.IServiceProvider!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Moderato.Results.Result<TError>>!>! setUp, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Tenants.Contracts.TenantResponse!, TError>>!
 Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.FirstAdminNotSupportedError() -> void
 static Moderato.Modules.Tenants.Contracts.TenantsQuery.operator !=(Moderato.Modules.Tenants.Contracts.TenantsQuery? left, Moderato.Modules.Tenants.Contracts.TenantsQuery? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantsQuery.operator ==(Moderato.Modules.Tenants.Contracts.TenantsQuery? left, Moderato.Modules.Tenants.Contracts.TenantsQuery? right) -> bool

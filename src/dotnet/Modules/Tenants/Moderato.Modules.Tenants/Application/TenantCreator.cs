@@ -7,12 +7,12 @@ using Moderato.Results;
 
 namespace Moderato.Modules.Tenants.Application;
 
-internal sealed class CreateTenant(
+internal sealed class TenantCreator(
     ITenantStore tenants,
     ITenantScopes scopes,
     TimeProvider time,
     ICurrentUser user
-) : ITenants
+) : ITenantCreator
 {
     public async Task<Result<TenantResponse, CreateTenantError>> CreateAsync(
         NewTenant tenant,

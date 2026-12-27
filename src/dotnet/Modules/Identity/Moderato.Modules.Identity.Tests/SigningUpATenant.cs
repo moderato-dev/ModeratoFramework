@@ -185,7 +185,7 @@ public sealed class SigningUpATenant(
         Func<IServiceProvider, CancellationToken, Task<Result<InvalidAdminEmailError>>> setUp)
     {
         await using var scope = app.Services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<ITenants>().CreateAsync(
+        return await scope.ServiceProvider.GetRequiredService<ITenantCreator>().CreateAsync(
             new NewTenant(TenantSlug.From(slug), slug),
             error => throw new InvalidOperationException(error.ToString()),
             setUp,

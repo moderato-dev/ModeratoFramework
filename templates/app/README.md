@@ -52,7 +52,7 @@ Generated with `--tenant-resolvers TENANT_RESOLVERS`: the lines in `AddModeratoM
 <!--#endif -->
 
 <!--#if (tenantDb) -->
-Tenants (`--tenant-catalog database`): in the database (`AddTenantsModule` in `Program.cs`, connection string `Tenants`, else `Default`). `seed` creates those of `src/ModeratoApp.Host/Seeding/DemoData.cs`; until then no tenant exists and nobody signs in to one. The app's own code creates one with `ITenants`.
+Tenants (`--tenant-catalog database`): in the database (`AddTenantsModule` in `Program.cs`, connection string `Tenants`, else `Default`). `seed` creates those of `src/ModeratoApp.Host/Seeding/DemoData.cs`; until then no tenant exists and nobody signs in to one. The app's own code creates one with `ITenantCreator`.
 <!--#if (bff) -->
 Platform admin: the persona `platform` has no tenant; it chooses one at `/` and manages them at `/tenants` (`@moderato-dev/module-tenants`). Tenant data stays closed.
 <!--#endif -->

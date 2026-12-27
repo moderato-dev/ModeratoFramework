@@ -14,7 +14,7 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 |Multitenancy|none: one organisation (`--single-tenant`)|
 <!--#else -->
 <!--#if (tenantDb) -->
-|Tenants|tenant module, in the database (id = GUID key, slug = readable name): `ITenants`, screens and API for the platform admin; `seed` creates the first ones|
+|Tenants|tenant module, in the database (id = GUID key, slug = readable name): `ITenantCreator`, screens and API for the platform admin; `seed` creates the first ones|
 <!--#else -->
 |Tenants|`Moderato:MultiTenancy:Tenants` (id = GUID key, slug = readable name)|
 <!--#endif -->

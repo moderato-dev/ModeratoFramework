@@ -23,4 +23,4 @@ Accepted · security · 2026-12-23
 - A use case that sends a message or plans a job must check first; the review checklist asks for it.
 - A bug in a handler can touch everything in its tenant until #324.
 - `ICurrentUser` has no `UserId` in a message or job: `SystemActor` and `TriggeredByUserId` instead (`Moderato.Context`). Other work without a user calls `CurrentUserAccessor.RunAsSystem`.
-- A resource check passes a system actor only with the principal of its own scope; `HasPermission` says yes except for `tenants.*`, and `ITenants.CreateAsync` refuses it.
+- A resource check passes a system actor only with the principal of its own scope; `HasPermission` says yes except for `tenants.*`, and `ITenantCreator.CreateAsync` refuses it.

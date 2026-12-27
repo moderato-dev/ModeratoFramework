@@ -20,7 +20,7 @@ builder.AddTenantsModule(tenants => tenants
     .FreeOldSlugsAfter(TimeSpan.FromDays(90)));   // or ReserveOldSlugs(), FreeOldSlugsAtOnce()
 
 ```
-From the app's own code, alone or with a first admin and own data: `ITenants` ([Contracts](Moderato.Modules.Tenants.Contracts.md)).
+From the app's own code, alone or with a first admin and own data: `ITenantCreator` ([Contracts](Moderato.Modules.Tenants.Contracts.md)).
 
 |Endpoint (`/api/moderato/tenants`)|Permission|Result|
 |-|-|-|

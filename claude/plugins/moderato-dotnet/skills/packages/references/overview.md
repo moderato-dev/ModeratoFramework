@@ -106,7 +106,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Modules.MailTemplates` · `.Migrations`|Optional: admins change the Markdown text of mails per language, platform and tenant, with versions, preview and test mail (ADR-0070) · its migrations|
 |`Moderato.Modules.NotificationTemplates` · `.Migrations`|Optional: admins change the Markdown text of notifications per type, channel and language, platform and tenant, with versions and preview (ADR-0071) · its migration|[page](Moderato.Modules.NotificationTemplates.md)|
 |`Moderato.Modules.Platform.Contracts` · `Moderato.Modules.Platform` · `.Migrations`|Platform module: wire types and permissions · dead letters of messages and jobs: list, content, replay, discard, host command `dead-letters` · its migrations (for the app's Migrator)|
-|`Moderato.Modules.Tenants.Contracts` · `Moderato.Modules.Tenants` · `.Migrations`|Tenant module (ADR-0064): `ITenants` and wire types · tenants in the database: create, rename, suspend, release a slug · its migrations (for the app's Migrator)|
+|`Moderato.Modules.Tenants.Contracts` · `Moderato.Modules.Tenants` · `.Migrations`|Tenant module (ADR-0064): `ITenantCreator` and wire types · tenants in the database: create, rename, suspend, release a slug · its migrations (for the app's Migrator)|
 |`Moderato.Modules.AuthorizationServer` · `.KeyVault` · `.Migrations`|The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: applications (`IApplications`) connect as a user of the app, with permission groups; AI products register themselves; `RequireAccessToken()` · its certificates from Azure Key Vault · its migrations (for the app's Migrator)|
 
 ## Layer packages (bundles, outside the levels)

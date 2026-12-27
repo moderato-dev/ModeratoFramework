@@ -1,6 +1,6 @@
 namespace Moderato.Modules.Tenants.Contracts;
 
-/// <summary>Why <see cref="ITenants.CreateAsync"/> created nothing.</summary>
+/// <summary>Why <see cref="ITenantCreator.CreateAsync"/> created nothing.</summary>
 public union CreateTenantError(
     InvalidTenantNameError,
     TenantExistsError,

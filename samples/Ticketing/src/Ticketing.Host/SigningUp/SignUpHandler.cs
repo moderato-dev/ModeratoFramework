@@ -9,7 +9,7 @@ using Moderato.Results;
 namespace Ticketing.Host.SigningUp;
 
 public sealed class SignUpHandler(
-    ITenants tenants
+    ITenantCreator tenants
 )
 {
     private static readonly ZoneLayout FirstZone = new()
