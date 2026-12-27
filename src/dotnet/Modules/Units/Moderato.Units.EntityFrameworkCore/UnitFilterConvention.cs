@@ -21,8 +21,29 @@ internal sealed class UnitFilterConventionPlugin(
 {
     public ConventionSet ModifyConventions(ConventionSet conventionSet)
     {
+        // Before EF Core binds constructors: that error does not name the missing IsUnit().
+        conventionSet.ModelFinalizingConventions.Insert(0, new MappedUnitsConvention(currentContext.Context));
         conventionSet.Add(new UnitFilterConvention(currentContext.Context));
         return conventionSet;
+    }
+}
+
+internal sealed class MappedUnitsConvention(
+    DbContext modelContext
+) : IModelFinalizingConvention
+{
+    public void ProcessModelFinalizing(
+        IConventionModelBuilder modelBuilder,
+        IConventionContext<IConventionModelBuilder> context)
+    {
+        var unmapped = modelBuilder.Metadata.GetEntityTypes().FirstOrDefault(
+            entityType => entityType.ClrType.IsSubclassOf(typeof(Unit)) && !entityType.IsUnit());
+        if (unmapped is null)
+            return;
+
+        throw new InvalidOperationException(
+            $"{modelContext.GetType().Name} uses the unit type {unmapped.DisplayName()} without mapping it: add "
+            + $"'modelBuilder.Entity<{unmapped.DisplayName()}>().IsUnit();'.");
     }
 }
 
@@ -49,13 +70,6 @@ internal sealed class UnitFilterConvention(
 
     private void CheckUnit(IConventionEntityType unit)
     {
-        if (!unit.IsUnit())
-        {
-            throw new InvalidOperationException(
-                $"{modelContext.GetType().Name} uses the unit type {unit.DisplayName()} without mapping it: add "
-                + $"'modelBuilder.Entity<{unit.DisplayName()}>().IsUnit();'.");
-        }
-
         CheckTenant(unit);
         AddUniqueSlug(unit);
     }

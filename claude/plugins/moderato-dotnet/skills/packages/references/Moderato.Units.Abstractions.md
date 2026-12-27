@@ -28,7 +28,8 @@ public sealed class BoxesInRegionHandler(
 |-|-|
 |`IUnitAccess.GetAsync(permission, ct)`|`VisibleUnits` of the current user; an own one leaves out what `Principal.IsWithinPermissionLimit(permission)` refuses|
 |`VisibleUnits`|`Contains(unit)`, `ContainsWithBelow(unit)`, `IsEverywhere`, `IsNone`, `Below<TUnit>()`. A unit that does not exist in the tenant is never visible|
-|`IUnits`|`CreateAsync`, `RenameAsync`, `ArchiveAsync`, `RestoreAsync`; errors `CreateUnitError`, `RenameUnitError`, `ChangeUnitStatusError`. Saves at once, checks no permission|
+|`IUnitRepository<TUnit>`|Loads and saves, decides nothing, checks no permission: `GetAsync` (archived ones too), `SlugExistsAsync(slug)` (highest level), `SlugExistsBelowAsync(parentId, slug)`, `SlugExistsBesideAsync(unit, slug)` (before a rename), `AddAsync`, `SaveAsync`|
+|`CreateUnitError` · `RenameUnitError` · `ChangeUnitStatusError`|The errors of the use cases: rule errors of the unit, `UnitNotFoundError`, `UnitSlugTakenError`, `ConcurrencyConflictError`|
 |`UnitArchivedException`|A write in an archived unit; in a request 409 `units.archived`|
 |`IUnitTree.GetAsync(ct)` · `GetNow()`|`UnitTree`: `Find`, `FindBySlug`, `WithAbove`, `Below`, `IsAtOrBelow`, `IsArchived`; empty in the host scope of an app with tenants|
 |`VisibleUnits.Everywhere(tree)` · `VisibleUnits.Of(tree, withBelow, thisLevelOnly)`|For an own `IUnitAccess` and tests; application and infrastructure code never call them (`QueriesKeepTheIsolationFilters`)|

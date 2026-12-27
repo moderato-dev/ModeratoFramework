@@ -59,7 +59,7 @@ internal sealed class SafeDepositBoxEntityTypeConfiguration : IEntityTypeConfigu
 ## Lists over several units
 |Call|Gives|
 |-|-|
-|`services.AddUnitTree<TDbContext>(units => units.ReserveOldSlugs())`|`IUnits` (create, rename, archive, restore) and `IUnitTree`: the units this DbContext maps with `IsUnit()`, in memory per tenant. A saved unit shows at once, another instance's within a second; after `ExecuteUpdate` or SQL on units: `Evict()`|
+|`services.AddUnitTree<TDbContext>(units => units.ReserveOldSlugs())`|`IUnitRepository<TUnit>` (load, save) and `IUnitTree`: the units this DbContext maps with `IsUnit()`, in memory per tenant. A saved unit shows at once, another instance's within a second; after `ExecuteUpdate` or SQL on units: `Evict()`|
 |`db.Workspaces.WhereVisible(visible)`|The units with the permission, also through a role on a higher unit; without archived ones (`hasArchived: true`: with)|
 |`db.Items.AcrossUnits(visible.Below<Workspace>())`|The rows of the visible units below the scope's workspace|
 |`db.Items.AcrossUnits(visible)`|The rows of every visible unit of the tenant; the scope is in no unit|

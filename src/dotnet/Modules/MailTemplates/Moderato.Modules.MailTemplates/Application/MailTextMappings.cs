@@ -9,8 +9,6 @@ internal static class MailTextMappings
 {
     public static MarkdownMailText ToText(this MailTextVersion version) => new(version.Subject!, version.Body!);
 
-    public static MarkdownMailText ToText(this MailTextRequest request) => new(request.Subject, request.Body);
-
     public static MailTextOrigin ToOrigin(this MailTextVersion? inUse) => inUse switch
     {
         null => MailTextOrigin.Original,

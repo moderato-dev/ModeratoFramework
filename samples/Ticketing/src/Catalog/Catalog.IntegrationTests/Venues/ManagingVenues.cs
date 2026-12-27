@@ -1,6 +1,7 @@
 using System.Net;
 using Catalog.Application.Contracts.Venues;
 using Catalog.Application.Venues;
+using Catalog.Domain.Shared.Venues;
 using Catalog.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Results;
@@ -37,7 +38,7 @@ public sealed class ManagingVenues(
         var tree = await services.GetRequiredService<IUnitTree>().GetAsync(Cancellation);
         var handler = new RenameVenueHandler(
             new FixedAccess(VisibleUnits.Of(tree, [managed])),
-            services.GetRequiredService<IUnits>());
+            services.GetRequiredService<IUnitRepository<Venue>>());
         var request = new RenameVenueRequest { Slug = UnitSlug.Parse(NewSlug(), null), Name = "Mine" };
         return await handler.HandleAsync(venueId, request, Cancellation);
     }

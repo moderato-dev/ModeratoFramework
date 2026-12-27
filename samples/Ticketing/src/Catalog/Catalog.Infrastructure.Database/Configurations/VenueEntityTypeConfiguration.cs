@@ -1,4 +1,4 @@
-using Catalog.Application.Contracts.Venues;
+using Catalog.Domain.Shared.Venues;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Moderato.MultiTenancy.EntityFrameworkCore;

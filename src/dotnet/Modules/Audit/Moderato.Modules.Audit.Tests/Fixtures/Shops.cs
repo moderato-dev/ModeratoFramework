@@ -5,9 +5,18 @@ using Moderato.Units.Primitives;
 
 namespace Moderato.Modules.Audit.Tests.Fixtures;
 
-internal sealed class Region : Unit;
+internal sealed class Region(
+    UnitId id,
+    UnitSlug slug,
+    string name
+) : Unit(id, slug, name);
 
-internal sealed class Shop : Unit<Region>;
+internal sealed class Shop(
+    UnitId id,
+    UnitId parentId,
+    UnitSlug slug,
+    string name
+) : Unit<Region>(id, parentId, slug, name);
 
 // The units, roles per unit and user names of an app; the claims of the caller play no part.
 internal static class Shops

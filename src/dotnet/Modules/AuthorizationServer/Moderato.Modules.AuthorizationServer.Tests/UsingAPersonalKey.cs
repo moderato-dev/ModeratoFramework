@@ -474,9 +474,18 @@ public sealed class UsingAPersonalKey(
         },
         map: routes => routes.MapGet("/where", () => "here").RequireAccessToken());
 
-    internal sealed class Workspace : Unit;
+    internal sealed class Workspace(
+        UnitId id,
+        UnitSlug slug,
+        string name
+    ) : Unit(id, slug, name);
 
-    internal sealed class Project : Unit<Workspace>;
+    internal sealed class Project(
+        UnitId id,
+        UnitId parentId,
+        UnitSlug slug,
+        string name
+    ) : Unit<Workspace>(id, parentId, slug, name);
 
     private sealed class Board : IUnitTree
     {

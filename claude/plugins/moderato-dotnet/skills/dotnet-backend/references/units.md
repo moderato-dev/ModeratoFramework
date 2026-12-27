@@ -3,13 +3,7 @@
 A unit = a part of an organisation with its own data, below the tenant or in an app without tenants (ADR-0065). The app names its unit types (workspace and project, region and branch); the framework only knows units. No units in the app → skip this page.
 
 - Opt-in: `<ModeratoUnits>true</ModeratoUnits>` in `Directory.Build.props` (packages, [Moderato.Sdk](../../packages/references/Moderato.Sdk.md)), `builder.AddModeratoUnits(units => ...)` in the web host ([how a request names its unit](units-lifecycle.md)), `services.AddModeratoUnitResolution(...)` in the module fixture (`ConfigureServices`), `services.AddModeratoUnits()` in a worker.
-- Unit types: in the `Application.Contracts` of the module that manages them, so other modules can own data by them:
-<!-- snippet: unit-types -->
-```csharp
-// Banking.Application.Contracts/Branches/BranchUnits.cs
-public sealed class Region : Unit;
-public sealed class Branch : Unit<Region>;
-```
+- Unit types: aggregates in the `Domain.Shared` of the module that manages them, so other modules can own data by them: `Region : Unit`, below it `Branch : Unit<Region>` ([example](units-lifecycle.md#create-rename-archive-restore)).
 - Every entity declares its level in its module's DbContext, once:
 
 |The rows belong to|Declare|

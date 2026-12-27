@@ -6,9 +6,18 @@ using Moderato.Units.Primitives;
 
 namespace Moderato.Units.EntityFrameworkCore.Tests.Fixtures;
 
-public sealed class Workspace : Unit;
+public sealed class Workspace(
+    UnitId id,
+    UnitSlug slug,
+    string name
+) : Unit(id, slug, name);
 
-public sealed class Project : Unit<Workspace>;
+public sealed class Project(
+    UnitId id,
+    UnitId parentId,
+    UnitSlug slug,
+    string name
+) : Unit<Workspace>(id, parentId, slug, name);
 
 public class BoardDbContext(
     DbContextOptions options,

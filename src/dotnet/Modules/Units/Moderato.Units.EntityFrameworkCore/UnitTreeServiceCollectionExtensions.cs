@@ -8,8 +8,8 @@ namespace Moderato.Units.EntityFrameworkCore;
 /// <summary>Registers the units an app stores.</summary>
 public static class UnitTreeServiceCollectionExtensions
 {
-    /// <summary>Adds <see cref="IUnitTree"/> and <see cref="IUnits"/> for the unit types mapped with
-    /// <c>IsUnit()</c>.</summary>
+    /// <summary>Adds <see cref="IUnitTree"/> and <see cref="IUnitRepository{TUnit}"/> for the unit types
+    /// mapped with <c>IsUnit()</c>.</summary>
     /// <typeparam name="TDbContext">The DbContext of the module that manages the units.</typeparam>
     /// <param name="services">The services.</param>
     /// <param name="configure">What happens to the old slug after a rename; without it no slug changes.</param>
@@ -25,11 +25,9 @@ public static class UnitTreeServiceCollectionExtensions
         services.AddScoped<IUnitTree, DbContextUnitTree<TDbContext>>();
         var builder = new UnitTreeBuilder();
         configure?.Invoke(builder);
-        services.AddScoped<IUnits>(provider => new DbContextUnits<TDbContext>(
-            provider.GetRequiredService<TDbContext>(),
-            provider.GetRequiredService<IUnitTree>(),
-            builder.FormerSlugs,
-            provider.GetRequiredService<TimeProvider>()));
+        services.AddScoped(provider =>
+            new UnitStore(provider.GetRequiredService<TDbContext>(), builder.FormerSlugs));
+        services.AddScoped(typeof(IUnitRepository<>), typeof(UnitRepository<>));
         return services;
     }
 }

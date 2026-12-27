@@ -69,6 +69,29 @@ public sealed class HandlersAndRepositories : IDisposable
     }
 
     [Fact]
+    public void A_generic_repository_counts_per_aggregate()
+    {
+        var application = Application("""
+            public interface IUnitRepository<T> { Task SaveAsync(); }
+            public sealed class Region;
+            public sealed class Branch;
+            public sealed class RenameBranchHandler
+            {
+                public Task HandleAsync(IUnitRepository<Region> regions, IUnitRepository<Branch> branches) =>
+                    Task.WhenAll(regions.SaveAsync(), branches.SaveAsync());
+            }
+            """);
+
+        var message = Violations.Of(() => ModuleConventions.For(module => module.Application(application))
+            .HandlersWriteThroughOneRepository());
+
+        Assert.Contains(
+            "RenameBranchHandler writes through IUnitRepository<Branch>, IUnitRepository<Region>",
+            message,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void An_integration_event_handler_is_listed_whatever_its_name()
     {
         var application = Application("""

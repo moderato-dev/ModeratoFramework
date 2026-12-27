@@ -67,11 +67,19 @@ public sealed partial class ModuleConventions
     private static List<string> WrittenRepositories(Type handler) =>
     [
         .. TypeUsage.Calls(handler)
-            .Where(call => call.DeclaringType?.Name.EndsWith("Repository", StringComparison.Ordinal) == true)
+            .Where(call => call.DeclaringType is { } type && RepositoryName(type).EndsWith("Repository", StringComparison.Ordinal))
             .Where(call => call.Name.EndsWith("Async", StringComparison.Ordinal)
                 && WritePrefixes.Any(prefix => call.Name.StartsWith(prefix, StringComparison.Ordinal)))
-            .Select(call => call.DeclaringType!.Name)
+            .Select(call => call.DeclaringType!)
             .Distinct()
+            .Select(NameWithArguments)
             .Order(StringComparer.Ordinal),
     ];
+
+    // IUnitRepository<Venue> is IUnitRepository`1 in reflection.
+    private static string RepositoryName(Type type) => type.Name.Split('`')[0];
+
+    private static string NameWithArguments(Type type) => type.IsGenericType
+        ? $"{RepositoryName(type)}<{string.Join(", ", type.GetGenericArguments().Select(argument => argument.Name))}>"
+        : type.Name;
 }

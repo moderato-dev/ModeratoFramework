@@ -24,6 +24,7 @@ public sealed class CreateBranchEndpoint : IEndpoint
                     error => error switch
                     {
                         InvalidUnitNameError e => Problems.Validation(e, nameof(CreateBranchRequest.Name)),
+                        UnitSlugTakenError e => Problems.From(e, nameof(CreateBranchRequest.Slug)),
                         _ => Problems.From(error),
                     }))
            .WithName("CreateBranch")
