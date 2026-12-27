@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Bff.SqlServer;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.Modules.Identity.Infrastructure.Database;
 using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.Modules.Identity.Tests;

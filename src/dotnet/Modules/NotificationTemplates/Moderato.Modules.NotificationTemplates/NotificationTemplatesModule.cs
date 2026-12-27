@@ -13,6 +13,7 @@ using Moderato.Modularity;
 using Moderato.Modules.NotificationTemplates.Api;
 using Moderato.Modules.NotificationTemplates.Application;
 using Moderato.Modules.NotificationTemplates.Infrastructure;
+using Moderato.Modules.NotificationTemplates.Infrastructure.Database;
 using Moderato.Notifications;
 
 namespace Moderato.Modules.NotificationTemplates;

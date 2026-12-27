@@ -14,4 +14,9 @@
   <ItemGroup Condition="'$(IsTestProject)' == 'true'">
     <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Moderato.Tests.globalconfig" />
   </ItemGroup>
+
+  <!-- Migration projects (<Module>.Database.Migrations, <Package>.Migrations): the number is in the class name (CA1707). -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Migrations'))">
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Moderato.Migrations.globalconfig" />
+  </ItemGroup>
 </Project>

@@ -36,7 +36,7 @@ Content-Type: application/json
 |`AuditModuleBuilder.WithPlatformSecurityEvents()`|Adds `QUERY /api/moderato/audit/security-events/platform`: security events of every tenant and of none (permission `identity.audit.read-platform-security`, users without a tenant only: else 403 `tenancy.platform-user-required`). Off by default|
 |`AuditModuleBuilder.WithOwnSecurityEvents()`|Adds `QUERY /api/moderato/audit/security-events/own`: any signed-in user, only events about the own account. Off by default|
 |`AuditModule.ModuleName`|`audit`: schema, route group, inbox subscriptions `audit.<module>.audit-recorded.v1`|
-|`AuditTables.Schema` · `RecordsTableName` (`Moderato.Modules.Audit.Infrastructure`)|`audit` · `AuditRecords` (the DDL is in `Moderato.Modules.Audit.Migrations`)|
+|`AuditTables.Schema` · `RecordsTableName` (`Moderato.Modules.Audit.Infrastructure.Database`)|`audit` · `AuditRecords` (the DDL is in `Moderato.Modules.Audit.Migrations`)|
 |Request/response/permission|[Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md): `AuditRecordsQuery`, `AuditRecordItem`, `AuditPermissions`|
 
 ## Screen

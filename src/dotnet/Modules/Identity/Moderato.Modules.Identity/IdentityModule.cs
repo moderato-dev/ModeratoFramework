@@ -18,6 +18,7 @@ using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Domain;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.Modules.Identity.Infrastructure.Database;
 using Moderato.MultiTenancy.AspNetCore;
 using Moderato.StronglyTypedValues;
 using Moderato.Units.Abstractions;

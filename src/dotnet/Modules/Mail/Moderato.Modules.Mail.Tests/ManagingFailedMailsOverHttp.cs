@@ -1,3 +1,4 @@
+using Moderato.Modules.Mail.Infrastructure.Database;
 using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,7 +9,6 @@ using Moderato.Mail.Messaging;
 using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Mail.Application;
-using Moderato.Modules.Mail.Infrastructure;
 using Moderato.Modules.Mail.Tests.Fixtures;
 using Moderato.Testing.Integration;
 

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.Context;
+using Moderato.Modules.Identity.Infrastructure.Database;
 
 namespace Moderato.Modules.Identity.Infrastructure;
 

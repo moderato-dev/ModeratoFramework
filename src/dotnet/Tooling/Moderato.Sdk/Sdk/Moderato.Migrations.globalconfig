@@ -1,0 +1,5 @@
+is_global = true
+global_level = 101
+
+# Migration classes carry their order in the name: M_<yyyyMMdd>_<nnnn>_<Name>
+dotnet_diagnostic.CA1707.severity = none

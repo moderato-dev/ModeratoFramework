@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using Moderato.Migrations.Bff;
+using Moderato.Migrations.Bff.Migrations;
 
 namespace Moderato.Migrations;
 
@@ -23,8 +23,8 @@ public static class BffSessionStoreMigrations
         ModuleMigrations.MigrateUp(
             connectionString,
             Schema,
-            typeof(CreateBffSessions).Assembly,
-            typeof(CreateBffSessions).Namespace,
+            typeof(M_20261217_0001_CreateBffSessions).Assembly,
+            typeof(M_20261217_0001_CreateBffSessions).Namespace,
             loggerFactory,
             tags: null);
 }

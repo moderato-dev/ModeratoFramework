@@ -53,6 +53,9 @@ public sealed class FollowingTheReservationsConventions
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Conventions.MigrationsAssemblyIsMarked();
 
     [Fact]
+    public void The_migrations_are_numbered_in_their_names() => Conventions.MigrationsAreNumbered();
+
+    [Fact]
     public void Folders_follow_the_aggregate_with_its_subfolders() => Conventions.FoldersFollowTheAggregate();
 
     [Fact]

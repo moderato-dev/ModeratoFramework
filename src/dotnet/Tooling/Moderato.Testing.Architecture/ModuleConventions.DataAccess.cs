@@ -10,6 +10,10 @@ public sealed partial class ModuleConventions
         + "ModuleMigrationsAssembly(typeof(<M>Migrations), ...)] and the type is in that assembly, or the Migrator "
             + "skips the module.";
     private const string MigrationsMarkerName = "Moderato.Migrations.ModuleMigrationsAssemblyAttribute";
+    private const string MigrationsNumberedRule = "A migration class sits in the Migrations folder of its "
+        + "Database.Migrations assembly and is named M_<yyyyMMdd>_<nnnn>_<Name> after its "
+        + "[Migration(yyyy_MM_dd_nnnn)] version: the order shows in the file and class names.";
+    private const string MigrationAttributeName = "FluentMigrator.MigrationAttribute";
     private const string DirectMappingRule = "EF Core maps the aggregate itself: no <Aggregate>Row class, no ToDomain "
         + "copy (ADR-0050); a separate persistence model is named on purpose.";
     private const int MaxTypeDepth = 8;
@@ -86,6 +90,35 @@ public sealed partial class ModuleConventions
         }
 
         Convention.Require(MigrationsMarkerRule, offenders);
+        return this;
+    }
+
+    /// <summary>Rule: every FluentMigrator migration of a <c>&lt;Module&gt;.Database.Migrations</c> assembly is named
+    /// <c>M_&lt;yyyyMMdd&gt;_&lt;nnnn&gt;_&lt;Name&gt;</c> after its version (<c>[Migration(2026_12_23_0002)]</c> is
+    /// <c>M_20261223_0002_&lt;Name&gt;</c>) and lives in a namespace ending in <c>.Migrations</c> (the Migrations
+    /// folder). The version attribute stays the truth; a name that differs from it is an error.</summary>
+    /// <returns>This object, to chain.</returns>
+    public ModuleConventions MigrationsAreNumbered()
+    {
+        var offenders = new List<string>();
+        foreach (var assembly in Need(_assemblies.MigrationsAssemblies, "Migrations", MigrationsNumberedRule))
+        {
+            foreach (var type in assembly.GetTypes().Where(type => type.IsClass && !type.IsAbstract))
+            {
+                var attribute = type.GetCustomAttributesData().FirstOrDefault(
+                    data => data.AttributeType.FullName == MigrationAttributeName);
+                if (attribute?.ConstructorArguments[0].Value is not long version)
+                    continue;
+
+                var prefix = $"M_{version / 10000:D8}_{version % 10000:D4}_";
+                if (!type.Name.StartsWith(prefix, StringComparison.Ordinal))
+                    offenders.Add($"{Describe(type)} is not named {prefix}<Name>");
+                else if (type.Namespace?.EndsWith(".Migrations", StringComparison.Ordinal) != true)
+                    offenders.Add($"{Describe(type)} is not in a Migrations folder (namespace ...Migrations)");
+            }
+        }
+
+        Convention.Require(MigrationsNumberedRule, offenders);
         return this;
     }
 

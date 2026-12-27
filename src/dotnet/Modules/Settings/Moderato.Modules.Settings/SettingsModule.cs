@@ -17,6 +17,7 @@ using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Settings.Application;
 using Moderato.Modules.Settings.Infrastructure;
+using Moderato.Modules.Settings.Infrastructure.Database;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;

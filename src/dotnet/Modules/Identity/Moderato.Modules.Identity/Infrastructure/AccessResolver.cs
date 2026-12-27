@@ -6,6 +6,7 @@ using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Infrastructure.Database;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
 

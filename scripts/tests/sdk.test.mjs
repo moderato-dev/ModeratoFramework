@@ -67,6 +67,13 @@ describe('Moderato.Sdk', () => {
     assert.doesNotMatch(sdkFile('Moderato.globalconfig'), /CA2000|CA1812/);
   });
 
+  // Migration classes carry their number in the name (M_20261223_0002_Name): underscores are intended there only.
+  test('turns CA1707 off in migration projects only', () => {
+    assert.match(sdkFile('Moderato.Migrations.globalconfig'), /^dotnet_diagnostic\.CA1707\.severity = none$/m);
+    assert.match(sdkFile('Sdk.targets'), /Condition="\$\(MSBuildProjectName\.EndsWith\('\.Migrations'\)\)"[^]*?Moderato\.Migrations\.globalconfig/);
+    assert.doesNotMatch(sdkFile('Moderato.globalconfig'), /CA1707/);
+  });
+
   // The XML comment generator of Microsoft.AspNetCore.OpenApi only runs for interceptors in this namespace.
   test('lets the OpenAPI XML comment generator intercept the host AddOpenApi call', () => {
     assert.match(property('InterceptorsNamespaces'), /(^|;)Microsoft\.AspNetCore\.OpenApi\.Generated(;|$)/);
