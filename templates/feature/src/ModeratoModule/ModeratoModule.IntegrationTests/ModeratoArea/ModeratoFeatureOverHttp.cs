@@ -3,8 +3,10 @@ using Moderato.Testing.Integration;
 //#if (requiresPermission)
 using ModeratoModule.Application.Contracts.ModeratoArea;
 //#endif
-//#if (isPage)
+//#if (isLookup)
 using ModeratoModule.Application.Contracts.ModeratoArea.Queries;
+//#endif
+//#if (isPage)
 using ModeratoModule.Application.Contracts.ModeratoArea.Responses;
 //#elseif (isCommand)
 using ModeratoModule.Application.Contracts.ModeratoArea.Requests;
