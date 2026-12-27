@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Queries;
+using Banking.Application.Contracts.Accounts.Requests;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
 using Banking.Domain.Shared.Customers;
 using Banking.Domain.Shared.Customers.Errors;

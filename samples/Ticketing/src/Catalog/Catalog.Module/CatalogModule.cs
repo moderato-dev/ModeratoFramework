@@ -1,9 +1,10 @@
 using Catalog.Api.Halls;
 using Catalog.Api.Performances;
 using Catalog.Api.Venues;
+using Catalog.Application.Contracts.Performances.Events;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Contracts.Performances.Queries;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Halls;
 using Catalog.Application.Performances;
 using Catalog.Application.Performances.EventHandlers;

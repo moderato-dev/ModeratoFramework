@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Moderato.Contracts;
 using Moderato.Results;
-using Reservations.Application.Contracts.Seatings;
+using Reservations.Application.Contracts.Seatings.Responses;
 using Reservations.Application.Orders;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared.Seatings;

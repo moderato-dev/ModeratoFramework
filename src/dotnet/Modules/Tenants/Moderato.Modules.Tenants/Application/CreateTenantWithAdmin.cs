@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Contracts;
 using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Tenants.Contracts.Requests;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Results;
 

@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
+using Reservations.Application.Contracts.Seatings.Responses;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.Seatings;
 using Reservations.Application.Seatings;
 using Reservations.Domain.Shared.Seatings;
 

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Moderato.Contracts;
+using Moderato.Modules.Audit.Contracts.Queries;
 
 namespace Moderato.Modules.Audit.Contracts.Tests;
 

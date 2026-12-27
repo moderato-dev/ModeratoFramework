@@ -1,9 +1,9 @@
 using System.Net;
-using Catalog.Application.Contracts.Performances;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Contracts;
 using Moderato.Testing.Integration;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Queries;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.Orders;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.Orders;

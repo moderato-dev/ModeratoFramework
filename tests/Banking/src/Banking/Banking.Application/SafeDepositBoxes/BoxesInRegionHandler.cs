@@ -1,5 +1,5 @@
+using Banking.Application.Contracts.SafeDepositBoxes.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.SafeDepositBoxes;
 using Moderato.Contracts;
 using Moderato.Units.Abstractions;
 

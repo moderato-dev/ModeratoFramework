@@ -1,6 +1,7 @@
 using System.Net;
 using Catalog.Application.Contracts;
-using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Contracts.Requests;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Testing.Integration;
 using Ticketing.FlowTests.Fixtures;
 

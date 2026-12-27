@@ -6,8 +6,9 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.AspNetCore;
 using Moderato.Idempotency.AspNetCore;
+using Payments.Application.Contracts.Payments.Requests;
+using Payments.Application.Contracts.Payments.Responses;
 using Payments.Application.Contracts;
-using Payments.Application.Contracts.Payments;
 using Payments.Application.Payments;
 using Payments.Domain.Shared.Payments;
 

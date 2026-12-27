@@ -1,5 +1,5 @@
-using Banking.Application.Contracts.Customers;
 using Banking.Application.Contracts.Customers.Queries;
+using Banking.Application.Contracts.Customers.Responses;
 using Banking.Domain.Shared.Customers.Errors;
 using Banking.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,7 +28,8 @@ public sealed class ReadingACustomerFromAnotherModule(
 
         Task<Result<CustomerResponse, CustomerErrors.NotFound>> AskAsync(string tenant) =>
             api.InTenantAsync(tenant, services => services
-                .GetRequiredService<IQueryHandler<GetCustomerQuery, Result<CustomerResponse, CustomerErrors.NotFound>>>()
+                .GetRequiredService<
+                    IQueryHandler<GetCustomerQuery, Result<CustomerResponse, CustomerErrors.NotFound>>>()
                 .HandleAsync(new GetCustomerQuery(customerId), TestContext.Current.CancellationToken));
     }
 }

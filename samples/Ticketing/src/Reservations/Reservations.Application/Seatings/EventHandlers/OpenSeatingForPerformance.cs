@@ -1,4 +1,4 @@
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Events;
 using Moderato.Messaging.Abstractions;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared.Seatings;

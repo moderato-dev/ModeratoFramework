@@ -4,8 +4,9 @@ using Moderato.Results;
 using Payments.Domain.Payments;
 using Payments.Domain.Shared.Payments;
 using Payments.Domain.Shared.Payments.Errors;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Events;
 using Reservations.Application.Contracts.Orders.Queries;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Domain.Shared.Orders.Errors;
 using ReservationsOrderState = Reservations.Domain.Shared.Orders.OrderState;
 

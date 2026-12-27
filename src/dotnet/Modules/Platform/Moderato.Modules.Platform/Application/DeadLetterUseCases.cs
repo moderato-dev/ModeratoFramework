@@ -3,6 +3,8 @@ using Moderato.Auditing.Abstractions;
 using Moderato.Auditing.Primitives;
 using Moderato.Authorization;
 using Moderato.Contracts;
+using Moderato.Modules.Platform.Contracts.Queries;
+using Moderato.Modules.Platform.Contracts.Responses;
 using Moderato.Modules.Platform.Contracts;
 using Moderato.Results;
 

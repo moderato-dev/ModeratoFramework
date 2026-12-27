@@ -11,6 +11,7 @@ using Moderato.EntityFrameworkCore.Querying;
 using Moderato.Mail;
 using Moderato.Mail.Abstractions;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy.Abstractions;

@@ -1,4 +1,5 @@
-using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Halls.Queries;
+using Catalog.Application.Contracts.Halls.Responses;
 using Moderato.Contracts;
 
 namespace Catalog.Application.Halls;

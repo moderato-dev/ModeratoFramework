@@ -1,4 +1,4 @@
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Events;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.IntegrationTests.Fixtures;

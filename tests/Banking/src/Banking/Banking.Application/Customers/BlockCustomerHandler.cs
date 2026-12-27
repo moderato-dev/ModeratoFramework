@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.Customers;
+using Banking.Application.Contracts.Customers.Responses;
 using Banking.Domain.Customers;
 using Banking.Domain.Shared.Customers;
 using Banking.Domain.Shared.Customers.Errors;

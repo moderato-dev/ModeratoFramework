@@ -1,4 +1,5 @@
-using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Halls.Requests;
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Halls;

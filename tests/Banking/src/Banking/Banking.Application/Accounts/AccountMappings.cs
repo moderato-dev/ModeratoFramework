@@ -1,5 +1,5 @@
 using System.Linq.Expressions;
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Domain.Accounts;
 
 namespace Banking.Application.Accounts;

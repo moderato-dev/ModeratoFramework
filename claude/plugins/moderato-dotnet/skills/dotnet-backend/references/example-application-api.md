@@ -4,7 +4,7 @@ Source: `tests/Banking/src/Banking/Banking.Application.Contracts`, `Banking.Appl
 
 <!-- snippet: open-account-request open-account-response -->
 ```csharp
-// Banking.Application.Contracts/Accounts/OpenAccountRequest.cs
+// Banking.Application.Contracts/Accounts/Requests/OpenAccountRequest.cs
 /// <summary>Opens an account for a customer.</summary>
 public sealed record OpenAccountRequest
 {
@@ -14,7 +14,7 @@ public sealed record OpenAccountRequest
     public required string Name { get; init; }
 }
 
-// Banking.Application.Contracts/Accounts/OpenAccountResponse.cs
+// Banking.Application.Contracts/Accounts/Responses/OpenAccountResponse.cs
 /// <summary>The opened account.</summary>
 public sealed record OpenAccountResponse
 {
@@ -97,7 +97,7 @@ public sealed class OpenAccountEndpoint : IEndpoint
 
 <!-- snippet: eligible-customers-query eligible-customers-endpoint -->
 ```csharp
-// Banking.Application.Contracts/Customers/EligibleCustomersQuery.cs
+// Banking.Application.Contracts/Customers/Queries/EligibleCustomersQuery.cs
 /// <summary>
 /// Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP <c>QUERY</c>.
 /// </summary>
@@ -125,7 +125,7 @@ public sealed class EligibleCustomersEndpoint : IEndpoint
 ```
 <!-- snippet: customer-accounts-query -->
 ```csharp
-// Banking.Application.Contracts/Accounts/CustomerAccountsQuery.cs
+// Banking.Application.Contracts/Accounts/Queries/CustomerAccountsQuery.cs
 /// <summary>A page of a customer's accounts, oldest first by default; bound from the query string.</summary>
 public sealed record CustomerAccountsQuery : PageRequest
 {

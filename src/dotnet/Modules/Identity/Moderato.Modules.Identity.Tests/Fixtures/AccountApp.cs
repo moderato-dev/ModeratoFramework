@@ -16,7 +16,7 @@ using Moderato.Jobs;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
 using Moderato.Modules.Files;
-using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy.AspNetCore;
 

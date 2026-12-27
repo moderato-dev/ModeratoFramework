@@ -1,5 +1,4 @@
 using Catalog.Application.Contracts.Performances.Queries;
-using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.Auditing.Abstractions;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Results;

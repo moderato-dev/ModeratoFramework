@@ -110,7 +110,7 @@ public sealed class ReadingAnAccount(
             HttpMethod.Get,
             $"/api/banking/customers/{customerId}/accounts?page=2&pageSize=2");
 
-        var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.AccountListItem>(
+        var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.Responses.AccountListItem>(
             BankingJson.Options,
             Cancellation);
         Assert.Equal((3L, 2, "Account 3"), (page.TotalItems, page.TotalPages, Assert.Single(page.Items).Name));
@@ -131,7 +131,7 @@ public sealed class ReadingAnAccount(
             HttpMethod.Get,
             $"/api/banking/customers/{customerId}/accounts?sort=OpenedAt&direction=Descending");
 
-        var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.AccountListItem>(
+        var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.Responses.AccountListItem>(
             BankingJson.Options,
             Cancellation);
         Assert.Equal(["Second", "First"], page.Items.Select(a => a.Name));

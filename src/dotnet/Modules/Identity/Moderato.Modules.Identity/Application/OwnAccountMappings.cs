@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Moderato.Files.Abstractions;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Application;

@@ -1,4 +1,6 @@
 using System.Linq.Expressions;
+using Catalog.Application.Contracts.Performances.Requests;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Performances;
 

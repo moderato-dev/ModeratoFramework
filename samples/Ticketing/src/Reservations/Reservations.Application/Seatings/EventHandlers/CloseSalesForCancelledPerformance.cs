@@ -1,4 +1,4 @@
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Events;
 using Moderato.Jobs.Abstractions;
 using Moderato.Messaging.Abstractions;
 using Reservations.Application.Orders.Jobs;

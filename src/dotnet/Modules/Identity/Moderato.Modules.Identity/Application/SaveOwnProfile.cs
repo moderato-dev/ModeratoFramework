@@ -1,4 +1,6 @@
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts.Requests;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 

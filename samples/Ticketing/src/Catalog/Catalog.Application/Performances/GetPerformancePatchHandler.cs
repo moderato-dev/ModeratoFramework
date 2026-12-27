@@ -1,4 +1,3 @@
-using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;

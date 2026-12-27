@@ -1,6 +1,7 @@
 using System.ComponentModel;
+using Catalog.Application.Contracts.Performances.Queries;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;

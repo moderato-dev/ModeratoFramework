@@ -1,5 +1,6 @@
 using Moderato.Contracts;
-using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.DiscountCodes.Queries;
+using Reservations.Application.Contracts.DiscountCodes.Responses;
 
 namespace Reservations.Application.DiscountCodes;
 

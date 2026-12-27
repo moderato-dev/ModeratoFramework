@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Bff;
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Tests;

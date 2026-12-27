@@ -1,5 +1,6 @@
+using Catalog.Application.Contracts.Performances.Requests;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
 using Microsoft.AspNetCore.Builder;

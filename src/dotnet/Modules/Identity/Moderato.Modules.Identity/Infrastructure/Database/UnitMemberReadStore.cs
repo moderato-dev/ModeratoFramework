@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
 using Moderato.Modules.Identity.Application;
-using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Contracts.Responses;
 
 namespace Moderato.Modules.Identity.Infrastructure.Database;
 

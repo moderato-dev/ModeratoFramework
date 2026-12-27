@@ -7,6 +7,8 @@ using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Tenants.Application;
+using Moderato.Modules.Tenants.Contracts.Requests;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Contracts;
 
 namespace Moderato.Modules.Tenants.Api;

@@ -1,6 +1,6 @@
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

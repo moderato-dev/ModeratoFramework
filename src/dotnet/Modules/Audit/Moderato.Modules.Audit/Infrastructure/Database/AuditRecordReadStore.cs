@@ -4,7 +4,8 @@ using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
 using Moderato.Modules.Audit.Application;
-using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Audit.Contracts.Queries;
+using Moderato.Modules.Audit.Contracts.Responses;
 using Moderato.Modules.Audit.Domain;
 using Moderato.MultiTenancy.Abstractions;
 

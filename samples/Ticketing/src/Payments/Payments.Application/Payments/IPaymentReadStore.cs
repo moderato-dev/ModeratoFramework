@@ -1,5 +1,6 @@
 using Moderato.Contracts;
-using Payments.Application.Contracts.Payments;
+using Payments.Application.Contracts.Payments.Queries;
+using Payments.Application.Contracts.Payments.Responses;
 
 namespace Payments.Application.Payments;
 

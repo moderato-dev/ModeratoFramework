@@ -1,4 +1,4 @@
-using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Domain.Halls;
 using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Halls.Errors;

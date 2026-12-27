@@ -1,3 +1,4 @@
+using Catalog.Application.Contracts.Performances.Events;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Performances;

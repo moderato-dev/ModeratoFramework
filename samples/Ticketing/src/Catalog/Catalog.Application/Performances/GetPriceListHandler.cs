@@ -1,5 +1,5 @@
-using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Contracts.Performances.Queries;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
 using Moderato.Contracts;

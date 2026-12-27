@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Headers;
+using Catalog.Application.Contracts.Halls.Requests;
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Performances.Requests;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Performances;

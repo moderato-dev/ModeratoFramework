@@ -8,7 +8,7 @@ Integration events leave the module through its outbox; other modules (or the mo
 ## Contracts (in `<M>.Application.Contracts`)
 <!-- snippet: account-opened-integration-event -->
 ```csharp
-// Banking.Application.Contracts/Accounts/AccountOpenedIntegrationEvent.cs
+// Banking.Application.Contracts/Accounts/Events/AccountOpenedIntegrationEvent.cs
 public sealed record AccountOpenedIntegrationEvent(
     AccountId AccountId,
     CustomerId CustomerId,

@@ -18,6 +18,11 @@ Accepted · backend · 2026-12-27
 - A module asks another module's query: it injects `IQueryHandler<TQuery, TResult>`; no interface per caller. The owner registers its handler under that interface.
 - The owner becomes its own service: an HTTP version of the same handler is registered instead.
 
+**Folders of the contracts** (#546)
+- Per aggregate: `Events/`, `Queries/`, `Requests/`, `Responses/`; namespace = folder. Part of one kind → beside it (a sort column in `Queries/`); used by two kinds → the aggregate folder.
+- A framework module has the four folders at the root of its `.Contracts` package; its errors, permissions and service interfaces stay at the root.
+- A convention of the skill and the template, no analyzer. The wire name of an event does not depend on its namespace.
+
 **Exceptions**
 |What|Why|
 |-|-|

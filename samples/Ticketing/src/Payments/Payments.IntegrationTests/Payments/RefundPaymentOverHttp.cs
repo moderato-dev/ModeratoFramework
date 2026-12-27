@@ -2,8 +2,9 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Moderato.Testing.Integration;
+using Payments.Application.Contracts.Payments.Events;
+using Payments.Application.Contracts.Payments.Requests;
 using Payments.Application.Contracts;
-using Payments.Application.Contracts.Payments;
 using Payments.Domain.Shared.Payments;
 using Payments.IntegrationTests.Fixtures;
 

@@ -1,5 +1,6 @@
 using Banking.Application.Accounts;
-using Banking.Application.Contracts.Customers;
+using Banking.Application.Contracts.Customers.Queries;
+using Banking.Application.Contracts.Customers.Responses;
 using Microsoft.Extensions.Options;
 using Moderato.Contracts;
 

@@ -34,7 +34,16 @@ using Moderato.AspNetCore.ETags;
 //#if (isCommand || isGet)
 using Moderato.AspNetCore.ProblemDetails;
 //#endif
+//#if (requiresPermission)
 using ModeratoModule.Application.Contracts.ModeratoArea;
+//#endif
+//#if (isPage)
+using ModeratoModule.Application.Contracts.ModeratoArea.Queries;
+//#endif
+//#if (isCommand)
+using ModeratoModule.Application.Contracts.ModeratoArea.Requests;
+//#endif
+using ModeratoModule.Application.Contracts.ModeratoArea.Responses;
 using ModeratoModule.Application.ModeratoArea;
 //#if (isGet)
 using ModeratoModule.Domain.Shared;

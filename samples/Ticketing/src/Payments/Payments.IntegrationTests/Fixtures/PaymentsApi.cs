@@ -12,7 +12,7 @@ using Payments.Domain.Shared;
 using Payments.Infrastructure.FakePsp;
 using Payments.Module;
 using Reservations.Application.Contracts.Orders.Queries;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Payments.IntegrationTests.Fixtures;

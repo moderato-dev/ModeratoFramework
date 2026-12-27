@@ -6,7 +6,8 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.Context;
 using Moderato.Contracts;
 using Moderato.Modules.Audit.Application;
-using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Audit.Contracts.Queries;
+using Moderato.Modules.Audit.Contracts.Responses;
 using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.Audit.Api;

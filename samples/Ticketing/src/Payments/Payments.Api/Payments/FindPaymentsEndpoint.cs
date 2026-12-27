@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
+using Payments.Application.Contracts.Payments.Queries;
 using Payments.Application.Contracts;
-using Payments.Application.Contracts.Payments;
 using Payments.Application.Payments;
 
 namespace Payments.Api.Payments;

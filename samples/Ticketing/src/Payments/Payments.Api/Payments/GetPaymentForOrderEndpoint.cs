@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Payments.Application.Contracts.Payments;
+using Payments.Application.Contracts.Payments.Responses;
 using Payments.Application.Payments;
 using Payments.Domain.Shared.Payments;
 

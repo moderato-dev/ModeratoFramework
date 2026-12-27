@@ -1,6 +1,7 @@
 using System.Net;
+using Banking.Application.Contracts.Accounts.Events;
+using Banking.Application.Contracts.Accounts.Requests;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.IntegrationTests.Fixtures;
 using Moderato.Context;
 using Moderato.Testing.Integration;

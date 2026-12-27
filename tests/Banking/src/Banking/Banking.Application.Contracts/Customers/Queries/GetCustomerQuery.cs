@@ -1,3 +1,4 @@
+using Banking.Application.Contracts.Customers.Responses;
 using Banking.Domain.Shared.Customers;
 using Banking.Domain.Shared.Customers.Errors;
 using Moderato.Contracts;

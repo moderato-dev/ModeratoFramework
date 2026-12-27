@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity;
-using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Contracts.Events;
 
 namespace Moderato.Modules.Identity.Tests;
 

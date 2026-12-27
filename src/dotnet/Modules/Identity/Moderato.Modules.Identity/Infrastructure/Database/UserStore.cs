@@ -3,6 +3,8 @@ using Moderato.AspNetCore.Identity;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Queries;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 

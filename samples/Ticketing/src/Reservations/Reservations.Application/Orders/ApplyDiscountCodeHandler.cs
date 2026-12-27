@@ -3,7 +3,7 @@ using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Contracts;
 using Moderato.Results;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Requests;
 using Reservations.Domain.DiscountCodes;
 using Reservations.Domain.Orders;
 using Reservations.Domain.Shared.DiscountCodes.Errors;

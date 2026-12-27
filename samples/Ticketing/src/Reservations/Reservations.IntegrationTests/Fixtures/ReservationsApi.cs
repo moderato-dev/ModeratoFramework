@@ -1,4 +1,3 @@
-using Catalog.Application.Contracts.Performances;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Modules.Settings;
 using Moderato.Modules.Settings.Migrations;

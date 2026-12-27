@@ -1,6 +1,6 @@
 using Moderato.Contracts;
 using Moderato.Settings.Abstractions;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Responses;
 
 namespace Reservations.Application.Orders;
 

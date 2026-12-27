@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Infrastructure;

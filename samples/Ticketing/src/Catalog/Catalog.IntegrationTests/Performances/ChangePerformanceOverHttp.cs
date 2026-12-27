@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.IntegrationTests.Fixtures;
 using Moderato.Testing.Integration;
 

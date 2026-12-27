@@ -1,5 +1,6 @@
 using System.Net;
-using Catalog.Application.Contracts.Venues;
+using Catalog.Application.Contracts.Venues.Requests;
+using Catalog.Application.Contracts.Venues.Responses;
 using Catalog.Application.Venues;
 using Catalog.Domain.Shared.Venues;
 using Catalog.IntegrationTests.Fixtures;

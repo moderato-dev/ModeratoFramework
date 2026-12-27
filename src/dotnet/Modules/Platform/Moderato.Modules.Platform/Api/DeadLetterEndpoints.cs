@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Modules.Platform.Application;
+using Moderato.Modules.Platform.Contracts.Queries;
+using Moderato.Modules.Platform.Contracts.Responses;
 using Moderato.Modules.Platform.Contracts;
 
 namespace Moderato.Modules.Platform.Api;

@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.MultiTenancy.AspNetCore;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders;
 
 namespace Reservations.Api.Orders;

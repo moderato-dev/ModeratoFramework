@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Results;

@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
-using Payments.Application.Contracts.Payments;
+using Payments.Application.Contracts.Payments.Queries;
+using Payments.Application.Contracts.Payments.Responses;
 using Payments.Application.Payments;
 
 namespace Payments.Infrastructure.Database.Payments;

@@ -3,7 +3,7 @@ using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Contracts;
 using Moderato.Results;
-using Payments.Application.Contracts.Payments;
+using Payments.Application.Contracts.Payments.Responses;
 using Payments.Domain.Payments;
 using Payments.Domain.Shared.Payments;
 using Payments.Domain.Shared.Payments.Errors;

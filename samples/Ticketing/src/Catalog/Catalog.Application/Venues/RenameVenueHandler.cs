@@ -1,5 +1,5 @@
+using Catalog.Application.Contracts.Venues.Requests;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Venues;
 using Catalog.Domain.Shared.Venues;
 using Moderato.Contracts;
 using Moderato.Results;

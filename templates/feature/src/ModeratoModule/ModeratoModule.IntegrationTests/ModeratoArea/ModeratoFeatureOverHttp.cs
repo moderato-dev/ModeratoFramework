@@ -1,7 +1,13 @@
 using System.Net;
 using Moderato.Testing.Integration;
-//#if (requiresPermission || !isGet)
+//#if (requiresPermission)
 using ModeratoModule.Application.Contracts.ModeratoArea;
+//#endif
+//#if (isPage)
+using ModeratoModule.Application.Contracts.ModeratoArea.Queries;
+using ModeratoModule.Application.Contracts.ModeratoArea.Responses;
+//#elseif (isCommand)
+using ModeratoModule.Application.Contracts.ModeratoArea.Requests;
 //#endif
 //#if (isGet)
 using ModeratoModule.Domain.Shared;

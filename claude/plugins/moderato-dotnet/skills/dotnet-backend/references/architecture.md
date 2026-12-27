@@ -13,7 +13,7 @@ Everything of a module lies in `src/<M>/`, its tests included; `tests/` holds on
 |-|-|-|
 |`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors (`<Aggregate>Errors`) + unions (`<Area>/Errors/`), `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Layer.Domain.Shared`|
 |`<M>.Domain`|Aggregates, value objects, ports (repository, integration); domain events in `<Area>/Events/`|`Layer.Domain`|
-|`<M>.Application.Contracts`|Requests, responses, queries, integration events, permissions, message types|`Layer.Contracts`|
+|`<M>.Application.Contracts`|Requests, responses, queries, integration events: `<Area>/Events/`, `Queries/`, `Requests/`, `Responses/`; permissions|`Layer.Contracts`|
 |`<M>.Application`|Handlers, read-store ports, `<Aggregate>Mappings`: `<Area>/`; event handlers and subscribers `<Area>/EventHandlers/`; jobs + args `<Area>/Jobs/`|`Layer.Application`|
 |`<M>.Infrastructure.Database`|Rows, DbContext, repositories, read stores (ports in `Application`)|`Layer.Infrastructure.EfCore`|
 |`<M>.Database.Migrations`|FluentMigrator migrations of the schema; referenced only by the app's Migrator and tests|`Migrations`|
@@ -27,6 +27,7 @@ One folder per aggregate (`<Area>` = the aggregate's plural, `Orders`), never on
 ```
 Domain/Orders/                  Order.cs  OrderLine.cs  IOrderRepository.cs  ...
 Domain/Orders/Events/           OrderPlaced.cs  OrderPaid.cs  ...
+Application.Contracts/Orders/   Events/  Queries/  Requests/  Responses/   (loose: only what two of them use, and permissions)
 Domain.Shared/Orders/           OrderId.cs  OrderState.cs  OrderConstants.cs  ...
 Domain.Shared/Orders/Errors/    OrderErrors.cs (static class, a nested record per error)  PlaceOrderError.cs (union)  ...
 Application/Orders/             PlaceOrderHandler.cs  GetOrderHandler.cs (+ its GetOrderQuery)  IOrderReadStore.cs  OrderMappings.cs  ...

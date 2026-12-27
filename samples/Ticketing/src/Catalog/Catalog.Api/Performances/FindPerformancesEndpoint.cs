@@ -1,5 +1,5 @@
+using Catalog.Application.Contracts.Performances.Queries;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Performances;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;

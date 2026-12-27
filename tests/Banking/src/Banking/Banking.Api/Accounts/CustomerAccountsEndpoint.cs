@@ -1,6 +1,7 @@
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Queries;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Customers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;

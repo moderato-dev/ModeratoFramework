@@ -5,6 +5,8 @@ using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Querying;
 using Moderato.Modules.Tenants.Application;
+using Moderato.Modules.Tenants.Contracts.Queries;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Domain;
 using Moderato.MultiTenancy.Primitives;

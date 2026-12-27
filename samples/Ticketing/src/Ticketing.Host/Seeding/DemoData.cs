@@ -1,4 +1,6 @@
+using Catalog.Application.Contracts.Halls.Requests;
 using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Performances.Requests;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Halls;
 using Catalog.Application.Performances;
@@ -12,7 +14,7 @@ using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
-using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.DiscountCodes.Requests;
 using Reservations.Application.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes.Errors;
 using Ticketing.Host.SigningUp;

@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.SafeDepositBoxes;
+using Banking.Application.Contracts.SafeDepositBoxes.Responses;
 using Moderato.Contracts;
 using Moderato.Units.Abstractions;
 

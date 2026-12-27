@@ -1,5 +1,6 @@
+using Banking.Application.Contracts.Branches.Requests;
+using Banking.Application.Contracts.Branches.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Branches;
 using Banking.Domain.Shared.Branches;
 using Moderato.Contracts;
 using Moderato.Results;

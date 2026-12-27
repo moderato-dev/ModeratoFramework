@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing;
 using Moderato.Auditing.AspNetCore;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Responses;
 
 namespace Ticketing.ConventionTests;
 

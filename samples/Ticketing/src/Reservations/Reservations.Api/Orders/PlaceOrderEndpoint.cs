@@ -6,8 +6,9 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.AspNetCore;
 using Moderato.Idempotency.AspNetCore;
+using Reservations.Application.Contracts.Orders.Requests;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders;
 using Reservations.Domain.Shared.Seatings.Errors;
 

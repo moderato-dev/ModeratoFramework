@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.DiscountCodes.Responses;
 using Reservations.Application.DiscountCodes;
 using Reservations.Application.Orders;
 using Reservations.Domain.Shared.Orders;

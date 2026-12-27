@@ -1,5 +1,5 @@
+using Banking.Application.Contracts.Customers.Requests;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Customers;
 using Banking.Application.Customers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;

@@ -1,6 +1,7 @@
 using Moderato.Context;
 using Moderato.Contracts;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Queries;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.Seatings;
 
 namespace Reservations.Application.Orders;

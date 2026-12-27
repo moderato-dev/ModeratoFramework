@@ -1,5 +1,5 @@
+using Banking.Application.Contracts.SafeDepositBoxes.Responses;
 using Banking.Domain.Shared.Branches;
-using Banking.Application.Contracts.SafeDepositBoxes;
 using Banking.Application.SafeDepositBoxes;
 using Banking.Domain.SafeDepositBoxes;
 using Microsoft.EntityFrameworkCore;

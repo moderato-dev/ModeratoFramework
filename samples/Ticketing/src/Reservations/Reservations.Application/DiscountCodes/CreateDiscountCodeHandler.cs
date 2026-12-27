@@ -1,6 +1,7 @@
 using Moderato.Contracts;
 using Moderato.Results;
-using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.DiscountCodes.Requests;
+using Reservations.Application.Contracts.DiscountCodes.Responses;
 using Reservations.Domain.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes.Errors;
 

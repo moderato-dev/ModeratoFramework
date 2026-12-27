@@ -1,5 +1,5 @@
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.IntegrationTests.Fixtures;
 using ModelContextProtocol.Client;
 using Moderato.Contracts;

@@ -14,6 +14,7 @@ using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Events;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.Modules.Identity.Infrastructure.Database;

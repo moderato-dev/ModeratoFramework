@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.SafeDepositBoxes;
+using Banking.Application.Contracts.SafeDepositBoxes.Responses;
 using Banking.Application.SafeDepositBoxes;
 using Banking.Domain.Customers;
 using Banking.Domain.SafeDepositBoxes;

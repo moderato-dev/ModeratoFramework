@@ -1,4 +1,10 @@
-using ModeratoModule.Application.Contracts.ModeratoArea;
+//#if (isPage)
+using ModeratoModule.Application.Contracts.ModeratoArea.Queries;
+//#endif
+//#if (isCommand)
+using ModeratoModule.Application.Contracts.ModeratoArea.Requests;
+//#endif
+using ModeratoModule.Application.Contracts.ModeratoArea.Responses;
 //#if (isGet)
 using ModeratoModule.Domain.Shared;
 //#endif

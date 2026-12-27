@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Responses;
 using Moderato.Settings.Abstractions;
 
 namespace Banking.Application.Accounts;

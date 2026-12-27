@@ -1,5 +1,7 @@
 using Moderato.AspNetCore.Identity;
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts.Queries;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Application;

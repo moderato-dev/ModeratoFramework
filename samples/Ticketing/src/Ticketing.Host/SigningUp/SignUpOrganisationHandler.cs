@@ -1,5 +1,7 @@
+using Catalog.Application.Contracts.Halls.Requests;
 using Catalog.Application.Contracts.Halls;
-using Catalog.Application.Contracts.SigningUp;
+using Catalog.Application.Contracts.SigningUp.Requests;
+using Catalog.Application.Contracts.SigningUp.Responses;
 using Catalog.Application.Halls;
 using Moderato.AspNetCore.Bff;
 using Moderato.Contracts;
