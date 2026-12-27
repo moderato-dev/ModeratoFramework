@@ -19,6 +19,7 @@ const NOT_DOTNET = [
   '.github/ISSUE_TEMPLATE/**', '.github/dependabot.yml', '.github/workflows/**',
   'scripts/tests/**', 'scripts/dev/**',
   'scripts/docs-check.mjs', 'scripts/build-llms-txt.mjs', 'scripts/snippets.mjs', 'scripts/component-docs.mjs', 'scripts/evals.mjs', 'scripts/sync-version.mjs', 'scripts/new-package.mjs', 'scripts/cli-smoke.mjs', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs',
+  'docs-site/**', 'scripts/docs-site.mjs', 'scripts/lib/docs-site.mjs',
   'scripts/release.mjs', 'scripts/lib/release.mjs',
 ];
 
@@ -56,8 +57,11 @@ const E2E = [
   'samples/Ticketing/scripts/e2e/**', 'samples/Ticketing/personas.json',
 ];
 
-// The stories in a real browser: axe and screenshots (ADR-0060).
-const STORIES = ['src/web/packages/ui-*/**', 'src/web/packages/account/**', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs'];
+// The stories in a real browser: axe and screenshots (ADR-0060); and the site that publishes them (ADR-0016).
+const STORIES = [
+  'src/web/packages/storybook-*/**', 'docs-site/**', 'scripts/docs-site.mjs', 'scripts/lib/docs-site.mjs', '.github/workflows/docs-site.yml',
+  'src/web/packages/ui-*/**', 'src/web/packages/account/**', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs',
+];
 
 const GLOB_PARTS = { '**/': '(?:.*/)?', '**': '.*', '*': '[^/]*' };
 const toRegExp = (glob) =>

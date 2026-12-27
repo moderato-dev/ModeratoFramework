@@ -137,7 +137,7 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`@moderato-dev/module-audit`|Screen of the audit module: the audit log ([page](Moderato.Modules.Audit.md#screen))|
 |`@moderato-dev/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
 |`@moderato-dev/generators`|`turbo gen moderato-feature`|
-|`@moderato-dev/ui-story-tests` (not published)|Every story in Chromium, light and dark: axe + approved screenshot (ADR-0060)|
+|`@moderato-dev/ui-story-tests` · `storybook-tailwind` (not published)|Every story in Chromium, light and dark: axe + approved screenshot (ADR-0060) · one Storybook of all components on the public site (ADR-0016)|
 |`@moderato-dev/size-budget`|Gzipped bundle budgets that fail the build|
 |`@moderato-dev/module-identity`|Screens of the identity module: the users an administrator manages, one page per user, and the roles with their permissions as a tree ([page](Moderato.Modules.Identity.md#screen))|
 |`@moderato-dev/module-authorization-server`|Applications, connections and personal keys for admins and on the account page, and which AI products may connect ([page](Moderato.Modules.AuthorizationServer.Screens.md))|

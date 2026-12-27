@@ -37,7 +37,7 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 |On demand before a milestone ends or a release (`nightly.yml`, no schedule)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, `cli-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
 |On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|
 |On demand|harness change requests on Ticketing (#61)|
-|Dispatched (`release.yml`, no schedule, no tag trigger)|the release: version, stamp, pack, publish, image, GitHub release ([Releases](#releases))|
+|Dispatched (`release.yml`, no schedule, no tag trigger)|the release: version, stamp, pack, publish, image, public site, GitHub release ([Releases](#releases))|
 
 ### Stories in a real browser
 Job `stories` (ADR-0060) = `node scripts/story-tests.mjs`, the same on every machine with Docker. It starts Chromium in the Playwright container, `test:stories` of each `ui-*` package and of `account` connects to it: each story, light and dark.
@@ -45,6 +45,14 @@ Job `stories` (ADR-0060) = `node scripts/story-tests.mjs`, the same on every mac
 - Screenshot: compared with `<package>/screenshots/<light or dark>/<story>.png`. A changed look fails, the generated `Docs/<Name>` pages included: another text in a contract = new images. Old, new and difference: artifact `stories` of the run, locally `<package>/test-results/stories/` (`-reference`, `-actual`, `-diff`).
 - New images (new story, wanted change, newer Playwright): `node scripts/story-tests.mjs --update`, look at them, commit. Approving = committing. There is no other way: without the container (`pnpm --filter @moderato-dev/ui-tailwind test:stories`, needs `playwright install chromium`) only axe runs.
 - Shared set-up: `src/web/packages/ui-story-tests` (private). The container follows its `playwright` version.
+
+### Public site
+`docs-site.yml` publishes https://moderato-dev.github.io/ModeratoFramework/ (GitHub Pages; paths and why: ADR-0016): called by `release.yml` after `publish`, not from `release/N.x`. It fails → the release stays valid.
+- Again, or another version: Actions → Documentation site → Run workflow on `main` with the tag (`v0.1.0-preview.11` or later).
+- Locally: `node scripts/docs-site.mjs` → `artifacts/docs-site/`. It fails when a page misses `noindex` or the site is above 1 GB. The job `stories` runs it on a pull request, without publishing.
+- New part = one row in `docs-site/sections.mjs`: path, build command, output folder.
+- Storybook: `src/web/packages/storybook-tailwind` (private), only `.storybook/`; `pnpm storybook` starts it. A new UI module: its contract stories in `main.ts`, its styles in `preview.tsx`, both packages in `dependencies` (`moderatoUi` binds nothing from `devDependencies`).
+- Node, runner and actions are exact versions there: bump them with those of CI.
 
 ### Actions minutes (Free plan: 2,000 private Linux minutes/month, #133)
 Guards: `cancel-in-progress` per workflow and PR/ref, no push triggers, drafts run nothing, path-based jobs, NuGet + pnpm store caches, `timeout-minutes` on every job. Branch protection requires only `PR gate`: a skipped (unaffected) job counts as passed, a failed or cancelled one (also the change detection) fails the gate.
@@ -56,11 +64,11 @@ Billed per job, rounded up to the minute (Linux 1x). Durations from the runs of 
 |CI, docs/skills only: changes, PR title, checks, gate|~1 min|4|
 |CI, .NET package: + .NET build/tests (5 min) + pack-smoke|~6 min|9|
 |CI, JS package: + frontend (3 min) + E2E-fast (6 min)|~7 min|13|
-|CI, UI package (`ui-*`): + stories (2-3 min)|~7 min|16|
+|CI, UI package (`ui-*`): + stories (2-3 min, + the public site, not measured yet)|~7 min|16|
 |CI, everything (`ci.yml`, change detection, SDK + templates + JS)|~8 min|28|
 |E2E-fast on demand|6 min|6|
 |Devcontainer image (PR touching it, release, or on demand)|5 min|6|
-|Release: plan (1), stamp + pack (~6), publish (~1), image (5), GitHub release (1); not measured yet|~13 min|~14|
+|Release: plan (1), stamp + pack (~6), publish (~1), image (5), public site (~4), GitHub release (1); not measured yet|~13 min|~18|
 |Nightly on demand: slow + smokes (11), Ticketing (8), E2E-full (~10)|~11 min|~29|
 |Evals on demand (capped `EVALS_RUNS_PER_WEEK`, timeout 300)|not measured|the run's full length|
 

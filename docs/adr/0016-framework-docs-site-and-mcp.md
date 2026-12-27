@@ -2,6 +2,22 @@
 
 Accepted · framework · 2026-12-08 (MCP hosting: after spike)
 
+Amendment 2026-12-27 (owner, #565): the first part of the site is live before the generator (#502). Replaces the paths in decision 1 and the host in decision 4.
+- GitHub Pages for now: `https://moderato-dev.github.io/ModeratoFramework/`. All links relative, so another host needs no other build.
+- Published with every release from `main`, previews included; also by hand for a tag. Input = one tag, so the same tag gives the same site.
+- Not for search engines: `noindex` on every page. It is a request; only a login (another host) keeps crawlers out.
+- No version in the path = the latest release. No empty pages for what comes later.
+
+|Path|What|When|
+|-|-|-|
+|`/`|Home|now|
+|`/storybook/tailwind/`|Storybook of the Tailwind adapter|now|
+|`/storybook/<adapter>/`|Another adapter|later|
+|`/framework/`|Framework documentation|later, #502|
+|`/modules/<module>/guide/` · `/install/` · `/options/`|Per module: for users · for developers|later, #502|
+|`/releases/<version>/` · `/releases/upgrade/<version>/`|Release notes, upgrade guides|later, #502|
+|`/v/<version>/<same path>`|An older version of any page|later|
+
 ## Context
 - One markdown source (ADR-0014); wanted: versioned website, versioned remote MCP, `llms.txt` + `llms-full.txt`.
 - Requirements for the site tool: well maintained, free, markdown as source, easy search, versions without copying docs.

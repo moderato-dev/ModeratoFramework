@@ -34,6 +34,10 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
   });
   test('the script that starts the browser container runs only the story checks', () =>
     assert.deepEqual(affectedJobs(['scripts/story-tests.mjs']), only('stories')));
+  test('the documentation site is built with the story checks (ADR-0016)', () => {
+    for (const file of ['docs-site/home/index.html', 'scripts/docs-site.mjs', '.github/workflows/docs-site.yml']) assert.deepEqual(affectedJobs([file]), only('stories'), file);
+    assert.deepEqual(affectedJobs(['src/web/packages/storybook-tailwind/.storybook/main.ts']), only('frontend', 'e2e', 'stories'));
+  });
   test('the frontend of a framework module runs the same jobs as a shared JS package, not the .NET, pack or template job', () =>
     assert.deepEqual(affectedJobs(['src/dotnet/Modules/Audit/web/src/index.ts', 'src/dotnet/Modules/Audit/web/package.json']), only('frontend', 'e2e')));
   test('the format check ignore file, at the root, runs the frontend job only', () =>
@@ -117,8 +121,13 @@ describe('workflows guard the Actions minutes (Free plan, #133)', () => {
     assert.match(release, /^concurrency:\n {2}group: release\n {2}cancel-in-progress: false(?: #.*)?$/m);
   });
 
+  test('docs-site.yml queues too: one site for all versions, and a deployment is never stopped halfway', () => {
+    const site = workflows.find(([file]) => file === 'docs-site.yml')[1];
+    assert.match(site, /^concurrency:\n {2}group: docs-site\n {2}cancel-in-progress: false(?: #.*)?$/m);
+  });
+
   for (const [file, text] of workflows) {
-    if (file !== 'release.yml') test(`${file} cancels a superseded run of the same workflow and ref`, () => {
+    if (!['release.yml', 'docs-site.yml'].includes(file)) test(`${file} cancels a superseded run of the same workflow and ref`, () => {
       // A called workflow (e2e-fast.yml) names its group: `github.workflow` is the caller's name there.
       assert.match(text, /^concurrency:\n {2}group: (?:\$\{\{ github\.workflow \}\}|[a-z0-9-]+)-\$\{\{ github\.(?:event\.pull_request\.number \|\| github\.)?ref \}\}$/m);
       assert.match(text, /^\s+cancel-in-progress: true(?: #.*)?$/m);
