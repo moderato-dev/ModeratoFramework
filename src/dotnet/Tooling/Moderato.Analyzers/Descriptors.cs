@@ -264,7 +264,7 @@ internal static class Descriptors
         isEnabledByDefault: true,
         "An endpoint reads as one expression: route, binding and answer in the Map call. "
         + "Write the handler as a lambda: ([FromRoute] AccountId accountId, [FromServices] GetAccountHandler handler, "
-            + "CancellationToken ct) => handler.HandleAsync(accountId, ct).ToOk().",
+            + "CancellationToken ct) => handler.HandleAsync(new GetAccountQuery(accountId), ct).ToOk().",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.EndpointHandlerNotInline));
 
     public static readonly DiagnosticDescriptor ImplicitBindingSource = new(
