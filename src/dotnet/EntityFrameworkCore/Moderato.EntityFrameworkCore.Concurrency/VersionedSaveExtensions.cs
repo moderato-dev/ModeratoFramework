@@ -7,9 +7,8 @@ namespace Moderato.EntityFrameworkCore.Concurrency;
 
 /// <summary>
 /// Saves an aggregate with optimistic concurrency: the root's version (<c>HasVersion</c>) must still be the version it
-/// was loaded with. Every save increments it, also when only child rows changed, and that of every tracked aggregate
-/// the domain marked (<c>MarkChanged</c>). A conflict, including a concurrent delete, is a
-/// <see cref="ConcurrencyConflictError"/>.
+/// was loaded with. Every save increments it, also for child-row changes and every aggregate marked
+/// (<c>MarkChanged</c>). A conflict, including a concurrent delete, is a <see cref="ConcurrencyConflictError"/>.
 /// </summary>
 public static class VersionedSaveExtensions
 {
