@@ -11,6 +11,9 @@ import {
 const unknownPerformance = '/catalog/01900000-0000-7000-8000-000000000000';
 
 test.describe('A tab that stays open over a deploy', { tag: '@version' }, () => {
+  // A call that is still on its way when the test ends would fail the test in its route.
+  test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
+
   test('hears of the new version when the user comes back to it, without using the session', async ({
     page,
   }) => {
