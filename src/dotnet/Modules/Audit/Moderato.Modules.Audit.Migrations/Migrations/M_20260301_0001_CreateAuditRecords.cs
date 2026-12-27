@@ -1,5 +1,4 @@
 using FluentMigrator;
-using Moderato.Migrations;
 
 namespace Moderato.Modules.Audit.Migrations.Migrations;
 
