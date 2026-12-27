@@ -153,9 +153,8 @@ internal sealed class AuditedFields(
         return own > inherited ? own : inherited;
     }
 
-    // Technical columns are never field changes: keys (the entity or row ID), the link to the owner, the row's
-    // version, values the database computes, the discriminator, the audit columns, the owning tenant, bookkeeping of
-    // the framework. A business value that is also a concurrency token (the slug of a unit) is a field.
+    // Technical columns are never field changes: keys, owner link, version, computed values, discriminator, audit
+    // columns, owning tenant, framework bookkeeping. A business value that is also a concurrency token is a field.
     private static bool IsAudited(IProperty property) =>
         !property.IsPrimaryKey()
         && !IsOwnerLink(property)
