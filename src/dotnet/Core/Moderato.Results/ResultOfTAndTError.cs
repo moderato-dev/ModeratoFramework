@@ -4,7 +4,7 @@ using System.Globalization;
 namespace Moderato.Results;
 
 /// <summary>The outcome of an operation: a <typeparamref name="T"/>, or its error (one <see cref="DomainError"/> or a
-/// <c>union</c> of them). Create it implicitly from a value or an error; a union case needs a cast to its union.
+/// <c>union</c> of them). Create it implicitly from a value or an error, also one that is a case of the union.
 /// <c>default</c> is invalid: its members throw.</summary>
 /// <typeparam name="T">The value on success.</typeparam>
 /// <typeparam name="TError">The error on failure.</typeparam>
@@ -41,6 +41,10 @@ public readonly struct Result<T, TError> : IEquatable<Result<T, TError>>
     /// <summary>The error. Throws <see cref="InvalidOperationException"/> on a success or <c>default</c>.</summary>
     public TError Error => State == ResultState.Failure ? _error! : throw ResultGuard.NoError(ToString());
 
+    /// <summary>The error, to pass on from a caller whose error type lists it too: <c>return saved.Failure;</c>.
+    /// Throws <see cref="InvalidOperationException"/> on a success or <c>default</c>.</summary>
+    public Failure Failure => new(DomainError.From(Error));
+
     private ResultState State => _state != ResultState.Default ? _state : throw ResultGuard.Uninitialized();
 
     /// <summary>A success with <paramref name="value"/>.</summary>
@@ -54,6 +58,16 @@ public readonly struct Result<T, TError> : IEquatable<Result<T, TError>>
     /// <summary>A success with the value of <see cref="Result.Ok{T}(T)"/>.</summary>
     /// <param name="success">The success marker.</param>
     public static implicit operator Result<T, TError>(Success<T> success) => Succeeded(success.Value);
+
+    /// <summary>A failure with <paramref name="error"/>, a case of the union <typeparamref name="TError"/>. Throws
+    /// <see cref="ArgumentException"/> when the union does not list it; MOD0109 reports that in the build.</summary>
+    /// <param name="error">The error.</param>
+    public static implicit operator Result<T, TError>(DomainError error) => Failed(UnionCase<TError>.From(error));
+
+    /// <summary>A failure with the error of another result, from <c>Failure</c>. Throws
+    /// <see cref="ArgumentException"/> when <typeparamref name="TError"/> does not list it.</summary>
+    /// <param name="failure">The failure of the other result.</param>
+    public static implicit operator Result<T, TError>(Failure failure) => Failed(UnionCase<TError>.From(failure.Error));
 
     /// <summary>A failure with the error of <see cref="Result.Fail{TError}(TError)"/>.</summary>
     /// <param name="failure">The failure marker.</param>

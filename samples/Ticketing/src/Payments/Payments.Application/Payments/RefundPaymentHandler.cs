@@ -19,15 +19,15 @@ public sealed class RefundPaymentHandler(
     {
         var payment = await payments.GetAsync(paymentId, cancellationToken);
         if (payment is null)
-            return (RefundPaymentError)new PaymentErrors.NotFound();
+            return new PaymentErrors.NotFound();
 
         var requested = payment.RequestRefund(request.Reason);
         if (requested.IsFailure)
-            return (RefundPaymentError)requested.Error;
+            return requested.Failure;
 
         var saved = await payments.SaveAsync(payment, cancellationToken);
         if (saved.IsFailure)
-            return (RefundPaymentError)saved.Error;
+            return saved.Failure;
 
         return payment.ToResponse();
     }

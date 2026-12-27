@@ -94,30 +94,30 @@ public sealed class Seating : AggregateRoot
 
         var now = time.GetUtcNow();
         if (ClosedReason is { } reason)
-            return (HoldSeatsRuleError)new SeatingErrors.SalesClosed(reason);
+            return new SeatingErrors.SalesClosed(reason);
 
         if (now >= StartsAt)
-            return (HoldSeatsRuleError)new SeatingErrors.SalesClosed(SalesClosedReason.Started);
+            return new SeatingErrors.SalesClosed(SalesClosedReason.Started);
 
         if (requests.Count > maxSeats)
-            return (HoldSeatsRuleError)new SeatingErrors.TooManySeats(
+            return new SeatingErrors.TooManySeats(
                 requests.Count,
                 maxSeats);
 
         var duplicates = requests.GroupBy(request => request.Seat, StringComparer.Ordinal).Where(
             group => group.Count() > 1).Select(group => group.Key).ToList();
         if (duplicates.Count > 0)
-            return (HoldSeatsRuleError)new SeatingErrors.DuplicateSeats(Labels(duplicates));
+            return new SeatingErrors.DuplicateSeats(Labels(duplicates));
 
         var unknown = requests.Where(
             request => !BySeatLabel.ContainsKey(request.Seat)).Select(request => request.Seat).ToList();
         if (unknown.Count > 0)
-            return (HoldSeatsRuleError)new SeatingErrors.UnknownSeats(Labels(unknown));
+            return new SeatingErrors.UnknownSeats(Labels(unknown));
 
         var unavailable = requests.Where(request => SeatOf(request.Seat).IsTakenFrom(orderId, now)).Select(
             request => request.Seat).ToList();
         if (unavailable.Count > 0)
-            return (HoldSeatsRuleError)new SeatingErrors.SeatsUnavailable(Labels(unavailable));
+            return new SeatingErrors.SeatsUnavailable(Labels(unavailable));
 
         var heldUntil = now.AddMinutes(SeatingConstants.HoldMinutes);
         var lines = requests.Select(request =>

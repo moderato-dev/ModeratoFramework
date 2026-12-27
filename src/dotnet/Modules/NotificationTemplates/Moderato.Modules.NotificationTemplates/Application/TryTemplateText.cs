@@ -24,10 +24,10 @@ internal sealed class TryTemplateText(
         NotificationTextOverride text)
     {
         if (types.Find(typeKey, channel, language, scope.Editor) is not { } type)
-            return (TryTemplateTextError)new TemplateTextNotFoundError(typeKey, channel, language);
+            return new TemplateTextNotFoundError(typeKey, channel, language);
 
         if (Check(type, text) is [var problem, ..])
-            return (TryTemplateTextError)new InvalidTemplateTextError(problem);
+            return new InvalidTemplateTextError(problem);
 
         var values = NotificationTextRules.ValuesOf(NotificationTextRules.Sample(type), language);
         return new NotificationTextOverride(

@@ -27,10 +27,10 @@ internal sealed class TenantCreator(
         }
 
         if (!Tenant.IsValidName(tenant.Name))
-            return (CreateTenantError)new InvalidTenantNameError();
+            return new InvalidTenantNameError();
 
         if (tenant.Id is { } id && await tenants.GetAsync(id, cancellationToken).ConfigureAwait(false) is not null)
-            return (CreateTenantError)new TenantExistsError(id);
+            return new TenantExistsError(id);
 
         var now = time.GetUtcNow();
         var created = Tenant.Create(tenant.Id ?? TenantId.New(time), tenant.Slug, tenant.Name);
@@ -40,12 +40,12 @@ internal sealed class TenantCreator(
         else if (claim.CanBeTakenBy(created.Id, now))
             claim.Take(created.Id);
         else
-            return (CreateTenantError)new TenantSlugTakenError(tenant.Slug);
+            return new TenantSlugTakenError(tenant.Slug);
 
         var saved = await tenants.SaveAsync(created, cancellationToken).ConfigureAwait(false);
         // A new tenant can only clash over its slug.
         if (saved.IsFailure)
-            return (CreateTenantError)new TenantSlugTakenError(tenant.Slug);
+            return new TenantSlugTakenError(tenant.Slug);
 
         return created.ToResponse([], now);
     }
@@ -70,7 +70,7 @@ internal sealed class TenantCreator(
                 await using (scope.ConfigureAwait(false))
                 {
                     var added = await setUp(scope.ServiceProvider, token).ConfigureAwait(false);
-                    return added.IsSuccess ? created.Value : added.Error;
+                    return added.IsSuccess ? created.Value : added.Failure;
                 }
             },
             cancellationToken);

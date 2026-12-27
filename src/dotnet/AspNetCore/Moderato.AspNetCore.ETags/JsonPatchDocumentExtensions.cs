@@ -29,7 +29,7 @@ public static class JsonPatchDocumentExtensions
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
         if (CheckRules(patch.Operations, comparison) is { } invalid)
-            return (PatchError)invalid;
+            return invalid;
 
         var document = JsonSerializer.SerializeToNode(current, options)
             ?? throw new ArgumentException("The current model serializes to null.", nameof(current));
@@ -37,7 +37,7 @@ public static class JsonPatchDocumentExtensions
         foreach (var operation in patch.Operations)
         {
             if (Location.Find(document, operation.path, comparison) is not { } location)
-                return (PatchError)new InvalidPatchError(operation.path, InvalidPatchError.PathNotFound);
+                return new InvalidPatchError(operation.path, InvalidPatchError.PathNotFound);
 
             if (operation.OperationType == OperationType.Test)
             {
@@ -52,7 +52,7 @@ public static class JsonPatchDocumentExtensions
         }
 
         if (conflicts.Count > 0)
-            return (PatchError)new PatchConflictError(conflicts);
+            return new PatchConflictError(conflicts);
 
         try
         {
@@ -60,7 +60,7 @@ public static class JsonPatchDocumentExtensions
         }
         catch (JsonException exception)
         {
-            return (PatchError)new InvalidPatchError(
+            return new InvalidPatchError(
                 OffendingPath(patch.Operations, exception.Path, comparison),
                 InvalidPatchError.ValueInvalid);
         }

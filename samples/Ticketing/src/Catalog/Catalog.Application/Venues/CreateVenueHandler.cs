@@ -18,7 +18,7 @@ public sealed class CreateVenueHandler(
         var venue = request.ToVenue(UnitId.New(time));
         var created = await units.CreateAsync(venue, cancellationToken);
         if (created.IsFailure)
-            return created.Error;
+            return created.Failure;
 
         return new CreateVenueResponse { VenueId = venue.Id };
     }

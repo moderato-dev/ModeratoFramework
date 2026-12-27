@@ -97,7 +97,7 @@ public sealed class ReadingTheValueOfAResult
             public Result<int, NotFoundError> Return()
             {
                 var found = Operations.Find();
-                if (found.IsFailure) return found.Error;
+                if (found.IsFailure) return found.Failure;
                 return found.Value + 1;
             }
 

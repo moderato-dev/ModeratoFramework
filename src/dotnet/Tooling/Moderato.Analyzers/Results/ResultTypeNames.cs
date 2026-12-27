@@ -13,6 +13,8 @@ internal static class ResultTypeNames
 
     public const string DomainError = "Moderato.Results.DomainError";
 
+    public const string Failure = "Moderato.Results.Failure";
+
     public static readonly string[] ErrorKinds =
     [
         "Moderato.Results.NotFoundError",
@@ -36,5 +38,7 @@ internal static class ResultTypeNames
     public const string IsSuccess = "IsSuccess";
     public const string IsFailure = "IsFailure";
     public const string Value = "Value";
+    public const string Error = "Error";
+    public const string FailureProperty = "Failure";
     public const string Match = "Match";
 }

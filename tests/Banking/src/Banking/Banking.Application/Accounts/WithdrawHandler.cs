@@ -15,19 +15,19 @@ public sealed class WithdrawHandler(
     {
         var amount = Amount.Create(request.Amount);
         if (amount.IsFailure)
-            return (WithdrawError)amount.Error;
+            return amount.Failure;
 
         var account = await accounts.GetAsync(accountId, cancellationToken);
         if (account is null)
-            return (WithdrawError)new AccountErrors.NotFound(accountId);
+            return new AccountErrors.NotFound(accountId);
 
         var withdrawn = account.Withdraw(amount.Value);
         if (withdrawn.IsFailure)
-            return (WithdrawError)withdrawn.Error;   // widening operator on the union
+            return withdrawn.Failure;
 
         var saved = await accounts.SaveAsync(account, cancellationToken);
         if (saved.IsFailure)
-            return (WithdrawError)saved.Error;
+            return saved.Failure;
 
         return account.ToBalance();
     }

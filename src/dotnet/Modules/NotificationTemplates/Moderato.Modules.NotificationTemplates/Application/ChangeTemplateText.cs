@@ -25,7 +25,7 @@ internal sealed class ChangeTemplateText(
         // What the preview refuses is not saved either.
         var preview = await trial.PreviewAsync(scope, typeKey, channel, language, text);
         if (preview.IsFailure)
-            return (ChangeTemplateTextError)preview.Error;
+            return preview.Failure;
 
         return await AddAsync(scope, typeKey, channel, language, text, expectedVersion, ct);
     }
@@ -39,7 +39,7 @@ internal sealed class ChangeTemplateText(
         long expectedVersion,
         CancellationToken ct) =>
         types.Find(typeKey, channel, language, scope.Editor) is null
-            ? (ChangeTemplateTextError)new TemplateTextNotFoundError(typeKey, channel, language)
+            ? new TemplateTextNotFoundError(typeKey, channel, language)
             : await AddAsync(scope, typeKey, channel, language, text: null, expectedVersion, ct);
 
     private async Task<Result<long, ChangeTemplateTextError>> AddAsync(
@@ -52,16 +52,16 @@ internal sealed class ChangeTemplateText(
         CancellationToken ct)
     {
         if (types.Find(typeKey, channel, language, scope.Editor) is null)
-            return (ChangeTemplateTextError)new TemplateTextNotFoundError(typeKey, channel, language);
+            return new TemplateTextNotFoundError(typeKey, channel, language);
 
         if (!types.IsEditableBy(typeKey, scope.Editor))
-            return (ChangeTemplateTextError)new TemplateTextNotEditableError(typeKey);
+            return new TemplateTextNotEditableError(typeKey);
 
         var stored = await store.CurrentAsync(scope.TenantId, typeKey, channel, language, ct);
         var current = stored.FirstOrDefault(version => version.TenantId == scope.TenantId);
         var number = current?.Number ?? 0;
         if (number != expectedVersion)
-            return (ChangeTemplateTextError)new StaleVersionError(expectedVersion, number);
+            return new StaleVersionError(expectedVersion, number);
 
         if (text is null && current?.Body is null)
             return number;
@@ -82,6 +82,6 @@ internal sealed class ChangeTemplateText(
                 ChangedBy = user.UserId,
             },
             ct);
-        return added.IsSuccess ? number + 1 : (ChangeTemplateTextError)added.Error;
+        return added.IsSuccess ? number + 1 : added.Failure;
     }
 }

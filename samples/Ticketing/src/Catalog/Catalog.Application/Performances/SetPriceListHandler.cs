@@ -20,26 +20,26 @@ public sealed class SetPriceListHandler(
     {
         var performance = await performances.GetAsync(performanceId, cancellationToken);
         if (performance is null)
-            return (SetPriceListError)new PerformanceErrors.NotFound(performanceId);
+            return new PerformanceErrors.NotFound(performanceId);
 
         if (performance.Version != expectedVersion)
-            return (SetPriceListError)new StaleVersionError(expectedVersion, performance.Version);
+            return new StaleVersionError(expectedVersion, performance.Version);
 
         var priceList = PriceList.Create(
             request.Prices.Select(price => new Price(price.Zone, price.TicketType, price.PriceInCents)));
         if (priceList.IsFailure)
-            return (SetPriceListError)priceList.Error;
+            return priceList.Failure;
 
         var hall = await halls.GetAsync(performance.HallId, cancellationToken)
             ?? throw new InvalidOperationException(
                 $"Hall {performance.HallId} of performance {performanceId} does not exist.");
         var set = performance.SetPriceList(priceList.Value, hall);
         if (set.IsFailure)
-            return (SetPriceListError)set.Error;
+            return set.Failure;
 
         var saved = await performances.SaveAsync(performance, cancellationToken);
         if (saved.IsFailure)
-            return (SetPriceListError)saved.Error;
+            return saved.Failure;
 
         return performance.ToResponse();
     }

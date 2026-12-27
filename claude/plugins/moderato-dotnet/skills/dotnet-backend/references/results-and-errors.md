@@ -2,7 +2,7 @@
 
 ## Result (ADR-0002, ADR-0018)
 - `Result<T, TError>` (with value) and `Result<TError>` (without); `TError` = C# 15 `union` of the operation's errors → compiler-checked exhaustive `switch`. No untyped `Result`.
-- Create: `Result.Ok()`, `Result.Ok(value)`, `Result.Fail(error)`, or return the value / a single error type directly. A union case needs **one cast** to its union: `return (OpenAccountError)new CustomerErrors.NotFound(id);`.
+- Create: `Result.Ok()`, `Result.Ok(value)`, `Result.Fail(error)`, or return the value or the error itself: `return new CustomerErrors.NotFound(id);`, no cast to the union (MOD0110). An error the union does not list is a build error (MOD0109).
 - Never discard a result (MOD0101 = build error; MOD0103 forbids `_` arms, except `_ => Problems.From(error)` / `MessageOutcome.From(error)`). Check `IsFailure`, return early; `Match` for the final mapping.
 - Expected failure (rule, external 404) → result. Unexpected (bug, unreachable after retries) → exception → generic 500.
 
@@ -17,18 +17,10 @@ public union OpenAccountError(
     AccountErrors.InvalidName,
     CustomerErrors.NotFound,
     CustomerErrors.Blocked,
-    AccountErrors.MaxReached)
-{
-    // Widening: a new rule error fails the build here until it is added above.
-    public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch
-    {
-        CustomerErrors.Blocked e => e,
-        AccountErrors.MaxReached e => e,
-    };
-}
+    AccountErrors.MaxReached);
 ```
-- Handler: `if (opened.IsFailure)` + newline + `return (OpenAccountError)opened.Error;` (the widening operator); other errors: `(OpenAccountError)name.Error`.
-- Union → union only through the widening operator, never an inline `switch` in a handler: after `x is { } broken` on a nullable union, CA1508 calls every inline arm "always true" (a false positive); `return (OpenAccountError)broken;` is clean.
+- Pass on the error of another call: `if (opened.IsFailure)` + newline + `return opened.Failure;`. It widens from the rule union to the use-case union; a new rule error fails the build there until the use-case union lists it (MOD0109).
+- A union value that is not in a result (`MapError(error => …)`, a nullable union) widens through an implicit operator in the body of the wider union, with an exhaustive `switch`: `public static implicit operator SignUpError(CreateTenantError error) => error switch { … };`. Write it only for such a use, never an inline `switch` in a handler: after `x is { } broken` on a nullable union, CA1508 calls every inline arm "always true" (a false positive).
 - "No error" as a nullable union (`OpenAccountRuleError?`): `if (isAllowed)` + newline + `return null;`, then `return new CustomerErrors.Blocked(id);`. Never `isAllowed ? null : new CustomerErrors.Blocked(id)` (CS8604): the `null` becomes a union around nothing, so `HasValue` is true; `!` hides that bug. In an expression, cast the case to the nullable union: `isAllowed ? null : (OpenAccountRuleError?)new CustomerErrors.Blocked(id)`.
 - Add `ConcurrencyConflictError` to a union only when the use case saves an existing aggregate; a use case that creates cannot conflict (`OpenAccountError` has none). It can violate a unique index: repository `AddAsync` returns that error ([data-access.md](data-access.md#repositories)).
 

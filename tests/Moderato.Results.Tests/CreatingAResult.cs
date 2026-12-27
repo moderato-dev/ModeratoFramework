@@ -24,19 +24,9 @@ public sealed class CreatingAResult
     [Fact]
     public void A_union_case_needs_one_cast_to_its_union()
     {
-        Result<string, OpenAccountRuleError> result = (OpenAccountRuleError)new CustomerBlockedError(7);
+        Result<string, OpenAccountRuleError> result = new CustomerBlockedError(7);
 
         Assert.IsType<CustomerBlockedError>(result.Error.Value);
-    }
-
-    [Fact]
-    public void A_rule_union_widens_to_the_use_case_union_with_one_cast()
-    {
-        OpenAccountRuleError rule = new MaxAccountsReachedError(6, 5);
-
-        Result<string, OpenAccountError> result = (OpenAccountError)rule;
-
-        Assert.Equal(new MaxAccountsReachedError(6, 5), result.Error.Value);
     }
 
     [Fact]

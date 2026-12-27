@@ -10,14 +10,4 @@ public union PlaceOrderError(
     SeatingErrors.DuplicateSeats,
     SeatingErrors.UnknownSeats,
     SeatingErrors.SeatsUnavailable,
-    ConcurrencyConflictError)
-{
-    public static implicit operator PlaceOrderError(HoldSeatsRuleError error) => error switch
-    {
-        SeatingErrors.SalesClosed e => e,
-        SeatingErrors.TooManySeats e => e,
-        SeatingErrors.DuplicateSeats e => e,
-        SeatingErrors.UnknownSeats e => e,
-        SeatingErrors.SeatsUnavailable e => e,
-    };
-}
+    ConcurrencyConflictError);

@@ -8,13 +8,5 @@ public union OpenAccountError(
     AccountErrors.InvalidName,
     CustomerErrors.NotFound,
     CustomerErrors.Blocked,
-    AccountErrors.MaxReached)
-{
-    // Widening: a new rule error fails the build here until it is added above.
-    public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch
-    {
-        CustomerErrors.Blocked e => e,
-        AccountErrors.MaxReached e => e,
-    };
-}
+    AccountErrors.MaxReached);
 // </snippet:open-account-error>

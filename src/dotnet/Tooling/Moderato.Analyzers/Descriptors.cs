@@ -326,6 +326,28 @@ internal static class Descriptors
         + "...\n).",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.MatchLayout));
 
+    public static readonly DiagnosticDescriptor UnlistedError = new(
+        DiagnosticIds.UnlistedError,
+        "Returned error is not in the error type of the result",
+        "'{0}' is not an error of '{1}': add it to the union, or return another error",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        "Every DomainError converts to a Result, so this compiles, and it throws when it runs. Return an error by its "
+        + "own type, and the failure of another result directly: return saved.Failure.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.UnlistedError));
+
+    public static readonly DiagnosticDescriptor LongErrorReturn = new(
+        DiagnosticIds.LongErrorReturn,
+        "Returned error in the long form",
+        "Return {0}",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "An error converts to the result by itself: return new NotFound(id). Pass on the error of another result with "
+        + "return saved.Failure; it also widens to a union with more errors.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.LongErrorReturn));
+
     public static readonly DiagnosticDescriptor PrimaryConstructorLayout = new(
         DiagnosticIds.PrimaryConstructorLayout,
         "Primary constructor not one parameter per line",

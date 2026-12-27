@@ -32,7 +32,7 @@ internal sealed class ChangeTenantStatus(
     {
         var tenant = await tenants.GetAsync(tenantId, cancellationToken).ConfigureAwait(false);
         if (tenant is null)
-            return (ChangeTenantStatusError)new TenantNotFoundError(tenantId);
+            return new TenantNotFoundError(tenantId);
 
         var before = tenant.Status;
         change(tenant);
@@ -40,7 +40,7 @@ internal sealed class ChangeTenantStatus(
         {
             var saved = await tenants.SaveAsync(tenant, cancellationToken).ConfigureAwait(false);
             if (saved.IsFailure)
-                return (ChangeTenantStatusError)new ConcurrencyConflictError();
+                return new ConcurrencyConflictError();
 
             await RecordAsync(tenantId, securityEventKey, cancellationToken).ConfigureAwait(false);
         }

@@ -72,22 +72,22 @@ public sealed class RenameAccountHandler(
     {
         var name = AccountName.Create(request.Name);
         if (name.IsFailure)
-            return (RenameAccountError)name.Error;
+            return name.Failure;
 
         var account = await accounts.GetAsync(accountId, cancellationToken);
         if (account is null)
-            return (RenameAccountError)new AccountErrors.NotFound(accountId);
+            return new AccountErrors.NotFound(accountId);
 
         if (account.Version != expectedVersion)
-            return (RenameAccountError)new StaleVersionError(expectedVersion, account.Version);
+            return new StaleVersionError(expectedVersion, account.Version);
 
         var renamed = account.Rename(name.Value);
         if (renamed.IsFailure)
-            return (RenameAccountError)renamed.Error;
+            return renamed.Failure;
 
         var saved = await accounts.SaveAsync(account, cancellationToken);
         if (saved.IsFailure)
-            return (RenameAccountError)saved.Error;
+            return saved.Failure;
 
         return account.ToResponse();
     }

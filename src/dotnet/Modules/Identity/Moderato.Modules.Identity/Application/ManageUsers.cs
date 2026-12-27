@@ -41,23 +41,23 @@ internal sealed class ManageUsers(
         CancellationToken cancellationToken)
     {
         if (await users.IsEnabledAsync(userId, cancellationToken) is not { } current)
-            return (SwitchUserError)new UserNotFoundError(userId);
+            return new UserNotFoundError(userId);
 
         var allowed = await guard.CheckAsync(
             userId,
             isEnabled ? IdentityPermissions.UsersEnable : IdentityPermissions.UsersDisable,
             cancellationToken);
         if (allowed.IsFailure)
-            return (SwitchUserError)allowed.Error;
+            return allowed.Failure;
 
         if (!isEnabled && currentUser.UserId == userId.ToString())
-            return (SwitchUserError)new OwnAccountError();
+            return new OwnAccountError();
 
         // Blocking again is a retry: ending the tokens of the user may have failed.
         if (isEnabled && current)
             return new Success();
 
         var saved = await users.SetEnabledAsync(userId, isEnabled, cancellationToken);
-        return saved.IsFailure ? (SwitchUserError)saved.Error : new Success();
+        return saved.IsFailure ? saved.Failure : new Success();
     }
 }

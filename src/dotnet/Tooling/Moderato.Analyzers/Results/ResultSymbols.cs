@@ -12,6 +12,7 @@ internal sealed class ResultSymbols
         ErrorOnlyResult = compilation.GetTypeByMetadataName(ResultTypeNames.ErrorOnlyResult);
         ValueResult = compilation.GetTypeByMetadataName(ResultTypeNames.ValueResult);
         DomainError = compilation.GetTypeByMetadataName(ResultTypeNames.DomainError);
+        Failure = compilation.GetTypeByMetadataName(ResultTypeNames.Failure);
         ErrorKinds = [
             .. ResultTypeNames.ErrorKinds.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()
         ];
@@ -29,6 +30,8 @@ internal sealed class ResultSymbols
     public INamedTypeSymbol? ValueResult { get; }
 
     public INamedTypeSymbol? DomainError { get; }
+
+    public INamedTypeSymbol? Failure { get; }
 
     private INamedTypeSymbol[] ErrorKinds { get; }
 
@@ -75,6 +78,10 @@ internal sealed class ResultSymbols
             ValueResult));
 
     public bool IsValueResult(ITypeSymbol? type) => type is not null && Equal(type.OriginalDefinition, ValueResult);
+
+    public bool IsDomainError(ITypeSymbol? type) => Equal(type, DomainError);
+
+    public bool IsFailure(ITypeSymbol? type) => Equal(type, Failure);
 
     public bool DerivesFromDomainError(ITypeSymbol? type)
     {

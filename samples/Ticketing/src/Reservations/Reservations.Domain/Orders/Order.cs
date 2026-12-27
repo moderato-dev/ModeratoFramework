@@ -167,14 +167,14 @@ public sealed class Order : AggregateRoot
     {
         var now = time.GetUtcNow();
         if (State != OrderState.Pending)
-            return (ApplyDiscountCodeRuleError)new OrderErrors.NotPending(State);
+            return new OrderErrors.NotPending(State);
 
         if (now >= ExpiresAt)
-            return (ApplyDiscountCodeRuleError)new OrderErrors.HoldExpired(ExpiresAt);
+            return new OrderErrors.HoldExpired(ExpiresAt);
 
         var applicable = discountCode.CheckApplicableTo(PerformanceId, now);
         if (applicable.IsFailure)
-            return (ApplyDiscountCodeRuleError)applicable.Error;
+            return applicable.Failure;
 
         DiscountCode = new AppliedDiscountCode(discountCode.Id, discountCode.Code, discountCode.Percentage);
         TotalInCents = CalculateTotal();
@@ -197,10 +197,10 @@ public sealed class Order : AggregateRoot
             return Result.Ok();
 
         if (State != OrderState.Pending)
-            return (CheckoutRuleError)new OrderErrors.NotPending(State);
+            return new OrderErrors.NotPending(State);
 
         if (time.GetUtcNow() >= ExpiresAt)
-            return (CheckoutRuleError)new OrderErrors.HoldExpired(ExpiresAt);
+            return new OrderErrors.HoldExpired(ExpiresAt);
 
         State = OrderState.AwaitingPayment;
         Buyer = buyer;

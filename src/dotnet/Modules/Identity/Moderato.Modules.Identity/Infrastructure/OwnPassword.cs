@@ -32,17 +32,17 @@ internal sealed class OwnPassword(
     {
         var known = await check.CheckAsync(userId, currentPassword);
         if (known.IsFailure)
-            return (ChangeOwnPasswordError)known.Error;
+            return known.Failure;
 
         var user = known.Value;
 
         if (newPassword == currentPassword)
-            return (ChangeOwnPasswordError)new UnchangedPasswordError();
+            return new UnchangedPasswordError();
 
         var changed = await users.ChangePasswordAsync(user, currentPassword, newPassword);
         if (!changed.Succeeded)
         {
-            return (ChangeOwnPasswordError)changed.ToNewPasswordRefused();
+            return changed.ToNewPasswordRefused();
         }
 
         var id = userId.ToString(null, CultureInfo.InvariantCulture);

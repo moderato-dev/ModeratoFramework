@@ -16,12 +16,12 @@ public sealed class BlockCustomerHandler(
     {
         var customer = await customers.GetAsync(customerId, cancellationToken);
         if (customer is null)
-            return (BlockCustomerError)new CustomerErrors.NotFound(customerId);
+            return new CustomerErrors.NotFound(customerId);
 
         customer.Block();
         var saved = await customers.SaveAsync(customer, cancellationToken);
         if (saved.IsFailure)
-            return (BlockCustomerError)saved.Error;
+            return saved.Failure;
 
         return customer.ToResponse();
     }

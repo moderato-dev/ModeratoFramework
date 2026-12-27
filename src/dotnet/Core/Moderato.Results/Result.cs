@@ -18,8 +18,8 @@ public static class Result
         where T : notnull => new(value);
 
     /// <summary>Failure with <paramref name="error"/>; converts to a result with exactly this
-    /// <typeparamref name="TError"/>. A union case is not inferred as its union: cast it first
-    /// (<c>Result.Fail((MyUnion)new MyError())</c>).</summary>
+    /// <typeparamref name="TError"/>. For a union case, return the error itself
+    /// (<c>return new MyError();</c>).</summary>
     /// <returns>The failure marker carrying the error.</returns>
     public static Failure<TError> Fail<TError>(TError error)
         where TError : notnull => new(error);
@@ -42,3 +42,14 @@ public readonly record struct Success<T>(T Value)
 [MustUse]
 public readonly record struct Failure<TError>(TError Error)
     where TError : notnull;
+
+/// <summary>The error of a failed result without its union, from <c>Failure</c> of a result. Converts to a result
+/// whose error type lists the error.</summary>
+[MustUse]
+public readonly record struct Failure
+{
+    internal Failure(DomainError error) => Error = error;
+
+    /// <summary>The error.</summary>
+    public DomainError Error { get; }
+}

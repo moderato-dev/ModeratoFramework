@@ -26,7 +26,7 @@ internal sealed class OneTimePasswords(
     public async Task<Result<string, SaveUserError>> SetAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (await users.FindByIdAsync(userId.ToString()) is not { } user)
-            return (SaveUserError)new UserNotFoundError(userId);
+            return new UserNotFoundError(userId);
 
         // Saved together with the password. A user locked out by wrong passwords can sign in again.
         user.HasOneTimePassword = true;
@@ -39,7 +39,7 @@ internal sealed class OneTimePasswords(
             return password;
 
         if (result.Errors.Any(error => error.Code == nameof(IdentityErrorDescriber.ConcurrencyFailure)))
-            return (SaveUserError)new ConcurrencyConflictError();
+            return new ConcurrencyConflictError();
 
         throw new InvalidOperationException(
             "The app refuses its own one-time password: "

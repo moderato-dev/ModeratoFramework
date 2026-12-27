@@ -42,12 +42,12 @@ public sealed class CreateBranchHandler(
         // IUnits checks no permission: the use case does, on the parent.
         var visible = await access.GetAsync(BankingPermissions.BranchesCreate, cancellationToken);
         if (!visible.Contains(regionId))
-            return (CreateUnitError)new UnitNotFoundError(regionId);
+            return new UnitNotFoundError(regionId);
 
         var branch = request.ToBranch(UnitId.New(time), regionId);
         var created = await units.CreateAsync(branch, cancellationToken);
         if (created.IsFailure)
-            return created.Error;
+            return created.Failure;
 
         return new CreateBranchResponse { BranchId = branch.Id };
     }

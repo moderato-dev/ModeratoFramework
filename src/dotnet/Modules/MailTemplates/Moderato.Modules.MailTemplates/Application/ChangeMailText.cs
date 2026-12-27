@@ -24,7 +24,7 @@ internal sealed class ChangeMailText(
         // What the preview cannot write is not saved either.
         var preview = await trial.PreviewAsync(scope, mailType, language, text, ct);
         if (preview.IsFailure)
-            return (ChangeMailTextError)preview.Error;
+            return preview.Failure;
 
         return await AddAsync(scope, mailType, language, text, expectedVersion, ct);
     }
@@ -37,7 +37,7 @@ internal sealed class ChangeMailText(
         long expectedVersion,
         CancellationToken ct) =>
         mails.Find(mailType, language, scope.Editor) is null
-            ? (ChangeMailTextError)new MailTextNotFoundError(mailType, language)
+            ? new MailTextNotFoundError(mailType, language)
             : await AddAsync(scope, mailType, language, text: null, expectedVersion, ct);
 
     private async Task<Result<long, ChangeMailTextError>> AddAsync(
@@ -49,13 +49,13 @@ internal sealed class ChangeMailText(
         CancellationToken ct)
     {
         if (!mails.IsEditableBy(mailType, scope.Editor))
-            return (ChangeMailTextError)new MailTextNotEditableError(mailType);
+            return new MailTextNotEditableError(mailType);
 
         var stored = await store.CurrentAsync(scope.TenantId, mailType, language, ct);
         var current = stored.FirstOrDefault(version => version.TenantId == scope.TenantId);
         var number = current?.Number ?? 0;
         if (number != expectedVersion)
-            return (ChangeMailTextError)new StaleVersionError(expectedVersion, number);
+            return new StaleVersionError(expectedVersion, number);
 
         if (text is null && current?.Body is null)
             return number;
@@ -75,6 +75,6 @@ internal sealed class ChangeMailText(
                 ChangedBy = user.UserId,
             },
             ct);
-        return added.IsSuccess ? number + 1 : (ChangeMailTextError)added.Error;
+        return added.IsSuccess ? number + 1 : added.Failure;
     }
 }

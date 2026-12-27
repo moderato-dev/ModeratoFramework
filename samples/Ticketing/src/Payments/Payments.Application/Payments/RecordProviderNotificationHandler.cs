@@ -27,7 +27,7 @@ public sealed class RecordProviderNotificationHandler(
         // also when ignored: the event ID is recorded
         var saved = await payments.SaveAsync(payment, cancellationToken);
         if (saved.IsFailure)
-            return saved.Error;
+            return saved.Failure;
 
         return isChanged ? NotificationOutcome.Applied : NotificationOutcome.Ignored;
     }

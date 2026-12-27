@@ -68,7 +68,7 @@ internal sealed class TenantStore(
             if (saved.IsFailure)
             {
                 db.ChangeTracker.Clear();
-                return (SaveTenantError)saved.Error;
+                return saved.Failure;
             }
         }
         catch (DbUpdateException exception)
@@ -76,7 +76,7 @@ internal sealed class TenantStore(
         {
             // What failed must not be saved again by the next call in this scope.
             db.ChangeTracker.Clear();
-            return (SaveTenantError)new TenantSlugTakenError(tenant.Slug);
+            return new TenantSlugTakenError(tenant.Slug);
         }
 
         catalog.Evict(tenant.Id);

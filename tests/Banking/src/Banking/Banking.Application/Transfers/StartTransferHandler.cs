@@ -19,17 +19,17 @@ public sealed class StartTransferHandler(
     {
         var amount = Amount.Create(request.Amount);
         if (amount.IsFailure)
-            return (StartTransferError)amount.Error;
+            return amount.Failure;
 
         foreach (var accountId in new[] { request.FromAccountId, request.ToAccountId })
         {
             if (await accounts.GetAsync(accountId, cancellationToken) is null)
-                return (StartTransferError)new AccountErrors.NotFound(accountId);
+                return new AccountErrors.NotFound(accountId);
         }
 
         var started = Transfer.Start(request.FromAccountId, request.ToAccountId, amount.Value, time);
         if (started.IsFailure)
-            return (StartTransferError)started.Error;
+            return started.Failure;
 
         var saved = await transfers.SaveAsync(started.Value, cancellationToken);
         return saved.IsFailure

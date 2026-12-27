@@ -47,19 +47,19 @@ internal sealed class InvitationRoles(
         CancellationToken cancellationToken)
     {
         if (known.HasRoleClaims && services.GetService<ITenantContext>()?.TenantId is not null)
-            return (InvitationError)new LocalInvitationInTenantError();
+            return new LocalInvitationInTenantError();
 
         if (await reach.GetHeldAsync(IdentityPermissions.UsersInvite, cancellationToken) is { } units
             && (unitId is not { } unit || !units.Contains(unit)))
         {
-            return (InvitationError)new PermissionsNotHeldError([IdentityPermissions.UsersInvite]);
+            return new PermissionsNotHeldError([IdentityPermissions.UsersInvite]);
         }
 
         if (unitId is not null && roles.Count == 0)
-            return (InvitationError)new InvitationWithoutRoleError();
+            return new InvitationWithoutRoleError();
 
         if (roles.Count > settings.MaxRolesPerUser)
-            return (InvitationError)new TooManyRolesError(settings.MaxRolesPerUser);
+            return new TooManyRolesError(settings.MaxRolesPerUser);
 
         foreach (var role in roles)
         {
@@ -77,12 +77,12 @@ internal sealed class InvitationRoles(
         CancellationToken cancellationToken)
     {
         if (unitId is not null && known.HasRoleClaims)
-            return (InvitationError)new RoleLevelError(role);
+            return new RoleLevelError(role);
 
         if (unitId is null && !catalog.IsHeld(IdentityPermissions.RoleAssignmentsAssign))
-            return (InvitationError)new PermissionsNotHeldError([IdentityPermissions.RoleAssignmentsAssign]);
+            return new PermissionsNotHeldError([IdentityPermissions.RoleAssignmentsAssign]);
 
         var allowed = await assign.CheckAsync(role, unitId, cancellationToken);
-        return allowed.IsFailure ? (InvitationError)allowed.Error : new Success();
+        return allowed.MapError(error => (InvitationError)error);
     }
 }

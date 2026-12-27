@@ -16,15 +16,15 @@ public sealed class CloseAccountHandler(
     {
         var account = await accounts.GetAsync(accountId, cancellationToken);
         if (account is null)
-            return (CloseAccountError)new AccountErrors.NotFound(accountId);
+            return new AccountErrors.NotFound(accountId);
 
         var closed = account.Close();
         if (closed.IsFailure)
-            return (CloseAccountError)closed.Error;
+            return closed.Failure;
 
         var saved = await accounts.SaveAsync(account, cancellationToken);
         if (saved.IsFailure)
-            return (CloseAccountError)saved.Error;
+            return saved.Failure;
 
         return account.ToResponse();
     }

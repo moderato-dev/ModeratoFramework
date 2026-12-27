@@ -134,7 +134,7 @@ internal sealed class UserStore(
         if (await db.Users.SingleOrDefaultAsync(
             row => row.Id == userId && row.MergedIntoId == null,
             cancellationToken) is not { } user)
-            return (SaveUserError)new UserNotFoundError(userId);
+            return new UserNotFoundError(userId);
 
         change(user);
         user.ConcurrencyStamp = Guid.NewGuid().ToString();
@@ -145,12 +145,12 @@ internal sealed class UserStore(
         catch (LastTenantAdminException)
         {
             db.ChangeTracker.Clear();
-            return (SaveUserError)new LastTenantAdminError();
+            return new LastTenantAdminError();
         }
         catch (DbUpdateConcurrencyException)
         {
             db.ChangeTracker.Clear();
-            return (SaveUserError)new ConcurrencyConflictError();
+            return new ConcurrencyConflictError();
         }
 
         return new Success();

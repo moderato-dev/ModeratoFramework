@@ -23,30 +23,30 @@ public sealed class ChangeAccountSettingsHandler(
     {
         var name = AccountName.Create(patched.Name);
         if (name.IsFailure)
-            return (ChangeAccountSettingsError)name.Error;
+            return name.Failure;
 
         var limit = WithdrawalLimit.Create(patched.WithdrawalLimit);
         if (limit.IsFailure)
-            return (ChangeAccountSettingsError)limit.Error;
+            return limit.Failure;
 
         var account = await accounts.GetAsync(accountId, cancellationToken);
         if (account is null)
-            return (ChangeAccountSettingsError)new AccountErrors.NotFound(accountId);
+            return new AccountErrors.NotFound(accountId);
 
         if (account.Version != readVersion)
-            return (ChangeAccountSettingsError)new ConcurrencyConflictError();
+            return new ConcurrencyConflictError();
 
         var renamed = account.Rename(name.Value);
         if (renamed.IsFailure)
-            return (ChangeAccountSettingsError)renamed.Error;
+            return renamed.Failure;
 
         var changed = account.ChangeWithdrawalLimit(limit.Value);
         if (changed.IsFailure)
-            return (ChangeAccountSettingsError)changed.Error;
+            return changed.Failure;
 
         var saved = await accounts.SaveAsync(account, cancellationToken);
         if (saved.IsFailure)
-            return (ChangeAccountSettingsError)saved.Error;
+            return saved.Failure;
 
         return account.ToResponse();
     }

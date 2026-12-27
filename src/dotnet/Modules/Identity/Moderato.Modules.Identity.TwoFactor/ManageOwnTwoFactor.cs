@@ -24,7 +24,7 @@ internal sealed class ManageOwnTwoFactor(
     public async Task<Result<OwnTwoFactorResponse, OwnTwoFactorError>> GetAsync(CancellationToken cancellationToken)
     {
         if (await steps.FindUserAsync(UserId.ToString()) is not { } user)
-            return (OwnTwoFactorError)new UserNotFoundError(UserId);
+            return new UserNotFoundError(UserId);
 
         var row = await steps.RowOfAsync(user, cancellationToken);
         return new OwnTwoFactorResponse
@@ -43,7 +43,7 @@ internal sealed class ManageOwnTwoFactor(
     {
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
-            return (OwnTwoFactorError)known.Error;
+            return known.Failure;
 
         var created = keys.Create(known.Value);
         return new NewAuthenticatorResponse { Key = created.Key, Uri = created.Uri, SetUpToken = created.State };
@@ -55,11 +55,11 @@ internal sealed class ManageOwnTwoFactor(
         CancellationToken cancellationToken)
     {
         if (await steps.FindUserAsync(UserId.ToString()) is not { } user)
-            return (OwnTwoFactorError)new UserNotFoundError(UserId);
+            return new UserNotFoundError(UserId);
 
         var set = await steps.SetAuthenticatorAsync(user, request.SetUpToken, request.Code, cancellationToken);
         return set is null
-            ? (OwnTwoFactorError)new AuthenticatorCodeWrongError()
+            ? new AuthenticatorCodeWrongError()
             : new RecoveryCodesResponse { RecoveryCodes = set.RecoveryCodes ?? [] };
     }
 
@@ -69,14 +69,14 @@ internal sealed class ManageOwnTwoFactor(
     {
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
-            return (OwnTwoFactorError)known.Error;
+            return known.Failure;
 
         if (!known.Value.TwoFactorEnabled)
-            return (OwnTwoFactorError)new TwoFactorOffError();
+            return new TwoFactorOffError();
 
         return await steps.TurnOffAsync(known.Value, cancellationToken)
             ? new Success()
-            : (OwnTwoFactorError)new ConcurrencyConflictError();
+            : new ConcurrencyConflictError();
     }
 
     public async Task<Result<RecoveryCodesResponse, OwnTwoFactorError>> ReplaceRecoveryCodesAsync(
@@ -85,13 +85,13 @@ internal sealed class ManageOwnTwoFactor(
     {
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
-            return (OwnTwoFactorError)known.Error;
+            return known.Failure;
 
         if (!known.Value.TwoFactorEnabled)
-            return (OwnTwoFactorError)new TwoFactorOffError();
+            return new TwoFactorOffError();
 
         return await steps.ReplaceRecoveryCodesAsync(known.Value, cancellationToken) is { } codes
             ? new RecoveryCodesResponse { RecoveryCodes = codes }
-            : (OwnTwoFactorError)new ConcurrencyConflictError();
+            : new ConcurrencyConflictError();
     }
 }

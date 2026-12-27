@@ -21,7 +21,7 @@ internal sealed class DbContextUnits<TDbContext>(
     {
         ArgumentNullException.ThrowIfNull(unit);
         if (!UnitOwnership.IsValidName(unit.Name))
-            return (CreateUnitError)new InvalidUnitNameError();
+            return new InvalidUnitNameError();
 
         var parentType = UnitTypes.ParentOf(unit.GetType());
         var entry = db.Entry(unit);
@@ -31,14 +31,14 @@ internal sealed class DbContextUnits<TDbContext>(
         {
             var units = await tree.GetAsync(cancellationToken).ConfigureAwait(false);
             if (units.Find(parent)?.UnitType != parentType)
-                return (CreateUnitError)new UnitNotFoundError(parent);
+                return new UnitNotFoundError(parent);
 
             if (units.IsArchived(parent))
-                return (CreateUnitError)new UnitArchivedError(parent);
+                return new UnitArchivedError(parent);
         }
 
         if (await IsTakenAsync(unit.GetType(), parentId, unit.Slug, unit.Id, cancellationToken).ConfigureAwait(false))
-            return (CreateUnitError)new UnitSlugTakenError(unit.Slug);
+            return new UnitSlugTakenError(unit.Slug);
 
         entry.Property(nameof(Unit.Name)).CurrentValue = unit.Name.Trim();
         entry.State = EntityState.Added;
@@ -52,7 +52,7 @@ internal sealed class DbContextUnits<TDbContext>(
             if (await IsTakenAsync(unit.GetType(), parentId, unit.Slug, unit.Id, cancellationToken)
                 .ConfigureAwait(false))
             {
-                return (CreateUnitError)new UnitSlugTakenError(unit.Slug);
+                return new UnitSlugTakenError(unit.Slug);
             }
 
             throw;
@@ -68,23 +68,23 @@ internal sealed class DbContextUnits<TDbContext>(
         CancellationToken cancellationToken)
     {
         if (!UnitOwnership.IsValidName(name))
-            return (RenameUnitError)new InvalidUnitNameError();
+            return new InvalidUnitNameError();
 
         var units = await tree.GetAsync(cancellationToken).ConfigureAwait(false);
         if (units.Find(id) is not { } node || await FindAsync(node, cancellationToken).ConfigureAwait(false) is not
             { } unit)
         {
-            return (RenameUnitError)new UnitNotFoundError(id);
+            return new UnitNotFoundError(id);
         }
 
         if (units.IsArchived(id))
-            return (RenameUnitError)new UnitArchivedError(id);
+            return new UnitArchivedError(id);
 
         var entry = db.Entry(unit);
         if (unit.Slug != slug)
         {
             if (await IsTakenAsync(node.UnitType, node.ParentId, slug, id, cancellationToken).ConfigureAwait(false))
-                return (RenameUnitError)new UnitSlugTakenError(slug);
+                return new UnitSlugTakenError(slug);
 
             var stored = entry.Property(UnitOwnership.FormerSlugsProperty);
             stored.CurrentValue = UnitFormerSlugs.Write(
@@ -100,13 +100,13 @@ internal sealed class DbContextUnits<TDbContext>(
         catch (DbUpdateConcurrencyException)
         {
             entry.State = EntityState.Detached;
-            return (RenameUnitError)new ConcurrencyConflictError();
+            return new ConcurrencyConflictError();
         }
         catch (DbUpdateException)
         {
             entry.State = EntityState.Detached;
             if (await IsTakenAsync(node.UnitType, node.ParentId, slug, id, cancellationToken).ConfigureAwait(false))
-                return (RenameUnitError)new UnitSlugTakenError(slug);
+                return new UnitSlugTakenError(slug);
 
             throw;
         }
@@ -130,11 +130,11 @@ internal sealed class DbContextUnits<TDbContext>(
         if (units.Find(id) is not { } node || await FindAsync(node, cancellationToken).ConfigureAwait(false) is not
             { } unit)
         {
-            return (ChangeUnitStatusError)new UnitNotFoundError(id);
+            return new UnitNotFoundError(id);
         }
 
         if (node.ParentId is { } parent && units.IsArchived(parent))
-            return (ChangeUnitStatusError)new UnitArchivedError(parent);
+            return new UnitArchivedError(parent);
 
         if (unit.ArchivedAt is null == archivedAt is null)
             return new Success();
@@ -148,7 +148,7 @@ internal sealed class DbContextUnits<TDbContext>(
         catch (DbUpdateConcurrencyException)
         {
             entry.State = EntityState.Detached;
-            return (ChangeUnitStatusError)new ConcurrencyConflictError();
+            return new ConcurrencyConflictError();
         }
 
         return new Success();

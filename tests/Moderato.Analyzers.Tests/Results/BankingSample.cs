@@ -31,14 +31,7 @@ internal static class BankingSample
 
         public union OpenAccountRuleError(MaxAccountsReachedError, CustomerBlockedError);
         public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
-            MaxAccountsReachedError, CustomerBlockedError, ConcurrencyConflictError)
-        {
-            public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch
-            {
-                MaxAccountsReachedError e => e,
-                CustomerBlockedError e => e,
-            };
-        }
+            MaxAccountsReachedError, CustomerBlockedError, ConcurrencyConflictError);
 
         public sealed record AccountName
         {
@@ -95,10 +88,10 @@ internal static class BankingSample
             public Result<Account, OpenAccountRuleError> OpenAccount(AccountName name, TimeProvider time)
             {
                 if (IsBlocked)
-                    return (OpenAccountRuleError)new CustomerBlockedError(CustomerId);
+                    return new CustomerBlockedError(CustomerId);
 
                 if (_accounts.Count >= AccountConstants.MaxAccountsPerCustomer)
-                    return (OpenAccountRuleError)new MaxAccountsReachedError(
+                    return new MaxAccountsReachedError(
                         _accounts.Count + 1,
                         AccountConstants.MaxAccountsPerCustomer);
 
@@ -137,38 +130,21 @@ internal static class BankingSample
             {
                 var name = AccountName.Create(request.Name);
                 if (name.IsFailure)
-                    return (OpenAccountError)name.Error;
+                    return name.Failure;
 
                 var customer = await repository.GetAsync(customerId, cancellationToken);
                 if (customer is null)
-                    return (OpenAccountError)new CustomerNotFoundError(customerId);
+                    return new CustomerNotFoundError(customerId);
 
                 var opened = customer.OpenAccount(name.Value, time);
                 if (opened.IsFailure)
-                    return (OpenAccountError)opened.Error;
+                    return opened.Failure;
 
                 var saved = await repository.SaveAsync(customer, cancellationToken);
                 if (saved.IsFailure)
-                    return (OpenAccountError)saved.Error;
+                    return saved.Failure;
 
                 return new OpenAccountResponse { AccountId = opened.Value.Id.Value };
-            }
-        }
-
-        public sealed class OpenAccountRuleHandler
-        {
-            // The handler variant of example-application-api.md: the rule error mapped inline.
-            public Result<Account, OpenAccountError> Open(CustomerAccounts customer, AccountName name, TimeProvider time)
-            {
-                var opened = customer.OpenAccount(name, time);
-                if (opened.IsFailure)
-                    return opened.Error switch
-                    {
-                        MaxAccountsReachedError e => (OpenAccountError)e,
-                        CustomerBlockedError e => (OpenAccountError)e,
-                    };
-
-                return opened.Value;
             }
         }
         """;

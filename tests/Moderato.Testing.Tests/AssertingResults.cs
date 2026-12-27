@@ -10,17 +10,17 @@ public sealed class AssertingResults
     private static Result<string, OpenAccountError> Opened() => "account-1";
 
     private static Result<string, OpenAccountError> LimitReached() =>
-        (OpenAccountError)new MaxAccountsReachedError(6, 5);
+        new MaxAccountsReachedError(6, 5);
 
     private static Result<string, MaxAccountsReachedError> LimitReachedWithoutUnion() =>
         new MaxAccountsReachedError(6, 5);
 
     private static Result<string, NestedError> LimitReachedNested() =>
-        (NestedError)(OpenAccountRuleError)new MaxAccountsReachedError(6, 5);
+        new MaxAccountsReachedError(6, 5);
 
     private static Result<OpenAccountError> SavedWithoutValue() => Result.Ok();
 
-    private static Result<OpenAccountError> SaveRefused() => (OpenAccountError)new CustomerBlockedError(7);
+    private static Result<OpenAccountError> SaveRefused() => new CustomerBlockedError(7);
 
     [Fact]
     public void A_success_returns_its_value()

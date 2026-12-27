@@ -50,7 +50,7 @@ internal sealed class RoleStore(
         {
             // Somebody gave one of the users this role at the same moment.
             db.ChangeTracker.Clear();
-            return (SaveRoleError)new ConcurrencyConflictError();
+            return new ConcurrencyConflictError();
         }
         finally
         {
@@ -65,14 +65,14 @@ internal sealed class RoleStore(
     {
         var users = await Without(role.Key).ToListAsync(cancellationToken);
         if (users.Count != confirmedUsers)
-            return (SaveRoleError)new DefaultRoleUsersChangedError(users.Count);
+            return new DefaultRoleUsersChangedError(users.Count);
 
         if (await Without(role.Key).AnyAsync(
             user => db.AppUserRoles.Count(row => row.UserId == user.Id && row.UnitId == null)
                 >= settings.MaxRolesPerUser,
             cancellationToken))
         {
-            return (SaveRoleError)new TooManyRolesError(settings.MaxRolesPerUser);
+            return new TooManyRolesError(settings.MaxRolesPerUser);
         }
 
         // Tracked: the event of a user lists all roles.

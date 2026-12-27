@@ -1,4 +1,3 @@
-using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 
@@ -18,13 +17,4 @@ internal union OwnPasskeyError(
     PasswordLockedOutError,
     PasskeyNotAddedError,
     PasskeyNotFoundError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator OwnPasskeyError(PasswordCheckError error) => error switch
-    {
-        UserNotFoundError e => e,
-        NoPasswordError e => e,
-        WrongPasswordError e => e,
-        PasswordLockedOutError e => e,
-    };
-}
+    ConcurrencyConflictError);

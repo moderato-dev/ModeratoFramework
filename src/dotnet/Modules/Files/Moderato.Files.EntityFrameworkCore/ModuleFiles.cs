@@ -38,10 +38,10 @@ internal sealed partial class ModuleFiles<TDbContext>(
             return file.ToStoredFile();
 
         if (file is null || file.PickedUpAt is not null || user.UserId is null || file.UploadedBy != user.UserId)
-            return (FilePickUpError)new FileErrors.Unknown(fileId);
+            return new FileErrors.Unknown(fileId);
 
         if (file.State != FileState.Clean)
-            return (FilePickUpError)new FileErrors.NotClean(file.State);
+            return new FileErrors.NotClean(file.State);
 
         outbox.Publish(
             new ModuleFilePickedUp<TDbContext>(fileId, owner.EntityType, owner.EntityId),

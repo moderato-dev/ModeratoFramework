@@ -44,7 +44,7 @@ internal sealed class AccountMails(
     public async Task<Result<ResetPasswordError>> ResetPasswordAsync(ResetPasswordRequest request)
     {
         if (await users.FindByIdAsync(Id(request.UserId)) is not { } user || !await IsLocalAsync(user))
-            return (ResetPasswordError)new InvalidLinkError();
+            return new InvalidLinkError();
 
         user.HasOneTimePassword = false;
         user.LockoutEnd = null;
@@ -65,9 +65,9 @@ internal sealed class AccountMails(
         }
 
         if (result.Errors.Any(error => error.Code == nameof(IdentityErrorDescriber.InvalidToken)))
-            return (ResetPasswordError)new InvalidLinkError();
+            return new InvalidLinkError();
 
-        return (ResetPasswordError)result.ToNewPasswordRefused();
+        return result.ToNewPasswordRefused();
     }
 
     public async Task RequestEmailChangeAsync(Guid userId, string newEmail, HttpRequest request)
@@ -96,18 +96,18 @@ internal sealed class AccountMails(
     public async Task<Result<InvalidLinkError>> ConfirmEmailChangeAsync(ConfirmEmailChangeRequest request)
     {
         if (await users.FindByIdAsync(Id(request.UserId)) is not { } user || !await IsLocalAsync(user))
-            return (InvalidLinkError)new InvalidLinkError();
+            return new InvalidLinkError();
 
         // Free when asked is not free when confirmed: another account may have taken it since.
         if (await IsTakenAsync(request.NewEmail, user.Id))
-            return (InvalidLinkError)new InvalidLinkError();
+            return new InvalidLinkError();
 
         // Who signs in with the address goes on doing so with the new one; ChangeEmailAsync saves both, or nothing.
         if (users.NormalizeName(user.UserName) == users.NormalizeName(user.Email))
             user.UserName = request.NewEmail;
 
         var result = await users.ChangeEmailAsync(user, request.NewEmail, request.Token);
-        return result.Succeeded ? new Success() : (InvalidLinkError)new InvalidLinkError();
+        return result.Succeeded ? new Success() : new InvalidLinkError();
     }
 
     private async Task<List<IdentityModuleUser>> WithEmailAsync(string email)

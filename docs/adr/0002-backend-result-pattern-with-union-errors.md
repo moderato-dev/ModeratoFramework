@@ -7,7 +7,7 @@ Accepted · backend · 2026-12-07
 - C# 15 (.NET 11) has `union` types with compiler-checked exhaustive switches.
 
 ## Decision
-- Every business operation returns `Result<T, TError>` (with a value) or `Result<TError>` (without); `TError` is a `union` of its specific errors. The API is ADR-0018 (one explicit cast per return, widening operator in the use-case union, results never discarded).
+- Every business operation returns `Result<T, TError>` (with a value) or `Result<TError>` (without); `TError` is a `union` of its specific errors. The API is ADR-0018 (an error returns without a cast, `.Failure` passes one on, results never discarded).
 - Errors: records deriving from `DomainError(string Code)`, extra typed parameters; code = translation key.
 - Expected failure → result. Unexpected (unreachable after retries, bug) → exception → generic 500.
 - Guards at the edge return results; inside the domain a violation throws.

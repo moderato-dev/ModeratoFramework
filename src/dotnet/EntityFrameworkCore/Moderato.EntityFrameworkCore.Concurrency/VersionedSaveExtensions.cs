@@ -25,7 +25,7 @@ public static class VersionedSaveExtensions
 
         var saved = await context.SaveVersionedAsync(row, aggregate.Version, cancellationToken).ConfigureAwait(false);
         if (saved.IsFailure)
-            return saved.Error;
+            return saved.Failure;
 
         ((IVersionedAggregate)aggregate).AcceptStoredVersion(saved.Value);
         return Result.Ok();

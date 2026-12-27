@@ -21,14 +21,7 @@ internal union ChangeTemplateTextError(
     TemplateTextNotEditableError,
     InvalidTemplateTextError,
     StaleVersionError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator ChangeTemplateTextError(TryTemplateTextError error) => error switch
-    {
-        TemplateTextNotFoundError e => e,
-        InvalidTemplateTextError e => e,
-    };
-}
+    ConcurrencyConflictError);
 
 // The parameters of the texts in locales/*.json.
 internal static class NotificationTemplatesErrorMessages
