@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Moderato.Authorization;
@@ -16,7 +17,8 @@ internal sealed class ManageOwnTwoFactor(
     OwnPasswordCheck passwords,
     AuthenticatorKeys keys,
     TwoFactorSettings settings,
-    ICurrentUser currentUser
+    ICurrentUser currentUser,
+    IAuditScopeFactory audits
 )
 {
     private Guid UserId => Guid.TryParse(currentUser.UserId, CultureInfo.InvariantCulture, out var id) ? id : default;
@@ -41,6 +43,8 @@ internal sealed class ManageOwnTwoFactor(
     public async Task<Result<NewAuthenticatorResponse, OwnTwoFactorError>> StartAuthenticatorAsync(
         ConfirmPasswordRequest request)
     {
+        using var audit = audits.Begin("audit.identity.authenticator-started");
+
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
             return known.Failure;
@@ -54,6 +58,8 @@ internal sealed class ManageOwnTwoFactor(
         SetAuthenticatorRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.authenticator-set");
+
         if (await steps.FindUserAsync(UserId.ToString()) is not { } user)
             return new UserNotFoundError(UserId);
 
@@ -67,6 +73,8 @@ internal sealed class ManageOwnTwoFactor(
         ConfirmPasswordRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.two-factor-turned-off");
+
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
             return known.Failure;
@@ -83,6 +91,8 @@ internal sealed class ManageOwnTwoFactor(
         ConfirmPasswordRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.recovery-codes-replaced");
+
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
             return known.Failure;

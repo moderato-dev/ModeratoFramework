@@ -51,6 +51,21 @@ public sealed class AnAuditScope : IDisposable
     }
 
     [Fact]
+    public void Takes_its_values_as_names_with_typed_values()
+    {
+        using var parent = Scopes.Begin("audit.organisations.signed-up");
+        using var scope = Scopes.Begin("audit.halls.created", ("hallName", "Main hall"), ("zones", 3));
+
+        Assert.Equal((AuditValue)"Main hall", scope.Parameters["hallName"]);
+        Assert.Equal((AuditValue)3L, scope.Parameters["zones"]);
+        Assert.Equal((AuditCategory.Change, parent.Id), (scope.Category, scope.ParentId));
+    }
+
+    [Fact]
+    public void Rejects_a_name_that_is_there_twice() =>
+        Assert.Throws<ArgumentException>(() => Scopes.Begin("audit.halls.created", ("zones", 1), ("zones", 2)));
+
+    [Fact]
     public void Keeps_its_parameters_when_the_caller_changes_the_dictionary_afterwards()
     {
         var parameters = new Dictionary<string, AuditValue> { ["accountName"] = "Holiday savings" };

@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Context;
 using Moderato.Modules.NotificationTemplates.Domain;
 using Moderato.Notifications;
@@ -10,7 +11,8 @@ internal sealed class ChangeTemplateText(
     ITemplateTextStore store,
     TryTemplateText trial,
     ICurrentUser user,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<long, ChangeTemplateTextError>> ChangeAsync(
@@ -22,6 +24,8 @@ internal sealed class ChangeTemplateText(
         long expectedVersion,
         CancellationToken ct)
     {
+        using var audit = audits.Begin("audit.notification-templates.text-changed");
+
         // What the preview refuses is not saved either.
         var preview = await trial.PreviewAsync(scope, typeKey, channel, language, text);
         if (preview.IsFailure)
@@ -37,10 +41,14 @@ internal sealed class ChangeTemplateText(
         string channel,
         string language,
         long expectedVersion,
-        CancellationToken ct) =>
-        types.Find(typeKey, channel, language, scope.Editor) is null
+        CancellationToken ct)
+    {
+        using var audit = audits.Begin("audit.notification-templates.text-reset");
+
+        return types.Find(typeKey, channel, language, scope.Editor) is null
             ? new TemplateTextNotFoundError(typeKey, channel, language)
             : await AddAsync(scope, typeKey, channel, language, text: null, expectedVersion, ct);
+    }
 
     private async Task<Result<long, ChangeTemplateTextError>> AddAsync(
         TemplateTextScope scope,

@@ -3,6 +3,7 @@ using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 
@@ -11,7 +12,8 @@ namespace Banking.Application.Accounts;
 public sealed record WithdrawCommand(AccountId AccountId, MoneyRequest Request);
 
 public sealed class WithdrawHandler(
-    IAccountRepository accounts
+    IAccountRepository accounts,
+    IAuditScopeFactory audits
 ) : ICommandHandler<WithdrawCommand, Result<BalanceResponse, WithdrawError>>
 {
     public async Task<Result<BalanceResponse, WithdrawError>> HandleAsync(
@@ -29,6 +31,8 @@ public sealed class WithdrawHandler(
         var withdrawn = account.Withdraw(amount.Value);
         if (withdrawn.IsFailure)
             return withdrawn.Failure;
+
+        using var audit = audits.Begin("audit.accounts.withdrawn", ("amount", amount.Value.Value));
 
         var saved = await accounts.SaveAsync(account, cancellationToken);
         if (saved.IsFailure)

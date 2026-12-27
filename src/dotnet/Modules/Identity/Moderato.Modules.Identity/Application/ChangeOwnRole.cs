@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
@@ -10,13 +11,16 @@ internal sealed class ChangeOwnRole(
     RoleCatalog catalog,
     IRoleStore roles,
     ReadRoles reader,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<RoleResponse, RoleError>> CreateAsync(
         SaveRoleRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-created");
+
         if (await RefusalAsync(request.Name, request.Permissions, cancellationToken) is { } refusal)
             return refusal;
 
@@ -29,6 +33,8 @@ internal sealed class ChangeOwnRole(
         CopyRoleRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-copied");
+
         if (await catalog.FindAsync(key, cancellationToken) is not { } source)
             return new RoleNotFoundError(key);
 
@@ -45,6 +51,8 @@ internal sealed class ChangeOwnRole(
         long expectedVersion,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-edited");
+
         if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
             return new RoleNotFoundError(key);
 
@@ -64,6 +72,8 @@ internal sealed class ChangeOwnRole(
 
     public async Task<Result<RoleError>> DeleteAsync(string key, CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-deleted");
+
         if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
             return new RoleNotFoundError(key);
 

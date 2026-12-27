@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.ServiceDefaults;
 
@@ -29,7 +28,6 @@ internal static class PasskeyEndpoints
            .WithSummary("Gives the browser what it needs to make a passkey.")
            .RequireAuthorization()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.passkey-started")
            .Produces<NewPasskeyResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
@@ -46,7 +44,6 @@ internal static class PasskeyEndpoints
            .WithSummary("Adds the passkey the browser made.")
            .RequireAuthorization()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.passkey-added")
            .Produces<PasskeyAddedResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
@@ -59,7 +56,6 @@ internal static class PasskeyEndpoints
            .WithSummary("Removes a passkey: it cannot sign in any more.")
            .RequireAuthorization()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.passkey-removed")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

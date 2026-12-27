@@ -12,13 +12,17 @@ What a handler uses to change a module's settings (ADR-0058). Reading needs no M
 public sealed record ChangeAccountLimitsCommand(SettingLayer Layer, ChangeAccountLimitsRequest Request);
 
 public sealed class ChangeAccountLimitsHandler(
-    ISettingsWriter settings
+    ISettingsWriter settings,
+    IAuditScopeFactory audits
 ) : ICommandHandler<ChangeAccountLimitsCommand, Result<ChangeSettingsError>>
 {
-    public Task<Result<ChangeSettingsError>> HandleAsync(
+    public async Task<Result<ChangeSettingsError>> HandleAsync(
         ChangeAccountLimitsCommand command,
-        CancellationToken cancellationToken) =>
-        settings.ChangeAsync<AccountLimitSettings>(
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.account-limits.changed");
+
+        return await settings.ChangeAsync<AccountLimitSettings>(
             command.Layer,
             change =>
             {
@@ -28,6 +32,7 @@ public sealed class ChangeAccountLimitsHandler(
                     change.Reset(s => s.MaxAccountsPerCustomer); // follow the layer below again
             },
             cancellationToken);
+    }
 }
 ```
 <!-- /snippet -->

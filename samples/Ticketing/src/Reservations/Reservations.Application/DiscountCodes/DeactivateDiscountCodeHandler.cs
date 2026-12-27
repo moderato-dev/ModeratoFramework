@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 using Reservations.Domain.DiscountCodes;
@@ -9,7 +10,8 @@ namespace Reservations.Application.DiscountCodes;
 public sealed record DeactivateDiscountCodeCommand(DiscountCodeId DiscountCodeId);
 
 public sealed class DeactivateDiscountCodeHandler(
-    IDiscountCodeRepository discountCodes
+    IDiscountCodeRepository discountCodes,
+    IAuditScopeFactory audits
 ) : ICommandHandler<DeactivateDiscountCodeCommand, Result<DeactivateDiscountCodeError>>
 {
     public async Task<Result<DeactivateDiscountCodeError>> HandleAsync(
@@ -24,6 +26,8 @@ public sealed class DeactivateDiscountCodeHandler(
             return Result.Ok();
 
         discountCode.Deactivate();
+        using var audit = audits.Begin("audit.discount-codes.deactivated", ("code", discountCode.Code));
+
         var saved = await discountCodes.SaveAsync(discountCode, cancellationToken);
         if (saved.IsFailure)
             return saved.Failure;

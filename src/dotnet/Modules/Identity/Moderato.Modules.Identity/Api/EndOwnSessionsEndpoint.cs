@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 
 namespace Moderato.Modules.Identity.Api;
@@ -20,6 +19,5 @@ internal sealed class EndOwnSessionsEndpoint : IEndpoint
             })
            .WithName("EndOwnSessions")
            .WithSummary("Signs the user out everywhere; keepCurrent=true: everywhere else.")
-           .RequireAuthorization()
-           .Audited(IdentityAuditKeys.OwnSessionsEnded);
+           .RequireAuthorization();
 }

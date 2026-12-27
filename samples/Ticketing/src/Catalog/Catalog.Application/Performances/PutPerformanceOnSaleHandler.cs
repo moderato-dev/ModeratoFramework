@@ -2,6 +2,7 @@ using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 
@@ -12,7 +13,8 @@ public sealed record PutPerformanceOnSaleCommand(PerformanceId PerformanceId);
 public sealed class PutPerformanceOnSaleHandler(
     IPerformanceRepository performances,
     IHallRepository halls,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<PutPerformanceOnSaleCommand, Result<PutPerformanceOnSaleError>>
 {
     public async Task<Result<PutPerformanceOnSaleError>> HandleAsync(
@@ -30,6 +32,8 @@ public sealed class PutPerformanceOnSaleHandler(
         var putOnSale = performance.PutOnSale(hall, time);
         if (putOnSale.IsFailure)
             return putOnSale.Failure;
+
+        using var audit = audits.Begin("audit.performances.put-on-sale", ("title", performance.Title.Value));
 
         var saved = await performances.SaveAsync(performance, cancellationToken);
         if (saved.IsFailure)

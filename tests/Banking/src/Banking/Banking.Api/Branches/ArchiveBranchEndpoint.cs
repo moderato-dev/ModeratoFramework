@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Units.Primitives;
 
 namespace Banking.Api.Branches;
@@ -22,7 +21,6 @@ public sealed class ArchiveBranchEndpoint : IEndpoint
            .WithName("ArchiveBranch")
            .WithSummary("Archives a branch: read-only and hidden, until it is restored.")
            .RequireAuthorization()   // the handler asks the permission on the branch
-           .Audited("audit.branches.archived")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);

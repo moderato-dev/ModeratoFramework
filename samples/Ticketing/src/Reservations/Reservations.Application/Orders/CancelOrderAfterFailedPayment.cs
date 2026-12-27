@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
 using Reservations.Domain.Orders;
@@ -7,7 +8,8 @@ namespace Reservations.Application.Orders;
 
 public sealed class CancelOrderAfterFailedPayment(
     IOrderRepository orders,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<FailedPayment, MessageOutcome>
 {
     public async Task<MessageOutcome> HandleAsync(
@@ -20,6 +22,8 @@ public sealed class CancelOrderAfterFailedPayment(
 
         if (!order.RecordPaymentFailure(time))
             return MessageOutcome.Handled;
+
+        using var audit = audits.Begin("audit.orders.cancelled-unpaid", ("orderId", order.Id.ToString()));
 
         var saved = await orders.SaveAsync(order, cancellationToken);
 

@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts.Responses;
@@ -32,7 +31,6 @@ internal sealed class EditRoleEndpoint : IEndpoint
            .WithSummary("Changes the name, description and permissions of an own role (If-Match required).")
            .RequirePermissionOnTenant(IdentityPermissions.RolesEdit)
            .RequireIfMatch()
-           .Audited("audit.identity.role-edited")
            .Produces<RoleResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

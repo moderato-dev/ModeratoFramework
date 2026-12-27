@@ -24,9 +24,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-//#if (isCommand)
-using Moderato.Auditing.AspNetCore;
-//#endif
 using Moderato.AspNetCore.Endpoints;
 //#if (isGet)
 using Moderato.AspNetCore.ETags;
@@ -72,7 +69,6 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
 //#else
            .AllowAnonymous()   // no sign-in (ADR-0036): anyone may call it
 //#endif
-           .Audited("audit.moderato-area.moderato-feature")
            .Produces<ModeratoFeatureResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

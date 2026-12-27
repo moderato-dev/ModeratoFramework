@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts;
@@ -22,7 +21,6 @@ internal sealed class EditUserEndpoint : IEndpoint
            .WithName("EditUser")
            .WithSummary("Changes the profile of a local account.")
            .RequirePermissionOnAnyLevel(IdentityPermissions.UsersEdit)
-           .Audited("audit.identity.user-edited")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

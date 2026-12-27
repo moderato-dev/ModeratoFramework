@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts.Responses;
@@ -11,13 +12,16 @@ internal sealed record SaveOwnProfileCommand(SaveOwnProfileRequest Request, long
 internal sealed class SaveOwnProfile(
     IOwnAccountStore accounts,
     ReadOwnAccount reader,
-    AccountPage page
+    AccountPage page,
+    IAuditScopeFactory audits
 ) : ICommandHandler<SaveOwnProfileCommand, Result<OwnAccountResponse, SaveOwnProfileError>>
 {
     public async Task<Result<OwnAccountResponse, SaveOwnProfileError>> HandleAsync(
         SaveOwnProfileCommand command,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.own-profile-changed");
+
         if (await accounts.FindAsync(reader.UserId, cancellationToken) is not { } account)
             return new UserNotFoundError(reader.UserId);
 

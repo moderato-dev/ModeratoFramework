@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Contracts;
 using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Settings.Abstractions;
@@ -85,7 +84,6 @@ internal static class AdminEndpoints
                 return TypedResults.NoContent();
             })
            .WithName($"End{prefix}Connection")
-           .Audited("audit.authorization-server.connection-ended")
            .WithSummary("Ends a connection: the application loses its access at once.")
            .RequireAuthorization(can.End);
         app.MapPost("/connections/end",
@@ -93,7 +91,6 @@ internal static class AdminEndpoints
                    CancellationToken ct) =>
                 TypedResults.Ok(await handler.EndAllAsync(reach, request, ct)))
            .WithName($"End{prefix}Connections")
-           .Audited("audit.authorization-server.connections-ended")
            .WithSummary("Ends every connection of an application, of one user or of all.")
            .RequireAuthorization(can.End)
            .Produces<EndedConnectionsResponse>()
@@ -125,7 +122,6 @@ internal static class AdminEndpoints
                 return TypedResults.NoContent();
             })
            .WithName($"Revoke{prefix}PersonalKey")
-           .Audited("audit.authorization-server.personal-key-revoked")
            .WithSummary("Stops a personal key for good.")
            .RequireAuthorization(can.End);
     }
@@ -154,7 +150,6 @@ internal static class AdminEndpoints
            .WithName($"Change{prefix}McpClientSettings")
            .WithSummary("Changes which AI products may connect; an empty field follows the level above.")
            .RequireAuthorization(can.Settings)
-           .Audited("audit.authorization-server.mcp-clients-changed")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);

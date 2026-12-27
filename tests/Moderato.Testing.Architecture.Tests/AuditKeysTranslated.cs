@@ -10,27 +10,33 @@ public sealed class AuditKeysTranslated : IDisposable
     private const string Cancelled = "audit.orders.cancelled";
 
     private readonly Sample _sample = new();
-    private readonly Assembly _api;
+    private readonly Assembly _application;
 
     public AuditKeysTranslated() =>
-        _api = _sample.Add("Shop.Api", """
+        _application = _sample.Add("Shop.Application", """
             using System;
-            using System.Collections.Generic;
-            namespace Shop.Api.Orders
+            using System.Threading.Tasks;
+            namespace Shop.Application.Orders
             {
-                public static class Audit
+                public interface IAudits
                 {
-                    public static void Audited<T>(string key, Func<T, Dictionary<string, object>> values) { }
-                    public static void Audited(string key) { }
+                    IDisposable Begin(string key, params (string Name, object Value)[] values);
                 }
-                public static class PlaceOrderEndpoint
+                public sealed class PlaceOrderHandler(IAudits audits)
                 {
-                    public static void Map() =>
-                        Audit.Audited("audit.orders.placed", (int[] seats) => new() { ["seats"] = seats.Length });
+                    public async Task HandleAsync(int[] seats)
+                    {
+                        using var audit = audits.Begin("audit.orders.placed", ("seats", seats.Length));
+                        await Task.Yield();
+                    }
                 }
-                public static class CancelOrderEndpoint
+                public sealed class CancelOrderHandler(IAudits audits)
                 {
-                    public static void Map() => Audit.Audited("audit.orders.cancelled");
+                    public async Task HandleAsync()
+                    {
+                        using var audit = audits.Begin("audit.orders.cancelled");
+                        await Task.Yield();
+                    }
                 }
                 public static class ReadableErrors
                 {
@@ -55,7 +61,7 @@ public sealed class AuditKeysTranslated : IDisposable
         var message = Violations.Of(() => Check(new() { [Placed] = "Order placed" }));
 
         Assert.Contains(
-            "nl: audit.orders.cancelled (Shop.Api.Orders.CancelOrderEndpoint) has no text",
+            "nl: audit.orders.cancelled (Shop.Application.Orders.CancelOrderHandler) has no text",
             message,
             StringComparison.Ordinal);
         Assert.DoesNotContain(Placed, message, StringComparison.Ordinal);
@@ -79,7 +85,7 @@ public sealed class AuditKeysTranslated : IDisposable
     public void No_locales_at_all_is_a_failure_not_a_pass() => Violations.Of(() =>
         Conventions.AuditKeysAreTranslated(new Dictionary<string, Dictionary<string, string>>()));
 
-    private ModuleConventions Conventions => ModuleConventions.For(module => module.Api(_api));
+    private ModuleConventions Conventions => ModuleConventions.For(module => module.Application(_application));
 
     private void Check(Dictionary<string, string> texts) => Conventions.AuditKeysAreTranslated(
         new Dictionary<string, Dictionary<string, string>> { ["nl"] = texts });

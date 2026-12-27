@@ -1,6 +1,7 @@
 using Banking.Application.Contracts.Branches.Requests;
 using Banking.Application.Contracts;
 using Banking.Domain.Shared.Branches;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 using Moderato.Units.Abstractions;
@@ -12,7 +13,8 @@ public sealed record RenameBranchCommand(UnitId BranchId, RenameBranchRequest Re
 
 public sealed class RenameBranchHandler(
     IUnitAccess access,
-    IUnitRepository<Branch> branches
+    IUnitRepository<Branch> branches,
+    IAuditScopeFactory audits
 ) : ICommandHandler<RenameBranchCommand, Result<RenameUnitError>>
 {
     public async Task<Result<RenameUnitError>> HandleAsync(
@@ -30,6 +32,8 @@ public sealed class RenameBranchHandler(
         var renamed = branch.Rename(command.Request.Slug, command.Request.Name);
         if (renamed.IsFailure)
             return renamed.Failure;
+
+        using var audit = audits.Begin("audit.branches.renamed", ("branchName", branch.Name));
 
         var saved = await branches.SaveAsync(branch, cancellationToken);
         if (saved.IsFailure)

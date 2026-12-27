@@ -20,7 +20,7 @@
 - [ ] Hard rule over several aggregates: the save raises the version of the aggregate that owns the rule (`dotnet-backend`, reliability, Concurrency), with a test of two saves at once.
 - [ ] Read stores: optional filters with `WhereIf` (MOD0404), stable order, the user's sort as an enum + `SortDirection` (`OrderBy(r => r.X, query.Direction)`), `ToPagedResultAsync(query, projection, ct)`; no hand-rolled count/skip/take (MOD0402).
 - [ ] Integrations behind a domain port; adapter in its own project.
-- [ ] Tenant, trace context, audit scope handled by infrastructure; a suppressed MOD0803 (`.Audited`) or MOD0804 (`.RequireIdempotencyKey`) has a true reason.
+- [ ] Tenant, trace context, audit scope handled by infrastructure; every command handler begins its audit scope before the save, with values of loaded objects, not of the request; a suppressed MOD0803 or MOD0804 (`.RequireIdempotencyKey`) has a true reason.
 - [ ] App with units: every entity `IsOwnedBy<TUnit>()` or `IsSharedAcrossUnits()` with a reason; higher units stored only when lists need them. Links, messages and rows hold the `UnitId`, never the slug; a unit changes through its own methods (`Rename`, `Archive`, `Restore`), the handler asks whether the slug is taken, `IUnitRepository<TUnit>` only loads and saves.
 - [ ] Events past tense; integration events versioned (`<module>.<kebab>.v<n>`) and registered in `AddMessaging`; commands imperative.
 - [ ] A value from outside the aggregate is made with `Create` → `Result` (400 at an endpoint, `MessageOutcome.From` in an event handler), never by a constructor that throws.

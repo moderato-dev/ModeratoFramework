@@ -12,6 +12,7 @@ internal static class BankingDatabase
         string EntityId,
         string Action,
         string ScopeKey,
+        Guid? ParentScopeId,
         JsonElement ScopeParameters,
         JsonElement Changes,
         string? UserId,
@@ -32,6 +33,9 @@ internal static class BankingDatabase
                 entityId,
                 body.GetProperty("action").GetString()!,
                 body.GetProperty("scopeKey").GetString()!,
+                body.TryGetProperty("parentScopeId", out var parent) && parent.ValueKind != JsonValueKind.Null
+                    ? parent.GetGuid()
+                    : null,
                 body.GetProperty("scopeParameters"),
                 body.GetProperty("changes"),
                 body.TryGetProperty("userId", out var user) ? user.GetString() : null,

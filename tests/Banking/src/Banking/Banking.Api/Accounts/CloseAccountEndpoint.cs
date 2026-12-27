@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 
 namespace Banking.Api.Accounts;
 
@@ -24,7 +23,6 @@ public sealed class CloseAccountEndpoint : IEndpoint
            .WithName("CloseAccount")
            .WithSummary("Closes an empty account.")
            .RequireAuthorization(BankingPermissions.AccountsManage)
-           .Audited("audit.accounts.closed")
            .Produces<AccountResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

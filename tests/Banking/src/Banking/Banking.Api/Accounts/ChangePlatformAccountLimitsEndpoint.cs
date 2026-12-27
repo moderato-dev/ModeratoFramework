@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Settings.Abstractions;
 
@@ -35,7 +34,6 @@ public sealed class ChangePlatformAccountLimitsEndpoint : IEndpoint
            .WithSummary("Changes the default account limits of every tenant.")
            .RequireAuthorization(BankingPermissions.SettingsManagePlatform)
            .SkipTenantResolution() // the platform layer belongs to no tenant
-           .Audited("audit.account-limits.changed")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);

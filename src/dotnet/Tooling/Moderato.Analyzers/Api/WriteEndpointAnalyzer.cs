@@ -7,18 +7,16 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Moderato.Analyzers.Api;
 
 /// <summary>
-/// MOD0803: a <c>MapPost</c>/<c>MapPut</c>/<c>MapPatch</c>/<c>MapDelete</c> inside an <c>IEndpoint</c> has no
-/// <c>.Audited(...)</c>. MOD0804: a <c>MapPost</c> that answers 201 Created has no <c>.RequireIdempotencyKey()</c>.
-/// Each rule runs only where its package is referenced; test projects are exempt.
+/// MOD0804: a <c>MapPost</c> inside an <c>IEndpoint</c> that answers 201 Created has no
+/// <c>.RequireIdempotencyKey()</c>. It runs only where its package is referenced; test projects are exempt.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class WriteEndpointAnalyzer : DiagnosticAnalyzer
 {
-    private const string AuditedPackage = "Moderato.Auditing.AspNetCore.AuditedMetadata";
     private const string IdempotencyPackage = "Moderato.Idempotency.AspNetCore.IdempotencyKeyMetadata";
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
-        ImmutableArray.Create(Descriptors.WriteEndpointNotAudited, Descriptors.CreateWithoutIdempotencyKey);
+        ImmutableArray.Create(Descriptors.CreateWithoutIdempotencyKey);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -27,48 +25,36 @@ public sealed class WriteEndpointAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(start =>
         {
             var endpoint = start.Compilation.GetTypeByMetadataName(EndpointTypes.Endpoint);
-            if (endpoint is null || CompilationKinds.IsTestProject(start.Compilation))
+            if (endpoint is null || CompilationKinds.IsTestProject(start.Compilation)
+                || start.Compilation.GetTypeByMetadataName(IdempotencyPackage) is null)
                 return;
 
-            var isAuditingUsed = start.Compilation.GetTypeByMetadataName(AuditedPackage) is not null;
-            var isIdempotencyUsed = start.Compilation.GetTypeByMetadataName(IdempotencyPackage) is not null;
-            start.RegisterOperationAction(
-                c => Analyze(c, endpoint, isAuditingUsed, isIdempotencyUsed),
-                OperationKind.Invocation);
+            start.RegisterOperationAction(c => Analyze(c, endpoint), OperationKind.Invocation);
         });
     }
 
-    private static void Analyze(
-        OperationAnalysisContext context, INamedTypeSymbol endpoint, bool isAuditingUsed, bool isIdempotencyUsed)
+    private static void Analyze(OperationAnalysisContext context, INamedTypeSymbol endpoint)
     {
         var invocation = (IInvocationOperation)context.Operation;
-        var map = invocation.TargetMethod.Name;
-        if (map is not ("MapPost" or "MapPut" or "MapPatch" or "MapDelete")
+        if (invocation.TargetMethod.Name != "MapPost"
             || invocation.Syntax is not InvocationExpressionSyntax syntax
             || !EndpointTypes.IsInEndpoint(context.ContainingSymbol, endpoint))
             return;
 
         var chain = ChainOf(syntax);
-        var configuration = ConfigurationOf(syntax, chain);
-        if (isAuditingUsed && !configuration.Any(name => name is "Audited" or "AuditedRead"))
-            Report(context, Descriptors.WriteEndpointNotAudited, syntax, map);
-
-        if (isIdempotencyUsed && map == "MapPost" && IsCreate(chain)
-            && !configuration.Contains("RequireIdempotencyKey"))
-            Report(context, Descriptors.CreateWithoutIdempotencyKey, syntax, map);
+        if (IsCreate(chain) && !ConfigurationOf(syntax, chain).Contains("RequireIdempotencyKey"))
+            Report(context, syntax);
     }
 
-    private static void Report(
-        OperationAnalysisContext context, DiagnosticDescriptor rule, InvocationExpressionSyntax syntax, string map) =>
+    private static void Report(OperationAnalysisContext context, InvocationExpressionSyntax syntax) =>
         context.ReportDiagnostic(Diagnostic.Create(
-            rule,
+            Descriptors.CreateWithoutIdempotencyKey,
             syntax.Expression is MemberAccessExpressionSyntax access
                 ? access.Name.GetLocation()
                 : syntax.GetLocation(),
-            context.ContainingSymbol.ContainingType.Name,
-            map));
+            context.ContainingSymbol.ContainingType.Name));
 
-    // The whole fluent expression: app.MapPost(...).WithName(...).Audited(...).
+    // The whole fluent expression: app.MapPost(...).WithName(...).RequireIdempotencyKey().
     private static ExpressionSyntax ChainOf(InvocationExpressionSyntax map)
     {
         ExpressionSyntax chain = map;
@@ -88,7 +74,7 @@ public sealed class WriteEndpointAnalyzer : DiagnosticAnalyzer
         }; call = access.Expression)
             names.Add(access.Name.Identifier.ValueText);
 
-        // var endpoint = app.MapPost(...); endpoint.Audited(...);
+        // var endpoint = app.MapPost(...); endpoint.RequireIdempotencyKey();
         if (chain.Parent is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax variable }
             && variable.FirstAncestorOrSelf<BlockSyntax>() is { } block)
             names.UnionWith(block.DescendantNodes().OfType<MemberAccessExpressionSyntax>()

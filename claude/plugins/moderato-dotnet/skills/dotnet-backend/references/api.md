@@ -64,7 +64,7 @@ Complex searches use HTTP `QUERY` with a JSON body: `app.MapQuery(path, ([FromBo
 - The module's store is picked by `MapModules()`; outside Development the host refuses to start without one.
 
 ## Audit
-`.Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name })` on every write endpoint (MOD0803); the author chooses the parameters (no personal data unless chosen). Details: [audit.md](audit.md).
+A write: the handler begins the scope before it saves (MOD0803), never the endpoint. A read of sensitive data: `.AuditedRead(...)` on the endpoint. Both: [audit.md](audit.md).
 
 ## Limits
 - Strict request timeout, max body size, graceful shutdown from `Moderato.ServiceDefaults`; relax per endpoint (`WithMaxRequestBodySize`, `WithLongRequestTimeout`).

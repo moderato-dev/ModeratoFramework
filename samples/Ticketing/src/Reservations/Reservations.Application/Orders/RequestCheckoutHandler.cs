@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Moderato.Auditing.Abstractions;
 using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Contracts;
@@ -16,7 +17,8 @@ public sealed class RequestCheckoutHandler(
     IOrderRepository orders,
     TimeProvider time,
     ICurrentUser user,
-    IAuthorizationService authorization
+    IAuthorizationService authorization,
+    IAuditScopeFactory audits
 ) : ICommandHandler<RequestCheckoutCommand, Result<RequestCheckoutError>>
 {
     public async Task<Result<RequestCheckoutError>> HandleAsync(
@@ -38,6 +40,8 @@ public sealed class RequestCheckoutHandler(
 
         if (!wasPending)
             return Result.Ok();   // the same checkout again: nothing changed
+
+        using var audit = audits.Begin("audit.orders.checkout-requested", ("orderId", order.Id.ToString()));
 
         var saved = await orders.SaveAsync(order, cancellationToken);
         if (saved.IsFailure)

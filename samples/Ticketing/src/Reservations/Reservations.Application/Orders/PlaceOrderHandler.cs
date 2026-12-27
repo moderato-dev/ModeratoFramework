@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Moderato.Auditing.Abstractions;
 using Moderato.Context;
 using Moderato.Contracts;
 using Moderato.Results;
@@ -19,7 +20,8 @@ public sealed class PlaceOrderHandler(
     CatalogPriceLists priceLists,
     IOptionsSnapshot<OrderSettings> settings,
     ICurrentUser user,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<PlaceOrderRequest, Result<PlaceOrderResponse, PlaceOrderError>>
 {
     public async Task<Result<PlaceOrderResponse, PlaceOrderError>> HandleAsync(
@@ -53,6 +55,8 @@ public sealed class PlaceOrderHandler(
 
         var order = Order.Place(orderId, seating.Id, customerId, held.Value, time);
         orders.Add(order);
+        using var audit = audits.Begin("audit.orders.placed", ("seats", order.Lines.Count));
+
         var saved = await seatings.SaveAsync(seating, cancellationToken);
         if (saved.IsFailure)
             return saved.Failure;

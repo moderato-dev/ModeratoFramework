@@ -52,9 +52,6 @@ public sealed class RenameAccountEndpoint : IEndpoint
            .WithSummary("Renames an account (If-Match required).")
            .RequireAuthorization(BankingPermissions.AccountsManage)
            .RequireIfMatch()
-           .Audited(
-               "audit.accounts.renamed",
-               (RenameAccountRequest request) => new() { ["accountName"] = request.Name })
            .Produces<AccountResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
@@ -68,7 +65,8 @@ public sealed class RenameAccountEndpoint : IEndpoint
 public sealed record RenameAccountCommand(AccountId AccountId, RenameAccountRequest Request, long ExpectedVersion);
 
 public sealed class RenameAccountHandler(
-    IAccountRepository accounts
+    IAccountRepository accounts,
+    IAuditScopeFactory audits
 ) : ICommandHandler<RenameAccountCommand, Result<AccountResponse, RenameAccountError>>
 {
     public async Task<Result<AccountResponse, RenameAccountError>> HandleAsync(
@@ -89,6 +87,8 @@ public sealed class RenameAccountHandler(
         var renamed = account.Rename(name.Value);
         if (renamed.IsFailure)
             return renamed.Failure;
+
+        using var audit = audits.Begin("audit.accounts.renamed", ("accountName", account.Name.Value));
 
         var saved = await accounts.SaveAsync(account, cancellationToken);
         if (saved.IsFailure)
@@ -139,7 +139,6 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
            .WithName("ChangeAccountSettings")
            .WithSummary("Changes an account's settings with JSON Patch (test before replace).")
            .RequireAuthorization(BankingPermissions.AccountsManage)
-           .Audited("audit.accounts.settings-changed")
            .Produces<AccountResponse>()
            .ProducesProblem(StatusCodes.Status400BadRequest)
            .ProducesProblem(StatusCodes.Status404NotFound)

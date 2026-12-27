@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 
 namespace Catalog.Api.Performances;
 
@@ -23,9 +22,6 @@ public sealed class CancelPerformanceEndpoint : IEndpoint
            .WithName("CancelPerformance")
            .WithSummary("Cancels a draft or a performance on sale, until it starts.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
-           .Audited(
-               "audit.performances.cancelled",
-               (PerformanceId performanceId) => new() { ["performanceId"] = performanceId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

@@ -4,7 +4,6 @@ using Catalog.Domain.Shared.Halls.Errors;
 using Microsoft.AspNetCore.Mvc;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.MultiTenancy.AspNetCore;
@@ -34,7 +33,6 @@ public sealed class SignUpEndpoint : IEndpoint
            .WithSummary("Creates an organisation with its first admin and first hall; anyone may call it.")
            .AllowAnonymous()
            .SkipTenantResolution()
-           .Audited("audit.organisations.signed-up")
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
            .Produces<SignUpResponse>()
            .ProducesValidationProblem()

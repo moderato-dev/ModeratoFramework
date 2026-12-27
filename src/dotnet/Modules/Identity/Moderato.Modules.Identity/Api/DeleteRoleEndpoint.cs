@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 
@@ -19,7 +18,6 @@ internal sealed class DeleteRoleEndpoint : IEndpoint
            .WithName("DeleteRole")
            .WithSummary("Deletes an own role; its users lose it.")
            .RequirePermissionOnTenant(IdentityPermissions.RolesDelete)
-           .Audited("audit.identity.role-deleted")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Idempotency.AspNetCore;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
@@ -32,7 +31,6 @@ public sealed class CreateBranchEndpoint : IEndpoint
            .WithSummary("Opens a branch in a region.")
            .RequireAuthorization()   // the handler asks the permission on the region
            .RequireIdempotencyKey()
-           .Audited("audit.branches.created")
            .Produces<CreateBranchResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.ServiceDefaults;
@@ -32,7 +31,6 @@ internal static class AccountMailEndpoints
            .WithSummary("Mails a local account a link to choose a new password; same answer for any address.")
            .AllowAnonymous()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.password-reset-requested")
            .ProducesValidationProblem();
         app.MapGet("/account/reset-password",
             ([FromServices] IOptions<IdentityOptions> options) => TypedResults.Ok(options.Value.Password.ToRules()))
@@ -50,7 +48,6 @@ internal static class AccountMailEndpoints
            .WithSummary("Chooses a new password with the link of the mail, which ends every session of the user.")
            .AllowAnonymous()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.password-reset")
            .ProducesValidationProblem();
         app.MapPost("/account/email",
             async ([FromBody] ChangeEmailRequest request, [FromServices] AccountMails mails,
@@ -83,7 +80,6 @@ internal static class AccountMailEndpoints
            .WithSummary("Mails the new address a link; the account keeps its address until the link is opened.")
            .RequireAuthorization()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.email-change-requested")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
@@ -94,7 +90,6 @@ internal static class AccountMailEndpoints
            .WithSummary("Makes the new address the account's address with the link of the mail.")
            .AllowAnonymous()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.email-changed")
            .ProducesValidationProblem();
     }
 }

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Localization;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts.Requests;
@@ -23,6 +22,5 @@ internal sealed class DisableUsersEndpoint : IEndpoint
            .WithName("DisableUsers")
            .WithSummary("Disables several users: no sign-in, and their sessions end; answers who was refused.")
            .RequirePermissionOnAnyLevel(IdentityPermissions.UsersDisable)
-           .Audited("audit.identity.user-disabled")
            .ProducesValidationProblem();
 }

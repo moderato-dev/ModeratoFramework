@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Idempotency.AspNetCore;
 
 namespace Banking.Api.Accounts;
@@ -32,7 +31,6 @@ public sealed class DepositEndpoint : IEndpoint
            .WithSummary("Deposits money into an account.")
            .RequireAuthorization(BankingPermissions.AccountsTransact)
            .RequireIdempotencyKey()
-           .Audited("audit.accounts.deposited", (MoneyRequest request) => new() { ["amount"] = request.Amount })
            .Produces<BalanceResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

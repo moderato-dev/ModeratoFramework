@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 
@@ -21,7 +20,6 @@ internal sealed class RemoveRoleEndpoint : IEndpoint
            .WithName("RemoveRole")
            .WithSummary("Takes a role from a user.")
            .RequirePermissionOnUnit(IdentityPermissions.RoleAssignmentsRemove)
-           .Audited("audit.identity.role-removed")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 }

@@ -4,6 +4,7 @@ using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 
@@ -17,7 +18,8 @@ public sealed record SetPriceListCommand(
 
 public sealed class SetPriceListHandler(
     IPerformanceRepository performances,
-    IHallRepository halls
+    IHallRepository halls,
+    IAuditScopeFactory audits
 ) : ICommandHandler<SetPriceListCommand, Result<PerformanceResponse, SetPriceListError>>
 {
     public async Task<Result<PerformanceResponse, SetPriceListError>> HandleAsync(
@@ -51,6 +53,11 @@ public sealed class SetPriceListHandler(
         var set = performance.SetPriceList(priceList.Value, hall);
         if (set.IsFailure)
             return set.Failure;
+
+        using var audit = audits.Begin(
+            "audit.performances.price-list-set",
+            ("title", performance.Title.Value),
+            ("prices", priceList.Value.Prices.Count));
 
         var saved = await performances.SaveAsync(performance, cancellationToken);
         if (saved.IsFailure)

@@ -12,7 +12,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 
 namespace Banking.Api.Accounts;
 
@@ -55,7 +54,6 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
            .WithName("ChangeAccountSettings")
            .WithSummary("Changes an account's settings with JSON Patch (test before replace).")
            .RequireAuthorization(BankingPermissions.AccountsManage)
-           .Audited("audit.accounts.settings-changed")
            .Produces<AccountResponse>()
            .ProducesProblem(StatusCodes.Status400BadRequest)
            .ProducesProblem(StatusCodes.Status404NotFound)

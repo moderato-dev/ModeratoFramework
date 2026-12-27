@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Settings.Abstractions;
 
 namespace Banking.Api.Accounts;
@@ -32,7 +31,6 @@ public sealed class ChangeAccountLimitsEndpoint : IEndpoint
            .WithName("ChangeAccountLimits")
            .WithSummary("Changes the account limits of this tenant.")
            .RequireAuthorization(BankingPermissions.SettingsManageTenant)
-           .Audited("audit.account-limits.changed")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);

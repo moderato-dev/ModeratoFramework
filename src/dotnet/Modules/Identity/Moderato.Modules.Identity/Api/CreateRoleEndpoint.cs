@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts;
@@ -30,7 +29,6 @@ internal sealed class CreateRoleEndpoint : IEndpoint
            .WithName("CreateRole")
            .WithSummary("Creates an own role from the permissions of the app.")
            .RequirePermissionOnTenant(IdentityPermissions.RolesCreate)
-           .Audited("audit.identity.role-created")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

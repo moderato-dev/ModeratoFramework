@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 
 namespace Banking.Api.Customers;
 
@@ -24,7 +23,6 @@ public sealed class BlockCustomerEndpoint : IEndpoint
            .WithName("BlockCustomer")
            .WithSummary("Blocks a customer: no new accounts.")
            .RequireAuthorization(BankingPermissions.CustomersBlock)
-           .Audited("audit.customers.blocked")
            .Produces<CustomerResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);

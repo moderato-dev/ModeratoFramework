@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Idempotency.AspNetCore;
 
 namespace Banking.Api.Transfers;
@@ -34,7 +33,6 @@ public sealed class StartTransferEndpoint : IEndpoint
            .WithSummary("Starts a transfer between two accounts.")
            .RequireAuthorization(BankingPermissions.AccountsTransact)
            .RequireIdempotencyKey()
-           .Audited("audit.transfers.started", (StartTransferRequest request) => new() { ["amount"] = request.Amount })
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound);
 }

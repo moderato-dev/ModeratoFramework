@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 
 namespace Catalog.Api.Performances;
 
@@ -23,9 +22,6 @@ public sealed class PutPerformanceOnSaleEndpoint : IEndpoint
            .WithName("PutPerformanceOnSale")
            .WithSummary("Puts a draft on sale: its price list covers every zone × ticket type and it has not started.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
-           .Audited(
-               "audit.performances.put-on-sale",
-               (PerformanceId performanceId) => new() { ["performanceId"] = performanceId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

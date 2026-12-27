@@ -9,7 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
@@ -56,7 +55,7 @@ public sealed class NotesDbContext(
 public sealed class WriteNoteEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
-        app.MapPost("/notes", WriteAsync).RequireAuthorization().Audited("audit.notes.written");
+        app.MapPost("/notes", WriteAsync).RequireAuthorization();
 
     private static async Task<NoContent> WriteAsync(
         [FromQuery] string text,
@@ -65,7 +64,8 @@ public sealed class WriteNoteEndpoint : IEndpoint
         [FromKeyedServices(NotesModule.ModuleName)] IOutbox outbox,
         CancellationToken cancellationToken)
     {
-        scopes.Current!.Extend("aiModel", "large");
+        using var audit = scopes.Begin("audit.notes.written");
+        audit.Extend("aiModel", "large");
         db.Notes.Add(new NoteRow { Text = text });
         outbox.Publish(new NoteWritten(text), null);
         await db.SaveChangesAsync(cancellationToken);

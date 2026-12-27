@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
@@ -24,7 +25,8 @@ internal sealed class AcceptInvitations(
     IOptions<InvitationOptions> options,
     IOptions<IdentityOptions> identity,
     IOptions<BffOptions> bff,
-    IServiceProvider services
+    IServiceProvider services,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<OpenInvitationResponse, InvalidInvitationError>> OpenAsync(
@@ -59,6 +61,8 @@ internal sealed class AcceptInvitations(
         AcceptInvitationRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.invitation-accepted");
+
         if (!known.HasRoleClaims
             || await FindAsync(request.Token, cancellationToken) is not { Tenant: null } found)
         {

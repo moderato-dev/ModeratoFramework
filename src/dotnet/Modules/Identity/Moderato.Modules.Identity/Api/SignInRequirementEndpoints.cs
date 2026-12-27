@@ -6,7 +6,6 @@ using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts.Responses;
@@ -48,7 +47,6 @@ internal sealed class SignInRequirementEndpoints : IEndpoint
            .WithSummary("Changes which roles need a second step; those of the app always do.")
            .RequireAnyPermission(BffPermissions.SettingsManageTenant, BffPermissions.SettingsManagePlatform)
            .RequireSignIn(SignInRequirement.SecondStep)
-           .Audited("audit.identity.sign-in-requirements-changed")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status401Unauthorized)

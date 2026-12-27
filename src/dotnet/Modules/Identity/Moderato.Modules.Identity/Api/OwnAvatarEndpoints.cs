@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Files.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts.Requests;
@@ -37,7 +36,6 @@ internal sealed class OwnAvatarEndpoints : IEndpoint
            .WithName("SetOwnAvatar")
            .WithSummary("Uses an uploaded image as avatar of the signed-in user.")
            .RequireAuthorization()
-           .Audited("audit.identity.own-avatar-changed")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
@@ -47,7 +45,6 @@ internal sealed class OwnAvatarEndpoints : IEndpoint
            .WithName("RemoveOwnAvatar")
            .WithSummary("Removes the avatar of the signed-in user.")
            .RequireAuthorization()
-           .Audited("audit.identity.own-avatar-removed")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);
     }

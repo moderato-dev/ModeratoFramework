@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
@@ -14,10 +13,6 @@ namespace Moderato.Analyzers.DataAccess;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleSaveAnalyzer : DiagnosticAnalyzer
 {
-    private const string AggregateSaves = "Moderato.EntityFrameworkCore.Concurrency.VersionedSaveExtensions";
-
-    private static readonly string[] WritePrefixes = ["Save", "Add", "Update", "Delete", "Remove"];
-
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
         ImmutableArray.Create(Descriptors.SavesMoreThanOnce);
 
@@ -59,7 +54,7 @@ public sealed class SingleSaveAnalyzer : DiagnosticAnalyzer
         {
             context.ReportDiagnostic(Diagnostic.Create(
                 Descriptors.SavesMoreThanOnce,
-                LocationOf(save),
+                SaveCalls.LocationOf(save),
                 context.OwningSymbol.ContainingType.Name));
         }
     }
@@ -85,53 +80,21 @@ public sealed class SingleSaveAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static Location LocationOf(IInvocationOperation save) =>
-        save.Syntax is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access }
-            ? access.Name.GetLocation()
-            : save.Syntax.GetLocation();
-
     private sealed class KnownTypes(
         Compilation compilation
     )
     {
-        private readonly INamedTypeSymbol? _dbContext = compilation.GetTypeByMetadataName(
-            "Microsoft.EntityFrameworkCore.DbContext");
-
-        private readonly INamedTypeSymbol? _aggregateSaves = compilation.GetTypeByMetadataName(AggregateSaves);
+        private readonly SaveCalls _saves = new(compilation);
 
         private readonly INamedTypeSymbol? _messageHandler = compilation.GetTypeByMetadataName(
             "Moderato.Messaging.Abstractions.IIntegrationEventHandler`1");
+
+        public bool IsSave(IInvocationOperation call) => _saves.IsSave(call);
 
         public bool IsUseCaseHandler(INamedTypeSymbol type) =>
             type.TypeKind == TypeKind.Class
             && (type.Name.EndsWith("Handler", StringComparison.Ordinal)
                 || (_messageHandler is not null && type.AllInterfaces.Any(
                     contract => SymbolEqualityComparer.Default.Equals(contract.OriginalDefinition, _messageHandler))));
-
-        public bool IsSave(IInvocationOperation call)
-        {
-            var method = call.TargetMethod;
-            var type = method.ContainingType;
-            if (method.Name is "SaveChanges" or "SaveChangesAsync")
-                return IsDbContext(type);
-
-            if (_aggregateSaves is not null && SymbolEqualityComparer.Default.Equals(type, _aggregateSaves))
-                return method.Name is "SaveAggregateAsync" or "SaveVersionedAsync";
-
-            return type.Name.EndsWith("Repository", StringComparison.Ordinal)
-                && method.Name.EndsWith("Async", StringComparison.Ordinal)
-                && WritePrefixes.Any(prefix => method.Name.StartsWith(prefix, StringComparison.Ordinal));
-        }
-
-        private bool IsDbContext(INamedTypeSymbol type)
-        {
-            for (var current = type; current is not null; current = current.BaseType)
-            {
-                if (SymbolEqualityComparer.Default.Equals(current, _dbContext))
-                    return true;
-            }
-
-            return false;
-        }
     }
 }

@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Modules.Tenants.Contracts.Requests;
 using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Contracts;
@@ -10,7 +11,8 @@ namespace Moderato.Modules.Tenants.Application;
 // The profile of the tenant the request works in: an admin of a tenant reaches no other.
 internal sealed class OwnTenantProfile(
     ITenantStore tenants,
-    ITenantContext context
+    ITenantContext context,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<TenantProfileResponse, TenantNotFoundError>> GetAsync(
@@ -27,6 +29,8 @@ internal sealed class OwnTenantProfile(
         long expectedVersion,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.tenants.profile-changed");
+
         if (!Tenant.IsValidName(request.Name))
             return new InvalidTenantNameError();
 

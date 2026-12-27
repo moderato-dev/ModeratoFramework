@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Moderato.Auditing.Abstractions;
 using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Contracts;
@@ -19,7 +20,8 @@ public sealed class ApplyDiscountCodeHandler(
     IDiscountCodeRepository discountCodes,
     TimeProvider time,
     ICurrentUser user,
-    IAuthorizationService authorization
+    IAuthorizationService authorization,
+    IAuditScopeFactory audits
 ) : ICommandHandler<ApplyDiscountCodeCommand, Result<ApplyDiscountCodeError>>
 {
     public async Task<Result<ApplyDiscountCodeError>> HandleAsync(
@@ -39,6 +41,8 @@ public sealed class ApplyDiscountCodeHandler(
         var applied = order.ApplyDiscountCode(discountCode, time);
         if (applied.IsFailure)
             return applied.Failure;
+
+        using var audit = audits.Begin("audit.orders.discount-code-applied", ("code", discountCode.Code));
 
         var saved = await orders.SaveAsync(order, cancellationToken);
         if (saved.IsFailure)

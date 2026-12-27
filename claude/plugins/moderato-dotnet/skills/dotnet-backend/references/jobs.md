@@ -10,7 +10,8 @@ public sealed record PayWelcomeBonusArgs(AccountId AccountId);
 
 // Banking.Application/Accounts/Jobs/PayWelcomeBonusJob.cs
 public sealed class PayWelcomeBonusJob(
-    IAccountRepository accounts
+    IAccountRepository accounts,
+    IAuditScopeFactory audits
 ) : IJob<PayWelcomeBonusArgs>
 {
     public static string Name => "banking.pay-welcome-bonus";
@@ -29,6 +30,8 @@ public sealed class PayWelcomeBonusJob(
             return JobOutcome.Succeeded;   // idempotent: runs at least once
 
         account.PayWelcomeBonus();
+        using var audit = audits.Begin("audit.accounts.welcome-bonus-paid");
+
         var saved = await accounts.SaveAsync(account, cancellationToken);
 
         return saved.Match(

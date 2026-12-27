@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Modules.Identity.Contracts.Queries;
 using Moderato.Modules.Identity.Contracts.Responses;
@@ -13,7 +14,8 @@ namespace Moderato.Modules.Tenants.Application;
 // The users of one tenant for the platform: in a scope of that tenant, also when it is suspended.
 internal sealed class ManageTenantUsers(
     ITenantStore tenants,
-    ITenantScopes scopes
+    ITenantScopes scopes,
+    IAuditScopeFactory audits
 )
 {
     public Task<Result<PagedResult<UserListItem>, TenantUsersError>> SearchAsync(
@@ -25,17 +27,31 @@ internal sealed class ManageTenantUsers(
             async users => await users.SearchAsync(query, cancellationToken).ConfigureAwait(false),
             cancellationToken);
 
-    public Task<Result<TenantUsersError>> DisableAsync(
+    public async Task<Result<TenantUsersError>> DisableAsync(
         TenantId tenantId,
         Guid userId,
-        CancellationToken cancellationToken) =>
-        SwitchAsync(tenantId, users => users.DisableAsync(userId, cancellationToken), cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.tenants.user-disabled");
 
-    public Task<Result<TenantUsersError>> EnableAsync(
+        return await SwitchAsync(
+            tenantId,
+            users => users.DisableAsync(userId, cancellationToken),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<Result<TenantUsersError>> EnableAsync(
         TenantId tenantId,
         Guid userId,
-        CancellationToken cancellationToken) =>
-        SwitchAsync(tenantId, users => users.EnableAsync(userId, cancellationToken), cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.tenants.user-enabled");
+
+        return await SwitchAsync(
+            tenantId,
+            users => users.EnableAsync(userId, cancellationToken),
+            cancellationToken).ConfigureAwait(false);
+    }
 
     private async Task<Result<TenantUsersError>> SwitchAsync(
         TenantId tenantId,

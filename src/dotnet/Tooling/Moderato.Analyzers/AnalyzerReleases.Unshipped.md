@@ -34,7 +34,7 @@ MOD0602 | Moderato | Warning | RepeatedEffectAnalyzer
 MOD0701 | Moderato | Warning | RequiredValueObjectMemberAnalyzer
 MOD0801 | Moderato | Warning | EndpointHandlerAnalyzer
 MOD0802 | Moderato | Warning | EndpointHandlerAnalyzer
-MOD0803 | Moderato | Warning | WriteEndpointAnalyzer
+MOD0803 | Moderato | Warning | CommandAuditAnalyzer
 MOD0804 | Moderato | Warning | WriteEndpointAnalyzer
 MOD0901 | Moderato | Warning | PrimaryConstructorLayoutAnalyzer
 MOD0902 | Moderato | Warning | GuardClauseLayoutAnalyzer

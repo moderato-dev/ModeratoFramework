@@ -281,16 +281,17 @@ internal static class Descriptors
             + "PipeReader and types with a static BindAsync.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.ImplicitBindingSource));
 
-    public static readonly DiagnosticDescriptor WriteEndpointNotAudited = new(
-        DiagnosticIds.WriteEndpointNotAudited,
-        "Endpoint that writes is not audited",
-        "'{0}' writes ({1}) without an audit scope: add .Audited(\"audit.<area>.<action>\", ...)",
+    public static readonly DiagnosticDescriptor CommandNotAudited = new(
+        DiagnosticIds.CommandNotAudited,
+        "Command handler that saves is not audited",
+        "'{0}' saves without an audit scope before it: "
+        + "using var audit = audits.Begin(\"audit.<area>.<action>\", ...)",
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         "Every change carries the business action that caused it (ADR-0004): without a scope the audit trail shows "
-        + "'audit.unscoped'. An endpoint that changes nothing or begins its own scope: suppress with the reason.",
-        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.WriteEndpointNotAudited));
+        + "'audit.unscoped'. A handler whose caller begins the scope: suppress with the reason.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.CommandNotAudited));
 
     public static readonly DiagnosticDescriptor CreateWithoutIdempotencyKey = new(
         DiagnosticIds.CreateWithoutIdempotencyKey,

@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 
@@ -21,7 +20,6 @@ internal sealed class AssignRoleEndpoint : IEndpoint
            .WithName("AssignRole")
            .WithSummary("Gives a role to a user: on a unit, or for the whole tenant (the whole app outside a tenant).")
            .RequirePermissionOnUnit(IdentityPermissions.RoleAssignmentsAssign)
-           .Audited("audit.identity.role-assigned")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 }

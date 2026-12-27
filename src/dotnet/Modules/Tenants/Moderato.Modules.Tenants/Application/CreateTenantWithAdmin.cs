@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts.Requests;
@@ -9,13 +10,16 @@ using Moderato.Results;
 namespace Moderato.Modules.Tenants.Application;
 
 internal sealed class CreateTenantWithAdmin(
-    ITenantCreator tenantCreator
+    ITenantCreator tenantCreator,
+    IAuditScopeFactory audits
 ) : ICommandHandler<CreateTenantRequest, Result<TenantResponse, CreateTenantWithAdminError>>
 {
     public async Task<Result<TenantResponse, CreateTenantWithAdminError>> HandleAsync(
         CreateTenantRequest command,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.tenants.created");
+
         var tenant = new NewTenant(command.Slug, command.Name);
         if (string.IsNullOrWhiteSpace(command.FirstAdminEmail))
         {
