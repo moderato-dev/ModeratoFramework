@@ -1,5 +1,5 @@
 // A migration shows its order in its names: M_<yyyyMMdd>_<nnnn>_<Name>, the same number as [Migration(yyyy_MM_dd_nnnn)],
-// in a Migrations folder beside the module's marker class. Covers the framework modules, Banking, Ticketing and the module template.
+// in a Migrations folder beside the module's marker class. Covers the framework modules, Banking and Ticketing; a new module has no migration yet.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { repoRoot } from '../lib/paths.mjs';
 import { walk } from '../lib/walk.mjs';
 
 const root = join(repoRoot(import.meta.url), '..');
-const migrations = ['src/dotnet', 'samples/Ticketing/src', 'tests/Banking/src', 'templates/module/src']
+const migrations = ['src/dotnet', 'samples/Ticketing/src', 'tests/Banking/src']
   .flatMap((dir) => walk(join(root, dir), { skip: ['bin', 'obj', 'node_modules'] }).map((file) => `${dir}/${file}`))
   .filter((file) => file.endsWith('.cs'))
   .map((file) => ({ file, text: readFileSync(join(root, file), 'utf8') }))
@@ -16,7 +16,7 @@ const migrations = ['src/dotnet', 'samples/Ticketing/src', 'tests/Banking/src', 
 
 test('the migrations are found in every place that holds them', () => {
   assert.ok(migrations.length > 50);
-  for (const part of ['Modules/Identity', 'Core/Moderato.Migrations', 'samples/Ticketing/src/Catalog', 'tests/Banking', 'templates/module'])
+  for (const part of ['Modules/Identity', 'Core/Moderato.Migrations', 'samples/Ticketing/src/Catalog', 'tests/Banking'])
     assert.ok(migrations.some(({ file }) => file.includes(part)), part);
 });
 

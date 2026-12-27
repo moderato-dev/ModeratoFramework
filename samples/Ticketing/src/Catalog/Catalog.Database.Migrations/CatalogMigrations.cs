@@ -15,6 +15,7 @@ public static class CatalogMigrations
         ModuleMigrations.MigrateUp(
             connectionString,
             CatalogNames.Module,
+            FrameworkTables.Outbox | FrameworkTables.Idempotency,
             typeof(CatalogMigrations).Assembly,
             loggerFactory);
 }

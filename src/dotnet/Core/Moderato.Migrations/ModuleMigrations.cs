@@ -1,5 +1,6 @@
 using System.Data;
 using System.Reflection;
+using FluentMigrator;
 using FluentMigrator.Runner;
 using FluentMigrator.Runner.Initialization;
 using FluentMigrator.Runner.VersionTableInfo;
@@ -7,6 +8,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moderato.Migrations.Framework.Migrations;
 
 namespace Moderato.Migrations;
 
@@ -23,20 +25,22 @@ public static partial class ModuleMigrations
     // SqlClient's 30 seconds stop a migration that rebuilds a table of millions of rows.
     private static readonly TimeSpan StatementTimeout = TimeSpan.FromHours(1);
 
-    /// <summary>Applies the pending migrations of <paramref name="migrationsAssembly"/> to the module's schema. An
-    /// optional migration, for columns only some apps need, is marked <c>[Tags("…")]</c> and runs only with that tag in
-    /// <paramref name="tags"/>; without it, it stays pending and a later run with the tag still applies it.</summary>
+    /// <summary>Brings the framework <paramref name="tables"/> of the module's schema up to date, then applies the
+    /// pending migrations of <paramref name="migrationsAssembly"/>. A migration only some apps need is marked
+    /// <c>[Tags("…")]</c>: it stays pending until a run has that tag in <paramref name="tags"/>.</summary>
     public static void MigrateUp(
         string connectionString,
         string schema,
+        FrameworkTables tables,
         Assembly migrationsAssembly,
         ILoggerFactory? loggerFactory = null,
         IReadOnlyCollection<string>? tags = null) =>
-        MigrateUp(connectionString, schema, migrationsAssembly, migrationsNamespace: null, loggerFactory, tags);
+        MigrateUp(connectionString, schema, tables, migrationsAssembly, migrationsNamespace: null, loggerFactory, tags);
 
     internal static void MigrateUp(
         string connectionString,
         string schema,
+        FrameworkTables tables,
         Assembly migrationsAssembly,
         string? migrationsNamespace,
         ILoggerFactory? loggerFactory,
@@ -55,6 +59,51 @@ public static partial class ModuleMigrations
         Acquire(lockConnection, schema);
         LogMigrating(logger, schema);
 
+        if (tables != FrameworkTables.None)
+        {
+            Run(
+                connectionString,
+                new ModuleVersionTable(schema, ModuleVersionTable.FrameworkTableName),
+                typeof(M_20261227_0001_CreateOutbox).Assembly,
+                typeof(M_20261227_0001_CreateOutbox).Namespace,
+                loggerFactory,
+                TagsOf(tables));
+        }
+
+        // A new module can have framework tables only: FluentMigrator refuses an assembly without migrations.
+        if (tables == FrameworkTables.None || HasMigrations(migrationsAssembly))
+        {
+            Run(
+                connectionString,
+                new ModuleVersionTable(schema),
+                migrationsAssembly,
+                migrationsNamespace,
+                loggerFactory,
+                tags ?? []);
+        }
+
+        LogUpToDate(logger, schema);
+        // Closing the lock connection releases the session lock.
+    }
+
+    private static string[] TagsOf(FrameworkTables tables) =>
+    [
+        .. Enum.GetValues<FrameworkTables>()
+            .Where(table => table != FrameworkTables.None && tables.HasFlag(table))
+            .Select(table => table.ToString()),
+    ];
+
+    private static bool HasMigrations(Assembly assembly) =>
+        assembly.GetExportedTypes().Any(type => type.IsDefined(typeof(MigrationAttribute), inherit: false));
+
+    private static void Run(
+        string connectionString,
+        ModuleVersionTable history,
+        Assembly migrationsAssembly,
+        string? migrationsNamespace,
+        ILoggerFactory loggerFactory,
+        IReadOnlyCollection<string> tags)
+    {
         using var services = new ServiceCollection()
             .AddSingleton(loggerFactory)
             .AddFluentMigratorCore()
@@ -68,14 +117,11 @@ public static partial class ModuleMigrations
                 options.Namespace = migrationsNamespace;
                 options.NestedNamespaces = migrationsNamespace is not null;
             })
-            .Configure<RunnerOptions>(options => options.Tags = [.. tags ?? []])
-            .AddScoped<IVersionTableMetaData>(_ => new ModuleVersionTable(schema))
+            .Configure<RunnerOptions>(options => options.Tags = [.. tags])
+            .AddScoped<IVersionTableMetaData>(_ => history)
             .BuildServiceProvider(validateScopes: false);
-        using (var scope = services.CreateScope())
-            scope.ServiceProvider.GetRequiredService<IMigrationRunner>().MigrateUp();
-
-        LogUpToDate(logger, schema);
-        // Closing the lock connection releases the session lock.
+        using var scope = services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<IMigrationRunner>().MigrateUp();
     }
 
     private static void Acquire(SqlConnection connection, string schema)

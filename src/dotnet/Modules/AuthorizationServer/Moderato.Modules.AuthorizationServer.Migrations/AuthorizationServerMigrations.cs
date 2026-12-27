@@ -16,6 +16,7 @@ public static class AuthorizationServerMigrations
         ModuleMigrations.MigrateUp(
             connectionString,
             Schema,
+            FrameworkTables.Outbox,
             typeof(AuthorizationServerMigrations).Assembly,
             loggerFactory);
 }

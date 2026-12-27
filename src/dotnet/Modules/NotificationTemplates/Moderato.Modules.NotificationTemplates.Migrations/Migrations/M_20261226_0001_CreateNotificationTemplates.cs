@@ -1,9 +1,8 @@
 using FluentMigrator;
-using Moderato.Migrations;
 
 namespace Moderato.Modules.NotificationTemplates.Migrations.Migrations;
 
-/// <summary>Version 1 of the notification template module: its outbox and inbox, and the versions of the changed
+/// <summary>Version 1 of the notification template module: the versions of the changed
 /// texts. Frozen: a later layout ships as a new migration. Public only because FluentMigrator finds exported
 /// migrations.</summary>
 [Migration(2026_12_26_0001, "notificationTemplates: text versions")]
@@ -12,7 +11,6 @@ public sealed class M_20261226_0001_CreateNotificationTemplates : Migration
     /// <inheritdoc />
     public override void Up()
     {
-        Execute.Sql(OutboxTableScripts.CreateV1(NotificationTemplatesMigrations.Schema));
         Execute.Sql("""
             CREATE TABLE [notificationTemplates].[TemplateTextVersions] (
                 [Id] uniqueidentifier NOT NULL,

@@ -10,6 +10,8 @@ public sealed class ModuleVersionTable(
     string schema
 ) : IVersionTableMetaData
 {
+    internal const string FrameworkTableName = "ModeratoVersionInfo";
+
     /// <inheritdoc />
     public bool OwnsSchema => true;
 
@@ -17,7 +19,7 @@ public sealed class ModuleVersionTable(
     public string SchemaName { get; } = Validated(schema);
 
     /// <inheritdoc />
-    public string TableName => "VersionInfo";
+    public string TableName { get; } = "VersionInfo";
 
     /// <inheritdoc />
     public string ColumnName => "Version";
@@ -33,6 +35,11 @@ public sealed class ModuleVersionTable(
 
     /// <inheritdoc />
     public bool CreateWithPrimaryKey => false;
+
+    // The framework tables of the same schema keep a history of their own.
+    internal ModuleVersionTable(string schema, string tableName)
+        : this(schema) =>
+        TableName = tableName;
 
     private static string Validated(string schema)
     {

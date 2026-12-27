@@ -7,6 +7,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <!-- IIdempotencyStore: the store port, no ASP.NET Core (ADR-0042). -->
     <ProjectReference Include="../Moderato.Idempotency.Abstractions/Moderato.Idempotency.Abstractions.csproj" />
+    <!-- The clean-up of the module's framework tables. -->
+    <ProjectReference Include="../../../EntityFrameworkCore/Moderato.EntityFrameworkCore/Moderato.EntityFrameworkCore.csproj" />
     <!-- ModuleName: the store is keyed by module name. -->
     <ProjectReference Include="../../../Core/Moderato.Modularity/Moderato.Modularity.csproj" />
   </ItemGroup>

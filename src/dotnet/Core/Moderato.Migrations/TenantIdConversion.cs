@@ -27,10 +27,35 @@ internal sealed class TenantIdConversion(
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    public void Run()
+    // With a framework history the waiting messages have their GUIDs already: beside the texts still here, those would
+    // look like two tenants with one id.
+    public void Run() =>
+        Convert(TextColumns(), Exists(ModuleVersionTable.FrameworkTableName) ? [] : MessagesWithText());
+
+    public void RunOnOutbox() => ConvertFrameworkTable([], MessagesWithText());
+
+    public void RunOnIdempotencyRecords() =>
+        ConvertFrameworkTable([.. TextColumns().Where(column => column.Table == IdempotencyTable)], []);
+
+    // The module's own tables come later, in its migration: a mapping that would merge their tenants stops here too.
+    private void ConvertFrameworkTable(List<TextColumn> columns, List<StoredMessage> messages)
     {
-        var columns = TextColumns();
-        var messages = MessagesWithText();
+        var isTextLeft = columns.Count > 0
+            || messages.Any(message => message.RequiredTexts.Any(text => !Guid.TryParse(text, out _)));
+        if (!isTextLeft)
+            return;
+
+        ThrowIfShared(
+            TextColumns().SelectMany(column => TextsIn(column.Table))
+                .Concat(messages.SelectMany(message => message.RequiredTexts))
+                .Distinct(StringComparer.Ordinal)
+                .Where(text => IdOf(text) is not null)
+                .ToDictionary(text => text, IdOf, StringComparer.Ordinal));
+        Convert(columns, messages);
+    }
+
+    private void Convert(List<TextColumn> columns, List<StoredMessage> messages)
+    {
         var texts = columns.SelectMany(column => TextsIn(column.Table))
             .Concat(messages.SelectMany(message => message.RequiredTexts))
             .Distinct(StringComparer.Ordinal)

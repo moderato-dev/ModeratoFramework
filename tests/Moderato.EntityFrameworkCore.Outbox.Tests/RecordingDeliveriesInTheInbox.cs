@@ -116,7 +116,10 @@ public sealed class RecordingDeliveriesInTheInbox(
         await CompleteAsync(recent);
         var (db, _, _) = Stores.OpenUnitOfWork();
 
-        var deleted = await db.DeleteInboxMessagesProcessedBeforeAsync(_time.GetUtcNow().AddDays(-30), Token);
+        var deleted = await db.DeleteInboxMessagesProcessedBeforeAsync(
+            _time.GetUtcNow().AddDays(-30),
+            batchSize: 1,
+            Token);
 
         Assert.Equal(1, deleted);
         Assert.Equal(0, await CountInboxRowsAsync(old));

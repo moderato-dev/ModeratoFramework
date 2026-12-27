@@ -101,8 +101,8 @@ public static ModuleMessagingBuilder UseBankingDatabase(this ModuleMessagingBuil
 
 <!-- snippet: create-banking-tables -->
 ```csharp
-// Banking.Database.Migrations/Migrations/M_20260301_0001_CreateBankingTables.cs — FluentMigrator; framework tables from their frozen V1 scripts.
-[Migration(2026_03_01_0001, "banking: customers, accounts, outbox, inbox, idempotency")]
+// Banking.Database.Migrations/Migrations/M_20260301_0001_CreateBankingTables.cs — FluentMigrator. The framework creates its own tables: FrameworkTables in BankingMigrations.
+[Migration(2026_03_01_0001, "banking: customers, accounts")]
 public sealed class M_20260301_0001_CreateBankingTables : Migration
 {
     private const string SchemaName = BankingNames.Module;
@@ -125,9 +125,6 @@ public sealed class M_20260301_0001_CreateBankingTables : Migration
             .WithColumn("ChangedBy").AsString(128).Nullable();
         Create.Index("IX_Accounts_TenantId_CustomerId").OnTable("Accounts").InSchema(SchemaName)
             .OnColumn("TenantId").Ascending().OnColumn("CustomerId").Ascending();
-
-        Execute.Sql(OutboxTableScripts.CreateV1(SchemaName));
-        Execute.Sql(IdempotencyTableScripts.CreateV2(SchemaName));
     }
 
     public override void Down() => throw new NotSupportedException("Forward only: restore a backup instead.");

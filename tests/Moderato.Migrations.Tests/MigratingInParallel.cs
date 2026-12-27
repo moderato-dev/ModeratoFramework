@@ -24,12 +24,14 @@ public sealed class MigratingInParallel(
                 () => ModuleMigrations.MigrateUp(
                     connectionString,
                     OrdersMigrations.Schema,
+                    FrameworkTables.None,
                     typeof(OrdersMigrations).Assembly),
                 TestContext.Current.CancellationToken),
             Task.Run(
                 () => ModuleMigrations.MigrateUp(
                     connectionString,
                     OrdersMigrations.Schema,
+                    FrameworkTables.None,
                     typeof(OrdersMigrations).Assembly),
                 TestContext.Current.CancellationToken));
 
@@ -56,6 +58,7 @@ public sealed class LoggingTheMigrations(
         ModuleMigrations.MigrateUp(
             database.Database.ConnectionString,
             OrdersMigrations.Schema,
+            FrameworkTables.None,
             typeof(OrdersMigrations).Assembly,
             loggerFactory);
 

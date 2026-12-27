@@ -103,7 +103,13 @@ public sealed class MigratingTextTenantIds(
     internal static async Task FillAsync(EmptyDatabase database) =>
         await Assert.ThrowsAnyAsync<Exception>(() => MigrateAsync(database, (TestTenants.Acme, "acme")));
 
-    internal static Task MigrateAsync(EmptyDatabase database, params (string Id, string Slug)[] tenants)
+    internal static Task MigrateAsync(EmptyDatabase database, params (string Id, string Slug)[] tenants) =>
+        MigrateAsync(database, FrameworkTables.None, tenants);
+
+    internal static Task MigrateAsync(
+        EmptyDatabase database,
+        FrameworkTables tables,
+        params (string Id, string Slug)[] tenants)
     {
         if (tenants.Length == 0)
             tenants = [(TestTenants.Acme, "acme"), (TestTenants.Globex, "globex")];
@@ -120,6 +126,7 @@ public sealed class MigratingTextTenantIds(
             migrator => migrator.Add("Ticketing", (connectionString, loggerFactory) => ModuleMigrations.MigrateUp(
                 connectionString,
                 TicketingSchema.Name,
+                tables,
                 typeof(TicketingSchema).Assembly,
                 loggerFactory)),
             Token);
@@ -205,5 +212,67 @@ public sealed class MigratingTwoTextTenantIdsToOneGuid(
             error.ToString(),
             StringComparison.Ordinal);
         Assert.Equal([$"1 {TestTenants.Globex}", "2 acme", "3 globex"], await database.ReadAsync(rows));
+    }
+}
+
+/// <summary>A module from before the framework created its own tables: they still have the layout with text tenant ids,
+/// and the module's migration that converts the tenant ids never ran.</summary>
+[Collection(SqlServerTests.Name)]
+[Trait("Category", "slow")]
+public sealed class UpgradingFrameworkTablesOfAnOlderLayout(
+    EmptyDatabase database
+) : IClassFixture<EmptyDatabase>
+{
+    private const FrameworkTables Tables = FrameworkTables.Outbox | FrameworkTables.Idempotency;
+
+    [Fact]
+    public async Task The_framework_tables_and_then_the_module_get_the_current_layout()
+    {
+        await MigratingTextTenantIds.FillAsync(database);
+
+        await MigratingTextTenantIds.MigrateAsync(database, Tables);
+
+        Assert.Equal(
+            ["IdempotencyRecords uniqueidentifier", "TicketLines uniqueidentifier", "Tickets uniqueidentifier"],
+            await database.ReadAsync(
+                """
+                SELECT CONCAT(OBJECT_NAME(object_id), ' ', TYPE_NAME(user_type_id)) FROM sys.columns
+                WHERE name = 'TenantId' AND OBJECT_SCHEMA_NAME(object_id) = 'ticketing' ORDER BY 1
+                """));
+        Assert.Equal(
+            [new IdempotencyKey(Guid.Parse(TestTenants.Acme), "user-1", "POST /tickets", "key-1").Id],
+            await database.ReadAsync("SELECT Id FROM ticketing.IdempotencyRecords"));
+        Assert.Equal(
+            [TestTenants.Acme, TestTenants.Globex],
+            await database.ReadAsync(
+                """
+                SELECT JSON_VALUE(Headers, '$."tenant-id"') FROM ticketing.OutboxMessages
+                WHERE JSON_VALUE(Headers, '$."tenant-id"') IS NOT NULL ORDER BY Sequence
+                """));
+    }
+}
+
+/// <summary>The framework tables come first: a mapping the module's migration refuses must not change them.</summary>
+[Collection(SqlServerTests.Name)]
+[Trait("Category", "slow")]
+public sealed class UpgradingFrameworkTablesWithTwoTextsForOneGuid(
+    EmptyDatabase database
+) : IClassFixture<EmptyDatabase>
+{
+    [Fact]
+    public async Task Changes_nothing()
+    {
+        await MigratingTextTenantIds.FillAsync(database);
+        await database.ReadAsync($"UPDATE ticketing.Tickets SET TenantId = '{TestTenants.Globex}' WHERE Id = 1");
+        const string headers = "SELECT Headers FROM ticketing.OutboxMessages ORDER BY Sequence";
+        var before = await database.ReadAsync(headers);
+
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => MigratingTextTenantIds.MigrateAsync(
+            database,
+            FrameworkTables.Outbox | FrameworkTables.Idempotency));
+
+        Assert.Contains("to more than one old text", error.ToString(), StringComparison.Ordinal);
+        Assert.Equal(before, await database.ReadAsync(headers));
+        Assert.Equal(["acme"], await database.ReadAsync("SELECT TenantId FROM ticketing.IdempotencyRecords"));
     }
 }

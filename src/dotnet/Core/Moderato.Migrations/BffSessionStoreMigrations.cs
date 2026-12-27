@@ -23,6 +23,7 @@ public static class BffSessionStoreMigrations
         ModuleMigrations.MigrateUp(
             connectionString,
             Schema,
+            FrameworkTables.None,
             typeof(M_20261217_0001_CreateBffSessions).Assembly,
             typeof(M_20261217_0001_CreateBffSessions).Namespace,
             loggerFactory,

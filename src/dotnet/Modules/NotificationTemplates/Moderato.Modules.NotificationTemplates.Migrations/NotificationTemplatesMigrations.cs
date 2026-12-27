@@ -17,6 +17,7 @@ public static class NotificationTemplatesMigrations
         ModuleMigrations.MigrateUp(
             connectionString,
             Schema,
+            FrameworkTables.Outbox,
             typeof(NotificationTemplatesMigrations).Assembly,
             loggerFactory);
 }

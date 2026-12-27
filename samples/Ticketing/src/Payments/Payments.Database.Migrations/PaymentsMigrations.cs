@@ -15,6 +15,7 @@ public static class PaymentsMigrations
         ModuleMigrations.MigrateUp(
             connectionString,
             PaymentsNames.Module,
+            FrameworkTables.Outbox | FrameworkTables.Idempotency,
             typeof(PaymentsMigrations).Assembly,
             loggerFactory);
 }

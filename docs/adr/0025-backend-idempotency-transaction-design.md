@@ -15,7 +15,7 @@ Amended 2026-12-24: `Idempotency-Key` per draft-ietf-httpapi-idempotency-key-hea
 - Outcomes: same key and request hash → stored response, `Idempotent-Replayed: true`; other request → 422; first request still running (uncommitted claim, lock timeout 1 s) → 409 with `Retry-After`.
 - Stored and replayed: 2xx (the effect happened) and the handler's final business answers 404, 410, 422 (nothing changed; a retry keeps its answer). Not stored, the transaction rolls back and a retry runs again: 400 (shape; the client may fix the body under the same key), 409/412/429 (transient conflicts), 5xx, anything else.
 - The DbContext has no retrying execution strategy (`EnableRetryOnFailure`): it does not allow a user transaction; the client's retry with the same key is the retry.
-- Outside Development the host fails to start when an idempotent `MapModules()` endpoint's module has no store; `AddInMemoryIdempotencyStore()` is for tests and development. Expired rows are deleted by the module's retention job.
+- Outside Development the host fails to start when an idempotent `MapModules()` endpoint's module has no store; `AddInMemoryIdempotencyStore()` is for tests and development. Expired rows are deleted by the framework in every host (#543).
 
 ## Rejected
 |Alternative|Why|

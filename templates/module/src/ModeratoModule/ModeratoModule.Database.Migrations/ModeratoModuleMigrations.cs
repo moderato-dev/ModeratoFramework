@@ -15,6 +15,7 @@ public static class ModeratoModuleMigrations
         ModuleMigrations.MigrateUp(
             connectionString,
             ModeratoModuleNames.Module,
+            FrameworkTables.Outbox | FrameworkTables.Idempotency,
             typeof(ModeratoModuleMigrations).Assembly,
             loggerFactory);
 }

@@ -1,7 +1,5 @@
 #nullable enable
 Moderato.Migrations.IdentityMigratorBuilderExtensions
-Moderato.Modules.Identity.Migrations.Migrations.M_20261224_0003_AddAppUserEvents
-Moderato.Modules.Identity.Migrations.Migrations.M_20261224_0003_AddAppUserEvents.M_20261224_0003_AddAppUserEvents() -> void
 Moderato.Modules.Identity.Migrations.Migrations.M_20261225_0101_AddInvitations
 Moderato.Modules.Identity.Migrations.Migrations.M_20261225_0101_AddInvitations.M_20261225_0101_AddInvitations() -> void
 Moderato.Modules.Identity.Migrations.Migrations.M_20261225_0102_AddInvitationsPerTenant
@@ -37,8 +35,6 @@ Moderato.Modules.Identity.Migrations.Migrations.M_20261224_0001_StoreEveryAppUse
 Moderato.Modules.Identity.Migrations.Migrations.M_20261224_0001_StoreEveryAppUser.M_20261224_0001_StoreEveryAppUser() -> void
 const Moderato.Migrations.IdentityMigratorBuilderExtensions.ConnectionStringName = "Identity" -> string!
 const Moderato.Modules.Identity.Migrations.IdentityMigrations.Schema = "identity" -> string!
-override Moderato.Modules.Identity.Migrations.Migrations.M_20261224_0003_AddAppUserEvents.Down() -> void
-override Moderato.Modules.Identity.Migrations.Migrations.M_20261224_0003_AddAppUserEvents.Up() -> void
 override Moderato.Modules.Identity.Migrations.Migrations.M_20261225_0101_AddInvitations.Down() -> void
 override Moderato.Modules.Identity.Migrations.Migrations.M_20261225_0101_AddInvitations.Up() -> void
 override Moderato.Modules.Identity.Migrations.Migrations.M_20261225_0102_AddInvitationsPerTenant.Down() -> void

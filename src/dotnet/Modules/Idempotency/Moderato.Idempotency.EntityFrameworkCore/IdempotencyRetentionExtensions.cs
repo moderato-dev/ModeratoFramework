@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Moderato.Idempotency.EntityFrameworkCore;
 
-/// <summary>Idempotency record retention, for a module's recurring cleanup job.</summary>
+/// <summary>Idempotency record retention: the module's clean-up runs it.</summary>
 public static class IdempotencyRetentionExtensions
 {
     /// <summary>Deletes records that expired at <paramref name="now"/> in batches of <paramref name="batchSize"/>

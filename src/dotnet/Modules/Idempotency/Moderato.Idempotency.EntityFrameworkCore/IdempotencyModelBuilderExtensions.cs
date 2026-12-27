@@ -6,8 +6,8 @@ namespace Moderato.Idempotency.EntityFrameworkCore;
 public static class IdempotencyModelBuilderExtensions
 {
     /// <summary>Maps <see cref="IdempotencyTables.TableName"/> into the model's default schema. Call it in
-    /// <c>OnModelCreating</c>; the table comes from the module's migration
-    /// (<c>IdempotencyTableScripts.CreateV2</c>).</summary>
+    /// <c>OnModelCreating</c>; <c>ModuleMigrations.MigrateUp</c> creates the table
+    /// (<c>FrameworkTables.Idempotency</c>).</summary>
     /// <param name="modelBuilder">The module's model builder.</param>
     public static ModelBuilder ApplyModeratoIdempotency(this ModelBuilder modelBuilder)
     {

@@ -13,5 +13,10 @@ public static class PlatformMigrations
     /// <param name="connectionString">The database, with rights to run DDL.</param>
     /// <param name="loggerFactory">Logs the module and every applied migration; none: silent.</param>
     public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null) =>
-        ModuleMigrations.MigrateUp(connectionString, Schema, typeof(PlatformMigrations).Assembly, loggerFactory);
+        ModuleMigrations.MigrateUp(
+            connectionString,
+            Schema,
+            FrameworkTables.Outbox,
+            typeof(PlatformMigrations).Assembly,
+            loggerFactory);
 }

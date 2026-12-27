@@ -6,7 +6,7 @@ The durable `IIdempotencyStore` of a module, over its own DbContext on SQL Serve
 1. `<PackageReference Include="Moderato.Idempotency.EntityFrameworkCore" />` in `<M>.Infrastructure.Database` (or via `Moderato.Layer.Infrastructure.EfCore`).
 2. DbContext: `modelBuilder.ApplyModeratoIdempotency()` in `OnModelCreating`, after `HasDefaultSchema("<module>")`. No `EnableRetryOnFailure` on this DbContext.
 3. Module: `services.AddEntityFrameworkIdempotency<TDbContext>(Name)`; host: `services.AddModeratoIdempotency()` and `app.UseModeratoIdempotency()` ([Moderato.Idempotency.AspNetCore](Moderato.Idempotency.AspNetCore.md)).
-4. Migration: the table below, from the module's migration: `Execute.Sql(IdempotencyTableScripts.CreateV2("banking"))` ([Moderato.Migrations](Moderato.Migrations.md)).
+4. Table: `FrameworkTables.Idempotency` in the module's `ModuleMigrations.MigrateUp`, no migration in the module ([Moderato.Migrations](Moderato.Migrations.md)).
 
 ## Use
 ```csharp
@@ -16,7 +16,7 @@ modelBuilder.ApplyModeratoOutbox();
 modelBuilder.ApplyModeratoIdempotency();
 
 // OrdersModule.Install: keyed by module name; MapModules() routes the module's endpoints to it
-services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(connectionString));
+services.AddModuleDbContext<OrdersDbContext>(configuration, "orders");
 services.AddEntityFrameworkIdempotency<OrdersDbContext>("orders");
 
 // Endpoint: one SaveChanges joins the request's transaction; the store commits it with the record
@@ -29,17 +29,14 @@ app.MapPost("/orders",
             return TypedResults.Created($"/orders/{request.OrderId}", new { orderId = request.OrderId });   // stored, committed, nudged
         })
    .RequireIdempotencyKey();
-
-// Retention job (e.g. hourly)
-await db.DeleteExpiredIdempotencyRecordsAsync(time.GetUtcNow(), batchSize: 1000, cancellationToken);
 ```
 
 |Type|Meaning|
 |-|-|
 |`ApplyModeratoIdempotency()`|`ModelBuilder` extension: maps the table into the default schema|
 |`AddEntityFrameworkIdempotency<TDbContext>(module)`|Keyed scoped `IIdempotencyStore` over the scope's DbContext; once per module|
-|`IdempotencyTables`|`TableName` the model maps (the DDL: `IdempotencyTableScripts` in `Moderato.Migrations`)|
-|`DeleteExpiredIdempotencyRecordsAsync(now, batchSize, ct)`|`DbContext` extension for the retention job; returns the rows deleted|
+|`IdempotencyTables`|`TableName` the model maps (the DDL: `Moderato.Migrations`)|
+|`DeleteExpiredIdempotencyRecordsAsync(now, batchSize, ct)`|`DbContext` extension; every host runs it each hour (`Moderato:ModuleTables:CleanupInterval`, [Moderato.EntityFrameworkCore](Moderato.EntityFrameworkCore.md)); returns the rows deleted|
 |`EntityFrameworkIdempotencyOptions`|`LockTimeout`|
 
 ## Table `IdempotencyRecords` (schema = module)

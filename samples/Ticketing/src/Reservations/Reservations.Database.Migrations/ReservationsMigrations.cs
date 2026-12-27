@@ -15,6 +15,7 @@ public static class ReservationsMigrations
         ModuleMigrations.MigrateUp(
             connectionString,
             ReservationsNames.Module,
+            FrameworkTables.Outbox | FrameworkTables.Idempotency,
             typeof(ReservationsMigrations).Assembly,
             loggerFactory);
 }
