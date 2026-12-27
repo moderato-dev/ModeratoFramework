@@ -34,12 +34,12 @@ The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/opena
 
 <!--#if (!singleTenant) -->
 ## Tenant of a request
-Generated with `--tenant-resolvers TENANT_RESOLVERS`: the lines in `AddModeratoMultiTenancy` of `src/ModeratoApp.Host/Program.cs`. Change them there; two that disagree in one request are refused (400).
+Generated with `--tenant-resolvers TENANT_RESOLVERS`: the lines in `AddModeratoMultiTenancy` of `src/ModeratoApp.Host/Setup/Platform.cs`. Change them there; two that disagree in one request are refused (400).
 <!--#if (byPath) -->
-- Path: `https://localhost:7180/t/<tenant>/...`. Another format (`/org/{tenant}`): `Program.cs`, and the proxy in `src/web/app/vite.config.ts` (dev server); the host serves `/config.json` with the tenant path.
+- Path: `https://localhost:7180/t/<tenant>/...`. Another format (`/org/{tenant}`): `Setup/Platform.cs`, and the proxy in `src/web/app/vite.config.ts` (dev server); the host serves `/config.json` with the tenant path.
 <!--#endif -->
 <!--#if (bySubdomain) -->
-- Subdomain: `https://<tenant>.localhost:7180` (accept the certificate warning once: the development certificate is for `localhost`). Replace `example.com` in `Program.cs` by your domain; DNS, certificate and redirect URIs: `Moderato.MultiTenancy.AspNetCore` page, Subdomain.
+- Subdomain: `https://<tenant>.localhost:7180` (accept the certificate warning once: the development certificate is for `localhost`). Replace `example.com` in `Setup/Platform.cs` by your domain; DNS, certificate and redirect URIs: `Moderato.MultiTenancy.AspNetCore` page, Subdomain.
 <!--#endif -->
 <!--#if (byHeader) -->
 - Header: `tenant-id: <tenant id>`, for API and service calls.
@@ -52,7 +52,7 @@ Generated with `--tenant-resolvers TENANT_RESOLVERS`: the lines in `AddModeratoM
 <!--#endif -->
 
 <!--#if (tenantDb) -->
-Tenants (`--tenant-catalog database`): in the database (`AddTenantsModule` in `Program.cs`, connection string `Tenants`, else `Default`). `seed` creates those of `src/ModeratoApp.Host/Seeding/DemoData.cs`; until then no tenant exists and nobody signs in to one. The app's own code creates one with `ITenantCreator`.
+Tenants (`--tenant-catalog database`): in the database (`AddTenantsModule` in `Setup/SignIn.cs`, connection string `Tenants`, else `Default`). `seed` creates those of `src/ModeratoApp.Host/Seeding/DemoData.cs`; until then no tenant exists and nobody signs in to one. The app's own code creates one with `ITenantCreator`.
 <!--#if (bff) -->
 Platform admin: the persona `platform` has no tenant; it chooses one at `/` and manages them at `/tenants` (`@moderato-dev/module-tenants`). Tenant data stays closed.
 <!--#endif -->
@@ -77,14 +77,14 @@ Generated with `--auth windows` (ADR-0036).
 Generated with `--auth local` (ADR-0036).
 <!--#endif -->
 <!--#if (bearer) -->
-The API takes bearer tokens only (`--api-auth bearer`: `builder.AddModeratoBearer()` in `Program.cs`, settings `Authentication:Schemes:Bearer`: authority and audience), for a frontend hosted elsewhere. The cookie BFF instead: `builder.AddModeratoBff()` and the `Moderato.AspNetCore.Bff` package.
+The API takes bearer tokens only (`--api-auth bearer`: `builder.AddModeratoBearer()` in `Setup/SignIn.cs`, settings `Authentication:Schemes:Bearer`: authority and audience), for a frontend hosted elsewhere. The cookie BFF instead: `builder.AddModeratoBff()` and the `Moderato.AspNetCore.Bff` package.
 <!--#else -->
-The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.cs`). Bearer tokens only (a frontend hosted elsewhere): `builder.AddModeratoBearer()` instead, without the `Moderato.AspNetCore.Bff` packages and their lines; settings `Authentication:Schemes:Bearer` (authority and audience).
+The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Setup/SignIn.cs`). Bearer tokens only (a frontend hosted elsewhere): `builder.AddModeratoBearer()` instead, without the `Moderato.AspNetCore.Bff` packages and their lines; settings `Authentication:Schemes:Bearer` (authority and audience).
 <!--#endif -->
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
 <!--#if (appUsers) -->
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`.
-- App users (`--user-scope per-tenant`): who signs in is stored per tenant (`AddIdentityModule` in `Program.cs`, connection string `Identity`, else `Default`) and gets the role `viewer`; roles are given in the app (`/api/moderato/identity`),
+- App users (`--user-scope per-tenant`): who signs in is stored per tenant (`AddIdentityModule` in `Setup/SignIn.cs`, connection string `Identity`, else `Default`) and gets the role `viewer`; roles are given in the app (`/api/moderato/identity`),
   not by the identity provider. Roles: `src/ModeratoApp.Host/AppRoles.cs`; their permissions: there or in `Moderato:Identity:RolePermissions`
   (replace the `example.*` placeholders). `seed` names `admin@<tenant>.example` the first admin of each tenant: run it before the first sign-in.
   Screen: `/users` (`@moderato-dev/module-identity`), for roles with `identity.users.read`: search, filter, block and unblock; one page per user: profile, sign-in methods, roles, sessions and sign-in history; with own roles, `/roles` for roles and their permissions.
@@ -97,8 +97,8 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
 - AI clients (`--mcp`): Claude Code connects with `claude mcp add --transport http moderatoapp https://<host>/mcp` and signs in as a
   user of the app, who gives consent. The app is its own authorization server (connection string `AuthorizationServer`, else `Default`).
   - A module offers tools: `IModuleWithMcp` (Moderato.AspNetCore.Mcp page). Group their permissions with `AddPermissionGroup` in
-    `Program.cs`: without a group a call has no permissions. The convention test asks for the budget at the first tool.
-  - Which AI products may connect, how long consent and tokens last: `Program.cs` and `Moderato:AuthorizationServer`.
+    `Setup/SignIn.cs`: without a group a call has no permissions. The convention test asks for the budget at the first tool.
+  - Which AI products may connect, how long consent and tokens last: `Setup/SignIn.cs` and `Moderato:AuthorizationServer`.
   - Outside Development and Testing the host refuses to start without certificates: `server.UseKeyVaultCertificates(...)`
     (Moderato.Modules.AuthorizationServer.KeyVault page).
 <!--#endif -->
@@ -168,7 +168,7 @@ fake provider), so every endpoint of the app's modules allows anonymous access: 
 `dotnet new moderato-feature ... --allow-anonymous` (`AllowAnonymous()`, no permission); the convention test `ServingWithoutSignIn`
 fails on one that requires authorization. Framework module endpoints (audit) keep their permission: anonymous callers get 401 (a signed-in user cannot exist). The web
 app starts with `startApp({ ..., signIn: false })`: no `/bff` calls, no screen lock, no user menu; permission checks in the
-client let everything through. Adding sign-in later: regenerate with `--auth oidc` and copy `Program.cs`, `appsettings*.json`,
+client let everything through. Adding sign-in later: regenerate with `--auth oidc` and copy `Setup/`, `appsettings*.json`,
 `tools/FakeOidc`, `personas.json`, `main.tsx` and `Layout.tsx`; replace `AllowAnonymous()` with `RequireAuthorization(<permission>)`.
 <!--#endif -->
 
@@ -197,11 +197,12 @@ node scripts/e2e/run.mjs --check-host   # tools/E2eHost (the host on its product
 <!--#endif -->
 
 ## Hosts
-Each host registers its own modules and adapters in its `AppModules.cs` (`Program.cs` calls `builder.AddAppModules()`).
-`builder.AddReferencedModules()` there adds every module the host references (generated at compile time: `AppModules.g.cs`);
+The web host's `Program.cs` has one line per part, each a file in `src/ModeratoApp.Host/Setup/`: `Platform.cs`, `SignIn.cs`,
+`ModeratoAppModules.cs` (the app's own modules), `ModeratoModules.cs` (last: the audit records the modules before it).
+`builder.AddReferencedModules()` in `ModeratoAppModules.cs` adds every module the host references (generated at compile time: `AppModules.g.cs`);
 a host that runs a subset: copy the generated lines in place of the call and delete the others (a convention test checks that
 every subscription and job still has a host). `src/ModeratoApp.Host` is the web host (settings: `WebHostOptions.cs`); modules are mounted at `/api/<module>` (`Moderato:Modules:<moduleName>:RoutePrefix` overrides one).
-Adapters are chosen in code in `AppModules.cs`: Development and Testing run the in-process transport and in-memory jobs; other
+Adapters are chosen in code in `Setup/Platform.cs`: Development and Testing run the in-process transport and in-memory jobs; other
 environments run the adapters picked at generation (`--messaging azureservicebus`, `--jobs hangfire`; the host references only
 those packages). A flow test on the production adapters replaces them in its fixture (`ReplaceModeratoMessagingTransport`,
 `ReplaceModeratoJobsAdapter`). Background work (subscriptions, jobs) runs in the web host by default. Heavy jobs: generate with

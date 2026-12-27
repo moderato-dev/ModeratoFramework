@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Moderato.Testing.Architecture;
 using Ticketing.Host;
+using Ticketing.Host.Setup;
 
 namespace Ticketing.ConventionTests;
 
@@ -21,7 +22,9 @@ public sealed class RunningEveryBackgroundWork
                     HostSettings.ConnectionStringsSection,
                     HostSettings.DefaultConnectionStringName)] = Unused,
         });
-        builder.AddAppModules();
+        builder.AddPlatform();
+        builder.AddTicketingModules();
+        builder.AddModeratoModules();
         using var host = builder.Build();
 
         HostConventions.EverySubscriptionAndJobHasAHost(host.Services);

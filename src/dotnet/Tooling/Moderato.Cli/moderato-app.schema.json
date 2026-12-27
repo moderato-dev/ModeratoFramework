@@ -32,7 +32,7 @@
     },
     "jobs": {
       "type": "string",
-      "description": "Job adapter outside Development and Testing (those run in-memory jobs): inmemory (one process, nothing durable) or hangfire (SQL Server). Chosen in code in AppModules.cs; the host references only its package. worker implies hangfire.",
+      "description": "Job adapter outside Development and Testing (those run in-memory jobs): inmemory (one process, nothing durable) or hangfire (SQL Server). Chosen in code in Setup/Platform.cs; the host references only its package. worker implies hangfire.",
       "enum": ["inmemory", "hangfire"],
       "x-enum-titles": { "inmemory": "In-memory", "hangfire": "Hangfire (SQL Server)" },
       "default": "inmemory",
@@ -41,7 +41,7 @@
     },
     "messaging": {
       "type": "string",
-      "description": "Message transport outside Development and Testing (those deliver in-process): inprocess (one process) or azureservicebus. Chosen in code in AppModules.cs; the host references only its package. worker implies azureservicebus.",
+      "description": "Message transport outside Development and Testing (those deliver in-process): inprocess (one process) or azureservicebus. Chosen in code in Setup/Platform.cs; the host references only its package. worker implies azureservicebus.",
       "enum": ["inprocess", "azureservicebus"],
       "x-enum-titles": { "inprocess": "In-process", "azureservicebus": "Azure Service Bus" },
       "default": "inprocess",
@@ -66,7 +66,7 @@
     },
     "apiAuth": {
       "type": "string",
-      "description": "How the API authenticates the signed-in user (not with auth none): bff: the cookie BFF on this host (builder.AddModeratoBff(), the web app signs in at /bff/login). bearer: bearer tokens only (builder.AddModeratoBearer(), Authentication:Schemes:Bearer), for a frontend hosted elsewhere; only with auth fake or oidc (windows and local sign in through the BFF). One line in the host's Program.cs: switch later by changing it (+ package).",
+      "description": "How the API authenticates the signed-in user (not with auth none): bff: the cookie BFF on this host (builder.AddModeratoBff(), the web app signs in at /bff/login). bearer: bearer tokens only (builder.AddModeratoBearer(), Authentication:Schemes:Bearer), for a frontend hosted elsewhere; only with auth fake or oidc (windows and local sign in through the BFF). One line in the host's Setup/SignIn.cs: switch later by changing it (+ package).",
       "enum": ["bff", "bearer"],
       "x-enum-titles": { "bff": "Cookie BFF on this host", "bearer": "Bearer tokens (frontend hosted elsewhere)" },
       "default": "bff",
@@ -92,7 +92,7 @@
     },
     "tenantResolvers": {
       "type": "string",
-      "description": "How a request names its tenant (ADR-0064), one or more, comma separated; required unless singleTenant, no default. path: /t/acme, one URL per tenant without DNS work, a tab per tenant. subdomain: acme.app.com (acme.localhost locally), needs wildcard DNS and a wildcard certificate. header: tenant-id, for API and service calls. session: the last tenant signed in to in this browser, clean URLs but every tab the same tenant; with the cookie BFF only. claim: the one tenant in the identity provider's token. Two that disagree in one request are refused. Lines in the host's Program.cs: switch later by changing them.",
+      "description": "How a request names its tenant (ADR-0064), one or more, comma separated; required unless singleTenant, no default. path: /t/acme, one URL per tenant without DNS work, a tab per tenant. subdomain: acme.app.com (acme.localhost locally), needs wildcard DNS and a wildcard certificate. header: tenant-id, for API and service calls. session: the last tenant signed in to in this browser, clean URLs but every tab the same tenant; with the cookie BFF only. claim: the one tenant in the identity provider's token. Two that disagree in one request are refused. Lines in the host's Setup/Platform.cs: switch later by changing them.",
       "pattern": "^(path|subdomain|header|session|claim)(,(path|subdomain|header|session|claim))*$",
       "examples": ["path", "path,header", "session"],
       "x-template-parameter": "tenantResolvers",

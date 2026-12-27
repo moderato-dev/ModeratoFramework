@@ -4,7 +4,7 @@ Accepted · security · 2026-12-23
 
 ## Context
 - A feature that is present but switched off is still an attack surface, and one wrong setting turns it on (#239).
-- `Program.cs` already has one line per capability (ADR-0051), and only the chosen adapter is referenced (#210).
+- The host already has one line per capability (ADR-0051), and only the chosen adapter is referenced (#210).
 - Settings can be changed at runtime by a platform or tenant admin (ADR-0058).
 
 ## Decision
@@ -13,7 +13,7 @@ Accepted · security · 2026-12-23
 - Leaving it out is leaving out the line and the package. No configuration switch turns it on or off for the whole app.
 - Runtime settings only tune a feature the code added, for example which tenants may use it, within the bounds of ADR-0058.
 - Package referenced but the line is missing: the feature stays off and the app writes a warning at start that names the package, the line to add, or to remove the package.
-- **In a client app** the same clarity without a package: such a feature is added by one visible line in the module or `Program.cs`, never hidden behind only a configuration switch.
+- **In a client app** the same clarity without a package: such a feature is added by one visible line in the module or the host (`Setup/`), never hidden behind only a configuration switch.
 - Other features (a breadcrumb, an image preview) need no own package.
 
 ## Rejected

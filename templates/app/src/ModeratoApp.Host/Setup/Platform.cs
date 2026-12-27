@@ -1,6 +1,10 @@
+#if (authLocal)
+using Azure.Identity;
+#endif
 #if (hangfire || serviceBus)
 using Moderato.AspNetCore.OpenApi;
 #endif
+using Moderato.Hosting;
 using Moderato.Jobs;
 #if (hangfire)
 using Moderato.Jobs.Hangfire;
@@ -11,21 +15,59 @@ using Moderato.Messaging;
 using Moderato.Messaging.AzureServiceBus;
 #endif
 using Moderato.Messaging.InProcess;
-using Moderato.Modularity;
-using Moderato.Modules.Audit;
-#if (authLocal)
-using Moderato.Modules.Identity;
+#if (!singleTenant)
+using Moderato.MultiTenancy.AspNetCore;
 #endif
 
-namespace ModeratoApp.Host;
+namespace ModeratoApp.Host.Setup;
 
-public static class AppModules
+public static class Platform
 {
     private static readonly string BackgroundWorkKey = ConfigurationPath.Combine(
         WebHostOptions.Section,
         nameof(WebHostOptions.BackgroundWork));
 
-    public static IHostApplicationBuilder AddAppModules(this IHostApplicationBuilder builder)
+    public static IHostApplicationBuilder AddPlatform(this IHostApplicationBuilder builder)
+    {
+#if (authLocal)
+        // In Azure the secrets come from Key Vault: secret A--B is the setting A:B.
+        if (builder.Configuration[HostSettings.KeyVaultUriKey] is { Length: > 0 } vault)
+            builder.Configuration.AddAzureKeyVault(
+                new Uri(vault),
+                new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned));
+
+#endif
+        builder.AddModeratoDefaults(HostSettings.Cultures);
+        // Each server counts the calls for itself. One count over all servers: limits.CountWith(...) with your own
+        // counter.
+        builder.AddModeratoRateLimits(limits => limits.CountPerServer());
+        builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
+#if (!singleTenant)
+        // How a request names its tenant (ADR-0064): one or more. Two that disagree are refused.
+        builder.AddModeratoMultiTenancy(tenants =>
+        {
+#if (byPath)
+            tenants.UsePath("/t/{tenant}");
+#endif
+#if (bySubdomain)
+            tenants.UseSubdomain("localhost", "example.com");   // your domain instead of example.com
+#endif
+#if (byHeader)
+            tenants.UseHeader();
+#endif
+#if (bySession && bff)
+            tenants.UseSessionChoice();
+#endif
+#if (byClaim)
+            tenants.UseClaim();
+#endif
+        });
+#endif
+        builder.AddMessagingAndJobs();
+        return builder.AddModeratoFrontend();
+    }
+
+    public static IHostApplicationBuilder AddMessagingAndJobs(this IHostApplicationBuilder builder)
     {
         var host = WebHostOptions.Read(builder.Configuration);
         var hasWorker = host.BackgroundWork == BackgroundWork.Worker;
@@ -79,29 +121,6 @@ public static class AppModules
             jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
 #endif
         });
-
-        // Generated: every referenced module (AppModules.g.cs). A subset: paste the generated lines and delete the ones
-        // this host does not run (the convention tests check every subscription and job still has a host).
-        builder.AddReferencedModules();
-
-        // The audit module records the changes of the app's modules; it refuses to run without one.
-#if (authLocal)
-        // The identity module adds the sign-ins; it is in the registry only when it manages users or roles.
-        string[] audited =
-        [
-            .. builder.GetModuleRegistry().Modules
-                .Select(module => module.Name)
-                .Union([IdentityModule.ModuleName]),
-        ];
-#else
-        string[] audited = [.. builder.GetModuleRegistry().Modules.Select(module => module.Name)];
-#endif
-        if (audited.Length > 0)
-            builder.AddAuditModule(audit => audit
-                .AuditedModules(audited)
-                .UseSqlServerConnectionString(
-                    HostSettings.AuditConnectionStringName,
-                    fallbackName: HostSettings.DefaultConnectionStringName));
 
         return builder;
     }

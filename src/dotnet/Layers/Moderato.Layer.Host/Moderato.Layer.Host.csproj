@@ -11,7 +11,7 @@
   -->
   <ItemGroup>
     <ProjectReference Include="../../Core/Moderato.Modularity/Moderato.Modularity.csproj" PrivateAssets="none" />
-    <!-- AddReferencedModules() in the host's AppModules.cs; reaches the host as an analyzer. -->
+    <!-- AddReferencedModules() in the host's Setup/; reaches the host as an analyzer. -->
     <ProjectReference Include="../../Core/Moderato.Modularity.Generators/Moderato.Modularity.Generators.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../Core/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../Core/Moderato.Context/Moderato.Context.csproj" PrivateAssets="none" />

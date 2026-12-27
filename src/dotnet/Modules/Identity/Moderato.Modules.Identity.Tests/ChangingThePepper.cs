@@ -123,7 +123,7 @@ public sealed class ChangingThePepper(
         Assert.Contains("CurrentPepper", several.Message, StringComparison.Ordinal);
     }
 
-    // The lines of templates/app/src/ModeratoApp.Host/Program.cs; scripts/tests/templates.test.mjs guards them there.
+    // The lines of templates/app/src/ModeratoApp.Host/Setup/SignIn.cs; scripts/tests/templates.test.mjs guards them there.
     private static void AddPepperAsTheTemplate(WebApplicationBuilder builder)
     {
         if (builder.Environment.IsDevelopment())
