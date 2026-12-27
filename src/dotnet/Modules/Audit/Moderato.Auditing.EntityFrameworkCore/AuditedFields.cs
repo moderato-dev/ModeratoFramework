@@ -26,6 +26,11 @@ internal sealed class AuditedFields(
     OwnedEntries owned
 )
 {
+    // Set by Moderato.EntityFrameworkCore.Concurrency (HasVersion) and Moderato.Units.EntityFrameworkCore (IsUnit),
+    // which this package does not reference.
+    private const string VersionPropertyAnnotation = "Moderato:VersionProperty";
+    private const string NotAuditedAnnotation = "Moderato:NotAudited";
+
     private readonly List<AuditedField> _fields = [];
 
     public List<AuditedField> Collect(EntityEntry root, AuditAction action)
@@ -148,16 +153,23 @@ internal sealed class AuditedFields(
         return own > inherited ? own : inherited;
     }
 
-    // Technical columns are never field changes: keys (the entity or row ID), the link to the owner, concurrency
-    // tokens, values the database computes, the discriminator, the audit columns, the owning tenant.
+    // Technical columns are never field changes: keys (the entity or row ID), the link to the owner, the row's
+    // version, values the database computes, the discriminator, the audit columns, the owning tenant, bookkeeping of
+    // the framework. A business value that is also a concurrency token (the slug of a unit) is a field.
     private static bool IsAudited(IProperty property) =>
         !property.IsPrimaryKey()
         && !IsOwnerLink(property)
-        && !property.IsConcurrencyToken
+        && !IsVersion(property)
+        && property.FindAnnotation(NotAuditedAnnotation) is null
         && property.ValueGenerated != ValueGenerated.OnAddOrUpdate
         && property != property.DeclaringType.ContainingEntityType.FindDiscriminatorProperty()
         && !(property.IsShadowProperty() && AuditColumns.IsAuditColumn(property.Name))
         && !IsOwningTenant(property);
+
+    private static bool IsVersion(IProperty property) =>
+        property.IsConcurrencyToken
+        && property.DeclaringType.ContainingEntityType.FindAnnotation(VersionPropertyAnnotation)?.Value as string
+            == property.Name;
 
     private static bool IsOwnerLink(IProperty property) =>
         property.DeclaringType.ContainingEntityType.FindOwnership()?.Properties.Contains(property) == true;
