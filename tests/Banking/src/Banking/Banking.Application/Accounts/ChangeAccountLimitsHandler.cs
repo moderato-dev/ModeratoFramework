@@ -1,4 +1,5 @@
 using Banking.Application.Contracts.Accounts.Requests;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 using Moderato.Settings.Abstractions;
@@ -9,13 +10,17 @@ namespace Banking.Application.Accounts;
 public sealed record ChangeAccountLimitsCommand(SettingLayer Layer, ChangeAccountLimitsRequest Request);
 
 public sealed class ChangeAccountLimitsHandler(
-    ISettingsWriter settings
+    ISettingsWriter settings,
+    IAuditScopeFactory audits
 ) : ICommandHandler<ChangeAccountLimitsCommand, Result<ChangeSettingsError>>
 {
-    public Task<Result<ChangeSettingsError>> HandleAsync(
+    public async Task<Result<ChangeSettingsError>> HandleAsync(
         ChangeAccountLimitsCommand command,
-        CancellationToken cancellationToken) =>
-        settings.ChangeAsync<AccountLimitSettings>(
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.account-limits.changed");
+
+        return await settings.ChangeAsync<AccountLimitSettings>(
             command.Layer,
             change =>
             {
@@ -25,5 +30,6 @@ public sealed class ChangeAccountLimitsHandler(
                     change.Reset(s => s.MaxAccountsPerCustomer); // follow the layer below again
             },
             cancellationToken);
+    }
 }
 // </snippet:change-settings-handler>

@@ -3,6 +3,7 @@ using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 
@@ -11,7 +12,8 @@ namespace Banking.Application.Accounts;
 public sealed record ChangeAccountSettingsCommand(AccountId AccountId, AccountPatch Patched, long ReadVersion);
 
 public sealed class ChangeAccountSettingsHandler(
-    IAccountRepository accounts
+    IAccountRepository accounts,
+    IAuditScopeFactory audits
 ) : ICommandHandler<ChangeAccountSettingsCommand, Result<AccountResponse, ChangeAccountSettingsError>>
 {
     public async Task<Result<AccountResponse, ChangeAccountSettingsError>> HandleAsync(
@@ -40,6 +42,8 @@ public sealed class ChangeAccountSettingsHandler(
         var changed = account.ChangeWithdrawalLimit(limit.Value);
         if (changed.IsFailure)
             return changed.Failure;
+
+        using var audit = audits.Begin("audit.accounts.settings-changed");
 
         var saved = await accounts.SaveAsync(account, cancellationToken);
         if (saved.IsFailure)

@@ -4,6 +4,7 @@ using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 
@@ -18,7 +19,8 @@ public sealed record ChangePerformanceCommand(
 public sealed class ChangePerformanceHandler(
     IPerformanceRepository performances,
     IHallRepository halls,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<ChangePerformanceCommand, Result<PerformanceResponse, ChangePerformanceError>>
 {
     public async Task<Result<PerformanceResponse, ChangePerformanceError>> HandleAsync(
@@ -53,6 +55,8 @@ public sealed class ChangePerformanceHandler(
             if (moved.IsFailure)
                 return moved.Failure;
         }
+
+        using var audit = audits.Begin("audit.performances.changed", ("title", performance.Title.Value));
 
         var saved = await performances.SaveAsync(performance, cancellationToken);
         if (saved.IsFailure)

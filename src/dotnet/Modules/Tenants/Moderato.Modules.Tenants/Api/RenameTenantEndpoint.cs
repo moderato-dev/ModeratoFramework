@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Tenants.Application;
 using Moderato.Modules.Tenants.Contracts.Requests;
 using Moderato.Modules.Tenants.Contracts.Responses;
@@ -34,7 +33,6 @@ internal sealed class RenameTenantEndpoint : IEndpoint
            .WithSummary("Changes the name and the slug of a tenant (If-Match required).")
            .RequireAuthorization(TenantsPermissions.Rename)
            .RequireIfMatch()
-           .Audited("audit.tenants.renamed")
            .Produces<TenantResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

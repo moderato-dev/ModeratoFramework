@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Contracts;
 using Moderato.Modules.NotificationTemplates.Application;
 using Moderato.MultiTenancy.AspNetCore;
@@ -117,7 +115,6 @@ internal static class TemplateTextEndpoints
            .WithSummary("Changes the text in a channel and language: a new version (If-Match required).")
            .RequireAuthorization(permission)
            .RequireIfMatch()
-           .Audited("audit.notification-templates.text-changed")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
@@ -133,17 +130,12 @@ internal static class TemplateTextEndpoints
            .WithSummary("Stops using the changed text; its versions stay (If-Match required).")
            .RequireAuthorization(permission)
            .RequireIfMatch()
-           .Audited("audit.notification-templates.text-reset")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
     }
 
-    [SuppressMessage(
-        "Moderato",
-        "MOD0803:Endpoint that writes is not audited",
-        Justification = "The preview saves nothing.")]
     private static void MapTrials(
         IEndpointRouteBuilder app,
         Func<TemplateTextScopes, TemplateTextScope> scopeOf,

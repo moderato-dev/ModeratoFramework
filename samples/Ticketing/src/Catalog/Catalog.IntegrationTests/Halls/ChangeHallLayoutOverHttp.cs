@@ -87,6 +87,9 @@ public sealed class ChangeHallLayoutOverHttp(
             .Where(row => row.Type == "catalog.audit-recorded.v1").Select(row => row.BodyJson).ToList();
         var changed = Assert.Single(records, record => record.GetProperty("action").GetString() == "changed");
         Assert.Equal("audit.halls.layout-changed", changed.GetProperty("scopeKey").GetString());
+        Assert.Equal(
+            ["hallName", "zones"],
+            changed.GetProperty("scopeParameters").EnumerateObject().Select(value => value.Name).Order());
         Assert.Equal(CatalogApi.Acme, changed.GetProperty("tenantId").GetString());
         var capacity = changed.GetProperty("changes").EnumerateArray().Single(
             change => change.GetProperty("field").GetString() == "capacity");

@@ -12,7 +12,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 
 namespace Catalog.Api.Performances;
 
@@ -54,7 +53,6 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
                "Changes a performance's title or times with JSON Patch (a test of the current value before every "
                + "replace).")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
-           .Audited("audit.performances.changed")
            .Produces<PerformanceResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status400BadRequest)

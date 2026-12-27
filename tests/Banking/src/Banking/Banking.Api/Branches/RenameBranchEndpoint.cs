@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
 
@@ -28,7 +27,6 @@ public sealed class RenameBranchEndpoint : IEndpoint
            .WithName("RenameBranch")
            .WithSummary("Changes the name and the slug of a branch.")
            .RequireAuthorization()   // the handler asks the permission on the branch
-           .Audited("audit.branches.renamed")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

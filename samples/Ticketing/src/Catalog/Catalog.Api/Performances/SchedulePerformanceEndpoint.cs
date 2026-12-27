@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Idempotency.AspNetCore;
 
 namespace Catalog.Api.Performances;
@@ -40,9 +39,6 @@ public sealed class SchedulePerformanceEndpoint : IEndpoint
                "Schedules a draft performance in a hall: in the future, 60 minutes from the hall's other performances.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
            .RequireIdempotencyKey()
-           .Audited(
-               "audit.performances.scheduled",
-               (SchedulePerformanceRequest request) => new() { ["title"] = request.Title })
            .Produces<SchedulePerformanceResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict)

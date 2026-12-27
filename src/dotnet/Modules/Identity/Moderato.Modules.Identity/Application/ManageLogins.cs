@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
@@ -14,12 +15,15 @@ internal sealed class ManageLogins(
     ILoginStore logins,
     IUserSessionReadStore sessions,
     ICurrentUser currentUser,
-    IServiceProvider services
+    IServiceProvider services,
+    IAuditScopeFactory audits
 )
 {
     // A session does not say which login started it, so the other ones end.
     public async Task<Result<RemoveLoginError>> RemoveOwnAsync(string loginId, CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin(IdentityAuditKeys.LoginRemoved);
+
         if (!Guid.TryParse(currentUser.UserId, CultureInfo.InvariantCulture, out var userId))
             return new LoginNotFoundError(loginId);
 
@@ -38,6 +42,8 @@ internal sealed class ManageLogins(
         string loginId,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin(IdentityAuditKeys.LoginRemoved);
+
         var allowed = await Guard.CheckAsync(
             userId.Value,
             IdentityPermissions.UsersRemoveLogin,
@@ -62,6 +68,8 @@ internal sealed class ManageLogins(
         AppUserId mergedId,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin(IdentityAuditKeys.UsersMerged);
+
         if (survivingId == mergedId)
             return new MergeWithItselfError();
 

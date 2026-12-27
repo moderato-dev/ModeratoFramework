@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Globalization;
 using Microsoft.AspNetCore.Http;
@@ -33,7 +34,8 @@ internal sealed class ManageInvitations(
     TimeProvider time,
     IOptions<MailOptions> mailOptions,
     IOptions<InvitationOptions> options,
-    IServiceProvider services
+    IServiceProvider services,
+    IAuditScopeFactory audits
 )
 {
     public const string PagePath = "/account/accept-invitation";
@@ -89,6 +91,8 @@ internal sealed class ManageInvitations(
         HttpRequest http,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.invitation-sent");
+
         if (!EmailAddress.TryParse(request.Email, out var email))
             return new InvalidInvitationEmailError();
 
@@ -140,6 +144,8 @@ internal sealed class ManageInvitations(
         HttpRequest http,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.invitation-sent-again");
+
         if (await FindAsync(id, cancellationToken) is not { } invitation)
             return new InvitationNotFoundError(id);
 
@@ -165,6 +171,8 @@ internal sealed class ManageInvitations(
 
     public async Task<Result<WithdrawInvitationError>> WithdrawAsync(Guid id, CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.invitation-withdrawn");
+
         if (await FindAsync(id, cancellationToken) is not { } invitation)
             return new InvitationNotFoundError(id);
 

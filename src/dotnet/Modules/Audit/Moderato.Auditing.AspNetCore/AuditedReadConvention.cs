@@ -27,7 +27,7 @@ public static class AuditedReadConvention
         return
         [
             .. from endpoint in endpoints
-               where endpoint.Metadata.GetMetadata<AuditedMetadata>() is not { IsRead: true }
+               where endpoint.Metadata.GetMetadata<AuditedMetadata>() is null
                let returned = endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>()
                    .Where(metadata => metadata.StatusCode is >= 200 and < 300 && metadata.Type is not null)
                    .SelectMany(metadata => Flatten(metadata.Type!, []))

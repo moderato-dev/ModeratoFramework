@@ -1,4 +1,5 @@
 using Moderato.AspNetCore.Identity;
+using Moderato.Auditing.Abstractions;
 using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Domain;
@@ -12,11 +13,15 @@ internal sealed class SwitchRole(
     IRoleStore roles,
     ManagedRoles settings,
     ReadRoles reader,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 )
 {
-    public Task<Result<RoleResponse, RoleError>> DisableAsync(string key, CancellationToken cancellationToken) =>
-        ChangeAsync(
+    public async Task<Result<RoleResponse, RoleError>> DisableAsync(string key, CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.identity.role-disabled");
+
+        return await ChangeAsync(
             key,
             entry => Task.FromResult(entry switch
             {
@@ -27,24 +32,41 @@ internal sealed class SwitchRole(
             }),
             role => role.Disable(),
             cancellationToken);
+    }
 
-    public Task<Result<RoleResponse, RoleError>> EnableAsync(string key, CancellationToken cancellationToken) =>
-        ChangeAsync(
+    public async Task<Result<RoleResponse, RoleError>> EnableAsync(string key, CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.identity.role-enabled");
+
+        return await ChangeAsync(
             key,
             async entry => entry.IsStatic
                 ? await NotHeldAsync(entry, cancellationToken)
                 : new RoleNotStaticError(key),
             role => role.Enable(),
             cancellationToken);
+    }
 
-    public Task<Result<RoleResponse, RoleError>> MakeNotDefaultAsync(string key, CancellationToken cancellationToken) =>
-        ChangeAsync(key, _ => Task.FromResult<RoleError?>(null), role => role.MakeNotDefault(), cancellationToken);
+    public async Task<Result<RoleResponse, RoleError>> MakeNotDefaultAsync(
+        string key,
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.identity.role-made-not-default");
+
+        return await ChangeAsync(
+            key,
+            _ => Task.FromResult<RoleError?>(null),
+            role => role.MakeNotDefault(),
+            cancellationToken);
+    }
 
     public async Task<Result<RoleResponse, RoleError>> MakeDefaultAsync(
         string key,
         int confirmedUsers,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-made-default");
+
         if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
             return new RoleNotFoundError(key);
 

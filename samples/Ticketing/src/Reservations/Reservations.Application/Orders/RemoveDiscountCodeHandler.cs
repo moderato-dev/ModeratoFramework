@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Moderato.Auditing.Abstractions;
 using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Contracts;
@@ -14,7 +15,8 @@ public sealed record RemoveDiscountCodeCommand(OrderId OrderId);
 public sealed class RemoveDiscountCodeHandler(
     IOrderRepository orders,
     ICurrentUser user,
-    IAuthorizationService authorization
+    IAuthorizationService authorization,
+    IAuditScopeFactory audits
 ) : ICommandHandler<RemoveDiscountCodeCommand, Result<RemoveDiscountCodeError>>
 {
     public async Task<Result<RemoveDiscountCodeError>> HandleAsync(
@@ -31,6 +33,8 @@ public sealed class RemoveDiscountCodeHandler(
         var removed = order.RemoveDiscountCode();
         if (removed.IsFailure)
             return removed.Failure;
+
+        using var audit = audits.Begin("audit.orders.discount-code-removed", ("orderId", order.Id.ToString()));
 
         var saved = await orders.SaveAsync(order, cancellationToken);
         if (saved.IsFailure)

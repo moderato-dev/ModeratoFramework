@@ -33,7 +33,8 @@ public sealed class OpenAccountHandler(
     ICustomerRepository customers,
     IAccountRepository accounts,
     IOptionsSnapshot<AccountLimitSettings> limits,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<OpenAccountCommand, Result<OpenAccountResponse, OpenAccountError>>
 {
     public async Task<Result<OpenAccountResponse, OpenAccountError>> HandleAsync(
@@ -53,6 +54,8 @@ public sealed class OpenAccountHandler(
             customer, openAccounts, limits.Value.MaxAccountsPerCustomer, name.Value, time);
         if (opened.IsFailure)
             return opened.Failure;
+
+        using var audit = audits.Begin("audit.accounts.opened", ("accountName", opened.Value.Name.Value));
 
         var saved = await accounts.SaveAsync(opened.Value, cancellationToken);
         return saved.IsFailure
@@ -88,7 +91,6 @@ public sealed class OpenAccountEndpoint : IEndpoint
            .WithSummary("Opens a new bank account for a customer.")
            .RequireAuthorization(BankingPermissions.AccountsOpen)
            .RequireIdempotencyKey()
-           .Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name })
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

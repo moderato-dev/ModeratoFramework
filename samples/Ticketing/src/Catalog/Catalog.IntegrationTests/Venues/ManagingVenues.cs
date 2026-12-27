@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using System.Net;
 using Catalog.Application.Contracts.Venues.Requests;
 using Catalog.Application.Contracts.Venues.Responses;
@@ -39,7 +40,8 @@ public sealed class ManagingVenues(
         var tree = await services.GetRequiredService<IUnitTree>().GetAsync(Cancellation);
         var handler = new RenameVenueHandler(
             new FixedAccess(VisibleUnits.Of(tree, [managed])),
-            services.GetRequiredService<IUnitRepository<Venue>>());
+            services.GetRequiredService<IUnitRepository<Venue>>(),
+            services.GetRequiredService<IAuditScopeFactory>());
         var request = new RenameVenueRequest { Slug = UnitSlug.Parse(NewSlug(), null), Name = "Mine" };
         return await handler.HandleAsync(new RenameVenueCommand(venueId, request), Cancellation);
     }

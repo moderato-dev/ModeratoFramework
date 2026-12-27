@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 
 namespace Catalog.Api.Performances;
 
@@ -39,9 +38,6 @@ public sealed class SetPriceListEndpoint : IEndpoint
            .WithSummary("Replaces a draft's price list (euro cents per zone × ticket type); immutable once on sale.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
            .RequireIfMatch()
-           .Audited(
-               "audit.performances.price-list-set",
-               (SetPriceListRequest request) => new() { ["prices"] = request.Prices.Count })
            .Produces<PerformanceResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

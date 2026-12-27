@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 using Reservations.Application.Contracts.DiscountCodes.Requests;
@@ -9,7 +10,8 @@ namespace Reservations.Application.DiscountCodes;
 
 public sealed class CreateDiscountCodeHandler(
     IDiscountCodeRepository discountCodes,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<CreateDiscountCodeRequest, Result<CreateDiscountCodeResponse, CreateDiscountCodeError>>
 {
     public async Task<Result<CreateDiscountCodeResponse, CreateDiscountCodeError>> HandleAsync(
@@ -29,6 +31,8 @@ public sealed class CreateDiscountCodeHandler(
 
         if (await discountCodes.FindByCodeAsync(created.Value.Code, cancellationToken) is not null)
             return new DiscountCodeErrors.NotAvailable(created.Value.Code);
+
+        using var audit = audits.Begin("audit.discount-codes.created", ("code", created.Value.Code));
 
         var added = await discountCodes.AddAsync(created.Value, cancellationToken);
         if (added.IsFailure)

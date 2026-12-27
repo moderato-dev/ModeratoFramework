@@ -6,6 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="../Banking.Domain/Banking.Domain.csproj" />
     <ProjectReference Include="../Banking.Application.Contracts/Banking.Application.Contracts.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Audit/Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
     <ProjectReference Include="$(ModeratoSource)Modules/Messaging/Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
     <ProjectReference Include="$(ModeratoSource)Modules/Jobs/Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
     <ProjectReference Include="$(ModeratoSource)Core/Moderato.Authorization/Moderato.Authorization.csproj" />

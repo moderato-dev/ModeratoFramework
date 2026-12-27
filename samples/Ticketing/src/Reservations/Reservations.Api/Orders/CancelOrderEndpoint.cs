@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Reservations.Application.Contracts;
 using Reservations.Application.Orders;
 using Reservations.Domain.Shared.Orders;
@@ -24,7 +23,6 @@ public sealed class CancelOrderEndpoint : IEndpoint
            .WithSummary(
                "Cancels a pending or checked-out order (its customer or the back office) and releases its seats.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
-           .Audited("audit.orders.cancelled", (OrderId orderId) => new() { ["orderId"] = orderId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);

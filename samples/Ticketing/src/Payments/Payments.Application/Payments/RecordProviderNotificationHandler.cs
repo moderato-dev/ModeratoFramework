@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 using Payments.Domain.Payments;
@@ -6,7 +7,8 @@ namespace Payments.Application.Payments;
 
 public sealed class RecordProviderNotificationHandler(
     IPaymentRepository payments,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<ProviderNotification, Result<NotificationOutcome, ConcurrencyConflictError>>
 {
     public async Task<Result<NotificationOutcome, ConcurrencyConflictError>> HandleAsync(
@@ -25,6 +27,8 @@ public sealed class RecordProviderNotificationHandler(
             : payment.Fail(command.EventId, string.IsNullOrWhiteSpace(command.Reason)
                 ? "failed"
                 : command.Reason, time);
+        using var audit = audits.Begin("audit.payments.notification-received");
+
         // also when ignored: the event ID is recorded
         var saved = await payments.SaveAsync(payment, cancellationToken);
         if (saved.IsFailure)

@@ -36,16 +36,21 @@ services.AddSettings<SanctionsSettings>(SanctionsSettings.Section, settings => s
 ```csharp
 // Banking.Application/Customers/SetSanctionsApiKeyHandler.cs
 public sealed class SetSanctionsApiKeyHandler(
-    ISettingsWriter settings
+    ISettingsWriter settings,
+    IAuditScopeFactory audits
 ) : ICommandHandler<SetSanctionsApiKeyRequest, Result<ChangeSettingsError>>
 {
-    public Task<Result<ChangeSettingsError>> HandleAsync(
+    public async Task<Result<ChangeSettingsError>> HandleAsync(
         SetSanctionsApiKeyRequest command,
-        CancellationToken cancellationToken) =>
-        settings.ChangeAsync<SanctionsSettings>(
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.sanctions.api-key-set");
+
+        return await settings.ChangeAsync<SanctionsSettings>(
             SettingLayer.Tenant,
             change => change.SetSecret(s => s.ApiKey, command.ApiKey),   // sets or replaces it
             cancellationToken);
+    }
 }
 ```
 <!-- /snippet -->

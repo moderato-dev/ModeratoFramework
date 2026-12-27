@@ -12,18 +12,35 @@ internal sealed class ChangeTenantStatus(
     ITenantStore tenants,
     GetTenant reader,
     ICurrentUser user,
+    IAuditScopeFactory audits,
     ISecurityEventRecorder? securityEvents = null
 )
 {
-    public Task<Result<TenantResponse, ChangeTenantStatusError>> SuspendAsync(
+    public async Task<Result<TenantResponse, ChangeTenantStatusError>> SuspendAsync(
         TenantId tenantId,
-        CancellationToken cancellationToken) =>
-        ChangeAsync(tenantId, tenant => tenant.Suspend(), SecurityEventKeys.TenantSuspended, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.tenants.suspended");
 
-    public Task<Result<TenantResponse, ChangeTenantStatusError>> ResumeAsync(
+        return await ChangeAsync(
+            tenantId,
+            tenant => tenant.Suspend(),
+            SecurityEventKeys.TenantSuspended,
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<Result<TenantResponse, ChangeTenantStatusError>> ResumeAsync(
         TenantId tenantId,
-        CancellationToken cancellationToken) =>
-        ChangeAsync(tenantId, tenant => tenant.Resume(), SecurityEventKeys.TenantResumed, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.tenants.resumed");
+
+        return await ChangeAsync(
+            tenantId,
+            tenant => tenant.Resume(),
+            SecurityEventKeys.TenantResumed,
+            cancellationToken).ConfigureAwait(false);
+    }
 
     private async Task<Result<TenantResponse, ChangeTenantStatusError>> ChangeAsync(
         TenantId tenantId,

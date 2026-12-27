@@ -8,12 +8,11 @@ For Application (handlers) and Module code: `IAuditScopeFactory`, `IAuditScope`,
 
 ## Use
 ```csharp
-// Handler (or .Audited("audit.accounts.opened") on the endpoint)
-using var scope = scopes.Begin("audit.accounts.opened",
-    new Dictionary<string, AuditValue> { ["accountName"] = "Holiday savings" });
+// Command handler (IAuditScopeFactory audits), right before the save (MOD0803)
+using var audit = audits.Begin("audit.accounts.opened", ("accountName", account.Name.Value));
 
 // App-specific data the framework has no field for: on every record saved after it, also in the messages and jobs of the scope
-scopes.Current?.Extend("aiModel", model.Name);
+audit.Extend("aiModel", model.Name);
 
 // One event without a changed entity ([FromKeyedServices("banking")] IAuditRecorder audit): saved with the use case
 audit.Record("audit.statements.exported", new Dictionary<string, AuditValue> { ["pages"] = 3 },
@@ -23,7 +22,7 @@ audit.Record("audit.statements.exported", new Dictionary<string, AuditValue> { [
 ## Types
 |Type|Meaning|
 |-|-|
-|`IAuditScopeFactory`|`Begin(key, parameters?, category = Change)`: current until disposed; child of the current scope. `Current`: the innermost open scope|
+|`IAuditScopeFactory`|`Begin(key, (name, value), …)`: a change; `Begin(key, parameters?, category = Change)`: another category. Current until disposed; child of the current scope. `Current`: the innermost open scope|
 |`IAuditScope : IDisposable`|`Id`, `ParentId`, `Key`, `Category`, `Parameters`, `TraceId` (OTel trace at begin), `Extensions` + `Extend(name, value)`: app-specific data, below|
 |`IAuditRecorder` (keyed per module)|`Record(key, parameters?, category = Custom, subject?)`: with the module's next save. `RecordAndSaveAsync(...)`: at once, in a scope of its own; other pending changes stay pending. `RecordCurrentScopeAndSaveAsync(entityType, entityId?)`: one read record of the current scope at once, own small transaction, throws when it cannot be stored (used by `.AuditedRead`)|
 |`ISecurityEventRecorder`|`RecordAsync(SecurityEvent, ct)`: at once, also when the request fails. Implemented by [Moderato.Modules.Identity](Moderato.Modules.Identity.md); without it nothing is recorded (`GetService`)|

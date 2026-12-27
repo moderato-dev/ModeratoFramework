@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts;
@@ -27,7 +26,6 @@ internal sealed class ChangeOwnPasswordEndpoint : IEndpoint
            .WithName("ChangeOwnPassword")
            .WithSummary("Changes the password of the signed-in user, which ends every session, also this one.")
            .RequireAuthorization()
-           .Audited("audit.identity.own-password-changed")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

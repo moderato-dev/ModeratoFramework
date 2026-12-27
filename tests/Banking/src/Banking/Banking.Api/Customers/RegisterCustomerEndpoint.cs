@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Idempotency.AspNetCore;
 
 namespace Banking.Api.Customers;
@@ -31,7 +30,6 @@ public sealed class RegisterCustomerEndpoint : IEndpoint
            .WithSummary("Registers a customer after the sanctions screening.")
            .RequireAuthorization(BankingPermissions.CustomersRegister)
            .RequireIdempotencyKey()
-           .Audited("audit.customers.registered")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 }

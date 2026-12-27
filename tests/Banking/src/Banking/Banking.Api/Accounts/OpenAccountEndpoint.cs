@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Idempotency.AspNetCore;
 
 namespace Banking.Api.Accounts;
@@ -38,7 +37,6 @@ public sealed class OpenAccountEndpoint : IEndpoint
            .WithSummary("Opens a new bank account for a customer.")
            .RequireAuthorization(BankingPermissions.AccountsOpen)
            .RequireIdempotencyKey()
-           .Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name })
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

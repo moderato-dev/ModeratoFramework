@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Moderato.Auditing.Abstractions;
 using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Contracts;
@@ -15,7 +16,8 @@ public sealed class CancelOrderHandler(
     IOrderRepository orders,
     TimeProvider time,
     ICurrentUser user,
-    IAuthorizationService authorization
+    IAuthorizationService authorization,
+    IAuditScopeFactory audits
 ) : ICommandHandler<CancelOrderCommand, Result<CancelOrderError>>
 {
     public async Task<Result<CancelOrderError>> HandleAsync(
@@ -33,6 +35,8 @@ public sealed class CancelOrderHandler(
         var cancelled = order.Cancel(isOwner ? CancellationReason.ByCustomer : CancellationReason.ByBackOffice, time);
         if (cancelled.IsFailure)
             return cancelled.Failure;
+
+        using var audit = audits.Begin("audit.orders.cancelled", ("orderId", order.Id.ToString()));
 
         var saved = await orders.SaveAsync(order, cancellationToken);
         if (saved.IsFailure)

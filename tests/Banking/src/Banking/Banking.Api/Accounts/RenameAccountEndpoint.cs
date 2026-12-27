@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 
 namespace Banking.Api.Accounts;
 
@@ -37,9 +36,6 @@ public sealed class RenameAccountEndpoint : IEndpoint
            .WithSummary("Renames an account (If-Match required).")
            .RequireAuthorization(BankingPermissions.AccountsManage)
            .RequireIfMatch()
-           .Audited(
-               "audit.accounts.renamed",
-               (RenameAccountRequest request) => new() { ["accountName"] = request.Name })
            .Produces<AccountResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

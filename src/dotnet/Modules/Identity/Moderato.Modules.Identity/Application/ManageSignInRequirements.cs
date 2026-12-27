@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Bff;
+using Moderato.Auditing.Abstractions;
 using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
@@ -23,7 +24,8 @@ internal sealed class ManageSignInRequirements(
     RoleCatalog catalog,
     SignInRequirements requirements,
     ISettingsWriter settings,
-    IServiceProvider services
+    IServiceProvider services,
+    IAuditScopeFactory audits
 )
 {
     private TenantId? Tenant => services.GetService<ITenantContext>()?.TenantId;
@@ -55,6 +57,8 @@ internal sealed class ManageSignInRequirements(
         ChangeSignInRequirementsRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.sign-in-requirements-changed");
+
         var known = (await catalog.GetAllAsync(cancellationToken)).Select(role => role.Key).ToList();
         string[] unknown = [.. request.SecondStepRoles.Except(known, StringComparer.Ordinal)];
         if (unknown.Length > 0)

@@ -62,3 +62,4 @@ Moderato.Auditing.Abstractions.IAuditRecorder.RecordCurrentScopeAndSaveAsync(str
 const Moderato.Auditing.Abstractions.SecurityEventKeys.TwoFactorReset = "audit.security.two-factor-reset" -> string!
 const Moderato.Auditing.Abstractions.SecurityEventKeys.TwoFactorTurnedOff = "audit.security.two-factor-turned-off" -> string!
 const Moderato.Auditing.Abstractions.SecurityEventKeys.TwoFactorTurnedOn = "audit.security.two-factor-turned-on" -> string!
+Moderato.Auditing.Abstractions.IAuditScopeFactory.Begin(string! key, params System.ReadOnlySpan<(string! Name, Moderato.Auditing.Primitives.AuditValue Value)> values) -> Moderato.Auditing.Abstractions.IAuditScope!

@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 
@@ -21,6 +20,5 @@ internal sealed class EndUserSessionEndpoint : IEndpoint
            .WithName("EndUserSession")
            .WithSummary("Ends one session of a user.")
            .RequireAuthorization(IdentityPermissions.SessionsEnd)
-           .Audited(IdentityAuditKeys.UserSessionEnded)
            .ProducesProblem(StatusCodes.Status404NotFound);
 }

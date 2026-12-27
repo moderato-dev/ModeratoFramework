@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.MultiTenancy.AspNetCore;
 using Payments.Application.Payments;
 using Payments.Domain.Payments;
@@ -56,7 +55,6 @@ public sealed partial class ReceiveFakePspNotificationEndpoint : IEndpoint
                + "raw body).")
            .AllowAnonymous()
            .SkipTenantResolution()
-           .Audited("audit.payments.notification-received")
            .Produces(StatusCodes.Status200OK)
            .ProducesProblem(StatusCodes.Status401Unauthorized)
            .ProducesProblem(StatusCodes.Status409Conflict);

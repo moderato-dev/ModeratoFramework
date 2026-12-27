@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using System.Diagnostics.CodeAnalysis;
 using Moderato.AspNetCore.Identity;
 using Moderato.Authorization;
@@ -18,13 +19,16 @@ internal sealed class ResetTwoFactorOfUser(
     SecondSteps steps,
     TwoFactorResets resets,
     UserGuard guard,
-    ICurrentUser currentUser
+    ICurrentUser currentUser,
+    IAuditScopeFactory audits
 ) : ICommandHandler<ResetTwoFactorOfUserCommand, Result<ResetTwoFactorError>>
 {
     public async Task<Result<ResetTwoFactorError>> HandleAsync(
         ResetTwoFactorOfUserCommand command,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.two-factor-reset");
+
         var allowed = await guard.CheckAsync(
             command.UserId.Value,
             IdentityPermissions.UsersResetTwoFactor,

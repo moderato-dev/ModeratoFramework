@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
+using Moderato.Auditing.Abstractions;
 using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
@@ -13,7 +14,8 @@ internal sealed class AssignRole(
     IRoleAssignmentStore assignments,
     KnownRoles known,
     UserReach reach,
-    IServiceProvider services
+    IServiceProvider services,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<UserRolesResponse, UserNotFoundError>> GetAsync(
@@ -36,6 +38,8 @@ internal sealed class AssignRole(
         Guid? unitId,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-assigned");
+
         var allowed = await CheckAsync(key, unitId, cancellationToken);
         if (allowed.IsFailure)
             return allowed;
@@ -88,6 +92,8 @@ internal sealed class AssignRole(
         Guid? unitId,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-removed");
+
         if (unitId is null && known.HasExternalRoles)
             return new ExternalRolesError();
 

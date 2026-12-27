@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Tenants.Application;
 using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Contracts;
@@ -24,7 +23,6 @@ internal sealed class ResumeTenantEndpoint : IEndpoint
            .WithName("ResumeTenant")
            .WithSummary("Lifts the suspension of a tenant.")
            .RequireAuthorization(TenantsPermissions.Resume)
-           .Audited("audit.tenants.resumed")
            .Produces<TenantResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);

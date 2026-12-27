@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts.Responses;
@@ -35,7 +34,6 @@ internal sealed class SaveOwnProfileEndpoint : IEndpoint
            .WithSummary("Changes the profile of the signed-in user (If-Match required).")
            .RequireAuthorization()
            .RequireIfMatch()
-           .Audited("audit.identity.own-profile-changed")
            .Produces<OwnAccountResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

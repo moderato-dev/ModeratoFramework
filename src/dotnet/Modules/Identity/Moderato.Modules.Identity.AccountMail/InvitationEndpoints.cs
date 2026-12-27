@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Contracts;
 using Moderato.Modules.Identity.Api;
 using Moderato.Modules.Identity.Contracts;
@@ -40,7 +39,6 @@ internal static class InvitationEndpoints
            .WithSummary("Accepts an invitation with a new local account; with a provider the sign-in accepts it.")
            .AllowAnonymous()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.invitation-accepted")
            .ProducesValidationProblem();
     }
 
@@ -66,7 +64,6 @@ internal static class InvitationEndpoints
            .WithName("InviteUser")
            .WithSummary("Mails a person a link that works once and gives the roles.")
            .RequirePermissionOnAnyLevel(IdentityPermissions.UsersInvite)
-           .Audited("audit.identity.invitation-sent")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
@@ -78,7 +75,6 @@ internal static class InvitationEndpoints
            .WithName("SendInvitationAgain")
            .WithSummary("Mails a new link, with a new expiry date; the old link stops.")
            .RequirePermissionOnAnyLevel(IdentityPermissions.UsersInvite)
-           .Audited("audit.identity.invitation-sent-again")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
@@ -89,7 +85,6 @@ internal static class InvitationEndpoints
            .WithName("WithdrawInvitation")
            .WithSummary("Withdraws an invitation: its link stops.")
            .RequirePermissionOnAnyLevel(IdentityPermissions.UsersInvite)
-           .Audited("audit.identity.invitation-withdrawn")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);
     }

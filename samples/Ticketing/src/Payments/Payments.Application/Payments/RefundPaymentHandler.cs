@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Authorization;
 using Moderato.Contracts;
 using Moderato.Results;
@@ -13,7 +14,8 @@ public sealed record RefundPaymentCommand(PaymentId PaymentId, RefundPaymentRequ
 
 [OnlyInApp]
 public sealed class RefundPaymentHandler(
-    IPaymentRepository payments
+    IPaymentRepository payments,
+    IAuditScopeFactory audits
 ) : ICommandHandler<RefundPaymentCommand, Result<PaymentResponse, RefundPaymentError>>
 {
     public async Task<Result<PaymentResponse, RefundPaymentError>> HandleAsync(
@@ -27,6 +29,8 @@ public sealed class RefundPaymentHandler(
         var requested = payment.RequestRefund(command.Request.Reason);
         if (requested.IsFailure)
             return requested.Failure;
+
+        using var audit = audits.Begin("audit.payments.refund-requested", ("reason", command.Request.Reason));
 
         var saved = await payments.SaveAsync(payment, cancellationToken);
         if (saved.IsFailure)

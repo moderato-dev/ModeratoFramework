@@ -22,6 +22,7 @@ internal sealed class ManageOwnPasskeys(
     UserManager<IdentityModuleUser> users,
     ISecurityEventRecorder events,
     ICurrentUser currentUser,
+    IAuditScopeFactory audits,
     ISecondStep? secondStep = null
 )
 {
@@ -53,6 +54,8 @@ internal sealed class ManageOwnPasskeys(
         StartPasskeyRequest request,
         HttpContext context)
     {
+        using var audit = audits.Begin("audit.identity.passkey-started");
+
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
             return known.Failure;
@@ -71,6 +74,8 @@ internal sealed class ManageOwnPasskeys(
         HttpContext context,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.passkey-added");
+
         if (await users.FindByIdAsync(UserId.ToString()) is not { } user)
             return new UserNotFoundError(UserId);
 
@@ -99,6 +104,8 @@ internal sealed class ManageOwnPasskeys(
         RemovePasskeyRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.passkey-removed");
+
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
             return known.Failure;

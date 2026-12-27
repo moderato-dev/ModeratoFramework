@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts.Responses;
@@ -25,7 +24,6 @@ internal sealed class MakeRoleDefaultEndpoint : IEndpoint
            .WithName("MakeRoleDefault")
            .WithSummary("Gives a role to every user, existing and new, after confirmation of their number.")
            .RequirePermissionOnTenant(IdentityPermissions.RolesSetDefault)
-           .Audited("audit.identity.role-made-default")
            .Produces<RoleResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

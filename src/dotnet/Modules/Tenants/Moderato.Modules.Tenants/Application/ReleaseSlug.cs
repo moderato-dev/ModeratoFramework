@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.MultiTenancy.Primitives;
@@ -8,13 +9,16 @@ namespace Moderato.Modules.Tenants.Application;
 internal sealed record ReleaseSlugCommand(TenantSlug Slug);
 
 internal sealed class ReleaseSlug(
-    ITenantStore tenants
+    ITenantStore tenants,
+    IAuditScopeFactory audits
 ) : ICommandHandler<ReleaseSlugCommand, Result<ReleaseSlugError>>
 {
     public async Task<Result<ReleaseSlugError>> HandleAsync(
         ReleaseSlugCommand command,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.tenants.slug-released");
+
         var claim = await tenants.GetClaimAsync(command.Slug, cancellationToken).ConfigureAwait(false);
         if (claim is null || await tenants.GetAsync(
             claim.TenantId,

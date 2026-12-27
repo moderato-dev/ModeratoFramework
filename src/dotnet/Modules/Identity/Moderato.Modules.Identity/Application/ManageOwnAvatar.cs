@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Auditing.Abstractions;
 using Moderato.Files.Abstractions;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
@@ -8,11 +9,14 @@ namespace Moderato.Modules.Identity.Application;
 internal sealed class ManageOwnAvatar(
     IOwnAccountStore accounts,
     ReadOwnAccount reader,
-    [FromKeyedServices(IdentityModule.ModuleName)] IFiles files
+    [FromKeyedServices(IdentityModule.ModuleName)] IFiles files,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<SetOwnAvatarError>> SetAsync(Guid fileId, CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.own-avatar-changed");
+
         if (await accounts.FindAsync(reader.UserId, cancellationToken) is not { } account)
             return new UserNotFoundError(reader.UserId);
 
@@ -31,6 +35,8 @@ internal sealed class ManageOwnAvatar(
 
     public async Task<Result<RemoveOwnAvatarError>> RemoveAsync(CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.own-avatar-removed");
+
         if (await accounts.FindAsync(reader.UserId, cancellationToken) is not { } account)
             return new UserNotFoundError(reader.UserId);
 

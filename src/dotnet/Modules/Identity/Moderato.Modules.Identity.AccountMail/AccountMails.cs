@@ -19,12 +19,15 @@ internal sealed class AccountMails(
     IOptions<MailOptions> mailOptions,
     IOptions<AccountMailOptions> options,
     ISecurityEventRecorder events,
-    IServiceProvider services
+    IServiceProvider services,
+    IAuditScopeFactory audits
 )
 {
     // The answer is the same for an unknown address: nobody learns who has an account.
     public async Task RequestPasswordResetAsync(string email, HttpRequest request)
     {
+        using var audit = audits.Begin("audit.identity.password-reset-requested");
+
         // Two accounts can share an address (a provider and a local one): every enabled local account gets its mail.
         foreach (var user in await WithEmailAsync(email))
         {
@@ -43,6 +46,8 @@ internal sealed class AccountMails(
 
     public async Task<Result<ResetPasswordError>> ResetPasswordAsync(ResetPasswordRequest request)
     {
+        using var audit = audits.Begin("audit.identity.password-reset");
+
         if (await users.FindByIdAsync(Id(request.UserId)) is not { } user || !await IsLocalAsync(user))
             return new InvalidLinkError();
 
@@ -72,6 +77,8 @@ internal sealed class AccountMails(
 
     public async Task RequestEmailChangeAsync(Guid userId, string newEmail, HttpRequest request)
     {
+        using var audit = audits.Begin("audit.identity.email-change-requested");
+
         if (await users.FindByIdAsync(Id(userId)) is not { } user || !await IsLocalAsync(user))
             return;
 
@@ -95,6 +102,8 @@ internal sealed class AccountMails(
 
     public async Task<Result<InvalidLinkError>> ConfirmEmailChangeAsync(ConfirmEmailChangeRequest request)
     {
+        using var audit = audits.Begin("audit.identity.email-changed");
+
         if (await users.FindByIdAsync(Id(request.UserId)) is not { } user || !await IsLocalAsync(user))
             return new InvalidLinkError();
 

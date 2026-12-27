@@ -10,7 +10,6 @@
 ## Use
 ```csharp
 app.MapPost("/customers/{customerId:long}/accounts", ([FromRoute] long customerId, [FromBody] OpenAccountRequest request, ...) => ...)
-   .Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name })
    .RequireIdempotencyKey();
 
 // Endpoints mapped by MapModules() use their module's store (keyed by module name) automatically; elsewhere name it

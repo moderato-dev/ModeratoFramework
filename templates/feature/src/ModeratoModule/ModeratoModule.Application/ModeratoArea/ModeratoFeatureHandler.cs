@@ -11,6 +11,9 @@ using ModeratoModule.Domain.Shared;
 //#if (!isPage)
 using ModeratoModule.Domain.Shared.ModeratoArea.Errors;
 //#endif
+//#if (isCommand)
+using Moderato.Auditing.Abstractions;
+//#endif
 using Moderato.Contracts;
 //#if (!isPage)
 using Moderato.Results;
@@ -19,14 +22,19 @@ using Moderato.Results;
 namespace ModeratoModule.Application.ModeratoArea;
 
 //#if (isCommand)
-public sealed class ModeratoFeatureHandler
-    : ICommandHandler<ModeratoFeatureRequest, Result<ModeratoFeatureResponse, ModeratoFeatureError>>
+public sealed class ModeratoFeatureHandler(
+    IAuditScopeFactory audits
+) : ICommandHandler<ModeratoFeatureRequest, Result<ModeratoFeatureResponse, ModeratoFeatureError>>
 {
     public Task<Result<ModeratoFeatureResponse, ModeratoFeatureError>> HandleAsync(
         ModeratoFeatureRequest command,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+
+        // Right before the save, with the values its text uses, from the loaded aggregate.
+        using var audit = audits.Begin("audit.moderato-area.moderato-feature");
+
         throw new NotImplementedException(
             "ModeratoFeature is specified by ModeratoFeatureRules and ModeratoFeatureOverHttp: make them pass.");
     }

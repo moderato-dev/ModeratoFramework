@@ -6,6 +6,7 @@ using Banking.Domain.Shared.Accounts.Errors;
 using Banking.Domain.Shared.Customers;
 using Banking.Domain.Shared.Customers.Errors;
 using Microsoft.Extensions.Options;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 
@@ -19,7 +20,8 @@ public sealed class OpenAccountHandler(
     ICustomerRepository customers,
     IAccountRepository accounts,
     IOptionsSnapshot<AccountLimitSettings> limits,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<OpenAccountCommand, Result<OpenAccountResponse, OpenAccountError>>
 {
     public async Task<Result<OpenAccountResponse, OpenAccountError>> HandleAsync(
@@ -39,6 +41,8 @@ public sealed class OpenAccountHandler(
             customer, openAccounts, limits.Value.MaxAccountsPerCustomer, name.Value, time);
         if (opened.IsFailure)
             return opened.Failure;
+
+        using var audit = audits.Begin("audit.accounts.opened", ("accountName", opened.Value.Name.Value));
 
         var saved = await accounts.SaveAsync(opened.Value, cancellationToken);
         return saved.IsFailure

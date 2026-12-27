@@ -4,6 +4,7 @@ using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Halls.Errors;
 using Catalog.Domain.Shared.Performances.Errors;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 
@@ -12,7 +13,8 @@ namespace Catalog.Application.Performances;
 public sealed class SchedulePerformanceHandler(
     IHallRepository halls,
     IPerformanceRepository performances,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<SchedulePerformanceRequest, Result<SchedulePerformanceResponse, SchedulePerformanceError>>
 {
     public async Task<Result<SchedulePerformanceResponse, SchedulePerformanceError>> HandleAsync(
@@ -35,6 +37,8 @@ public sealed class SchedulePerformanceHandler(
         var scheduled = Performance.Schedule(hall, title.Value, times.Value, schedule, time);
         if (scheduled.IsFailure)
             return scheduled.Failure;
+
+        using var audit = audits.Begin("audit.performances.scheduled", ("title", scheduled.Value.Title.Value));
 
         var saved = await performances.SaveAsync(scheduled.Value, cancellationToken);
         if (saved.IsFailure)

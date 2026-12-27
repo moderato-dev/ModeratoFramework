@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 using Moderato.Settings.Abstractions;
@@ -6,13 +7,17 @@ using Reservations.Application.Contracts.Orders.Requests;
 namespace Reservations.Application.Orders;
 
 public sealed class ChangeOrderSettingsHandler(
-    ISettingsWriter settings
+    ISettingsWriter settings,
+    IAuditScopeFactory audits
 ) : ICommandHandler<ChangeOrderSettingsRequest, Result<ChangeSettingsError>>
 {
-    public Task<Result<ChangeSettingsError>> HandleAsync(
+    public async Task<Result<ChangeSettingsError>> HandleAsync(
         ChangeOrderSettingsRequest command,
-        CancellationToken cancellationToken) =>
-        settings.ChangeAsync<OrderSettings>(
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.order-settings.changed");
+
+        return await settings.ChangeAsync<OrderSettings>(
             SettingLayer.Tenant,
             change =>
             {
@@ -22,4 +27,5 @@ public sealed class ChangeOrderSettingsHandler(
                     change.Reset(s => s.MaxSeatsPerOrder);
             },
             cancellationToken);
+    }
 }

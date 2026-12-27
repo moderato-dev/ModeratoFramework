@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 
 namespace Catalog.Api.Halls;
 
@@ -33,9 +32,6 @@ public sealed class ChangeHallLayoutEndpoint : IEndpoint
            .WithSummary("Replaces a hall's seating; not while performances are still to come in the hall.")
            .RequireAuthorization(CatalogPermissions.HallsManage)
            .RequireIfMatch()
-           .Audited(
-               "audit.halls.layout-changed",
-               (ChangeHallLayoutRequest request) => new() { ["zones"] = request.Zones.Count })
            .Produces<HallResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

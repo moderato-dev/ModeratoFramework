@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Modules.Tenants.Contracts.Requests;
 using Moderato.Modules.Tenants.Contracts.Responses;
@@ -14,13 +15,16 @@ internal sealed class RenameTenant(
     ITenantStore tenants,
     GetTenant reader,
     OldSlugPolicy oldSlugs,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<RenameTenantCommand, Result<TenantResponse, RenameTenantError>>
 {
     public async Task<Result<TenantResponse, RenameTenantError>> HandleAsync(
         RenameTenantCommand command,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.tenants.renamed");
+
         if (!Tenant.IsValidName(command.Request.Name))
             return new InvalidTenantNameError();
 

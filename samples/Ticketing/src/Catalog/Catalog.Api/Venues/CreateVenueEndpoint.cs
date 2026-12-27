@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Idempotency.AspNetCore;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
@@ -33,7 +32,6 @@ public sealed class CreateVenueEndpoint : IEndpoint
            .WithSummary("Opens a venue.")
            .RequireAuthorization(CatalogPermissions.VenuesCreate)   // on the tenant
            .RequireIdempotencyKey()
-           .Audited("audit.venues.created")
            .Produces<CreateVenueResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);

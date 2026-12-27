@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Context;
 using Moderato.Mail.Abstractions;
 using Moderato.Modules.MailTemplates.Domain;
@@ -10,7 +11,8 @@ internal sealed class ChangeMailText(
     IMailTextStore store,
     TryMailText trial,
     ICurrentUser user,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<long, ChangeMailTextError>> ChangeAsync(
@@ -21,6 +23,8 @@ internal sealed class ChangeMailText(
         long expectedVersion,
         CancellationToken ct)
     {
+        using var audit = audits.Begin("audit.mail-templates.text-changed");
+
         // What the preview cannot write is not saved either.
         var preview = await trial.PreviewAsync(scope, mailType, language, text, ct);
         if (preview.IsFailure)
@@ -35,10 +39,14 @@ internal sealed class ChangeMailText(
         string mailType,
         string language,
         long expectedVersion,
-        CancellationToken ct) =>
-        mails.Find(mailType, language, scope.Editor) is null
+        CancellationToken ct)
+    {
+        using var audit = audits.Begin("audit.mail-templates.text-reset");
+
+        return mails.Find(mailType, language, scope.Editor) is null
             ? new MailTextNotFoundError(mailType, language)
             : await AddAsync(scope, mailType, language, text: null, expectedVersion, ct);
+    }
 
     private async Task<Result<long, ChangeMailTextError>> AddAsync(
         MailTextScope scope,

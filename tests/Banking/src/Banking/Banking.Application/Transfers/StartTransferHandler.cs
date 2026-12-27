@@ -4,6 +4,7 @@ using Banking.Domain.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
 using Banking.Domain.Shared.Transfers.Errors;
 using Banking.Domain.Transfers;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 
@@ -12,7 +13,8 @@ namespace Banking.Application.Transfers;
 public sealed class StartTransferHandler(
     IAccountRepository accounts,
     ITransferRepository transfers,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<StartTransferRequest, Result<StartTransferResponse, StartTransferError>>
 {
     public async Task<Result<StartTransferResponse, StartTransferError>> HandleAsync(
@@ -32,6 +34,8 @@ public sealed class StartTransferHandler(
         var started = Transfer.Start(command.FromAccountId, command.ToAccountId, amount.Value, time);
         if (started.IsFailure)
             return started.Failure;
+
+        using var audit = audits.Begin("audit.transfers.started", ("amount", amount.Value.Value));
 
         var saved = await transfers.SaveAsync(started.Value, cancellationToken);
         return saved.IsFailure

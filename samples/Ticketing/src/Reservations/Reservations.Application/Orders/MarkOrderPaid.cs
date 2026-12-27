@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
 using Reservations.Domain.Orders;
@@ -7,7 +8,8 @@ namespace Reservations.Application.Orders;
 
 public sealed class MarkOrderPaid(
     IOrderRepository orders,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<SucceededPayment, MessageOutcome>
 {
     public async Task<MessageOutcome> HandleAsync(
@@ -20,6 +22,8 @@ public sealed class MarkOrderPaid(
 
         if (order.RecordPayment(command.PaymentId, command.AmountInCents, time) == PaymentOutcome.Duplicate)
             return MessageOutcome.Handled;
+
+        using var audit = audits.Begin("audit.orders.paid", ("orderId", order.Id.ToString()));
 
         var saved = await orders.SaveAsync(order, cancellationToken);
 

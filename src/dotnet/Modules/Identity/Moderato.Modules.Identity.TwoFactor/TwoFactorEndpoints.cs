@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Api;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.ServiceDefaults;
@@ -34,7 +33,6 @@ internal static class TwoFactorEndpoints
            .WithSummary("Gives a key for a new authenticator app; nothing changes until its first code.")
            .RequireAuthorization()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.authenticator-started")
            .Produces<NewAuthenticatorResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
@@ -51,7 +49,6 @@ internal static class TwoFactorEndpoints
            .WithSummary("Turns the second step on with the first code of the authenticator app.")
            .RequireAuthorization()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.authenticator-set")
            .Produces<RecoveryCodesResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound);
@@ -63,7 +60,6 @@ internal static class TwoFactorEndpoints
            .WithSummary("Turns the second step of the signed-in user off.")
            .RequireAuthorization()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.two-factor-turned-off")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
@@ -88,7 +84,6 @@ internal static class TwoFactorEndpoints
            .WithSummary("Makes new recovery codes, shown once; the old ones stop working.")
            .RequireAuthorization()
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
-           .Audited("audit.identity.recovery-codes-replaced")
            .Produces<RecoveryCodesResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
@@ -104,7 +99,6 @@ internal static class TwoFactorEndpoints
            .WithSummary("Takes the second step of a local account away: the user is signed out everywhere, gets a mail "
                + "and sets up a new one at the next sign-in.")
            .RequirePermissionOnAnyLevel(IdentityPermissions.UsersResetTwoFactor)
-           .Audited("audit.identity.two-factor-reset")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

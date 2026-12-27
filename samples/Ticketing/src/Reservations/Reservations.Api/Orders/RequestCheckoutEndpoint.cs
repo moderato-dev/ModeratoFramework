@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Reservations.Application.Contracts.Orders.Requests;
 using Reservations.Application.Contracts;
 using Reservations.Application.Orders;
@@ -34,7 +33,6 @@ public sealed class RequestCheckoutEndpoint : IEndpoint
            .WithSummary(
                "Checks out a pending order with the buyer's email and name: it awaits payment until its hold lapses.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
-           .Audited("audit.orders.checkout-requested", (OrderId orderId) => new() { ["orderId"] = orderId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

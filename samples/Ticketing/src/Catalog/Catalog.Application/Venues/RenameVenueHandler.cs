@@ -1,6 +1,7 @@
 using Catalog.Application.Contracts.Venues.Requests;
 using Catalog.Application.Contracts;
 using Catalog.Domain.Shared.Venues;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 using Moderato.Units.Abstractions;
@@ -12,7 +13,8 @@ public sealed record RenameVenueCommand(UnitId VenueId, RenameVenueRequest Reque
 
 public sealed class RenameVenueHandler(
     IUnitAccess access,
-    IUnitRepository<Venue> venues
+    IUnitRepository<Venue> venues,
+    IAuditScopeFactory audits
 ) : ICommandHandler<RenameVenueCommand, Result<RenameUnitError>>
 {
     public async Task<Result<RenameUnitError>> HandleAsync(
@@ -31,6 +33,8 @@ public sealed class RenameVenueHandler(
         var renamed = venue.Rename(command.Request.Slug, command.Request.Name);
         if (renamed.IsFailure)
             return renamed.Failure;
+
+        using var audit = audits.Begin("audit.venues.renamed", ("venueName", venue.Name));
 
         var saved = await venues.SaveAsync(venue, cancellationToken);
         if (saved.IsFailure)

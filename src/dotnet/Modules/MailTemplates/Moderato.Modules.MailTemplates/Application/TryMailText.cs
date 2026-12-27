@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Auditing.Abstractions;
 using Moderato.Mail.Abstractions;
 using Moderato.Mail.Templates;
 using Moderato.Results;
@@ -11,7 +12,8 @@ internal sealed class TryMailText(
     MailTextEditing editing,
     OwnMailAddress ownAddress,
     IMailTextStore store,
-    [FromKeyedServices(MailTemplatesModule.ModuleName)] IMail mail
+    [FromKeyedServices(MailTemplatesModule.ModuleName)] IMail mail,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<MailContent, TryMailTextError>> PreviewAsync(
@@ -47,6 +49,8 @@ internal sealed class TryMailText(
         MarkdownMailText text,
         CancellationToken ct)
     {
+        using var audit = audits.Begin("audit.mail-templates.test-sent");
+
         if (await ownAddress.FindAsync(ct) is not { } self)
             return new NoOwnMailAddressError();
 

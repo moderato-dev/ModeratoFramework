@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Reservations.Application.Contracts.Orders.Requests;
 using Reservations.Application.Contracts;
 using Reservations.Application.Orders;
@@ -29,9 +28,6 @@ public sealed class ApplyDiscountCodeEndpoint : IEndpoint
                "Applies a discount code to a pending order; it replaces another code, and counts only when it beats "
                + "the group discount.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
-           .Audited(
-               "audit.orders.discount-code-applied",
-               (ApplyDiscountCodeRequest request) => new() { ["code"] = request.Code })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

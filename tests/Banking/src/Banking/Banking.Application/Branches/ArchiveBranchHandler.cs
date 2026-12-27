@@ -1,5 +1,6 @@
 using Banking.Application.Contracts;
 using Banking.Domain.Shared.Branches;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Results;
 using Moderato.Units.Abstractions;
@@ -12,7 +13,8 @@ public sealed record ArchiveBranchCommand(UnitId BranchId);
 public sealed class ArchiveBranchHandler(
     IUnitAccess access,
     IUnitRepository<Branch> branches,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : ICommandHandler<ArchiveBranchCommand, Result<ChangeUnitStatusError>>
 {
     public async Task<Result<ChangeUnitStatusError>> HandleAsync(
@@ -27,6 +29,8 @@ public sealed class ArchiveBranchHandler(
         var archived = branch.Archive(time);
         if (archived.IsFailure)
             return archived.Failure;
+
+        using var audit = audits.Begin("audit.branches.archived", ("branchName", branch.Name));
 
         var saved = await branches.SaveAsync(branch, cancellationToken);
         if (saved.IsFailure)

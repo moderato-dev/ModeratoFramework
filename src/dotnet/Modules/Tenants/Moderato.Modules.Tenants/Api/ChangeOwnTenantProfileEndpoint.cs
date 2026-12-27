@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Tenants.Application;
 using Moderato.Modules.Tenants.Contracts.Requests;
 using Moderato.Modules.Tenants.Contracts.Responses;
@@ -32,7 +31,6 @@ internal sealed class ChangeOwnTenantProfileEndpoint : IEndpoint
            .WithSummary("Changes the name and contact of the tenant the request works in (If-Match required).")
            .RequireAuthorization(TenantsPermissions.ProfileEdit)
            .RequireIfMatch()
-           .Audited("audit.tenants.profile-changed")
            .Produces<TenantProfileResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

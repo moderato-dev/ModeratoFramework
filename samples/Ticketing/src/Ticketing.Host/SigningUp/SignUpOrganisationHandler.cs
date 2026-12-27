@@ -4,6 +4,7 @@ using Catalog.Application.Contracts.SigningUp.Requests;
 using Catalog.Application.Contracts.SigningUp.Responses;
 using Catalog.Application.Halls;
 using Moderato.AspNetCore.Bff;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts;
@@ -12,7 +13,8 @@ using Moderato.Results;
 namespace Ticketing.Host.SigningUp;
 
 public sealed class SignUpOrganisationHandler(
-    ITenantCreator tenantCreator
+    ITenantCreator tenantCreator,
+    IAuditScopeFactory audits
 ) : ICommandHandler<SignUpRequest, Result<SignUpResponse, SignUpError>>
 {
     private static readonly ZoneLayout FirstZone = new()
@@ -25,6 +27,9 @@ public sealed class SignUpOrganisationHandler(
         SignUpRequest command,
         CancellationToken cancellationToken)
     {
+        // around everything: the hall and the admin nest under it
+        using var audit = audits.Begin("audit.organisations.signed-up");
+
         var organisation = await tenantCreator.CreateAsync<SignUpError>(
             new NewTenant(command.Slug, command.OrganisationName),
             toError: error => error,

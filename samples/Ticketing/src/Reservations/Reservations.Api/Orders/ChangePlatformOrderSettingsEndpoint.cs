@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
-using Moderato.Auditing.AspNetCore;
 using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Settings.Abstractions;
 using Reservations.Application.Contracts.Orders.Requests;
@@ -35,7 +34,6 @@ public sealed class ChangePlatformOrderSettingsEndpoint : IEndpoint
            .WithSummary("Changes the default order settings of every tenant, and what a tenant may set.")
            .RequireAuthorization(ReservationsPermissions.SettingsManagePlatform)
            .SkipTenantResolution()
-           .Audited("audit.order-settings.changed")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);

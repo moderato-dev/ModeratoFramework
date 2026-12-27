@@ -95,8 +95,8 @@ public static class DiagnosticIds
     /// <summary>A parameter of an endpoint handler names no binding source.</summary>
     public const string ImplicitBindingSource = "MOD0802";
 
-    /// <summary>An endpoint that writes has no <c>.Audited(...)</c>.</summary>
-    public const string WriteEndpointNotAudited = "MOD0803";
+    /// <summary>A command handler saves without an audit scope.</summary>
+    public const string CommandNotAudited = "MOD0803";
 
     /// <summary>An endpoint that answers 201 Created has no <c>.RequireIdempotencyKey()</c>.</summary>
     public const string CreateWithoutIdempotencyKey = "MOD0804";
