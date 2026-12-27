@@ -233,6 +233,19 @@ jobs:
       tags: ${{ needs.plan.outputs.image-tags }}
       ref: refs/tags/${{ needs.plan.outputs.tag }}
 
+  docs-site:
+    needs: [plan, publish]
+    # The site shows the newest version, never a backport. Nothing waits for this job: when it fails, the release stays valid.
+    if: ${{ !startsWith(github.ref_name, 'release/') }}
+    name: Documentation site
+    permissions: # what its deploy job asks for
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/docs-site.yml
+    with:
+      tag: ${{ needs.plan.outputs.tag }}
+
   github-release:
     needs: [plan, publish, image]
     name: GitHub release

@@ -37,7 +37,7 @@ const page = (value: OpenedInvitation, language = inEnglish, isRefused = false) 
   );
 };
 
-const meta: Meta = { title: 'Invitation' };
+const meta: Meta = { title: 'Invitation', parameters: { layout: 'fullscreen' } };
 export default meta;
 
 export const WithProvider: StoryObj = { render: () => page(opened) };

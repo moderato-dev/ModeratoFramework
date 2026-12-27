@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <title>Moderato</title>
+        <link rel="icon" href="data:," />
+        <style>
+            :root {
+                color-scheme: light dark;
+                font:
+                    1.125rem/1.6 system-ui,
+                    sans-serif;
+                color: light-dark(#1f2937, #e5e7eb);
+                background: light-dark(#ffffff, #111827);
+            }
+            main {
+                max-width: 42rem;
+                margin: 15vh auto 0;
+                padding: 0 1.5rem;
+            }
+            h1 {
+                font-size: 2.5rem;
+                line-height: 1.2;
+            }
+            nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.75rem 1.5rem;
+                margin-top: 2rem;
+            }
+            a {
+                color: light-dark(#1d4ed8, #93c5fd);
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Moderato</h1>
+            <p>
+                A framework for business apps on .NET, React and Azure.<br />
+                The technical decisions are made once, so you build the features and not the
+                plumbing.
+            </p>
+            <p>Preview {{version}}: things still change between versions.</p>
+            <nav aria-label="Moderato">
+                <a href="storybook/tailwind/">Components (Storybook)</a>
+                <a href="https://github.com/moderato-dev/ModeratoFramework">Source on GitHub</a>
+                <a href="https://github.com/moderato-dev/ModeratoFramework/blob/main/LICENSE"
+                    >Licence</a
+                >
+            </nav>
+        </main>
+    </body>
+</html>
