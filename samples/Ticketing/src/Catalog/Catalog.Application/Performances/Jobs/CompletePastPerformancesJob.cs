@@ -1,11 +1,13 @@
 using Catalog.Domain.Performances;
+using Moderato.Auditing.Abstractions;
 using Moderato.Jobs.Abstractions;
 
 namespace Catalog.Application.Performances.Jobs;
 
 public sealed class CompletePastPerformancesJob(
     IPerformanceRepository performances,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 ) : IJob<CompletePastPerformancesArgs>
 {
     public static string Name => "catalog.complete-past-performances";
@@ -27,6 +29,8 @@ public sealed class CompletePastPerformancesJob(
                 var performance = await performances.GetAsync(performanceId, cancellationToken);
                 if (performance is null || performance.Complete(time).IsFailure)
                     continue;   // changed since it was listed (cancelled, already completed): nothing to do
+
+                using var audit = audits.Begin("audit.performances.completed", ("title", performance.Title.Value));
 
                 var saved = await performances.SaveAsync(performance, cancellationToken);
                 if (saved.IsFailure)

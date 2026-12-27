@@ -38,6 +38,7 @@
   "audit.performances.changed": "Changed performance {title}",
   "audit.performances.put-on-sale": "Put performance {title} on sale",
   "audit.performances.cancelled": "Cancelled performance {title}",
+  "audit.performances.completed": "Completed performance {title}",
   "audit.venues.created": "Opened venue {venueName}",
   "audit.venues.renamed": "Renamed a venue to {venueName}",
   "audit.organisations.signed-up": "Signed up an organisation with its first hall and admin",

@@ -48,4 +48,25 @@ public sealed class CompletingPastPerformancesDaily(
             api.Probe.Of<PerformanceCompletedIntegrationEvent>().Select(e => e.PerformanceId).ToHashSet());
         Assert.Empty(api.Jobs.Dead);
     }
+
+    [Fact]
+    public async Task Completing_is_audited_in_its_scope_for_each_performance()
+    {
+        using var manager = api.Manager();
+        var now = api.Time.GetUtcNow();
+        var (_, first) = await manager.ReadyToSellAsync(now, TimeSpan.FromHours(6));
+        var (_, second) = await manager.ReadyToSellAsync(now, TimeSpan.FromHours(6));
+        await manager.PutOnSaleAsync(first);
+        await manager.PutOnSaleAsync(second);
+
+        await api.Jobs.AdvanceAsync(TimeSpan.FromDays(2), api.Time.Advance, Cancellation);
+
+        Assert.Equal("audit.performances.completed", await LastScopeKeyAsync(first));
+        Assert.Equal("audit.performances.completed", await LastScopeKeyAsync(second));
+    }
+
+    private async Task<string?> LastScopeKeyAsync(PerformanceId performanceId) =>
+        (await CatalogTables.ReadOutboxAsync(api.Database.ConnectionString, $"performance:{performanceId.Value}"))
+            .Last(row => row.Type == "catalog.audit-recorded.v1")
+            .BodyJson.GetProperty("scopeKey").GetString();
 }

@@ -47,4 +47,22 @@ public sealed class PriceLevelsFollowDemand(
         Assert.All(firstOrder.Lines, line => Assert.Equal(2500, line.UnitPriceInCents));
         Assert.Empty(api.Jobs.Dead);
     }
+
+    [Fact]
+    public async Task A_new_price_level_is_audited_in_its_scope()
+    {
+        var performanceId = await api.OnSaleAsync(seats: 10);
+        using var customer = api.Customer("audited-demand");
+        await customer.PlaceAsync(performanceId, "S1", "S2", "S3", "S4", "S5", "S6");
+
+        await api.Jobs.AdvanceAsync(TimeSpan.FromMinutes(5), api.Time.Advance, Cancellation);
+
+        var rows = await ReservationsTables.ReadOutboxAsync(
+            api.Database.ConnectionString,
+            $"seating:{performanceId.Value}");
+        Assert.Equal(
+            "audit.seatings.price-level-changed",
+            rows.Last(row => row.Type == "reservations.audit-recorded.v1")
+                .BodyJson.GetProperty("scopeKey").GetString());
+    }
 }

@@ -26,6 +26,7 @@
   "audit.discount-codes.created": "Kortingscode {code} aangemaakt",
   "audit.discount-codes.deactivated": "Kortingscode {code} gedeactiveerd",
   "audit.order-settings.changed": "Bestelinstellingen gewijzigd",
+  "audit.seatings.price-level-changed": "Prijsniveau aangepast aan de vraag",
   "audit.entity.order": "Bestelling",
   "audit.entity.seating": "Zaalplan",
   "audit.entity.discount-code": "Kortingscode",

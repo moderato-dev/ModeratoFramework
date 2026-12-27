@@ -40,6 +40,7 @@
   "audit.discount-codes.created": "Created discount code {code}",
   "audit.discount-codes.deactivated": "Deactivated discount code {code}",
   "audit.order-settings.changed": "Changed the order settings",
+  "audit.seatings.price-level-changed": "Changed the price level to match demand",
   "audit.entity.order": "Order",
   "audit.entity.seating": "Seat map",
   "audit.entity.discount-code": "Discount code",
