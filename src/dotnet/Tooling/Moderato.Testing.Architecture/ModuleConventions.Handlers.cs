@@ -35,9 +35,9 @@ public sealed partial class ModuleConventions
     }
 
     /// <summary>Rule: a use-case handler (<c>IQueryHandler</c>, <c>ICommandHandler</c> or
-    /// <c>IIntegrationEventHandler&lt;T&gt;</c> in the Application assembly) writes through one repository, so one <c>SaveChanges</c> (ADR-0021). Private methods and
-    /// lambdas count; two saves in one method: analyzer MOD0405. <paramref name="exceptions"/> save more on
-    /// purpose.</summary>
+    /// <c>IIntegrationEventHandler&lt;T&gt;</c> in the Application assembly) writes through one repository, so one
+    /// <c>SaveChanges</c> (ADR-0021). Private methods and lambdas count; two saves in one method: analyzer MOD0405.
+    /// <paramref name="exceptions"/> save more on purpose.</summary>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions HandlersWriteThroughOneRepository(params Type[] exceptions)
     {

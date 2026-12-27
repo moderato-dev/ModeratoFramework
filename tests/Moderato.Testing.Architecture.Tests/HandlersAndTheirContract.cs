@@ -64,7 +64,8 @@ public sealed class HandlersAndTheirContract : IDisposable
     [Fact]
     public void A_handler_named_as_an_exception_is_skipped()
     {
-        var application = Application("public sealed class ImportHandler { public Task RunAsync() => Task.CompletedTask; }");
+        var application = Application(
+            "public sealed class ImportHandler { public Task RunAsync() => Task.CompletedTask; }");
         var import = application.GetTypes().Single(type => type.Name == "ImportHandler");
 
         ModuleConventions.For(module => module.Application(application)).HandlersImplementTheContract(import);
