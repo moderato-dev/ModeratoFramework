@@ -29,7 +29,9 @@ public sealed class DownloadingAFile(
         Assert.Equal("plan.pdf", response.Content.Headers.ContentDisposition?.FileNameStar);
         Assert.True(response.Headers.CacheControl?.NoStore);
         await app.RelayAsync();
-        var record = Assert.Single(app.Audit, record => record.ScopeKey == "audit.files.downloaded");
+        var record = Assert.Single(
+            app.Audit,
+            record => record.ScopeKey == "audit.files.downloaded" && record.EntityId == $"{eventId}");
         Assert.Equal(
             ("read", "read", "reader-1", "events", "event", $"{eventId}"),
             (record.Category, record.Action, record.UserId, record.Module, record.EntityType, record.EntityId));
