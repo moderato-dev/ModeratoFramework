@@ -1,5 +1,4 @@
 using Moderato.Auditing.Primitives;
-using Moderato.Modules.Settings.Infrastructure;
 using Moderato.Modules.Settings.Infrastructure.Database;
 using Moderato.Modules.Settings.Tests.Fixtures;
 using Moderato.Settings.Abstractions;

@@ -1,4 +1,3 @@
-using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

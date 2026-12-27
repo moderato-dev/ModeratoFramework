@@ -59,7 +59,8 @@ public sealed class MarkingTheMigrationsAssembly : IDisposable
         Assert.Throws<InvalidOperationException>(() => ModuleConventions.For(_ => { }).MigrationsAssemblyIsMarked());
 
     private const string FluentMigratorStub =
-        "namespace FluentMigrator { [System.AttributeUsage(System.AttributeTargets.Class)] public sealed class MigrationAttribute(long version, string? description = null) : System.Attribute { } }";
+        "namespace FluentMigrator { [System.AttributeUsage(System.AttributeTargets.Class)] public sealed class "
+        + "MigrationAttribute(long version, string? description = null) : System.Attribute { } }";
 
     [Fact]
     public void A_migration_named_after_its_version_in_a_Migrations_folder_conforms()

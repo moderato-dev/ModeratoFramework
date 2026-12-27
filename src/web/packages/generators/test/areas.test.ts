@@ -5,7 +5,8 @@ import type { PlopTypes } from '@turbo/gen';
 import { describe, expect, it } from 'vitest';
 import { areasPath, registerModeratoGenerators, wireFeatureIntoAreas } from '../src/index.js';
 
-const areas = '{ "all": ["src/web/app/"], "areas": { "@app": ["src/web/e2e/tests/home.spec.ts"] } }';
+const areas =
+  '{ "all": ["src/web/app/"], "areas": { "@app": ["src/web/e2e/tests/home.spec.ts"] } }';
 const feature = { kebab: 'customer-notes', directory: 'src/web/features' };
 
 describe('Wiring a feature into the end-to-end areas', () => {
