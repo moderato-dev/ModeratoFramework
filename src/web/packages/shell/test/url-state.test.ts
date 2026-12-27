@@ -27,6 +27,6 @@ describe('urlState', () => {
     type Search = typeof route.types.searchSchema;
     expectTypeOf<Search['status']>().toEqualTypeOf<'open' | 'closed' | undefined>();
     expectTypeOf<Search['sort']>().toEqualTypeOf<'name'>();
-    expect(route.options.path).toBe('halls');
+    expect((route.options as { path?: string }).path).toBe('halls');
   });
 });
