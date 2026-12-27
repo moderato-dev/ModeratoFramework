@@ -20,6 +20,7 @@ public sealed class BookTransferEntry(
         var amount = Amount.Create(integrationEvent.Amount);
         if (amount.IsFailure)
             return MessageOutcome.From(amount.Error);
+
         // </snippet:invalid-value-in-a-message>
 
         var account = await accounts.GetAsync(integrationEvent.AccountId, cancellationToken);
