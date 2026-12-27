@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/ui-markdown-contracts",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.11",
   "description": "Component contracts of the Markdown UI module: formatted text and diagrams. Optional: only for apps and modules that show Markdown.",
   "license": "FSL-1.1-ALv2",
   "type": "module",

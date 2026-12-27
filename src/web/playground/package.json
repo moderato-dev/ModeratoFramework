@@ -1,6 +1,6 @@
 {
   "name": "@playground/app",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.11",
   "private": true,
   "description": "Smallest Moderato app: shell, Tailwind adapter and one generated feature, against an MSW mock of the BFF and API.",
   "type": "module",

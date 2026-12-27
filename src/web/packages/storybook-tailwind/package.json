@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/storybook-tailwind",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.11",
   "private": true,
   "description": "One Storybook of the components, the Markdown module and the sign-in pages in the look of ui-tailwind; published on the documentation site.",
   "license": "FSL-1.1-ALv2",

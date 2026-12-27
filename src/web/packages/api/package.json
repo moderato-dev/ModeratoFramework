@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/api",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.11",
   "description": "Fetch mutator for the generated client: ProblemDetails errors, Idempotency-Key, If-Match from the body version, paging and TanStack Query helpers; codegen with drift check.",
   "license": "FSL-1.1-ALv2",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/module-notification-templates",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.11",
   "description": "Screens for admins to change the texts of notifications per channel: list, editor with the fields of the notification, preview and versions.",
   "license": "FSL-1.1-ALv2",
   "type": "module",

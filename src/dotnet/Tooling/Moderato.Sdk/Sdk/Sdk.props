@@ -1,7 +1,7 @@
 <Project>
   <!-- Imported via <Sdk Name="Moderato.Sdk" /> in Directory.Build.props; version pinned in global.json. -->
   <PropertyGroup>
-    <ModeratoVersion Condition="'$(ModeratoVersion)' == ''">0.0.0-dev</ModeratoVersion>
+    <ModeratoVersion Condition="'$(ModeratoVersion)' == ''">0.1.0-preview.11</ModeratoVersion>
     <TargetFramework Condition="'$(TargetFramework)' == '' and '$(TargetFrameworks)' == ''">net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>

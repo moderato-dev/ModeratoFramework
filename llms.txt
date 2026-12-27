@@ -1,0 +1,344 @@
+# Moderato
+
+> Framework for .NET 11, React and Azure business apps. Version 0.1.0-preview.11. Conventions live in Claude Code skills; decisions in ADRs.
+
+## Start
+- [README](README.md): parts and principles
+- [Docs map](docs/README.md): where each kind of fact lives
+
+## Skills
+- [moderato-azure/azure-bicep](claude/plugins/moderato-azure/skills/azure-bicep/SKILL.md): Applies Moderato Azure conventions - hosting profiles, Bicep with Azure Verified Modules, CAF naming, Key Vault and managed identities, CI/CD, alerts, local devcontainer and compose setup. Use when writing or reviewing Bicep, pipeline YAML or Azure resource choices.
+- [moderato-dotnet/dotnet-backend](claude/plugins/moderato-dotnet/skills/dotnet-backend/SKILL.md): Applies Moderato conventions to .NET backend code - modules, aggregates, results and errors, handlers, minimal API endpoints, repositories, messaging, jobs, long-running processes, integrations, multitenancy, audit, caching, paging, concurrency. Use when writing, changing or reviewing C# in a Moderato solution.
+- [moderato-dotnet/dotnet-testing](claude/plugins/moderato-dotnet/skills/dotnet-testing/SKILL.md): Applies Moderato testing conventions to .NET - when a test is needed, xUnit v3 domain tests, stored-aggregate factories, SQL Server integration tests with a test sign-in, flow tests, convention tests. Use when writing or reviewing .NET tests or implementing backend behaviour.
+- [moderato-dotnet/new-feature](claude/plugins/moderato-dotnet/skills/new-feature/SKILL.md): Scaffolds and implements a new backend use case (vertical slice) in a Moderato module, with its tests, from the dotnet new template. Use when asked to add a feature, use case, endpoint or operation to a module.
+- [moderato-dotnet/new-module](claude/plugins/moderato-dotnet/skills/new-module/SKILL.md): Scaffolds a new module in a Moderato modular monolith with the dotnet new template and wires it into the host. Use when asked to add a business domain or module.
+- [moderato-dotnet/packages](claude/plugins/moderato-dotnet/skills/packages/SKILL.md): Explains which Moderato NuGet packages exist, which layer may use them and how to install, adopt and configure each one. Use when adding, choosing or configuring a Moderato package, or when a project file references Moderato.*.
+- [moderato-engineering/framework-feedback](claude/plugins/moderato-engineering/skills/framework-feedback/SKILL.md): Classifies review feedback, a user correction or an automated structured finding and proposes where it belongs - code fix only, project rule, or Moderato framework rule. Use after resolving a review comment so the same remark does not return.
+- [moderato-engineering/git-workflow](claude/plugins/moderato-engineering/skills/git-workflow/SKILL.md): Applies Moderato git and pull request conventions - ticket-based branch names, Conventional Commits, tag-based releases (CalVer), hotfix cascade, PR rules, auto-merge whitelist. Use when creating branches or commits, preparing a pull request, doing a hotfix or judging auto-merge.
+- [moderato-engineering/localization](claude/plugins/moderato-engineering/skills/localization/SKILL.md): Applies Moderato localization conventions shared by backend and frontend - JSON with ICU MessageFormat, typed keys, code-defined contracts, validation of all languages. Use when adding or changing user-facing text, error messages, translation files or keys.
+- [moderato-engineering/observability](claude/plugins/moderato-engineering/skills/observability/SKILL.md): Applies Moderato observability conventions - OpenTelemetry in backend and frontend, trace propagation through HTTP, events and jobs, log buffering, Application Insights. Use when adding logging or instrumentation, or propagating context through messages.
+- [moderato-engineering/review](claude/plugins/moderato-engineering/skills/review/SKILL.md): Reviews current changes in an independent context against the Moderato architecture, security, Definition of Done and test-quality checklists, and scores the auto-merge whitelist. Use before opening a pull request or when asked to review a branch or diff.
+- [moderato-engineering/security](claude/plugins/moderato-engineering/skills/security/SKILL.md): Applies the Moderato security baseline - object-level authorization, 403 vs 404, error leakage, log injection, headers, CORS, secrets, token handling, supply chain. Use when touching auth, input, errors, headers, secrets, personal data or external tokens, or when reviewing for security.
+- [moderato-engineering/upgrade](claude/plugins/moderato-engineering/skills/upgrade/SKILL.md): Upgrades a project to a newer Moderato version by applying code fixes and the upgrade guides of every version in between. Use when asked to upgrade Moderato, bump the framework version or fix breaking changes after an upgrade.
+- [moderato-engineering/write-adr](claude/plugins/moderato-engineering/skills/write-adr/SKILL.md): Writes an Architecture Decision Record in the Moderato format and updates the index. Use when a significant technical choice is made or changed, or when asked to document a decision.
+- [moderato-react/frontend-testing](claude/plugins/moderato-react/skills/frontend-testing/SKILL.md): Applies Moderato frontend testing conventions - Vitest with Testing Library and testApp for features, Storybook stories with jsdom axe checks, Playwright end-to-end tests per feature in three layers, located by test id and role, never by text. Use when writing or reviewing frontend tests or stories.
+- [moderato-react/react-frontend](claude/plugins/moderato-react/skills/react-frontend/SKILL.md): Applies Moderato conventions to React and TypeScript frontends - the generated app and feature packages, shell, typed API layer, TanStack Query/Router/Form, forms and errors, UI contracts and the Tailwind adapter, i18n, accessibility. Use when writing, changing or reviewing frontend code in a Moderato solution.
+- [moderato-way/decide](claude/plugins/moderato-way/skills/decide/SKILL.md): Settle a type/decision issue with the owner and record it. Use for open choices that block issues of a release.
+- [moderato-way/deliver](claude/plugins/moderato-way/skills/deliver/SKILL.md): Refine a release with the owner, then implement, review, test, merge and publish it with one background workflow. Use when the owner says to start or continue a release or a wave.
+- [moderato-way/review-feedback](claude/plugins/moderato-way/skills/review-feedback/SKILL.md): Turn the owner's review feedback on code or behaviour into prioritised issues that cover the whole code base. Use after any review round or remark about quality.
+- [moderato-way/triage](claude/plugins/moderato-way/skills/triage/SKILL.md): Give loose or stale issues a type, priority and release. Use when issues lack them or before refining a release.
+
+## References
+- [Delivery and operations](claude/plugins/moderato-azure/skills/azure-bicep/references/delivery.md)
+- [Hosting](claude/plugins/moderato-azure/skills/azure-bicep/references/hosting.md)
+- [Naming](claude/plugins/moderato-azure/skills/azure-bicep/references/naming.md)
+- [Security and configuration](claude/plugins/moderato-azure/skills/azure-bicep/references/security-config.md)
+- [API](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/api.md)
+- [Architecture](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/architecture.md)
+- [Audit and personal data (ADR-0004)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/audit.md)
+- [Data access](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/data-access.md)
+- [Domain modelling](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/domain-modelling.md)
+- [Example: contracts, handler, endpoint, lookup](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-application-api.md)
+- [Example: domain (Banking: customers and accounts)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-domain.md)
+- [Example: GET with ETag, PUT with If-Match, PATCH (use cases on an existing aggregate)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-http-versions.md)
+- [Example: repository, DbContext, registration, migration](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-infrastructure.md)
+- [Example: module wiring](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-module.md)
+- [Example: tests](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/example-tests.md)
+- [Files (ADR-0059)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/files.md)
+- [Integrations](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/integrations.md)
+- [Background jobs (ADR-0020)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/jobs.md)
+- [Long-running processes (ADR-0041)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/long-running-processes.md)
+- [Mail (ADR-0070)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/mail.md)
+- [Messaging (ADR-0019)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/messaging.md)
+- [Multitenancy](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/multitenancy.md)
+- [Notifications (ADR-0071)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/notifications.md)
+- [Platform](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/platform.md)
+- [Reliability (ADR-0021)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/reliability.md)
+- [Results and errors](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/results-and-errors.md)
+- [Secret settings (ADR-0058)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/settings-secrets.md)
+- [Settings an admin can change (ADR-0058)](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/settings.md)
+- [Roles per unit and lists over units](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/units-access.md)
+- [Create, rename and archive units; the unit in the path](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/units-lifecycle.md)
+- [Units](claude/plugins/moderato-dotnet/skills/dotnet-backend/references/units.md)
+- [Convention tests](claude/plugins/moderato-dotnet/skills/dotnet-testing/references/convention-tests.md)
+- [Integration tests](claude/plugins/moderato-dotnet/skills/dotnet-testing/references/integration-tests.md)
+- [Moderato.Analyzers](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md)
+- [Moderato.AspNetCore.Bff: a stronger or more recent sign-in](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Bff.SignInRequirements.md)
+- [Moderato.AspNetCore.Bff.SqlServer](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Bff.SqlServer.md)
+- [Moderato.AspNetCore.Bff](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Bff.md)
+- [Moderato.AspNetCore.ETags](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.ETags.md)
+- [Moderato.AspNetCore.Endpoints](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Endpoints.md)
+- [Moderato.AspNetCore.Identity](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Identity.md)
+- [Moderato.AspNetCore.Mcp: add it to an app by hand](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Mcp.AddByHand.md)
+- [Moderato.AspNetCore.Mcp: audit, metrics and traces per call](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Mcp.Calls.md)
+- [Moderato.AspNetCore.Mcp](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Mcp.md)
+- [Moderato.AspNetCore.OpenApi](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.OpenApi.md)
+- [Moderato.AspNetCore.ProblemDetails](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.ProblemDetails.md)
+- [Moderato.Auditing.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.Abstractions.md)
+- [Moderato.Auditing.AspNetCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.AspNetCore.md)
+- [Moderato.Auditing.EntityFrameworkCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.EntityFrameworkCore.md)
+- [Moderato.Auditing.Primitives](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.Primitives.md)
+- [Moderato.Auditing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Auditing.md)
+- [Moderato.Authorization](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Authorization.md)
+- [Moderato.Cli](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Cli.md)
+- [Moderato.Context](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Context.md)
+- [Moderato.Contracts](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Contracts.md)
+- [Moderato.Domain](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Domain.md)
+- [Moderato.EntityFrameworkCore.Concurrency](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Concurrency.md)
+- [Moderato.EntityFrameworkCore.Outbox](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Outbox.md)
+- [Moderato.EntityFrameworkCore.Querying](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.Querying.md)
+- [Moderato.EntityFrameworkCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.EntityFrameworkCore.md)
+- [Moderato.Files.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Files.Abstractions.md)
+- [Moderato.Files.AspNetCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Files.AspNetCore.md)
+- [Moderato.Files.AzureBlob](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Files.AzureBlob.md)
+- [Moderato.Files.EntityFrameworkCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Files.EntityFrameworkCore.md)
+- [Moderato.Files.FileSystem](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Files.FileSystem.md)
+- [Moderato.Files.S3](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Files.S3.md)
+- [Moderato.Files](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Files.md)
+- [Moderato.Hosting](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Hosting.md)
+- [Moderato.Http](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Http.md)
+- [Moderato.Idempotency.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Idempotency.Abstractions.md)
+- [Moderato.Idempotency.AspNetCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Idempotency.AspNetCore.md)
+- [Moderato.Idempotency.EntityFrameworkCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Idempotency.EntityFrameworkCore.md)
+- [Moderato.Jobs.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Jobs.Abstractions.md)
+- [Moderato.Jobs.Hangfire](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Jobs.Hangfire.md)
+- [Moderato.Jobs.InMemory](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Jobs.InMemory.md)
+- [Moderato.Jobs](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Jobs.md)
+- [Moderato.Layer.Api](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Layer.Api.md)
+- [Moderato.Layer.Application](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Layer.Application.md)
+- [Moderato.Layer.Contracts](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Layer.Contracts.md)
+- [Moderato.Layer.Domain.Shared](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Layer.Domain.Shared.md)
+- [Moderato.Layer.Domain](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Layer.Domain.md)
+- [Moderato.Layer.Host](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Layer.Host.md)
+- [Moderato.Layer.Infrastructure.EfCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Layer.Infrastructure.EfCore.md)
+- [Moderato.Layer.Module](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Layer.Module.md)
+- [Moderato.Layer.Testing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Layer.Testing.md)
+- [Moderato.Localization.Generators](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Localization.Generators.md)
+- [Moderato.Localization](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Localization.md)
+- [Moderato.Mail.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Mail.Abstractions.md)
+- [Moderato.Mail.AspNetCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Mail.AspNetCore.md)
+- [Moderato.Mail.AzureCommunication](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Mail.AzureCommunication.md)
+- [Moderato.Mail.Messaging](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Mail.Messaging.md)
+- [Moderato.Mail.Smtp](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Mail.Smtp.md)
+- [Moderato.Mail.Templates](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Mail.Templates.md)
+- [Moderato.Mail](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Mail.md)
+- [Moderato.Messaging.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Messaging.Abstractions.md)
+- [Moderato.Messaging.AzureServiceBus](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Messaging.AzureServiceBus.md)
+- [Moderato.Messaging.InProcess](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Messaging.InProcess.md)
+- [Moderato.Messaging](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Messaging.md)
+- [Moderato.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Migrations.md)
+- [Moderato.Modularity.Generators](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modularity.Generators.md)
+- [Moderato.Modularity](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modularity.md)
+- [Moderato.Modules.Audit.Contracts](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.Contracts.md)
+- [Moderato.Modules.Audit.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.Migrations.md)
+- [Moderato.Modules.Audit](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.md)
+- [Moderato.Modules.AuthorizationServer.KeyVault](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.KeyVault.md)
+- [Moderato.Modules.AuthorizationServer.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.Migrations.md)
+- [Personal keys (Moderato.Modules.AuthorizationServer)](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.PersonalKeys.md)
+- [Screens and messages (Moderato.Modules.AuthorizationServer)](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.Screens.md)
+- [Moderato.Modules.AuthorizationServer](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.md)
+- [Moderato.Modules.Files.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Files.Migrations.md)
+- [Moderato.Modules.Files](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Files.md)
+- [Moderato.Modules.Identity.AccountMail](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.AccountMail.md)
+- [Moderato.Modules.Identity.Contracts](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.Contracts.md)
+- [Moderato.Modules.Identity.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.Migrations.md)
+- [Moderato.Modules.Identity.Passkeys](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.Passkeys.md)
+- [Moderato.Modules.Identity: stored passwords](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.Passwords.md)
+- [Moderato.Modules.Identity.TwoFactor](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.TwoFactor.md)
+- [Moderato.Modules.Identity](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.md)
+- [Moderato.Modules.Mail.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Mail.Migrations.md)
+- [Moderato.Modules.Mail](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Mail.md)
+- [Moderato.Modules.MailTemplates.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.MailTemplates.Migrations.md)
+- [Moderato.Modules.MailTemplates](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.MailTemplates.md)
+- [Moderato.Modules.NotificationTemplates.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.NotificationTemplates.Migrations.md)
+- [Moderato.Modules.NotificationTemplates](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.NotificationTemplates.md)
+- [Moderato.Modules.Platform.Contracts](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Platform.Contracts.md)
+- [Moderato.Modules.Platform.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Platform.Migrations.md)
+- [Moderato.Modules.Platform](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Platform.md)
+- [Moderato.Modules.Settings.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Settings.Migrations.md)
+- [Moderato.Modules.Settings](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Settings.md)
+- [Moderato.Modules.Tenants.Contracts](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Tenants.Contracts.md)
+- [Moderato.Modules.Tenants.Migrations](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Tenants.Migrations.md)
+- [Moderato.Modules.Tenants](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Modules.Tenants.md)
+- [Moderato.MultiTenancy.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.MultiTenancy.Abstractions.md)
+- [Moderato.MultiTenancy.AspNetCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.MultiTenancy.AspNetCore.md)
+- [Moderato.MultiTenancy.EntityFrameworkCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.MultiTenancy.EntityFrameworkCore.md)
+- [Moderato.MultiTenancy.Primitives](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.MultiTenancy.Primitives.md)
+- [Moderato.MultiTenancy](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.MultiTenancy.md)
+- [Moderato.Notifications.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Notifications.Abstractions.md)
+- [Moderato.Notifications.AspNetCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Notifications.AspNetCore.md)
+- [Moderato.Notifications.Inbox](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Notifications.Inbox.md)
+- [Moderato.Notifications.Mail](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Notifications.Mail.md)
+- [Moderato.Notifications.Messaging](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Notifications.Messaging.md)
+- [Moderato.Notifications.Push](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Notifications.Push.md)
+- [Moderato.Notifications](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Notifications.md)
+- [Moderato.Results](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Results.md)
+- [Moderato.Sdk](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Sdk.md)
+- [Moderato.ServiceDefaults](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.ServiceDefaults.md)
+- [Moderato.Settings.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Settings.Abstractions.md)
+- [Moderato.Settings.AzureKeyVault](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Settings.AzureKeyVault.md)
+- [Moderato.Settings](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Settings.md)
+- [Moderato.StronglyTypedValues.EntityFrameworkCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.StronglyTypedValues.EntityFrameworkCore.md)
+- [Moderato.StronglyTypedValues.Generators](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.StronglyTypedValues.Generators.md)
+- [Moderato.StronglyTypedValues](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.StronglyTypedValues.md)
+- [Moderato.Templates](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Templates.md)
+- [Moderato.Testing.Architecture](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Architecture.md)
+- [Moderato.Testing.Integration.EntityFrameworkCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Integration.EntityFrameworkCore.md)
+- [Moderato.Testing.Integration.Mcp](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Integration.Mcp.md)
+- [Moderato.Testing.Integration: module host (ADR-0044)](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Integration.ModuleHost.md)
+- [Moderato.Testing.Integration](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.Integration.md)
+- [Moderato.Testing](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Testing.md)
+- [Moderato.Units.Abstractions](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Units.Abstractions.md)
+- [Moderato.Units.AspNetCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Units.AspNetCore.md)
+- [Moderato.Units.EntityFrameworkCore](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Units.EntityFrameworkCore.md)
+- [Moderato.Units.Primitives](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Units.Primitives.md)
+- [Moderato.Units](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Units.md)
+- [Moderato.WebPush](claude/plugins/moderato-dotnet/skills/packages/references/Moderato.WebPush.md)
+- [Package overview](claude/plugins/moderato-dotnet/skills/packages/references/overview.md)
+- [Architecture](claude/plugins/moderato-engineering/skills/review/checklists/architecture.md)
+- [Definition of Done](claude/plugins/moderato-engineering/skills/review/checklists/definition-of-done.md)
+- [Security](claude/plugins/moderato-engineering/skills/review/checklists/security.md)
+- [Test quality](claude/plugins/moderato-engineering/skills/review/checklists/test-quality.md)
+- [Critical actions stay in the app (ADR-0067)](claude/plugins/moderato-engineering/skills/security/references/critical-actions.md)
+- [Security scanning](claude/plugins/moderato-engineering/skills/security/references/scanning.md)
+- [Upgrade to 0.1.0 (not shipped yet: for trees built from earlier pre-release packs)](claude/plugins/moderato-engineering/skills/upgrade/versions/0.1.0.md)
+- [Admin area (#272, #434)](claude/plugins/moderato-react/skills/react-frontend/references/admin-area.md)
+- [Frontend architecture](claude/plugins/moderato-react/skills/react-frontend/references/architecture.md)
+- [UI components](claude/plugins/moderato-react/skills/react-frontend/references/components.md)
+- [Forms and errors](claude/plugins/moderato-react/skills/react-frontend/references/forms-and-errors.md)
+- [Settings screens (ADR-0058)](claude/plugins/moderato-react/skills/react-frontend/references/settings-screens.md)
+- [Shell (`@moderato-dev/shell`)](claude/plugins/moderato-react/skills/react-frontend/references/shell.md)
+- [Sign-in pages](claude/plugins/moderato-react/skills/react-frontend/references/sign-in-pages.md)
+- [State and data](claude/plugins/moderato-react/skills/react-frontend/references/state-and-data.md)
+- [UI and styling](claude/plugins/moderato-react/skills/react-frontend/references/ui-and-styling.md)
+- [Write a UI adapter](claude/plugins/moderato-react/skills/react-frontend/references/write-a-ui-adapter.md)
+
+## Components
+- [Button](claude/plugins/moderato-react/skills/react-frontend/references/components/Button.md): Starts an action: save, open a dialog, submit a form. To go to another page: `Link`.
+- [Link](claude/plugins/moderato-react/skills/react-frontend/references/components/Link.md): Goes to another page of the app or to another site. To start an action: `Button`.
+- [ToggleButton](claude/plugins/moderato-react/skills/react-frontend/references/components/ToggleButton.md): A choice that stays pressed: a seat, bold text, a filter. An action: `Button`; a setting with its own label: `Switch`; yes or no in a form: `Checkbox`.
+- [ToggleButtonGroup](claude/plugins/moderato-react/skills/react-frontend/references/components/ToggleButtonGroup.md): `ToggleButton`s that belong together: a row of seats, text styles, filters. One of a few that is saved with a form: `RadioGroup`.
+- [TextField](claude/plugins/moderato-react/skills/react-frontend/references/components/TextField.md): Text on one line, or on more lines with `rows`. A number: `NumberField`; a date: `DateField`.
+- [NumberField](claude/plugins/moderato-react/skills/react-frontend/references/components/NumberField.md): A number or an amount, written the way the user's language does (`1.234,5`). Digits that are no quantity (IBAN, postal code): `TextField`.
+- [Select](claude/plugins/moderato-react/skills/react-frontend/references/components/Select.md): Choose one of about five to fifteen options from a list that opens. Fewer: `RadioGroup`; a long list to search: `Combobox`.
+- [Checkbox](claude/plugins/moderato-react/skills/react-frontend/references/components/Checkbox.md): Yes or no that is saved with the form, or one of several choices. Applies immediately: `Switch`; one of a few: `RadioGroup`. Several choices of one field: one `Checkbox` per choice, all with the `name` of the field; its error on the last one.
+- [Switch](claude/plugins/moderato-react/skills/react-frontend/references/components/Switch.md): Turns a setting on or off, immediately and without a save button. Saved with a form: `Checkbox`.
+- [RadioGroup](claude/plugins/moderato-react/skills/react-frontend/references/components/RadioGroup.md): Choose one of two to five options that are all visible. More options: `Select`.
+- [DateField](claude/plugins/moderato-react/skills/react-frontend/references/components/DateField.md): A calendar date without a time, typed or picked from a calendar. With a time: `DateTimeField`.
+- [DateTimeField](claude/plugins/moderato-react/skills/react-frontend/references/components/DateTimeField.md): A moment: a calendar date with a time, typed or picked from a calendar. Only the day: `DateField`.
+- [Combobox](claude/plugins/moderato-react/skills/react-frontend/references/components/Combobox.md): Choose one from a long list by typing: a customer, a country. Up to about fifteen choices: `Select`.
+- [FileField](claude/plugins/moderato-react/skills/react-frontend/references/components/FileField.md): Choose files from the device or drop them, and see how far each one is. In a form: `FileUploadField` of the shell, which uploads them too. Files that are already saved: `FileList`.
+- [Form](claude/plugins/moderato-react/skills/react-frontend/references/components/Form.md): Groups fields with one submit button, with the space between them.
+- [Field](claude/plugins/moderato-react/skills/react-frontend/references/components/Field.md): Label, help and error around a control that has no field component of its own. First look for one: `TextField`, `Select`, …
+- [ErrorSummary](claude/plugins/moderato-react/skills/react-frontend/references/components/ErrorSummary.md): All errors of a form after a failed submit, above its fields. In a feature: `FormErrorSummary` of the shell, which fills this in.
+- [Dialog](claude/plugins/moderato-react/skills/react-frontend/references/components/Dialog.md): Asks for a decision or a few fields before the user goes on. Extra information: `Popover`; a long form: a page.
+- [Popover](claude/plugins/moderato-react/skills/react-frontend/references/components/Popover.md): Extra information or a small panel behind a button, without blocking the page. A decision: `Dialog`; actions: `Menu`.
+- [Menu](claude/plugins/moderato-react/skills/react-frontend/references/components/Menu.md): A button that opens a list of actions, for example per record. To choose a value: `Select`.
+- [Tabs](claude/plugins/moderato-react/skills/react-frontend/references/components/Tabs.md): Parts of one page of which the user sees one at a time. Other pages: `Link`.
+- [Breadcrumb](claude/plugins/moderato-react/skills/react-frontend/references/components/Breadcrumb.md): Shows where the user is, highest level first, and jumps to a sibling on any level: an organisation, a project. The app decides the levels.
+- [Pagination](claude/plugins/moderato-react/skills/react-frontend/references/components/Pagination.md): Walks through the pages of a list that the server returns in parts, below its `Table`.
+- [DescriptionList](claude/plugins/moderato-react/skills/react-frontend/references/components/DescriptionList.md): Facts about one thing as term and value: the read-only details of a record. Many records: `Table`.
+- [FileList](claude/plugins/moderato-react/skills/react-frontend/references/components/FileList.md): Files that are saved, with name, size, small image and download. To add files: `FileField`; nothing yet: `EmptyState`.
+- [QrCode](claude/plugins/moderato-react/skills/react-frontend/references/components/QrCode.md): A QR code for another device to scan, e.g. to set up an authenticator app. Show the same value as text beside it: not everybody can scan.
+- [Spinner](claude/plugins/moderato-react/skills/react-frontend/references/components/Spinner.md): A short wait of unknown length: content that loads. A task with known progress: `Progress`; a running action: `Button` with `isPending`.
+- [Progress](claude/plugins/moderato-react/skills/react-frontend/references/components/Progress.md): How far a longer task is: an upload, an export. A short wait of unknown length: `Spinner`.
+- [Alert](claude/plugins/moderato-react/skills/react-frontend/references/components/Alert.md): A message inside the page that stays: a failure, a warning, a notice. A short confirmation after an action: a toast (`ToastProvider`).
+- [Badge](claude/plugins/moderato-react/skills/react-frontend/references/components/Badge.md): A short category or label next to a name or in a table cell. The status of a record: `StatusBadge`; a message: `Alert`.
+- [StatusBadge](claude/plugins/moderato-react/skills/react-frontend/references/components/StatusBadge.md): The status of a record (order, user, document), with the same colour and icon for the same meaning in the whole app. A category or a count: `Badge`.
+- [ToastProvider](claude/plugins/moderato-react/skills/react-frontend/references/components/ToastProvider.md): The place where toasts appear, once around the app (the shell renders it). Show one: `useToast().show(…)` from `@moderato-dev/ui-contracts`.
+- [AppFrame](claude/plugins/moderato-react/skills/react-frontend/references/components/AppFrame.md): The frame around every page, once per app in its `Layout`: header with navigation, and the page below it. Inside a page: `PageHeader`, `Stack`, `Card`.
+- [Stack](claude/plugins/moderato-react/skills/react-frontend/references/components/Stack.md): Puts things below or next to each other with equal space: the default for layout. Equal columns: `Grid`.
+- [Grid](claude/plugins/moderato-react/skills/react-frontend/references/components/Grid.md): Equal columns, as many as fit: cards, tiles. One row or column: `Stack`; records: `Table`.
+- [Card](claude/plugins/moderato-react/skills/react-frontend/references/components/Card.md): A framed block of content that belongs together, for example in a `Grid`.
+- [Heading](claude/plugins/moderato-react/skills/react-frontend/references/components/Heading.md): Heading of a section. The title of the page: `PageHeader`; of a card: `title` of `Card`.
+- [Text](claude/plugins/moderato-react/skills/react-frontend/references/components/Text.md): A paragraph. A title: `Heading`; a message that needs attention: `Alert`.
+- [EmptyState](claude/plugins/moderato-react/skills/react-frontend/references/components/EmptyState.md): Shown where a list or table would be when there is nothing yet, with the first step.
+- [PageHeader](claude/plugins/moderato-react/skills/react-frontend/references/components/PageHeader.md): Top of every page: its title, the way back and the actions for the whole page.
+- [SectionLayout](claude/plugins/moderato-react/skills/react-frontend/references/components/SectionLayout.md): A list of sections with the open one beside it, each section a page with its own address: settings. Parts of one page: `Tabs`; details of a record: `SidePanel`.
+- [Table](claude/plugins/moderato-react/skills/react-frontend/references/components/Table.md): Many records of one kind in rows and columns, with filters, sorting, selection and a row action. One record: `DescriptionList`.
+- [Board](claude/plugins/moderato-react/skills/react-frontend/references/components/Board.md): Cards in columns, and in rows when given, that move by dragging, by keyboard or through a menu: work by state, a story map. Cards that never move: `Table`, or a `Grid` of `Card`s.
+- [Tree](claude/plugins/moderato-react/skills/react-frontend/references/components/Tree.md): Things inside things that open and close: folders, a knowledge base, permissions per module. One level: `Table`, or a `Checkbox` per choice.
+- [SidePanel](claude/plugins/moderato-react/skills/react-frontend/references/components/SidePanel.md): Details of one thing beside the list or page it comes from. A decision: `Dialog`; details that need the whole page: a page.
+- [HtmlPreview](claude/plugins/moderato-react/skills/react-frontend/references/components/HtmlPreview.md): Shows a whole HTML document as its reader gets it, as a mail before it is sent. Text of the app itself: `Markdown`. (UI module: `@moderato-dev/ui-markdown-contracts`)
+- [Markdown](claude/plugins/moderato-react/skills/react-frontend/references/components/Markdown.md): Text that a user or an AI wrote in Markdown (an article, a description), shown with headings, lists, tables, code and diagrams. A text of the app itself: `Text`. (UI module: `@moderato-dev/ui-markdown-contracts`)
+- [MarkdownEditor](claude/plugins/moderato-react/skills/react-frontend/references/components/MarkdownEditor.md): Field to write a text in Markdown without knowing Markdown: bold, lists, links and tables with a toolbar; the Markdown is what is stored. Show a stored text: `Markdown`; plain text: `TextField`. (UI module: `@moderato-dev/ui-markdown-contracts`)
+- [Mermaid](claude/plugins/moderato-react/skills/react-frontend/references/components/Mermaid.md): A diagram described in Mermaid text: a flow, a sequence, states. A diagram inside a longer text: a `mermaid` code block in `Markdown`. (UI module: `@moderato-dev/ui-markdown-contracts`)
+- [TemplateField](claude/plugins/moderato-react/skills/react-frontend/references/components/TemplateField.md): Field to write a text with fields of the app in it (`{{ order.number }}`), as a mail: it helps to choose the fields and keeps every character as written. Text without fields: `MarkdownEditor` or `TextField`. (UI module: `@moderato-dev/ui-markdown-contracts`)
+
+## Decisions
+- [ADR-0001: Modular monolith, explicit wiring](docs/adr/0001-backend-modular-monolith-explicit-wiring.md)
+- [ADR-0002: Result pattern with union errors](docs/adr/0002-backend-result-pattern-with-union-errors.md)
+- [ADR-0003: Repository without IQueryable](docs/adr/0003-backend-repository-without-iqueryable.md)
+- [ADR-0004: Audit via module outbox](docs/adr/0004-backend-audit-via-module-outbox.md)
+- [ADR-0005: Migrations: FluentMigrator per module](docs/adr/0005-backend-database-migrations.md)
+- [ADR-0006: Minimal dependencies, nothing paid](docs/adr/0006-framework-minimal-dependencies.md)
+- [ADR-0007: Monorepo, one version, Moderato.Sdk](docs/adr/0007-framework-monorepo-lockstep-versioning.md)
+- [ADR-0008: Generators before AI](docs/adr/0008-framework-deterministic-generators-first.md)
+- [ADR-0009: Localization contract, ICU](docs/adr/0009-frontend-backend-localization-contract.md)
+- [ADR-0010: Whitelist auto-merge](docs/adr/0010-process-whitelist-auto-merge.md)
+- [ADR-0011: Reviews in a fork](docs/adr/0011-framework-reviews-in-a-fork.md)
+- [ADR-0012: Package structure](docs/adr/0012-framework-package-structure.md)
+- [ADR-0013: Distribution and supply chain](docs/adr/0013-framework-distribution-and-supply-chain.md)
+- [ADR-0014: Documentation](docs/adr/0014-framework-documentation.md)
+- [ADR-0015: Changelog and upgrades](docs/adr/0015-framework-changelog-and-upgrades.md)
+- [ADR-0016: Docs site and MCP](docs/adr/0016-framework-docs-site-and-mcp.md)
+- [ADR-0017: Devcontainer and local dependencies](docs/adr/0017-framework-devcontainer-and-local-dependencies.md)
+- [ADR-0018: Result API](docs/adr/0018-backend-result-api.md)
+- [ADR-0019: Messaging abstraction: own ports, outbox, explicit registration](docs/adr/0019-backend-messaging-abstraction.md)
+- [ADR-0020: Background jobs behind ports](docs/adr/0020-backend-jobs-abstraction.md)
+- [ADR-0021: Reliability: transactions, idempotency, retry and backoff](docs/adr/0021-backend-reliability.md)
+- [ADR-0022: Build bootstrap, self-consumption and lock files](docs/adr/0022-framework-build-bootstrap-and-self-consumption.md)
+- [ADR-0023: Typed IDs: attribute, catalog, JSON](docs/adr/0023-backend-typed-ids.md)
+- [ADR-0024: Context propagation, module names, tenant id](docs/adr/0024-backend-context-propagation-and-names.md)
+- [ADR-0025: Idempotency: one transaction, stored answers](docs/adr/0025-backend-idempotency-transaction-design.md)
+- [ADR-0026: Frontend sign-in through the host's own BFF](docs/adr/0026-security-frontend-sign-in-via-own-bff.md)
+- [ADR-0027: Frontend: tokens, BEM CSS modules, own ICU port (i18n: see ADR-0045), QUERY codegen, size budget](docs/adr/0027-frontend-styling-i18n-codegen-and-size.md)
+- [ADR-0028: Frontend in the app template: local tarballs, host-served build](docs/adr/0028-frontend-in-the-app-template.md)
+- [ADR-0029: Test fixtures refuse outbound HTTP unless stubbed](docs/adr/0029-testing-fixtures-refuse-unstubbed-outbound-http.md)
+- [ADR-0030: Start-up validation is skipped during the build-time OpenAPI run](docs/adr/0030-backend-startup-validation-skipped-at-build-time-openapi.md)
+- [ADR-0031: Schema name collisions fail the OpenAPI document](docs/adr/0031-backend-schema-name-collisions-fail-the-document.md)
+- [ADR-0032: Content Security Policy chosen by response content type](docs/adr/0032-security-csp-chosen-by-response-content-type.md)
+- [ADR-0033: A host with zero modules is valid](docs/adr/0033-framework-a-host-with-zero-modules-is-valid.md)
+- [ADR-0034: Factory job runtime](docs/adr/0034-framework-factory-job-runtime.md)
+- [ADR-0035: Factory pricing and scaling](docs/adr/0035-framework-factory-pricing-and-scaling.md)
+- [ADR-0036: Authentication schemes, logins, one role source](docs/adr/0036-security-authentication-schemes-and-identities.md)
+- [ADR-0037: Security scanning and dependency updates](docs/adr/0037-framework-security-scanning-and-dependency-updates.md)
+- [ADR-0038: Branching and release strategy: trunk, release branches, upstream-first backports](docs/adr/0038-framework-branching-and-release-strategy.md)
+- [ADR-0039: Permission granularity: the module decides, framework modules go fine-grained](docs/adr/0039-security-permission-granularity.md)
+- [ADR-0040: UI contract binding: build time by default, one shareable binding module for micro frontends](docs/adr/0040-frontend-ui-contract-binding-and-micro-frontends.md)
+- [ADR-0041: Long-running processes: choreography, timeout helper, process-manager aggregate; durable workflows and Logic Apps as documented tools](docs/adr/0041-backend-long-running-processes.md)
+- [ADR-0042: Package dependency levels, generated value objects, no error shortcuts](docs/adr/0042-framework-package-levels-and-value-objects.md)
+- [ADR-0043: IDs assigned elsewhere: own local type naming its owner, no `New`](docs/adr/0043-backend-ids-assigned-elsewhere.md)
+- [ADR-0044: Module edges, hosts and route prefixes](docs/adr/0044-backend-module-edges-hosts-and-route-prefixes.md)
+- [ADR-0045: ICU via FormatJS in the frontend, vectors shared with the backend](docs/adr/0045-frontend-icu-via-formatjs-and-shared-vectors.md)
+- [ADR-0046: App versions from git tags (MinVer, CalVer), version header, new version banner](docs/adr/0046-process-app-versions-from-git-tags.md)
+- [ADR-0047: App-like sessions (server-side session store, silent re-login, revocation) and the PWA app shell](docs/adr/0047-security-app-like-sessions-and-pwa.md)
+- [ADR-0048: API client generated by orval: typed fetch functions, version in the body, QUERY as queries](docs/adr/0048-frontend-api-client-generated-by-orval.md)
+- [ADR-0049: Resource-based authorization in the handler, one rule per resource](docs/adr/0049-security-resource-based-authorization-in-the-handler.md)
+- [ADR-0050: EF Core maps the aggregate directly; children are owned child tables](docs/adr/0050-backend-ef-maps-the-aggregate-directly.md)
+- [ADR-0051: Host Program.cs: one line per capability, UseModerato with a documented eject](docs/adr/0051-backend-host-program-one-line-per-capability.md)
+- [ADR-0052: Browser support from the app's browserslist, blocked explicitly](docs/adr/0052-frontend-browser-support-from-browserslist.md)
+- [ADR-0053: Form validation with a hand-written Zod 4 mini schema per form](docs/adr/0053-frontend-form-validation-with-zod-mini.md)
+- [ADR-0054: Environment banner from the host's config.json, header fallback](docs/adr/0054-frontend-environment-banner-from-host-config.md)
+- [ADR-0055: A failed save is one message above the form; uncaught server validation is logged](docs/adr/0055-frontend-server-problems-as-one-form-message.md)
+- [ADR-0056: List state in the URL: one shell hook over the Table/Pagination contracts, TanStack Table inside the adapter](docs/adr/0056-frontend-list-state-in-the-url.md)
+- [ADR-0057: Reusable modules: lockstep version, in the framework repo, extension by inheritance](docs/adr/0057-framework-reusable-modules.md)
+- [ADR-0058: Layered settings: features and values in one system, secrets by reference, editions modelled](docs/adr/0058-backend-layered-settings.md)
+- [ADR-0059: File storage: one upload zone, scan before use, access checked by the owning module](docs/adr/0059-backend-file-storage.md)
+- [ADR-0060: UI building blocks: one big base, dedicated UI modules for specials, the contract is the spec, a done bar with a real browser](docs/adr/0060-frontend-ui-building-blocks.md)
+- [ADR-0061: Role assignments on fixed levels, and lists filtered by the user's units](docs/adr/0061-security-role-assignments-and-list-visibility.md)
+- [ADR-0062: ASP.NET Core Identity is the user store for every sign-in scheme](docs/adr/0062-security-aspnetcore-identity-as-the-user-store.md)
+- [ADR-0063: Features that open a door are opt-in: own package, one visible line](docs/adr/0063-security-features-that-open-a-door-are-opt-in.md)
+- [ADR-0064: Tenant model: catalog in the database, GUID id plus slug, tenant resolvers, a session per tenant](docs/adr/0064-backend-tenant-model.md)
+- [ADR-0065: Unit model: the app names its unit types, each entity declares its level](docs/adr/0065-backend-unit-model.md)
+- [ADR-0066: The app is its own OAuth 2.1 authorization server, on OpenIddict](docs/adr/0066-security-the-app-is-its-own-authorization-server.md)
+- [ADR-0067: MCP hosting on the official C# SDK, stateless](docs/adr/0067-backend-mcp-hosting-on-the-official-sdk.md)
+- [ADR-0068: Permissions do not travel; messages and jobs run as system work](docs/adr/0068-security-permissions-do-not-travel-in-messages-and-jobs.md)
+- [ADR-0069: Sign-in pages are their own bundle at /account](docs/adr/0069-security-sign-in-pages-in-their-own-bundle.md)
+- [ADR-0070: Mail: typed mails, encrypted while waiting, filled in when sending](docs/adr/0070-backend-mail.md)
+- [ADR-0071: Notifications: types in code, channels chosen by the client app, on top of mail](docs/adr/0071-backend-notifications.md)
+- [ADR-0072: One fixed contract for use-case handlers](docs/adr/0072-backend-handler-contract.md)
+
+## Optional
+- [Changelog](CHANGELOG.md)
+- [Evals](claude/EVALS.md)

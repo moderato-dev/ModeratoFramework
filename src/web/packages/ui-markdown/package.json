@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/ui-markdown",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.11",
   "description": "Implements @moderato-dev/ui-markdown-contracts: react-markdown, with shiki and Mermaid loaded only when a text needs them, and the Milkdown editor loaded only on a page that edits; styled by the design tokens of the app.",
   "license": "FSL-1.1-ALv2",
   "type": "module",

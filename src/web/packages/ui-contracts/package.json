@@ -1,6 +1,6 @@
 {
   "name": "@moderato-dev/ui-contracts",
-  "version": "0.0.0-dev",
+  "version": "0.1.0-preview.11",
   "description": "Component contracts (props and events) that features use; an adapter package supplies the implementations.",
   "license": "FSL-1.1-ALv2",
   "type": "module",

@@ -3,7 +3,8 @@
     "moderato": {
       "source": {
         "source": "github",
-        "repo": "moderato-dev/ModeratoFramework"
+        "repo": "moderato-dev/ModeratoFramework",
+        "ref": "v0.1.0-preview.11"
       }
     }
   },
