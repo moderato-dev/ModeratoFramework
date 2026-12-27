@@ -4,6 +4,7 @@ import {
   type BreadcrumbProps,
   type ButtonProps,
   type CardProps,
+  type CheckboxProps,
   type DialogProps,
   type EmptyStateProps,
   type ErrorSummaryProps,
@@ -11,6 +12,7 @@ import {
   type FormProps,
   type GridProps,
   type LinkProps,
+  type NumberFieldProps,
   type PageHeaderProps,
   type SectionLayoutProps,
   type SelectProps,
@@ -192,6 +194,59 @@ export const SectionLayout = ({
 );
 
 export const ToastProvider = ({ children }: { children: ReactNode }) => children;
+
+export const NumberField = ({
+  name,
+  label,
+  value,
+  onChange,
+  onBlur,
+  error,
+  description,
+  isRequired,
+  isReadOnly,
+  testId,
+}: NumberFieldProps) => (
+  <TextField
+    name={name}
+    label={label}
+    value={value === null ? '' : String(value)}
+    onChange={(text) => {
+      onChange(text === '' ? null : Number(text));
+    }}
+    {...(onBlur ? { onBlur } : {})}
+    {...(description ? { description } : {})}
+    {...(testId ? { testId } : {})}
+    error={error}
+    isRequired={isRequired ?? false}
+    isReadOnly={isReadOnly ?? false}
+  />
+);
+
+export const Checkbox = ({
+  name,
+  label,
+  isSelected,
+  onChange,
+  onBlur,
+  isDisabled,
+  testId,
+}: CheckboxProps) => (
+  <label>
+    <input
+      type="checkbox"
+      name={name}
+      data-testid={testId}
+      checked={isSelected}
+      disabled={isDisabled}
+      onChange={(e) => {
+        onChange(e.target.checked);
+      }}
+      onBlur={onBlur}
+    />
+    {label}
+  </label>
+);
 
 export const Select = ({ name, label, options, value, onChange, testId }: SelectProps) => (
   <>

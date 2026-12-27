@@ -70,12 +70,12 @@ customer-notes/      (src/web/features/)
   test/setup.ts  test/app.tsx      shared test setup · the feature in a test app on a fake backend (`renderAt`)
 ```
 Folder rule: what changes together sits together. A page folder holds the page, the parts only it uses and its test; one test per page, beside it.
-One component per file (lint `moderato/one-component`); the file name says what the user sees (aim for ≤ 60 lines a part; at 150 `max-lines` fails). Numbers have a name (HTTP status: `httpStatus.conflict` from `@moderato-dev/api`); only -1, 0, 1, 2 and array indexes stay bare (lint `no-magic-numbers`; tests and stories exempt). A long form keeps its Zod schema beside it (`createHallSchema.ts`):
+An own component only when it is used twice or has its own state: a select that only loads its options stays in the form, the query beside it (`CreateDiscountCodeForm`). One component per file (lint `moderato/one-component`); the file name says what the user sees (aim for ≤ 60 lines a part; at 150 `max-lines` fails). Numbers have a name (HTTP status: `httpStatus.conflict` from `@moderato-dev/api`); only -1, 0, 1, 2 and array indexes stay bare (lint `no-magic-numbers`; tests and stories exempt). A long form keeps its Zod schema beside it (`createHallSchema.ts`):
 
 |Suffix|What the user sees|Contracts used|
 |-|-|-|
 |`…Page`|A route: header + its parts (`OrderPage`)|`PageHeader`, `Stack`|
-|`…Form`|Fields + submit; owns its mutation and error alert (`BuyerForm`)|`Form`, fields, `FormErrorSummary`, `FormProblem`|
+|`…Form`|Fields + submit; owns its mutation and error alert (`BuyerForm`)|`useSchemaForm`, `SchemaForm`, `FormField`|
 |`…Dialog`|A button + the modal it opens to confirm or enter something (`CancelOrderDialog`)|`Dialog`, `Button`|
 |`…Table`|Rows of one list (`OrderLinesTable`)|`Table`|
 |`…Alert`|A message about the state of the page (`OrderStatusAlert`)|`Alert`|

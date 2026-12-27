@@ -1,15 +1,12 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import {
-  bindField,
   canSave,
-  FormErrorSummary,
-  FormProblem,
-  schemaValidation,
+  FormField,
+  SchemaForm,
   UnsavedChangesGuard,
-  useFieldErrors,
+  useSchemaForm,
 } from '@moderato-dev/shell';
-import { Button, Form, Stack, Text, TextField } from '@moderato-dev/ui-contracts/components';
-import { useForm } from '@tanstack/react-form';
+import { Button, Stack, Text, TextField } from '@moderato-dev/ui-contracts/components';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PermissionItem, RoleResponse } from '../../api/generated/identity/index.js';
 import { CopyRoleDialog } from './CopyRoleDialog.js';
@@ -31,101 +28,89 @@ export function RoleForm({ role, permissions, canSaveRole, canCopy }: RoleFormPr
   const resetForm = useRef<() => void>(null);
   const isReadOnly = role?.isStatic === true || !canSaveRole;
   const save = useSaveRole(role, resetForm);
-  const serverErrors = useFieldErrors(save.error);
   const schema = useMemo(() => roleSchema(t), [t]);
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: {
       name: role?.name ?? '',
       description: role?.description ?? '',
       permissions: role?.permissions ?? ([] as string[]),
     },
-    ...schemaValidation(schema),
-    onSubmit: ({ value }) => {
-      const { name, description, permissions } = schema.parse(value);
+    error: save.error,
+    onSubmit: ({ name, description, permissions }) => {
       save.mutate({ name, description: description || null, permissions });
     },
   });
   useEffect(() => {
     resetForm.current = () => {
-      form.reset(form.state.values);
+      form.api.reset(form.api.state.values);
     };
   }, [form]);
   return (
-    <Form
-      aria-label={role?.name ?? t('role.new')}
-      onSubmit={() => void form.handleSubmit()}
-      summary={
-        <>
-          <FormProblem error={save.error} testId="role-problem" />
-          <FormErrorSummary form={form} title={t('role.title')} />
-        </>
-      }
+    <SchemaForm
+      of={form}
+      title={role?.name ?? t('role.new')}
+      problemsTitle={t('role.title')}
+      testId="role"
     >
-      <Stack gap="md">
-        <form.Field name="name">
-          {(field) => (
-            <TextField
-              {...bindField<string>(field, serverErrors)}
-              isRequired
-              isReadOnly={isReadOnly}
-              label={t('role.name')}
-              testId="role-name"
-            />
-          )}
-        </form.Field>
-        <form.Field name="description">
-          {(field) => (
-            <TextField
-              {...bindField<string>(field, serverErrors)}
-              rows={3}
-              isReadOnly={isReadOnly}
-              label={t('role.description')}
-              testId="role-description"
-            />
-          )}
-        </form.Field>
-        <Text tone="muted">
-          {t(isReadOnly ? 'role.permissionsReadOnly' : 'role.permissionsHint')}
-        </Text>
-        <form.Field name="permissions">
-          {(field) => (
-            <PermissionsTree
-              permissions={permissions}
-              selected={field.state.value}
-              isReadOnly={isReadOnly}
-              onChange={field.handleChange}
-            />
-          )}
-        </form.Field>
-        <Stack direction="row">
-          {isReadOnly ? null : (
-            <form.Subscribe selector={(state) => state}>
-              {() => (
-                <Button
-                  type="submit"
-                  isDisabled={!canSave(form)}
-                  isPending={save.isPending}
-                  testId="role-save"
-                >
-                  {t('save')}
-                </Button>
-              )}
-            </form.Subscribe>
-          )}
-          {role && canCopy ? (
-            <Button
-              variant="secondary"
-              testId="role-copy"
-              onPress={() => {
-                setIsCopying(true);
-              }}
-            >
-              {t('copy.action')}
-            </Button>
-          ) : null}
-        </Stack>
+      <FormField
+        of={form}
+        as={TextField}
+        name="name"
+        isReadOnly={isReadOnly}
+        label={t('role.name')}
+        testId="role-name"
+      />
+      <FormField
+        of={form}
+        as={TextField}
+        name="description"
+        rows={3}
+        isReadOnly={isReadOnly}
+        label={t('role.description')}
+        testId="role-description"
+      />
+      <Text tone="muted">
+        {t(isReadOnly ? 'role.permissionsReadOnly' : 'role.permissionsHint')}
+      </Text>
+      <form.api.Field name="permissions">
+        {(field) => (
+          <PermissionsTree
+            permissions={permissions}
+            selected={field.state.value}
+            isReadOnly={isReadOnly}
+            onChange={field.handleChange}
+          />
+        )}
+      </form.api.Field>
+      <Stack direction="row">
+        {isReadOnly ? null : (
+          <form.api.Subscribe selector={(state) => state}>
+            {() => (
+              <Button
+                type="submit"
+                isDisabled={!canSave(form.api)}
+                isPending={save.isPending}
+                testId="role-save"
+              >
+                {t('save')}
+              </Button>
+            )}
+          </form.api.Subscribe>
+        )}
+        {role && canCopy ? (
+          <Button
+            variant="secondary"
+            testId="role-copy"
+            onPress={() => {
+              setIsCopying(true);
+            }}
+          >
+            {t('copy.action')}
+          </Button>
+        ) : null}
       </Stack>
-      <UnsavedChangesGuard form={form} />
+      <UnsavedChangesGuard form={form.api} />
       {role && isCopying ? (
         <CopyRoleDialog
           role={role}
@@ -134,6 +119,6 @@ export function RoleForm({ role, permissions, canSaveRole, canCopy }: RoleFormPr
           }}
         />
       ) : null}
-    </Form>
+    </SchemaForm>
   );
 }

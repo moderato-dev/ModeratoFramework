@@ -1,15 +1,13 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { bindField, FormProblem, schemaValidation, useFieldErrors } from '@moderato-dev/shell';
+import { FormField, SchemaForm, useSchemaForm } from '@moderato-dev/shell';
 import {
   Button,
   DescriptionList,
-  Form,
   QrCode,
   Stack,
   Text,
   TextField,
 } from '@moderato-dev/ui-contracts/components';
-import { useForm } from '@tanstack/react-form';
 import { z } from 'zod/mini';
 import type { NewAuthenticatorResponse } from '../../api/generated/identity/index.js';
 
@@ -28,23 +26,19 @@ export function AuthenticatorCodeForm({
   onSubmit,
 }: AuthenticatorCodeFormProps) {
   const { t } = useTranslation('identity');
-  const serverErrors = useFieldErrors(error);
   const schema = z.object({
     code: z.string().check(z.trim(), z.minLength(1, t('authenticator.codeRequired'))),
   });
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: { code: '' },
-    ...schemaValidation(schema),
-    onSubmit: ({ value }) => {
-      onSubmit(schema.parse(value).code);
+    error: error,
+    onSubmit: ({ code }) => {
+      onSubmit(code);
     },
   });
   return (
-    <Form
-      aria-label={t('authenticator.setUp')}
-      onSubmit={() => void form.handleSubmit()}
-      summary={<FormProblem error={error} testId="authenticator-problem" />}
-    >
+    <SchemaForm of={form} title={t('authenticator.setUp')} testId="authenticator">
       <Text>{t('authenticator.scan')}</Text>
       <QrCode
         testId="authenticator-qr"
@@ -55,22 +49,19 @@ export function AuthenticatorCodeForm({
         testId="authenticator-key"
         items={[{ term: t('authenticator.key'), description: authenticator.key }]}
       />
-      <form.Field name="code">
-        {(field) => (
-          <TextField
-            {...bindField<string>(field, serverErrors)}
-            isRequired
-            autoComplete="one-time-code"
-            label={t('authenticator.code')}
-            testId="authenticator-code"
-          />
-        )}
-      </form.Field>
+      <FormField
+        of={form}
+        as={TextField}
+        name="code"
+        autoComplete="one-time-code"
+        label={t('authenticator.code')}
+        testId="authenticator-code"
+      />
       <Stack direction="row">
         <Button type="submit" variant="primary" isPending={isPending} testId="authenticator-save">
           {t('authenticator.turnOn')}
         </Button>
       </Stack>
-    </Form>
+    </SchemaForm>
   );
 }

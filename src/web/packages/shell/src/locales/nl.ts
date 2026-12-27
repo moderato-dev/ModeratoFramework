@@ -66,6 +66,8 @@ export const nl: Record<ShellKey, string> = {
     'Het platform heeft deze instelling vergrendeld: ze is voor elke organisatie gelijk.',
   'settings.lockedByTenant':
     'Je organisatie heeft deze instelling vergrendeld: ze is voor iedereen gelijk.',
+  'settings.save': 'Opslaan',
+  'settings.useDefault': 'Standaard gebruiken',
   'settings.secretSet':
     'Er is een waarde ingesteld; ze wordt nooit getoond. Typ een nieuwe om ze te vervangen.',
   'settings.secretNotSet': 'Nog niet ingesteld.',

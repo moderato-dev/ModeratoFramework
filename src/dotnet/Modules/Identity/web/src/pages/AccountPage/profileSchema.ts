@@ -2,7 +2,7 @@ import type { Translation } from '@moderato-dev/i18n';
 import { z } from 'zod/mini';
 import type { OwnProfileField } from '../../api/generated/identity/index.js';
 
-export const nameLength = 200;
+const nameLength = 200;
 
 type Translate = Translation<'identity'>['t'];
 

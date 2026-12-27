@@ -1,15 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
-import {
-  FormErrorSummary,
-  FormProblem,
-  bindField,
-  canSave,
-  schemaValidation,
-  useFieldErrors,
-} from '@moderato-dev/shell';
-import { Button, Card, Form, TextField } from '@moderato-dev/ui-contracts/components';
-import { useForm } from '@tanstack/react-form';
+import { canSave, FormField, SchemaForm, useSchemaForm } from '@moderato-dev/shell';
+import { Button, Card, TextField } from '@moderato-dev/ui-contracts/components';
 import { z } from 'zod/mini';
 import { changeOwnPassword, type OwnPasswordRules } from '../../api/generated/identity/index.js';
 
@@ -25,67 +17,54 @@ export function PasswordSection({ rules }: { rules: OwnPasswordRules }) {
       },
     },
   );
-  const serverErrors = useFieldErrors(change.error);
   const schema = z.object({
     currentPassword: z.string().check(z.minLength(1, t('account.currentRequired'))),
     newPassword: z
       .string()
       .check(z.minLength(rules.minLength, t('account.passwordShort', { count: rules.minLength }))),
   });
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: { currentPassword: '', newPassword: '' },
-    ...schemaValidation(schema),
-    onSubmit: ({ value }) => {
-      change.mutate(value);
-    },
+    error: change.error,
+    onSubmit: change.mutate,
   });
   return (
     <Card title={t('account.password')}>
-      <FormProblem error={change.error} testId="password-problem" />
-      <form.Subscribe selector={(s) => s}>
+      <form.api.Subscribe selector={(s) => s}>
         {() => (
-          <Form
-            aria-label={t('account.password')}
-            onSubmit={() => void form.handleSubmit()}
-            summary={
-              <FormErrorSummary
-                form={form}
-                title={t('account.problem')}
-                testId="password-summary"
-              />
-            }
+          <SchemaForm
+            of={form}
+            title={t('account.password')}
+            problemsTitle={t('account.problem')}
+            testId="password"
+            summaryTestId="password-summary"
           >
-            <form.Field name="currentPassword">
-              {(field) => (
-                <TextField
-                  label={t('account.currentPassword')}
-                  type="password"
-                  autoComplete="current-password"
-                  isRequired
-                  testId="password-current"
-                  {...bindField<string>(field, serverErrors)}
-                />
-              )}
-            </form.Field>
-            <form.Field name="newPassword">
-              {(field) => (
-                <TextField
-                  label={t('account.newPassword')}
-                  type="password"
-                  autoComplete="new-password"
-                  isRequired
-                  testId="password-new"
-                  description={t('account.passwordHint', { count: rules.minLength })}
-                  {...bindField<string>(field, serverErrors)}
-                />
-              )}
-            </form.Field>
-            <Button type="submit" testId="password-save" isDisabled={!canSave(form)}>
+            <FormField
+              of={form}
+              as={TextField}
+              name="currentPassword"
+              label={t('account.currentPassword')}
+              type="password"
+              autoComplete="current-password"
+              testId="password-current"
+            />
+            <FormField
+              of={form}
+              as={TextField}
+              name="newPassword"
+              label={t('account.newPassword')}
+              type="password"
+              autoComplete="new-password"
+              testId="password-new"
+              description={t('account.passwordHint', { count: rules.minLength })}
+            />
+            <Button type="submit" testId="password-save" isDisabled={!canSave(form.api)}>
               {t('account.changePassword')}
             </Button>
-          </Form>
+          </SchemaForm>
         )}
-      </form.Subscribe>
+      </form.api.Subscribe>
     </Card>
   );
 }

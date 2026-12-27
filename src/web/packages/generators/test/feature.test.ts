@@ -144,9 +144,9 @@ describe('The feature template', () => {
     );
   });
 
-  it('can use the form helpers of the shell: @tanstack/react-form is a peer and dev dependency', () => {
-    expect(pkg.peerDependencies['@tanstack/react-form']).toBeDefined();
-    expect(pkg.devDependencies['@tanstack/react-form']).toMatch(/^\d+\.\d+\.\d+$/);
+  it('gets its forms from the shell: no form library of its own', () => {
+    expect(pkg.peerDependencies['@tanstack/react-form']).toBeUndefined();
+    expect(pkg.devDependencies['@tanstack/react-form']).toBeUndefined();
   });
 
   it('can write a form schema: zod (v4, zod/mini) is a peer and dev dependency', () => {

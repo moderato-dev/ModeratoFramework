@@ -10,7 +10,7 @@ export const rowsMax = 26; // rows are labelled A–Z
 export const seatsPerRowMax = 50;
 const hallCapacityMax = 500;
 
-export const zoneSchema = (t: T) => {
+const zoneSchema = (t: T) => {
   const rows = t('hall.rowsRequired');
   const seats = t('hall.seatsRequired');
   return z.object({

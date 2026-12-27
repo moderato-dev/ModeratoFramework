@@ -1,7 +1,6 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { bindField, FormProblem, schemaValidation, useFieldErrors } from '@moderato-dev/shell';
-import { Button, Form, Stack, Text, TextField } from '@moderato-dev/ui-contracts/components';
-import { useForm } from '@tanstack/react-form';
+import { FormField, SchemaForm, useSchemaForm } from '@moderato-dev/shell';
+import { Button, Stack, Text, TextField } from '@moderato-dev/ui-contracts/components';
 import type { ReactNode } from 'react';
 import { z } from 'zod/mini';
 
@@ -29,37 +28,30 @@ export function PasswordForm({
   children,
 }: PasswordFormProps) {
   const { t } = useTranslation('identity');
-  const serverErrors = useFieldErrors(error);
   const schema = z.object({
     currentPassword: z.string().check(z.minLength(1, t('account.currentRequired'))),
   });
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: { currentPassword: '' },
-    ...schemaValidation(schema),
-    onSubmit: ({ value }) => {
-      onSubmit(value.currentPassword);
+    error: error,
+    onSubmit: (values) => {
+      onSubmit(values.currentPassword);
     },
   });
   return (
-    <Form
-      aria-label={title}
-      onSubmit={() => void form.handleSubmit()}
-      summary={<FormProblem error={error} testId="confirm-password-problem" />}
-    >
+    <SchemaForm of={form} title={title} testId="confirm-password">
       <Text>{text}</Text>
       {children}
-      <form.Field name="currentPassword">
-        {(field) => (
-          <TextField
-            {...bindField<string>(field, serverErrors)}
-            isRequired
-            type="password"
-            autoComplete="current-password"
-            label={t('account.currentPassword')}
-            testId="confirm-password"
-          />
-        )}
-      </form.Field>
+      <FormField
+        of={form}
+        as={TextField}
+        name="currentPassword"
+        type="password"
+        autoComplete="current-password"
+        label={t('account.currentPassword')}
+        testId="confirm-password"
+      />
       <Stack direction="row">
         <Button
           type="submit"
@@ -70,6 +62,6 @@ export function PasswordForm({
           {submitLabel}
         </Button>
       </Stack>
-    </Form>
+    </SchemaForm>
   );
 }

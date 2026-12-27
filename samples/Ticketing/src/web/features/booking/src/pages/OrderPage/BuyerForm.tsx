@@ -1,16 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation, type Translation } from '@moderato-dev/i18n';
-import {
-  bindField,
-  fieldConstraints,
-  FormErrorSummary,
-  FormProblem,
-  schemaValidation,
-  useAuth,
-  useFieldErrors,
-} from '@moderato-dev/shell';
-import { Button, Card, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
-import { useForm } from '@tanstack/react-form';
+import { FormField, SchemaForm, useAuth, useSchemaForm } from '@moderato-dev/shell';
+import { Button, Card, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useMemo } from 'react';
 import { z } from 'zod/mini';
 import { getOrderQuery, requestCheckoutMutation } from '@ticketing/api/reservations';
@@ -44,56 +35,40 @@ export function BuyerForm({ orderId }: { orderId: string }) {
   const checkout = useApiMutation(requestCheckoutMutation(orderId), {
     invalidates: [getOrderQuery(orderId).queryKey],
   });
-  const serverErrors = useFieldErrors(checkout.error);
   const schema = useMemo(() => buyerSchema(t), [t]);
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: { buyerName: user.name, buyerEmail: user.email ?? '' },
-    ...schemaValidation(schema),
-    onSubmit: ({ value }) => {
-      checkout.mutate(schema.parse(value));
-    },
+    error: checkout.error,
+    onSubmit: checkout.mutate,
   });
-  const summary = <FormErrorSummary form={form} title={t('buyer.problems')} />;
 
   return (
     <Card title={t('buyer.title')} headingLevel={2}>
-      <Form
-        aria-label={t('buyer.title')}
-        onSubmit={() => void form.handleSubmit()}
-        summary={summary}
-      >
-        <Stack gap="md">
-          <FormProblem error={checkout.error} />
-          <form.Field name="buyerName">
-            {(field) => (
-              <TextField
-                {...bindField<string>(field, serverErrors)}
-                {...fieldConstraints(schema.shape.buyerName)}
-                label={t('buyer.name')}
-                autoComplete="name"
-                testId="buyer-name"
-              />
-            )}
-          </form.Field>
-          <form.Field name="buyerEmail">
-            {(field) => (
-              <TextField
-                {...bindField<string>(field, serverErrors)}
-                {...fieldConstraints(schema.shape.buyerEmail)}
-                label={t('buyer.email')}
-                type="email"
-                autoComplete="email"
-                testId="buyer-email"
-              />
-            )}
-          </form.Field>
-          <Stack direction="row">
-            <Button type="submit" isPending={checkout.isPending} testId="checkout">
-              {t('buyer.submit')}
-            </Button>
-          </Stack>
+      <SchemaForm of={form} title={t('buyer.title')} problemsTitle={t('buyer.problems')}>
+        <FormField
+          of={form}
+          as={TextField}
+          name="buyerName"
+          label={t('buyer.name')}
+          autoComplete="name"
+          testId="buyer-name"
+        />
+        <FormField
+          of={form}
+          as={TextField}
+          name="buyerEmail"
+          label={t('buyer.email')}
+          type="email"
+          autoComplete="email"
+          testId="buyer-email"
+        />
+        <Stack direction="row">
+          <Button type="submit" isPending={checkout.isPending} testId="checkout">
+            {t('buyer.submit')}
+          </Button>
         </Stack>
-      </Form>
+      </SchemaForm>
     </Card>
   );
 }

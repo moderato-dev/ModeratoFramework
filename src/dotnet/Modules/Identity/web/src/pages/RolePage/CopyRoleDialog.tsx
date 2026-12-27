@@ -1,8 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
-import { bindField, FormProblem, schemaValidation, useFieldErrors } from '@moderato-dev/shell';
-import { Button, Dialog, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
-import { useForm } from '@tanstack/react-form';
+import { FormField, SchemaForm, useSchemaForm } from '@moderato-dev/shell';
+import { Button, Dialog, TextField } from '@moderato-dev/ui-contracts/components';
 import { useMemo } from 'react';
 import {
   copyRoleMutation,
@@ -22,13 +21,13 @@ export function CopyRoleDialog({ role, onClose }: CopyRoleDialogProps) {
   const copy = useApiMutation(copyRoleMutation(role.role), {
     invalidates: [identityQueries.all()],
   });
-  const serverErrors = useFieldErrors(copy.error);
   const schema = useMemo(() => copySchema(t), [t]);
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: { name: t('copy.name', { name: role.name }) },
-    ...schemaValidation(schema),
-    onSubmit: ({ value }) => {
-      copy.mutate(schema.parse(value), { onSuccess: onClose });
+    error: copy.error,
+    onSubmit: (role) => {
+      copy.mutate(role, { onSuccess: onClose });
     },
   });
   return (
@@ -49,31 +48,22 @@ export function CopyRoleDialog({ role, onClose }: CopyRoleDialogProps) {
           <Button
             testId="copy-role-confirm"
             isPending={copy.isPending}
-            onPress={() => void form.handleSubmit()}
+            onPress={() => void form.api.handleSubmit()}
           >
             {t('copy.confirm')}
           </Button>
         </>
       }
     >
-      <Form
-        aria-label={t('copy.title', { name: role.name })}
-        onSubmit={() => void form.handleSubmit()}
-      >
-        <Stack gap="md">
-          <FormProblem error={copy.error} testId="copy-role-problem" />
-          <form.Field name="name">
-            {(field) => (
-              <TextField
-                {...bindField<string>(field, serverErrors)}
-                isRequired
-                label={t('role.name')}
-                testId="copy-role-name"
-              />
-            )}
-          </form.Field>
-        </Stack>
-      </Form>
+      <SchemaForm of={form} title={t('copy.title', { name: role.name })} testId="copy-role">
+        <FormField
+          of={form}
+          as={TextField}
+          name="name"
+          label={t('role.name')}
+          testId="copy-role-name"
+        />
+      </SchemaForm>
     </Dialog>
   );
 }

@@ -257,6 +257,5 @@
   "signInRequirements.description": "Welche Rollen einen zweiten Schritt brauchen",
   "signInRequirements.help": "Diese Rollen melden sich mit einem zweiten Schritt an, zum Beispiel mit einem Code einer Authenticator-App. Wer noch keinen hat, richtet ihn bei der nächsten Anmeldung ein. Um dies zu ändern, brauchen Sie selbst einen zweiten Schritt.",
   "signInRequirements.fixed": "Die App verlangt das immer.",
-  "signInRequirements.loading": "Die Anforderungen werden geladen",
-  "signInRequirements.save": "Speichern"
+  "signInRequirements.loading": "Die Anforderungen werden geladen"
 }

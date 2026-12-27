@@ -520,8 +520,6 @@ export interface IdentityMessages {
   'signInRequirements.fixed': NoParameters;
   /** The requirements are loading */
   'signInRequirements.loading': NoParameters;
-  /** Save */
-  'signInRequirements.save': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

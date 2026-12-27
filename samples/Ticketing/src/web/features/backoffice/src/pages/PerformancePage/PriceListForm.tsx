@@ -1,16 +1,13 @@
 import { ifMatch, useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import {
-  bindField,
   canSave,
-  FormErrorSummary,
-  FormProblem,
-  schemaValidation,
+  FormField,
+  SchemaForm,
   UnsavedChangesGuard,
-  useFieldErrors,
+  useSchemaForm,
 } from '@moderato-dev/shell';
-import { Button, Card, Form, NumberField, Stack } from '@moderato-dev/ui-contracts/components';
-import { useForm } from '@tanstack/react-form';
+import { Button, Card, NumberField, Stack } from '@moderato-dev/ui-contracts/components';
 import { useMemo } from 'react';
 import { getPerformanceQuery, setPriceListMutation } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/catalog';
@@ -40,17 +37,17 @@ export function PriceListForm({
       setData: () => getPerformanceQuery(performance.performanceId).queryKey,
     },
   );
-  const serverErrors = useFieldErrors(save.error);
   const schema = useMemo(() => priceListSchema(t), [t]);
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: {
       prices: cells.map<number | null>(({ zone, type }) => {
         const price = performance.prices.find((p) => p.zone === zone && p.ticketType === type);
         return price ? price.priceInCents / centsPerEuro : null;
       }),
     },
-    ...schemaValidation(schema),
-    onSubmit: ({ value, formApi }) => {
+    error: save.error,
+    onSubmit: (value) => {
       const prices = cells.flatMap(({ zone, type }, i) => {
         const euros = value.prices[i];
         return euros === null || euros === undefined
@@ -61,7 +58,7 @@ export function PriceListForm({
         { prices },
         {
           onSuccess: () => {
-            formApi.reset(value);
+            form.api.reset(value);
           },
         },
       );
@@ -69,51 +66,40 @@ export function PriceListForm({
   });
   return (
     <Card title={t('prices.title')} headingLevel={2}>
-      <Form
-        aria-label={t('prices.title')}
-        onSubmit={() => void form.handleSubmit()}
-        summary={
-          <>
-            <FormProblem error={save.error} />
-            <FormErrorSummary form={form} title={t('prices.title')} />
-          </>
-        }
-      >
-        <Stack gap="md">
-          <Stack direction="row" wrap>
-            {cells.map(({ zone, type }, i) => (
-              <form.Field key={`${zone}/${type}`} name={`prices[${i}]`}>
-                {(field) => (
-                  <NumberField
-                    {...bindField<number | null>(field, serverErrors)}
-                    label={t('prices.cell', { zone, type: t(`ticketType.${type}`) })}
-                    minValue={0}
-                    maxValue={priceMax}
-                    step={0.5}
-                    formatOptions={{ style: 'currency', currency }}
-                    testId={`price-${zone}-${type}`}
-                  />
-                )}
-              </form.Field>
-            ))}
-          </Stack>
-          <Stack direction="row">
-            <form.Subscribe selector={(s) => [s.values, s.isSubmitting]}>
-              {() => (
-                <Button
-                  type="submit"
-                  isDisabled={!canSave(form)}
-                  isPending={save.isPending}
-                  testId="save-prices"
-                >
-                  {t('prices.save')}
-                </Button>
-              )}
-            </form.Subscribe>
-          </Stack>
+      <SchemaForm of={form} title={t('prices.title')} problemsTitle={t('prices.title')}>
+        <Stack direction="row" wrap>
+          {cells.map(({ zone, type }, i) => (
+            <FormField
+              of={form}
+              as={NumberField}
+              key={`${zone}/${type}`}
+              name={`prices[${i}]`}
+              label={t('prices.cell', { zone, type: t(`ticketType.${type}`) })}
+              minValue={0}
+              maxValue={priceMax}
+              step={0.5}
+              formatOptions={{ style: 'currency', currency }}
+              testId={`price-${zone}-${type}`}
+            />
+          ))}
         </Stack>
-        <UnsavedChangesGuard form={form} />
-      </Form>
+        <Stack direction="row">
+          <form.api.Subscribe selector={(s) => [s.values, s.isSubmitting]}>
+            {() => (
+              <Button
+                type="submit"
+                isDisabled={!canSave(form.api)}
+                isPending={save.isPending}
+                testId="save-prices"
+              >
+                {t('prices.save')}
+              </Button>
+            )}
+          </form.api.Subscribe>
+        </Stack>
+
+        <UnsavedChangesGuard form={form.api} />
+      </SchemaForm>
     </Card>
   );
 }

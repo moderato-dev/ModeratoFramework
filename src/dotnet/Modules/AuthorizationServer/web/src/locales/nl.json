@@ -54,8 +54,6 @@
   "settings.named": "Genoemde producten",
   "settings.namedHelp": "Alleen voor ‘Alleen de genoemde producten’: client-ID's die ook op de toegestane lijst staan, één per regel.",
   "settings.clientId": "Een client-ID heeft hoogstens 100 tekens en geen spaties.",
-  "settings.save": "Opslaan",
-  "settings.useDefault": "Standaard gebruiken",
   "keys.new": "Nieuwe sleutel",
   "keys.create": "Sleutel maken",
   "keys.created": "Sleutel gemaakt",

@@ -1,14 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation, type Translation } from '@moderato-dev/i18n';
-import {
-  bindField,
-  fieldConstraints,
-  FormProblem,
-  schemaValidation,
-  useFieldErrors,
-} from '@moderato-dev/shell';
-import { Button, Dialog, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
-import { useForm } from '@tanstack/react-form';
+import { FormField, SchemaForm, useSchemaForm } from '@moderato-dev/shell';
+import { Button, Dialog, TextField } from '@moderato-dev/ui-contracts/components';
 import { useMemo } from 'react';
 import { z } from 'zod/mini';
 import type * as Model from '@ticketing/api/payments';
@@ -39,16 +32,13 @@ export function RefundDialog({ payment, onClose }: Props) {
       refundPayment(v.paymentId, v.body, init),
     { invalidates: [paymentsQueries.all()] },
   );
-  const serverErrors = useFieldErrors(refund.error);
   const schema = useMemo(() => refundSchema(t), [t]);
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: { reason: '' },
-    ...schemaValidation(schema),
-    onSubmit: ({ value }) => {
-      refund.mutate(
-        { paymentId: payment.paymentId, body: schema.parse(value) },
-        { onSuccess: onClose },
-      );
+    error: refund.error,
+    onSubmit: (body) => {
+      refund.mutate({ paymentId: payment.paymentId, body }, { onSuccess: onClose });
     },
   });
   return (
@@ -69,7 +59,7 @@ export function RefundDialog({ payment, onClose }: Props) {
           <Button
             variant="danger"
             isPending={refund.isPending}
-            onPress={() => void form.handleSubmit()}
+            onPress={() => void form.api.handleSubmit()}
             testId="confirm-refund"
           >
             {t('refund.submit')}
@@ -77,21 +67,15 @@ export function RefundDialog({ payment, onClose }: Props) {
         </>
       }
     >
-      <Form aria-label={t('refund.title')} onSubmit={() => void form.handleSubmit()}>
-        <Stack gap="md">
-          <FormProblem error={refund.error} />
-          <form.Field name="reason">
-            {(field) => (
-              <TextField
-                {...bindField<string>(field, serverErrors)}
-                {...fieldConstraints(schema.shape.reason)}
-                label={t('refund.reason')}
-                testId="refund-reason"
-              />
-            )}
-          </form.Field>
-        </Stack>
-      </Form>
+      <SchemaForm of={form} title={t('refund.title')}>
+        <FormField
+          of={form}
+          as={TextField}
+          name="reason"
+          label={t('refund.reason')}
+          testId="refund-reason"
+        />
+      </SchemaForm>
     </Dialog>
   );
 }

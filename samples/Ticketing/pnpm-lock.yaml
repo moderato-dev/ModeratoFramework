@@ -246,9 +246,6 @@ importers:
       '@moderato-dev/ui-tailwind':
         specifier: file:../../../../../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz
         version: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-form':
-        specifier: 1.33.6
-        version: 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: 5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
@@ -328,9 +325,6 @@ importers:
       '@moderato-dev/ui-tailwind':
         specifier: file:../../../../../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz
         version: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-form':
-        specifier: 1.33.6
-        version: 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: 5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)

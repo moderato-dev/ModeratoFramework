@@ -88,8 +88,6 @@ export interface TenantsMessages {
   'settings.contactEmail': NoParameters;
   /** Enter a valid email address. */
   'settings.emailInvalid': NoParameters;
-  /** Save */
-  'settings.save': NoParameters;
   /** Loading the organisation */
   'settings.loading': NoParameters;
 }

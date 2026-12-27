@@ -238,8 +238,6 @@ export interface BackofficeMessages {
   'settings.save': NoParameters;
   /** Cancel */
   'settings.cancel': NoParameters;
-  /** Use the default */
-  'settings.useDefault': NoParameters;
   /** Orders */
   'settings.orders': NoParameters;
   /** Seats per order */
