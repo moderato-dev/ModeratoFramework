@@ -10,12 +10,4 @@ public union ChangePerformanceError(
     PerformanceErrors.NotDraft,
     PerformanceErrors.StartNotInFuture,
     PerformanceErrors.Overlaps,
-    ConcurrencyConflictError)
-{
-    public static implicit operator ChangePerformanceError(ReschedulePerformanceRuleError error) => error switch
-    {
-        PerformanceErrors.NotDraft e => e,
-        PerformanceErrors.StartNotInFuture e => e,
-        PerformanceErrors.Overlaps e => e,
-    };
-}
+    ConcurrencyConflictError);

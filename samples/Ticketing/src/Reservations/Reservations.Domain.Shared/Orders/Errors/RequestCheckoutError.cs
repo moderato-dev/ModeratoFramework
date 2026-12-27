@@ -7,11 +7,4 @@ public union RequestCheckoutError(
     OrderErrors.InvalidBuyer,
     OrderErrors.NotPending,
     OrderErrors.HoldExpired,
-    ConcurrencyConflictError)
-{
-    public static implicit operator RequestCheckoutError(CheckoutRuleError error) => error switch
-    {
-        OrderErrors.NotPending e => e,
-        OrderErrors.HoldExpired e => e,
-    };
-}
+    ConcurrencyConflictError);

@@ -16,11 +16,11 @@ public sealed class CreateHallHandler(
     {
         var name = HallName.Create(request.Name);
         if (name.IsFailure)
-            return (CreateHallError)name.Error;
+            return name.Failure;
 
         var layout = HallLayout.Create(request.Zones.ToZones());
         if (layout.IsFailure)
-            return (CreateHallError)layout.Error;
+            return layout.Failure;
 
         var hall = Hall.Create(name.Value, layout.Value, time);
         var saved = await halls.SaveAsync(hall, cancellationToken);

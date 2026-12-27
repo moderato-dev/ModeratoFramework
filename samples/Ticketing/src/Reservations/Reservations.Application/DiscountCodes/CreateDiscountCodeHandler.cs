@@ -23,14 +23,14 @@ public sealed class CreateDiscountCodeHandler(
             request.PerformanceId,
             time);
         if (created.IsFailure)
-            return (CreateDiscountCodeError)created.Error;
+            return created.Failure;
 
         if (await discountCodes.FindByCodeAsync(created.Value.Code, cancellationToken) is not null)
-            return (CreateDiscountCodeError)new DiscountCodeErrors.NotAvailable(created.Value.Code);
+            return new DiscountCodeErrors.NotAvailable(created.Value.Code);
 
         var added = await discountCodes.AddAsync(created.Value, cancellationToken);
         if (added.IsFailure)
-            return (CreateDiscountCodeError)added.Error;
+            return added.Failure;
 
         return new CreateDiscountCodeResponse { DiscountCodeId = created.Value.Id, Code = created.Value.Code };
     }

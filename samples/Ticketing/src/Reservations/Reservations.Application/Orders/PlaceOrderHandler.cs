@@ -26,17 +26,17 @@ public sealed class PlaceOrderHandler(
         var customerId = user.UserId ?? throw new InvalidOperationException("Placing an order needs a signed-in user.");
         var seating = await seatings.GetAsync(request.PerformanceId, cancellationToken);
         if (seating is null)
-            return (PlaceOrderError)new SeatingErrors.Unknown(request.PerformanceId);
+            return new SeatingErrors.Unknown(request.PerformanceId);
 
         var priceList = await priceLists.GetAsync(request.PerformanceId, cancellationToken);
         if (priceList is null)
-            return (PlaceOrderError)new SeatingErrors.Unknown(request.PerformanceId);
+            return new SeatingErrors.Unknown(request.PerformanceId);
 
         if (priceList.ClosedReason is { } reason)
-            return (PlaceOrderError)new SeatingErrors.SalesClosed(reason);
+            return new SeatingErrors.SalesClosed(reason);
 
         if (!priceList.IsOnSale)
-            return (PlaceOrderError)new SeatingErrors.Unknown(request.PerformanceId);
+            return new SeatingErrors.Unknown(request.PerformanceId);
 
         var orderId = OrderId.New(time);
         var held = seating.Hold(
@@ -46,12 +46,12 @@ public sealed class PlaceOrderHandler(
             settings.Value.MaxSeatsPerOrder,
             time);
         if (held.IsFailure)
-            return (PlaceOrderError)held.Error;
+            return held.Failure;
 
         var order = Order.Place(orderId, seating.Id, customerId, held.Value, time);
         var saved = await seatings.SaveWithOrderAsync(seating, order, cancellationToken);
         if (saved.IsFailure)
-            return (PlaceOrderError)saved.Error;
+            return saved.Failure;
 
         return order.ToPlaced();
     }

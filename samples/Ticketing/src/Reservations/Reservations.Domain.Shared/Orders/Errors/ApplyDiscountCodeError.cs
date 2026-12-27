@@ -9,12 +9,4 @@ public union ApplyDiscountCodeError(
     OrderErrors.NotPending,
     OrderErrors.HoldExpired,
     DiscountCodeErrors.NotApplicable,
-    ConcurrencyConflictError)
-{
-    public static implicit operator ApplyDiscountCodeError(ApplyDiscountCodeRuleError error) => error switch
-    {
-        OrderErrors.NotPending e => e,
-        OrderErrors.HoldExpired e => e,
-        DiscountCodeErrors.NotApplicable e => e,
-    };
-}
+    ConcurrencyConflictError);

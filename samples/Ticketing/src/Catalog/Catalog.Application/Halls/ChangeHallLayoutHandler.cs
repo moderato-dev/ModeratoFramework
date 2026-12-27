@@ -18,23 +18,23 @@ public sealed class ChangeHallLayoutHandler(
     {
         var hall = await halls.GetAsync(hallId, cancellationToken);
         if (hall is null)
-            return (ChangeHallLayoutError)new HallErrors.NotFound(hallId);
+            return new HallErrors.NotFound(hallId);
 
         if (hall.Version != expectedVersion)
-            return (ChangeHallLayoutError)new StaleVersionError(expectedVersion, hall.Version);
+            return new StaleVersionError(expectedVersion, hall.Version);
 
         var layout = HallLayout.Create(request.Zones.ToZones());
         if (layout.IsFailure)
-            return (ChangeHallLayoutError)layout.Error;
+            return layout.Failure;
 
         var upcoming = await performances.CountUpcomingInHallAsync(hallId, time.GetUtcNow(), cancellationToken);
         var changed = hall.ChangeLayout(layout.Value, upcoming);
         if (changed.IsFailure)
-            return (ChangeHallLayoutError)changed.Error;
+            return changed.Failure;
 
         var saved = await halls.SaveAsync(hall, cancellationToken);
         if (saved.IsFailure)
-            return (ChangeHallLayoutError)saved.Error;
+            return saved.Failure;
 
         return hall.ToResponse();
     }

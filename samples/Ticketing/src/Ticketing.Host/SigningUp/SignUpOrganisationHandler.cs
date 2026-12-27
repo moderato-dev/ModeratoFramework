@@ -28,7 +28,7 @@ public sealed class SignUpOrganisationHandler(
             setUp: (services, token) => AddHallAndAdminAsync(services, request, token),
             cancellationToken);
         if (organisation.IsFailure)
-            return organisation.Error;
+            return organisation.Failure;
 
         return new SignUpResponse
         {
@@ -59,7 +59,7 @@ public sealed class SignUpOrganisationHandler(
             new CreateHallRequest { Name = request.HallName, Zones = [FirstZone] },
             cancellationToken);
         if (hall.IsFailure)
-            return (SignUpError)hall.Error;
+            return hall.Failure;
 
         return Result.Ok();
     }

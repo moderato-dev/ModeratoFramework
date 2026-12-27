@@ -26,21 +26,21 @@ public sealed class ApplyDiscountCodeHandler(
     {
         var order = await orders.GetAsync(orderId, cancellationToken);
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Change))
-            return (ApplyDiscountCodeError)new OrderErrors.NotFound(orderId);
+            return new OrderErrors.NotFound(orderId);
 
         var discountCode = await discountCodes.FindByCodeAsync(
             request.Code.Trim().ToUpperInvariant(),
             cancellationToken);
         if (discountCode is null)
-            return (ApplyDiscountCodeError)new DiscountCodeErrors.Unknown(request.Code);
+            return new DiscountCodeErrors.Unknown(request.Code);
 
         var applied = order.ApplyDiscountCode(discountCode, time);
         if (applied.IsFailure)
-            return (ApplyDiscountCodeError)applied.Error;
+            return applied.Failure;
 
         var saved = await orders.SaveAsync(order, cancellationToken);
         if (saved.IsFailure)
-            return (ApplyDiscountCodeError)saved.Error;
+            return saved.Failure;
 
         return Result.Ok();
     }

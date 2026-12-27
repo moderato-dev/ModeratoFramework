@@ -16,15 +16,15 @@ public sealed class CancelPerformanceHandler(
     {
         var performance = await performances.GetAsync(performanceId, cancellationToken);
         if (performance is null)
-            return (CancelPerformanceError)new PerformanceErrors.NotFound(performanceId);
+            return new PerformanceErrors.NotFound(performanceId);
 
         var cancelled = performance.Cancel(time);
         if (cancelled.IsFailure)
-            return (CancelPerformanceError)cancelled.Error;
+            return cancelled.Failure;
 
         var saved = await performances.SaveAsync(performance, cancellationToken);
         if (saved.IsFailure)
-            return (CancelPerformanceError)saved.Error;
+            return saved.Failure;
 
         return Result.Ok();
     }

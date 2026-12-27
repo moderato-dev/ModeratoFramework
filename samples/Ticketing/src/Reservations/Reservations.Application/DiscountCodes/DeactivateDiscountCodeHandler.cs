@@ -15,7 +15,7 @@ public sealed class DeactivateDiscountCodeHandler(
     {
         var discountCode = await discountCodes.GetAsync(discountCodeId, cancellationToken);
         if (discountCode is null)
-            return (DeactivateDiscountCodeError)new DiscountCodeErrors.NotFound(discountCodeId);
+            return new DiscountCodeErrors.NotFound(discountCodeId);
 
         if (!discountCode.IsActive)
             return Result.Ok();
@@ -23,7 +23,7 @@ public sealed class DeactivateDiscountCodeHandler(
         discountCode.Deactivate();
         var saved = await discountCodes.SaveAsync(discountCode, cancellationToken);
         if (saved.IsFailure)
-            return (DeactivateDiscountCodeError)saved.Error;
+            return saved.Failure;
 
         return Result.Ok();
     }

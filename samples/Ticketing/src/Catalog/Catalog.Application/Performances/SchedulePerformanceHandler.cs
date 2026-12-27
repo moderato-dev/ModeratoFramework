@@ -18,24 +18,24 @@ public sealed class SchedulePerformanceHandler(
     {
         var title = PerformanceTitle.Create(request.Title);
         if (title.IsFailure)
-            return (SchedulePerformanceError)title.Error;
+            return title.Failure;
 
         var times = PerformanceTimes.Create(request.StartsAt, request.EndsAt);
         if (times.IsFailure)
-            return (SchedulePerformanceError)times.Error;
+            return times.Failure;
 
         var hall = await halls.GetAsync(request.HallId, cancellationToken);
         if (hall is null)
-            return (SchedulePerformanceError)new HallErrors.Unknown(request.HallId);
+            return new HallErrors.Unknown(request.HallId);
 
         var schedule = await performances.GetHallScheduleAsync(hall.Id, times.Value, cancellationToken);
         var scheduled = Performance.Schedule(hall, title.Value, times.Value, schedule, time);
         if (scheduled.IsFailure)
-            return (SchedulePerformanceError)scheduled.Error;
+            return scheduled.Failure;
 
         var saved = await performances.SaveScheduledAsync(scheduled.Value, hall, cancellationToken);
         if (saved.IsFailure)
-            return (SchedulePerformanceError)saved.Error;
+            return saved.Failure;
 
         return new SchedulePerformanceResponse { PerformanceId = scheduled.Value.Id };
     }

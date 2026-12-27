@@ -19,7 +19,7 @@ public sealed class RenameVenueHandler(
         // Only the venues the caller manages exist for them; others answer 404.
         var visible = await access.GetAsync(CatalogPermissions.VenuesManage, cancellationToken);
         if (!visible.Contains(venueId))
-            return (RenameUnitError)new UnitNotFoundError(venueId);
+            return new UnitNotFoundError(venueId);
 
         return await units.RenameAsync(venueId, request.Slug, request.Name, cancellationToken);
     }
