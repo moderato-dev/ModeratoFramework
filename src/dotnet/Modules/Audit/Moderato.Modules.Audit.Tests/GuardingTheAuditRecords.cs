@@ -1,7 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Http;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Audit.Contracts.Queries;
 using Moderato.Modules.Audit.Tests.Fixtures;
 using Moderato.Testing.Integration;
 

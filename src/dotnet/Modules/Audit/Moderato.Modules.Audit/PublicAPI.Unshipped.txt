@@ -1,7 +1,7 @@
 #nullable enable
 const Moderato.Modules.Audit.AuditModule.ModuleName = "audit" -> string!
-const Moderato.Modules.Audit.Infrastructure.AuditTables.RecordsTableName = "AuditRecords" -> string!
-const Moderato.Modules.Audit.Infrastructure.AuditTables.Schema = "audit" -> string!
+const Moderato.Modules.Audit.Infrastructure.Database.AuditTables.RecordsTableName = "AuditRecords" -> string!
+const Moderato.Modules.Audit.Infrastructure.Database.AuditTables.Schema = "audit" -> string!
 Moderato.Modules.Audit.AuditModule
 Moderato.Modules.Audit.AuditModule.AuditModule() -> void
 Moderato.Modules.Audit.AuditModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
@@ -12,7 +12,7 @@ Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder.AuditedModules(params S
 Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder!
 Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder!
 Moderato.Modules.Audit.AuditModuleHostApplicationBuilderExtensions
-Moderato.Modules.Audit.Infrastructure.AuditTables
+Moderato.Modules.Audit.Infrastructure.Database.AuditTables
 static Moderato.Modules.Audit.AuditModuleHostApplicationBuilderExtensions.AddAuditModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder.WithOwnSecurityEvents() -> Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder!
 Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder.WithPlatformSecurityEvents() -> Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder!

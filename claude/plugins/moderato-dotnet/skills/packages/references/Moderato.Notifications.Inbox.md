@@ -26,5 +26,5 @@ The app inbox as a notification channel (ADR-0071): stores what is sent, read st
 ## Rules
 - Read on any device = read everywhere; a second device never changes the first time and device.
 - Only the open tenant is shown (all tenants: #360). Tests run with and without tenants.
-- Endpoints: [Moderato.AspNetCore.Notifications](Moderato.AspNetCore.Notifications.md); bell: `NotificationBell` of [shell](../../../../moderato-react/skills/react-frontend/references/shell.md).
+- Endpoints: [Moderato.Notifications.AspNetCore](Moderato.Notifications.AspNetCore.md); bell: `NotificationBell` of [shell](../../../../moderato-react/skills/react-frontend/references/shell.md).
 - [Notifications](../../dotnet-backend/references/notifications.md) · [ADR-0071](../../../../../../docs/adr/0071-backend-notifications.md)

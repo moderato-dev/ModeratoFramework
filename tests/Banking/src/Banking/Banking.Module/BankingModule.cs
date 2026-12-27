@@ -7,9 +7,11 @@ using Banking.Application.Accounts;
 using Banking.Application.Accounts.EventHandlers;
 using Banking.Application.Accounts.Jobs;
 using Banking.Application.Branches;
+using Banking.Application.Contracts.Accounts.Events;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
-using Banking.Application.Contracts.Transfers;
+using Banking.Application.Contracts.Customers.Queries;
+using Banking.Application.Contracts.Customers.Responses;
+using Banking.Application.Contracts.Transfers.Events;
 using Banking.Application.Customers;
 using Banking.Application.SafeDepositBoxes;
 using Banking.Application.Customers.EventHandlers;
@@ -17,11 +19,11 @@ using Banking.Application.Transfers;
 using Banking.Application.Transfers.EventHandlers;
 using Banking.Application.Transfers.Jobs;
 using Banking.Domain.Accounts.Events;
+using Banking.Domain.Shared.Customers.Errors;
 using Banking.Domain.Shared;
 using Banking.Domain.Transfers.Events;
 using Banking.Infrastructure.Database;
 using Banking.Infrastructure.Database.Accounts;
-using Banking.Infrastructure.Database.Maintenance;
 using Banking.Infrastructure.Sanctions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
@@ -31,11 +33,13 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Mcp;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
+using Moderato.Contracts;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
+using Moderato.Results;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 using Moderato.StronglyTypedValues;
@@ -129,10 +133,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints, IModuleWithMc
             .AddJob<ExpireTransferJob>()
             .AddJob<PublishDailyBalanceSummaryJob>()
             .AddRecurring(PublishDailyBalanceSummaryJob.Name, new PublishDailyBalanceSummaryArgs(),
-                JobSchedule.Cron("0 6 * * *"), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.PerTenant)
-            .AddJob<PurgeExpiredRecordsJob>()
-            .AddRecurring(PurgeExpiredRecordsJob.Name, new PurgeExpiredRecordsArgs(),
-                JobSchedule.Every(TimeSpan.FromHours(1)), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.Host));
+                JobSchedule.Cron("0 6 * * *"), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.PerTenant));
         // </snippet:module-jobs>
         // </snippet-hide:banking-module>
     }
@@ -173,12 +174,18 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints, IModuleWithMc
         .AddScoped<RegisterCustomerHandler>()
         // <snippet-hide> one per use case
         .AddScoped<GetCustomerHandler>()
+        // <snippet:query-for-other-modules>
+        .AddScoped<
+            IQueryHandler<GetCustomerQuery, Result<CustomerResponse, CustomerErrors.NotFound>>,
+            GetCustomerHandler>()
+        // </snippet:query-for-other-modules>
         .AddScoped<BlockCustomerHandler>()
         .AddScoped<EligibleCustomersLookupHandler>()
         .AddScoped<OpenAccountHandler>()
         .AddScoped<GetAccountHandler>()
         .AddScoped<CustomerAccountsHandler>()
         .AddScoped<RenameAccountHandler>()
+        .AddScoped<GetAccountPatchHandler>()
         .AddScoped<ChangeAccountSettingsHandler>()
         .AddScoped<ChangeAccountLimitsHandler>()
         .AddScoped<GetAccountLimitsHandler>()

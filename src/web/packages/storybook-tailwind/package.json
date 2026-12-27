@@ -1,0 +1,37 @@
+{
+  "name": "@moderato-dev/storybook-tailwind",
+  "version": "0.0.0-dev",
+  "private": true,
+  "description": "One Storybook of the components, the Markdown module and the sign-in pages in the look of ui-tailwind; published on the documentation site.",
+  "license": "FSL-1.1-ALv2",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "storybook": "storybook dev -p 6008",
+    "storybook:build": "storybook build --quiet -o storybook-static"
+  },
+  "dependencies": {
+    "@moderato-dev/account": "workspace:*",
+    "@moderato-dev/ui-contracts": "workspace:*",
+    "@moderato-dev/ui-markdown": "workspace:*",
+    "@moderato-dev/ui-markdown-contracts": "workspace:*",
+    "@moderato-dev/ui-tailwind": "workspace:*"
+  },
+  "devDependencies": {
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
+    "@storybook/addon-a11y": "11.0.4",
+    "@storybook/react-vite": "11.0.4",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "9.39.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "storybook": "11.0.4",
+    "typescript": "6.0.3",
+    "vite": "8.4.2"
+  }
+}

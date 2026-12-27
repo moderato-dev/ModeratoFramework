@@ -1,0 +1,11 @@
+#nullable enable
+Moderato.Auditing.AspNetCore.AuditedEndpointConventionBuilderExtensions
+Moderato.Auditing.AspNetCore.AuditedMetadata
+Moderato.Auditing.AspNetCore.AuditedMetadata.AuditedMetadata(string! key) -> void
+Moderato.Auditing.AspNetCore.AuditedMetadata.Key.get -> string!
+static Moderato.Auditing.AspNetCore.AuditedEndpointConventionBuilderExtensions.AuditedRead<TArgument>(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder! builder, string! key, string! moduleName, string! entityType, System.Func<TArgument, System.Collections.Generic.Dictionary<string!, Moderato.Auditing.Primitives.AuditValue>!>! parameters) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+const Moderato.Auditing.AspNetCore.AuditedEndpointConventionBuilderExtensions.ShownIds = "shownIds" -> string!
+static Moderato.Auditing.AspNetCore.AuditedEndpointConventionBuilderExtensions.AuditedRead<TArgument, TResult>(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder! builder, string! key, string! moduleName, string! entityType, System.Func<TArgument, System.Collections.Generic.Dictionary<string!, Moderato.Auditing.Primitives.AuditValue>!>! parameters, System.Func<TResult, System.Collections.Generic.IEnumerable<string!>!>! shown) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+Moderato.Auditing.AspNetCore.AuditedReadConvention
+static Moderato.Auditing.AspNetCore.AuditedReadConvention.FindUnaudited(System.Collections.Generic.IEnumerable<Microsoft.AspNetCore.Http.Endpoint!>! endpoints, Moderato.Auditing.IAuditPolicy! policy, System.Collections.Generic.IReadOnlyDictionary<System.Type!, (string! Module, string! Entity)>! entityTypes) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Moderato.Auditing.AspNetCore.AuditedEndpointConventionBuilderExtensions.AuditedReadShowing<TResult>(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder! builder, string! key, string! moduleName, string! entityType, System.Func<TResult, System.Collections.Generic.IEnumerable<string!>!>! shown) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!

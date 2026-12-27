@@ -19,6 +19,7 @@ const NOT_DOTNET = [
   '.github/ISSUE_TEMPLATE/**', '.github/dependabot.yml', '.github/workflows/**',
   'scripts/tests/**', 'scripts/dev/**',
   'scripts/docs-check.mjs', 'scripts/build-llms-txt.mjs', 'scripts/snippets.mjs', 'scripts/component-docs.mjs', 'scripts/evals.mjs', 'scripts/sync-version.mjs', 'scripts/new-package.mjs', 'scripts/cli-smoke.mjs', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs',
+  'docs-site/**', 'scripts/docs-site.mjs', 'scripts/lib/docs-site.mjs',
   'scripts/release.mjs', 'scripts/lib/release.mjs',
 ];
 
@@ -33,31 +34,34 @@ const PACK = [
 ];
 
 const TEMPLATE = [
-  'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/web/packages/generators/**',
+  'templates/**', 'src/dotnet/Tooling/Moderato.Sdk/**', 'src/dotnet/Tooling/Moderato.Templates/**', 'src/web/packages/generators/**',
   // Packages the templates reference directly; a change deeper in their dependencies is caught by the nightly template-smoke.
-  'src/dotnet/Moderato.Layer.*/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Http/**', 'src/dotnet/Moderato.Jobs.Hangfire/**',
-  'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Modules/**', MODULE_TESTS, `!${MODULE_WEB}`, 'src/dotnet/Moderato.Testing/**',
+  'src/dotnet/Layers/**', 'src/dotnet/AspNetCore/Moderato.AspNetCore.Bff/**', 'src/dotnet/Core/Moderato.Http/**', 'src/dotnet/Modules/Jobs/Moderato.Jobs.Hangfire/**',
+  'src/dotnet/Modules/Messaging/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Core/Moderato.Migrations/**', 'src/dotnet/Modules/*/Moderato.Modules.*/**', MODULE_TESTS, `!${MODULE_WEB}`, 'src/dotnet/Tooling/Moderato.Testing/**',
   'src/dotnet/Directory.Build.*', 'Directory.Packages.props', 'global.json', 'version.json',
   'scripts/template-smoke.mjs', 'scripts/pack-local.mjs', 'scripts/pack-local-js.mjs', 'scripts/lib/templates.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/test-sql.mjs',
 ];
 
 // cli-smoke: the start CLI (#147) and the app template files it reads or edits; any other template change: nightly.
 const CLI = [
-  'src/dotnet/Moderato.Cli/**', 'scripts/cli-smoke.mjs', 'scripts/lib/pack-inputs.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/paths.mjs',
+  'src/dotnet/Tooling/Moderato.Cli/**', 'scripts/cli-smoke.mjs', 'scripts/lib/pack-inputs.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/paths.mjs',
   'scripts/pack-local*.mjs', 'scripts/lib/jspackages.mjs', 'version.json', 'global.json',
   'templates/app/.template.config/**', 'templates/app/CLAUDE.md', 'templates/app/.claude/**',
 ];
 
 // E2E-fast: the frontend, a module's API, the sign-in or the templates.
 const E2E = [
-  'src/web/**', MODULE_WEB, 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Testing.Integration/FakeOidc/**', 'templates/**',
-  'samples/Ticketing/src/web/**', 'samples/Ticketing/src/web-*/**', 'samples/Ticketing/src/e2e/**',
+  'src/web/**', MODULE_WEB, 'src/dotnet/AspNetCore/Moderato.AspNetCore.Bff/**', 'src/dotnet/Tooling/Moderato.Testing.Integration/FakeOidc/**', 'templates/**',
+  'samples/Ticketing/src/web/**',
   'samples/Ticketing/src/*/*.Api/**', 'samples/Ticketing/src/Ticketing.Host/**', 'samples/Ticketing/tools/**',
   'samples/Ticketing/scripts/e2e/**', 'samples/Ticketing/personas.json',
 ];
 
-// The stories in a real browser: axe and screenshots (ADR-0060).
-const STORIES = ['src/web/packages/ui-*/**', 'src/web/packages/account/**', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs'];
+// The stories in a real browser: axe and screenshots (ADR-0060); and the site that publishes them (ADR-0016).
+const STORIES = [
+  'src/web/packages/storybook-*/**', 'docs-site/**', 'scripts/docs-site.mjs', 'scripts/lib/docs-site.mjs', '.github/workflows/docs-site.yml',
+  'src/web/packages/ui-*/**', 'src/web/packages/account/**', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs',
+];
 
 const GLOB_PARTS = { '**/': '(?:.*/)?', '**': '.*', '*': '[^/]*' };
 const toRegExp = (glob) =>

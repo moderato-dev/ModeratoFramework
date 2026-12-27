@@ -2,9 +2,9 @@ using System.Diagnostics.CodeAnalysis;
 using FluentMigrator;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.Migrations;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 

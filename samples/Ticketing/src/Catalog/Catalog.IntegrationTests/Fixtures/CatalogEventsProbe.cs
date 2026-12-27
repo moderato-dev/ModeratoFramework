@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Events;
 using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
 using Moderato.MultiTenancy.Abstractions;

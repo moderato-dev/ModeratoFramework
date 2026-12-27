@@ -35,7 +35,8 @@ public sealed class GetCustomerEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGet("/customers/{customerId}", ([FromRoute] CustomerId customerId, [FromServices] GetCustomerHandler handler,
-            CancellationToken cancellationToken) => handler.HandleAsync(customerId, cancellationToken).ToOk())
+            CancellationToken cancellationToken) =>
+            handler.HandleAsync(new GetCustomerQuery(customerId), cancellationToken).ToOk())
            .WithName("GetCustomer")
            .RequireAuthorization(BankingPermissions.AccountsRead);
 }

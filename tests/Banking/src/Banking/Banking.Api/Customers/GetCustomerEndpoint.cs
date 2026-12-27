@@ -1,5 +1,6 @@
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Customers;
+using Banking.Application.Contracts.Customers.Queries;
+using Banking.Application.Contracts.Customers.Responses;
 using Banking.Application.Customers;
 using Banking.Domain.Shared.Customers;
 using Microsoft.AspNetCore.Builder;
@@ -18,7 +19,7 @@ public sealed class GetCustomerEndpoint : IEndpoint
         app.MapGetAndHead("/customers/{customerId}",
             ([FromRoute] CustomerId customerId, [FromServices] GetCustomerHandler handler, HttpContext context,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(customerId, cancellationToken).ToResult(
+                handler.HandleAsync(new GetCustomerQuery(customerId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetCustomer")
            .WithSummary("Reads a customer.")

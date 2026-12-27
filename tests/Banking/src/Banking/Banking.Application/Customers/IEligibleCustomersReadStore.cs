@@ -1,4 +1,5 @@
-using Banking.Application.Contracts.Customers;
+using Banking.Application.Contracts.Customers.Queries;
+using Banking.Application.Contracts.Customers.Responses;
 using Moderato.Contracts;
 
 namespace Banking.Application.Customers;

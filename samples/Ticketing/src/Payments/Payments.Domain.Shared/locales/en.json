@@ -1,4 +1,6 @@
 {
+  "payments.money-invalid": "{reason, select, notPositive {The amount to pay must be more than zero.} other {The currency is not a three-letter code.}}",
+  "@payments.money-invalid": { "description": "PaymentErrors.InvalidMoney: dead-letter reason of a rejected checkout." },
   "payments.not-found": "The payment does not exist.",
   "@payments.not-found": { "description": "PaymentErrors.NotFound." },
   "payments.not-refundable": "{state, select, pending {The payment is not completed yet.} failed {The payment failed: there is nothing to refund.} cancelled {The payment was cancelled: there is nothing to refund.} other {The payment cannot be refunded.}}",
@@ -12,6 +14,7 @@
   "audit.field.payment.amountInCents": "Amount in cents",
   "audit.field.payment.isRefundRequested": "Refund requested",
   "audit.field.payment.refundReason": "Reason of the refund",
+  "audit.field.payment.refundReference": "Reference of the refund",
   "audit.field.payment.refundedAt": "Refunded at",
   "audit.field.payment.completedAt": "Completed at"
 }

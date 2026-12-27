@@ -60,7 +60,7 @@ update('templates/project/.claude/settings.json', json((s) => withMarketplaceRef
 update('tests/PackSmoke/global.json', json((g) => (g['msbuild-sdks']['Moderato.Sdk'] = version)));
 update('.devcontainer/Dockerfile', (t) => t.replace(/^(FROM ghcr\.io\/moderato-dev\/moderato-devcontainer:).*$/m, `$1${version}`));
 update('src/dotnet/Directory.Build.props', (t) => t.replace(/<ModeratoVersion>[^<]*<\/ModeratoVersion>/, `<ModeratoVersion>${version}</ModeratoVersion>`));
-update('src/dotnet/Moderato.Sdk/Sdk/Sdk.props', (t) => t.replace(/(<ModeratoVersion Condition="[^"]*">)[^<]*(<\/ModeratoVersion>)/, `$1${version}$2`));
+update('src/dotnet/Tooling/Moderato.Sdk/Sdk/Sdk.props', (t) => t.replace(/(<ModeratoVersion Condition="[^"]*">)[^<]*(<\/ModeratoVersion>)/, `$1${version}$2`));
 
 const committed = check ? committedVersionProblem(version) : null;
 if (committed) {

@@ -1,4 +1,4 @@
-using Moderato.Modules.Tenants.Infrastructure;
+using Moderato.Modules.Tenants.Infrastructure.Database;
 using Moderato.Modules.Tenants.Tests.Fixtures;
 using Moderato.Testing.Integration.EntityFrameworkCore;
 

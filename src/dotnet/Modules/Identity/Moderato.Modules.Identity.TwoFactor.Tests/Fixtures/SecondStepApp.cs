@@ -11,7 +11,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Mail;
 using Moderato.Mail.Abstractions;
@@ -21,6 +20,7 @@ using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.Modules.Identity.Migrations;
 using Moderato.Modules.Identity.TwoFactor;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.Identity.Tests;
 

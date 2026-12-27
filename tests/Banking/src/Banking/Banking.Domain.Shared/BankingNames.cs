@@ -6,8 +6,5 @@ namespace Banking.Domain.Shared;
 public static class BankingNames
 {
     public const string Module = "banking";
-    public const string Schema = "banking";
-    public const string ConnectionStringName = "Banking";
-    public const string DefaultConnectionStringName = "Default";
 }
 // </snippet:banking-names>

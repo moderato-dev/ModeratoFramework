@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For integration test projects: SQL Server and host fixtures, a database per test class.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Bogus" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <!-- Not pinned centrally yet: same version as Microsoft.EntityFrameworkCore.SqlServer 11.0.1 brings in. Move to Directory.Packages.props. -->
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="xunit.v3.assert" />
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <ProjectReference Include="../../Core/Moderato.Contracts/Moderato.Contracts.csproj" />
+    <!-- RelayAsync (one relay pass) and Jobs (the in-memory job adapter): the background work a test runs by hand. -->
+    <ProjectReference Include="../../Modules/Messaging/Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../Modules/Jobs/Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
+    <!-- ModuleHostBuilder: the framework pieces a host gives a module (the same extension methods the app's Program calls, ADR-0044). -->
+    <ProjectReference Include="../../Core/Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <ProjectReference Include="../../Modules/Idempotency/Moderato.Idempotency.AspNetCore/Moderato.Idempotency.AspNetCore.csproj" />
+    <ProjectReference Include="../../Modules/MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
+    <ProjectReference Include="../../Modules/Units/Moderato.Units.AspNetCore/Moderato.Units.AspNetCore.csproj" />
+    <ProjectReference Include="../../Modules/Audit/Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../../Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../Core/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
+    <ProjectReference Include="../../Modules/Messaging/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <!-- InMemorySecretStore: a module with a secret setting starts without a vault. -->
+    <ProjectReference Include="../../Modules/Settings/Moderato.Settings/Moderato.Settings.csproj" />
+    <InternalsVisibleTo Include="Moderato.Testing.Integration.Tests" />
+  </ItemGroup>
+</Project>

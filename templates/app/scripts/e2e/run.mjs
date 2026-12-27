@@ -7,7 +7,7 @@
 //   node scripts/e2e/run.mjs --check-host       only: does tools/E2eHost start with src/ModeratoApp.Host as content root? No browser, no frontend, no Service Bus
 //   --no-build: reuse the last build · --keep: keep the database
 // Needs MODERATO_TEST_SQL (server level). Per run: a fresh database moderatoapp_e2e_<random>, migrated (src/ModeratoApp.Migrator) and seeded; FakeOidc
-// (:5290, personas.json; only when the app has sign-in) and the host (https://localhost:7180, serves src/web/dist) as processes;
+// (:5290, personas.json; only when the app has sign-in) and the host (https://localhost:7180, serves src/web/app/dist) as processes;
 // Playwright (Chromium) against it. Logs: artifacts/e2e/*.log. Everything is stopped and the database dropped afterwards.
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -60,7 +60,7 @@ const env = {
   ConnectionStrings__Audit: connectionString,
   ConnectionStrings__Identity: connectionString,
   ConnectionStrings__Jobs: connectionString,
-  Moderato__Frontend__Path: resolve(root, 'src/web/dist'),
+  Moderato__Frontend__Path: resolve(root, 'src/web/app/dist'),
   // --auth local: the Migrator adds this account (AddFirstAdmin), the flow signs in with it.
   Moderato__Identity__FirstAdmin__Email: 'first-admin@e2e.test',
   Moderato__Identity__FirstAdmin__Password: `One-time-1-${randomBytes(12).toString('hex')}`,

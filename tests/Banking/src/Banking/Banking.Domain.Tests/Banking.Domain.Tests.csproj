@@ -14,7 +14,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../Banking.Domain/Banking.Domain.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Testing/Moderato.Testing.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Tooling/Moderato.Testing/Moderato.Testing.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

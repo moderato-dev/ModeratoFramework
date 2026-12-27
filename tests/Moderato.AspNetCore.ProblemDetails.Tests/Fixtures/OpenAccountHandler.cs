@@ -26,27 +26,27 @@ public sealed class OpenAccountHandler
     private Result<OpenAccountResponse, OpenAccountError> Handle(long customerId, string name)
     {
         if (name == ReservedName)
-            return (OpenAccountError)new InvalidAccountNameError(AccountNameProblem.InvalidCharacters);
+            return new InvalidAccountNameError(AccountNameProblem.InvalidCharacters);
 
         if (customerId == UnknownCustomer)
-            return (OpenAccountError)new CustomerNotFoundError(customerId);
+            return new CustomerNotFoundError(customerId);
 
         var opened = OpenAccount(customerId);
         if (opened.IsFailure)
-            return (OpenAccountError)opened.Error;
+            return opened.Failure;
 
         if (customerId == ConflictingCustomer)
-            return (OpenAccountError)new ConcurrencyConflictError();
+            return new ConcurrencyConflictError();
 
         return new OpenAccountResponse { AccountId = opened.Value };
     }
 
     private Result<Guid, OpenAccountRuleError> OpenAccount(long customerId) => customerId switch
     {
-        FullCustomer => (OpenAccountRuleError)new MaxAccountsReachedError(
+        FullCustomer => new MaxAccountsReachedError(
             Actual: _maximumAccounts,
             Maximum: _maximumAccounts),
-        BlockedCustomer => (OpenAccountRuleError)new CustomerBlockedError(customerId),
+        BlockedCustomer => new CustomerBlockedError(customerId),
         _ => OpenedAccountId,
     };
 }

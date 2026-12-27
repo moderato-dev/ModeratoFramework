@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.ProblemDetails;
@@ -20,7 +19,6 @@ internal sealed class EnableUserEndpoint : IEndpoint
            .WithName("EnableUser")
            .WithSummary("Lets a disabled user in again.")
            .RequirePermissionOnAnyLevel(IdentityPermissions.UsersEnable)
-           .Audited("audit.identity.user-enabled")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

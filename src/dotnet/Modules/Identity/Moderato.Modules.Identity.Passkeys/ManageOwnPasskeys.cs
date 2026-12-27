@@ -22,6 +22,7 @@ internal sealed class ManageOwnPasskeys(
     UserManager<IdentityModuleUser> users,
     ISecurityEventRecorder events,
     ICurrentUser currentUser,
+    IAuditScopeFactory audits,
     ISecondStep? secondStep = null
 )
 {
@@ -30,7 +31,7 @@ internal sealed class ManageOwnPasskeys(
     public async Task<Result<OwnPasskeysResponse, OwnPasskeyError>> GetAsync()
     {
         if (await users.FindByIdAsync(UserId.ToString()) is not { } user)
-            return (OwnPasskeyError)new UserNotFoundError(UserId);
+            return new UserNotFoundError(UserId);
 
         return new OwnPasskeysResponse
         {
@@ -53,9 +54,11 @@ internal sealed class ManageOwnPasskeys(
         StartPasskeyRequest request,
         HttpContext context)
     {
+        using var audit = audits.Begin("audit.identity.passkey-started");
+
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
-            return (OwnPasskeyError)known.Error;
+            return known.Failure;
 
         var question = await passkeys.AskNewAsync(known.Value, context);
         return new NewPasskeyResponse
@@ -71,12 +74,14 @@ internal sealed class ManageOwnPasskeys(
         HttpContext context,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.passkey-added");
+
         if (await users.FindByIdAsync(UserId.ToString()) is not { } user)
-            return (OwnPasskeyError)new UserNotFoundError(UserId);
+            return new UserNotFoundError(UserId);
 
         if (additions.Read(UserId, request.SetUpToken) is not { } state
             || !await passkeys.AddAsync(user, context, request.Credential, state, request.Name))
-            return (OwnPasskeyError)new PasskeyNotAddedError();
+            return new PasskeyNotAddedError();
 
         var wasOn = user.TwoFactorEnabled;
         IReadOnlyList<string>? codes = null;
@@ -84,7 +89,7 @@ internal sealed class ManageOwnPasskeys(
         {
             codes = await secondStep!.TurnOnAsync(user, cancellationToken);
             if (!(await users.UpdateAsync(user)).Succeeded)
-                return (OwnPasskeyError)new ConcurrencyConflictError();
+                return new ConcurrencyConflictError();
         }
 
         await RecordAsync(SecurityEventKeys.PasskeyAdded);
@@ -99,21 +104,23 @@ internal sealed class ManageOwnPasskeys(
         RemovePasskeyRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.passkey-removed");
+
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
-            return (OwnPasskeyError)known.Error;
+            return known.Failure;
 
         var user = known.Value;
         if (!Base64Url.IsValid(passkeyId)
             || !await passkeys.RemoveAsync(user, Base64Url.DecodeFromChars(passkeyId), cancellationToken))
-            return (OwnPasskeyError)new PasskeyNotFoundError();
+            return new PasskeyNotFoundError();
 
         var wasOn = user.TwoFactorEnabled;
         if (passkeys.IsSecondStep && (await passkeys.ListAsync(user)).Count == 1)
             await secondStep!.TurnOffWithoutAuthenticatorAsync(user, cancellationToken);
 
         if (!(await users.UpdateAsync(user)).Succeeded)
-            return (OwnPasskeyError)new ConcurrencyConflictError();
+            return new ConcurrencyConflictError();
 
         await RecordAsync(SecurityEventKeys.PasskeyRemoved);
         if (wasOn && !user.TwoFactorEnabled)

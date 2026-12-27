@@ -1,11 +1,10 @@
+using Banking.Application.Contracts.Customers.Requests;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Customers;
 using Banking.Application.Customers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 
@@ -23,7 +22,6 @@ public sealed class SetSanctionsApiKeyEndpoint : IEndpoint
            .WithName("SetSanctionsApiKey")
            .WithSummary("Sets or replaces this tenant's key for the sanctions screening.")
            .RequireAuthorization(BankingPermissions.SettingsManageTenant)
-           .Audited("audit.sanctions.api-key-set")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);

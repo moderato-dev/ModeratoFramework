@@ -39,7 +39,7 @@ public sealed class ChangingAPerformance
         var later = PerformanceTimes.FromStorage(Tomorrow().Start.AddMinutes(30), Tomorrow().End.AddMinutes(30));
         var itself = new ScheduledSlot(Id, Tomorrow());
 
-        performance.Reschedule(later, [itself], _time).AssertSuccess();
+        performance.Reschedule(later, Hall(), [itself], _time).AssertSuccess();
 
         Assert.Equal(later, performance.Times);
     }
@@ -50,7 +50,7 @@ public sealed class ChangingAPerformance
         var other = Slot(Tomorrow().End.AddHours(1), Tomorrow().End.AddHours(3));
         var later = PerformanceTimes.FromStorage(Tomorrow().Start.AddHours(1), Tomorrow().End.AddHours(1));
 
-        Draft().Reschedule(later, [other], _time).AssertFailure().Is<PerformanceErrors.Overlaps>();
+        Draft().Reschedule(later, Hall(), [other], _time).AssertFailure().Is<PerformanceErrors.Overlaps>();
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class ChangingAPerformance
     {
         var past = PerformanceTimes.FromStorage(Now.AddHours(-2), Now.AddHours(-1));
 
-        Draft().Reschedule(past, [], _time).AssertFailure().Is<PerformanceErrors.StartNotInFuture>();
+        Draft().Reschedule(past, Hall(), [], _time).AssertFailure().Is<PerformanceErrors.StartNotInFuture>();
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class ChangingAPerformance
         var performance = OnSale();
         var later = PerformanceTimes.FromStorage(Tomorrow().Start.AddDays(1), Tomorrow().End.AddDays(1));
 
-        var error = performance.Reschedule(later, [], _time).AssertFailure().Is<PerformanceErrors.NotDraft>();
+        var error = performance.Reschedule(later, Hall(), [], _time).AssertFailure().Is<PerformanceErrors.NotDraft>();
 
         Assert.Equal(PerformanceState.OnSale, error.State);
         Assert.Equal(Tomorrow(), performance.Times);

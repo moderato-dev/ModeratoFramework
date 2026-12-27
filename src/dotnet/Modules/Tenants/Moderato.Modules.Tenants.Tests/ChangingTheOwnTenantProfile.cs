@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Tests.Fixtures;
 using Moderato.Testing.Integration;

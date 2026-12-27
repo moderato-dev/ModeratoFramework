@@ -4,22 +4,26 @@ For handlers: create, rename, archive and restore units (ADR-0065), and where th
 
 ## Install
 1. `<ModeratoUnits>true</ModeratoUnits>` (next to `Moderato.Layer.Application`), or `<PackageReference Include="Moderato.Units.Abstractions" />`
-2. Host: `builder.AddModeratoUnits(units => ...)` ([Moderato.AspNetCore.Units](Moderato.AspNetCore.Units.md)). The module that stores the units: `services.AddUnitTree<TDbContext>(units => ...)` ([Moderato.EntityFrameworkCore.Units](Moderato.EntityFrameworkCore.Units.md)).
+2. Host: `builder.AddModeratoUnits(units => ...)` ([Moderato.Units.AspNetCore](Moderato.Units.AspNetCore.md)). The module that stores the units: `services.AddUnitTree<TDbContext>(units => ...)` ([Moderato.Units.EntityFrameworkCore](Moderato.Units.EntityFrameworkCore.md)).
 
 ## Use
 <!-- snippet: units-visible -->
 ```csharp
 // Banking.Application/SafeDepositBoxes/BoxesInRegionHandler.cs
+public sealed record BoxesInRegionQuery(PageRequest Page) : IQuery<PagedResult<BoxListItem>>;
+
 public sealed class BoxesInRegionHandler(
     IUnitAccess access,
     IBoxesInRegionReadStore store
-)
+) : IQueryHandler<BoxesInRegionQuery, PagedResult<BoxListItem>>
 {
-    public async Task<PagedResult<BoxListItem>> HandleAsync(PageRequest page, CancellationToken cancellationToken)
+    public async Task<PagedResult<BoxListItem>> HandleAsync(
+        BoxesInRegionQuery query,
+        CancellationToken cancellationToken)
     {
         // The branches where a role gives this permission: on the branch, on its region, or for the whole tenant.
         var visible = await access.GetAsync(BankingPermissions.BoxesRead, cancellationToken);
-        return await store.ListAsync(visible, page, cancellationToken);
+        return await store.ListAsync(visible, query.Page, cancellationToken);
     }
 }
 ```
@@ -28,7 +32,8 @@ public sealed class BoxesInRegionHandler(
 |-|-|
 |`IUnitAccess.GetAsync(permission, ct)`|`VisibleUnits` of the current user; an own one leaves out what `Principal.IsWithinPermissionLimit(permission)` refuses|
 |`VisibleUnits`|`Contains(unit)`, `ContainsWithBelow(unit)`, `IsEverywhere`, `IsNone`, `Below<TUnit>()`. A unit that does not exist in the tenant is never visible|
-|`IUnits`|`CreateAsync`, `RenameAsync`, `ArchiveAsync`, `RestoreAsync`; errors `CreateUnitError`, `RenameUnitError`, `ChangeUnitStatusError`. Saves at once, checks no permission|
+|`IUnitRepository<TUnit>`|Loads and saves, decides nothing, checks no permission: `GetAsync` (archived ones too), `SlugExistsAsync(slug)` (highest level), `SlugExistsBelowAsync(parentId, slug)`, `SlugExistsBesideAsync(unit, slug)` (before a rename), `AddAsync`, `SaveAsync`|
+|`CreateUnitError` · `RenameUnitError` · `ChangeUnitStatusError`|The errors of the use cases: rule errors of the unit, `UnitNotFoundError`, `UnitSlugTakenError`, `ConcurrencyConflictError`|
 |`UnitArchivedException`|A write in an archived unit; in a request 409 `units.archived`|
 |`IUnitTree.GetAsync(ct)` · `GetNow()`|`UnitTree`: `Find`, `FindBySlug`, `WithAbove`, `Below`, `IsAtOrBelow`, `IsArchived`; empty in the host scope of an app with tenants|
 |`VisibleUnits.Everywhere(tree)` · `VisibleUnits.Of(tree, withBelow, thisLevelOnly)`|For an own `IUnitAccess` and tests; application and infrastructure code never call them (`QueriesKeepTheIsolationFilters`)|

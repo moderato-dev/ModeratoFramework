@@ -1,5 +1,7 @@
 using System.Net;
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Queries;
+using Catalog.Application.Contracts.Performances.Requests;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Domain.Shared.Performances;
 using Catalog.IntegrationTests.Fixtures;
 using Moderato.Contracts;

@@ -1,4 +1,6 @@
 using System.Net;
+using Catalog.Application.Contracts.Halls.Queries;
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Halls;
 using Catalog.Domain.Shared;
@@ -89,7 +91,7 @@ public sealed class ListHallsOverHttp(
     public async Task When_the_store_fails_the_caller_gets_a_generic_500_with_a_trace_id_and_no_details()
     {
         await using var failing = await ModuleHostBuilder.For<CatalogModule>()
-            .WithConnectionString(CatalogNames.ConnectionStringName, api.Database.ConnectionString)
+            .WithConnectionString(CatalogNames.Module, api.Database.ConnectionString)
             .WithTenants(CatalogApi.Acme)
             .ConfigureServices(CatalogApi.AddUnitResolution)
             .ReplaceService<IHallReadStore>(new FailingHallReadStore())

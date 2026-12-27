@@ -3,9 +3,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Modules.Audit.Application;
+using Moderato.Modules.Audit.Contracts.Queries;
 using Moderato.Modules.Audit.Contracts;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.Audit.Api;
 

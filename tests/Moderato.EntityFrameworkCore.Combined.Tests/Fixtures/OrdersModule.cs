@@ -1,17 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
 using Moderato.Domain;
-using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Concurrency;
-using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.Messaging;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 using Moderato.StronglyTypedValues;
+using Moderato.StronglyTypedValues.EntityFrameworkCore;
 
 namespace Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;
 
@@ -26,6 +26,8 @@ public readonly partial record struct OrderLineId(long Value);
 /// <summary>The basket aggregate's ID: <c>long</c> identity, known after the insert.</summary>
 [StronglyTypedId]
 public readonly partial record struct BasketId(long Value);
+
+public sealed record BasketOrdered(string Customer) : IDomainEvent;
 
 /// <summary>An aggregate EF Core maps directly (ADR-0050): no row class; its lines are an owned child table.</summary>
 public sealed class Basket : AggregateRoot
@@ -43,6 +45,10 @@ public sealed class Basket : AggregateRoot
     public IReadOnlyList<BasketLine> Lines => _lines;
 
     public static Basket Open(string customer) => new() { Customer = customer };
+
+    public void GuardAnother() => MarkChanged();
+
+    public void Order() => Raise(new BasketOrdered(Customer));
 
     public void Rename(string customer) => Customer = customer;
 

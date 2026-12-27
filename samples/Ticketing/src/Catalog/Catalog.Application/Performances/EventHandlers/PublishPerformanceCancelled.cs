@@ -1,4 +1,4 @@
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Events;
 using Catalog.Domain.Performances.Events;
 using Moderato.Messaging.Abstractions;
 

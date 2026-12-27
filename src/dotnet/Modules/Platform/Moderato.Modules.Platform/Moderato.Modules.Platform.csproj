@@ -7,17 +7,17 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <ProjectReference Include="../Moderato.Modules.Platform.Contracts/Moderato.Modules.Platform.Contracts.csproj" />
-    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
-    <ProjectReference Include="../../../Moderato.Authorization/Moderato.Authorization.csproj" />
-    <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
-    <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
-    <ProjectReference Include="../../../Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
-    <ProjectReference Include="../../../Moderato.Auditing/Moderato.Auditing.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Authorization/Moderato.Authorization.csproj" />
+    <ProjectReference Include="../../Localization/Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="../../Messaging/Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../Jobs/Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.Auditing.EntityFrameworkCore/Moderato.Auditing.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
     <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>

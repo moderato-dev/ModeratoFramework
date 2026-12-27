@@ -65,7 +65,7 @@ const rules = {
 };
 const changePassword = at('change-password', { userName: 'ann@contoso.com', data: rules });
 
-const meta: Meta = { title: 'Sign-in' };
+const meta: Meta = { title: 'Sign-in', parameters: { layout: 'fullscreen' } };
 export default meta;
 
 export const FirstPage: StoryObj = { render: () => page(at('identifier', { methods })) };

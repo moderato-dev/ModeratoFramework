@@ -33,7 +33,7 @@ const mail: AccountMail = {
 const link = { userId: 'u1', token: 't1', newEmail: 'ann.peeters@contoso.com' };
 const nothing = () => undefined;
 
-const meta: Meta = { title: 'Account mails' };
+const meta: Meta = { title: 'Account mails', parameters: { layout: 'fullscreen' } };
 export default meta;
 
 export const ForgotPassword: StoryObj = {

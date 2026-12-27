@@ -1,0 +1,99 @@
+#nullable enable
+Moderato.Testing.Architecture.ApiConventions
+Moderato.Testing.Architecture.EndpointDescriptor
+Moderato.Testing.Architecture.EndpointDescriptor.<Clone>$() -> Moderato.Testing.Architecture.EndpointDescriptor!
+Moderato.Testing.Architecture.EndpointDescriptor.Deconstruct(out string! Name, out string! HttpMethod, out string! Route, out System.Type? ResponseType, out bool IsList) -> void
+Moderato.Testing.Architecture.EndpointDescriptor.EndpointDescriptor(string! Name, string! HttpMethod, string! Route, System.Type? ResponseType, bool IsList = false) -> void
+Moderato.Testing.Architecture.EndpointDescriptor.Equals(Moderato.Testing.Architecture.EndpointDescriptor? other) -> bool
+Moderato.Testing.Architecture.EndpointDescriptor.HttpMethod.get -> string!
+Moderato.Testing.Architecture.EndpointDescriptor.HttpMethod.init -> void
+Moderato.Testing.Architecture.EndpointDescriptor.IsList.get -> bool
+Moderato.Testing.Architecture.EndpointDescriptor.IsList.init -> void
+Moderato.Testing.Architecture.EndpointDescriptor.Name.get -> string!
+Moderato.Testing.Architecture.EndpointDescriptor.Name.init -> void
+Moderato.Testing.Architecture.EndpointDescriptor.ResponseType.get -> System.Type?
+Moderato.Testing.Architecture.EndpointDescriptor.ResponseType.init -> void
+Moderato.Testing.Architecture.EndpointDescriptor.Route.get -> string!
+Moderato.Testing.Architecture.EndpointDescriptor.Route.init -> void
+Moderato.Testing.Architecture.FrameworkConventions
+Moderato.Testing.Architecture.HostConventions
+Moderato.Testing.Architecture.ModuleAssemblies
+Moderato.Testing.Architecture.ModuleAssemblies.AllowDomainReferences(params string![]! names) -> Moderato.Testing.Architecture.ModuleAssemblies!
+Moderato.Testing.Architecture.ModuleAssemblies.Api(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
+Moderato.Testing.Architecture.ModuleAssemblies.Application(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
+Moderato.Testing.Architecture.ModuleAssemblies.ApplicationContracts(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
+Moderato.Testing.Architecture.ModuleAssemblies.Domain(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
+Moderato.Testing.Architecture.ModuleAssemblies.DomainShared(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
+Moderato.Testing.Architecture.ModuleAssemblies.Infrastructure(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
+Moderato.Testing.Architecture.ModuleAssemblies.Module(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
+Moderato.Testing.Architecture.ModuleAssemblies.ModuleAssemblies() -> void
+Moderato.Testing.Architecture.ModuleConventions
+Moderato.Testing.Architecture.ModuleConventions.AuditKeysAreTranslated<TTexts>(System.Collections.Generic.IReadOnlyDictionary<string!, TTexts>! textsByLocale) -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.BooleansUseVerbPrefix() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.DomainErrorsAreDocumented(System.Collections.Generic.IEnumerable<string!>! documentedCodes) -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.DomainErrorsAreTranslated<TKeys>(System.Collections.Generic.IReadOnlyDictionary<string!, TKeys>! translationKeysByLocale) -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.DomainIsPure() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.AggregatesAreMappedDirectly(params System.Type![]! separatePersistenceModels) -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.EveryAggregateHasAuditConfiguration(System.Collections.Generic.IEnumerable<System.Type!>! auditedAggregates) -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.EveryIntegrationEventIsDocumented(System.Collections.Generic.IEnumerable<string!>! documentedEventNames) -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.HandlersImplementTheContract(params System.Type![]! exceptions) -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.HandlersWriteThroughOneRepository(params System.Type![]! exceptions) -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.EndpointsLeaveResourceChecksToHandlers() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.ModulesReferenceOnlyContracts() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.QueriesKeepTheIsolationFilters(params System.Type![]! filteredByHand) -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.RepositoriesDoNotExposeIQueryable() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.SchemaProperty
+Moderato.Testing.Architecture.SchemaProperty.<Clone>$() -> Moderato.Testing.Architecture.SchemaProperty!
+Moderato.Testing.Architecture.SchemaProperty.Deconstruct(out string! Schema, out string! Property, out bool HasExample) -> void
+Moderato.Testing.Architecture.SchemaProperty.Equals(Moderato.Testing.Architecture.SchemaProperty? other) -> bool
+Moderato.Testing.Architecture.SchemaProperty.HasExample.get -> bool
+Moderato.Testing.Architecture.SchemaProperty.HasExample.init -> void
+Moderato.Testing.Architecture.SchemaProperty.Property.get -> string!
+Moderato.Testing.Architecture.SchemaProperty.Property.init -> void
+Moderato.Testing.Architecture.SchemaProperty.Schema.get -> string!
+Moderato.Testing.Architecture.SchemaProperty.Schema.init -> void
+Moderato.Testing.Architecture.SchemaProperty.SchemaProperty(string! Schema, string! Property, bool HasExample) -> void
+override Moderato.Testing.Architecture.EndpointDescriptor.Equals(object? obj) -> bool
+override Moderato.Testing.Architecture.EndpointDescriptor.GetHashCode() -> int
+override Moderato.Testing.Architecture.EndpointDescriptor.ToString() -> string!
+override Moderato.Testing.Architecture.SchemaProperty.Equals(object? obj) -> bool
+override Moderato.Testing.Architecture.SchemaProperty.GetHashCode() -> int
+override Moderato.Testing.Architecture.SchemaProperty.ToString() -> string!
+static Moderato.Testing.Architecture.ApiConventions.EveryContractPropertyHasAnExample(System.Collections.Generic.IEnumerable<Moderato.Testing.Architecture.SchemaProperty!>! properties) -> void
+static Moderato.Testing.Architecture.ApiConventions.ListEndpointsReturnPagedResult(System.Collections.Generic.IEnumerable<Moderato.Testing.Architecture.EndpointDescriptor!>! endpoints) -> void
+static Moderato.Testing.Architecture.EndpointDescriptor.operator !=(Moderato.Testing.Architecture.EndpointDescriptor? left, Moderato.Testing.Architecture.EndpointDescriptor? right) -> bool
+static Moderato.Testing.Architecture.EndpointDescriptor.operator ==(Moderato.Testing.Architecture.EndpointDescriptor? left, Moderato.Testing.Architecture.EndpointDescriptor? right) -> bool
+static Moderato.Testing.Architecture.FrameworkConventions.VersionsMatch(string! repositoryRoot) -> void
+static Moderato.Testing.Architecture.FrameworkConventions.ModulesKeepTheirProjectsTogether(string! repositoryRoot) -> void
+static Moderato.Testing.Architecture.FrameworkConventions.ModuleLayersPointInwards(System.Reflection.Assembly! module) -> void
+static Moderato.Testing.Architecture.HostConventions.EverySubscriptionAndJobHasAHost(params System.Collections.Generic.IEnumerable<System.IServiceProvider!>! hosts) -> void
+static Moderato.Testing.Architecture.HostConventions.HostLoadsNoMigrations(System.Reflection.Assembly! hostAssembly) -> void
+static Moderato.Testing.Architecture.ModuleConventions.For(System.Action<Moderato.Testing.Architecture.ModuleAssemblies!>! configure) -> Moderato.Testing.Architecture.ModuleConventions!
+static Moderato.Testing.Architecture.SchemaProperty.operator !=(Moderato.Testing.Architecture.SchemaProperty? left, Moderato.Testing.Architecture.SchemaProperty? right) -> bool
+static Moderato.Testing.Architecture.SchemaProperty.operator ==(Moderato.Testing.Architecture.SchemaProperty? left, Moderato.Testing.Architecture.SchemaProperty? right) -> bool
+Moderato.Testing.Architecture.MessagingConventions
+static Moderato.Testing.Architecture.MessagingConventions.EveryHandlerIsRegistered(Moderato.Messaging.IMessagingRegistry! registry, System.Collections.Generic.IEnumerable<System.Reflection.Assembly!>! assemblies) -> void
+static Moderato.Testing.Architecture.MessagingConventions.EverySubscribedEventIsPublished(Moderato.Messaging.IMessagingRegistry! registry, params System.Type![]! publishedElsewhere) -> void
+Moderato.Testing.Architecture.ModuleConventions.PermissionNamesFollowTheFormat(string! module) -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleAssemblies.Migrations(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
+Moderato.Testing.Architecture.ModuleConventions.MigrationsAssemblyIsMarked() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.MigrationsAreNumbered() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ETagResponse
+Moderato.Testing.Architecture.ETagResponse.<Clone>$() -> Moderato.Testing.Architecture.ETagResponse!
+Moderato.Testing.Architecture.ETagResponse.Deconstruct(out string! Operation, out bool HasVersion) -> void
+Moderato.Testing.Architecture.ETagResponse.Equals(Moderato.Testing.Architecture.ETagResponse? other) -> bool
+Moderato.Testing.Architecture.ETagResponse.HasVersion.get -> bool
+Moderato.Testing.Architecture.ETagResponse.HasVersion.init -> void
+Moderato.Testing.Architecture.ETagResponse.ETagResponse(string! Operation, bool HasVersion) -> void
+Moderato.Testing.Architecture.ETagResponse.Operation.get -> string!
+Moderato.Testing.Architecture.ETagResponse.Operation.init -> void
+override Moderato.Testing.Architecture.ETagResponse.Equals(object? obj) -> bool
+override Moderato.Testing.Architecture.ETagResponse.GetHashCode() -> int
+override Moderato.Testing.Architecture.ETagResponse.ToString() -> string!
+static Moderato.Testing.Architecture.ETagResponse.operator !=(Moderato.Testing.Architecture.ETagResponse? left, Moderato.Testing.Architecture.ETagResponse? right) -> bool
+static Moderato.Testing.Architecture.ETagResponse.operator ==(Moderato.Testing.Architecture.ETagResponse? left, Moderato.Testing.Architecture.ETagResponse? right) -> bool
+static Moderato.Testing.Architecture.ApiConventions.ETagResponsesCarryAVersion(System.Collections.Generic.IEnumerable<Moderato.Testing.Architecture.ETagResponse!>! responses) -> void
+Moderato.Testing.Architecture.ModuleConventions.FoldersFollowTheAggregate() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.EnumsAreStringsOnTheWire() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.OnlyInAppUseCasesStayInTheApp() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.ToolsAreThinAdapters() -> Moderato.Testing.Architecture.ModuleConventions!

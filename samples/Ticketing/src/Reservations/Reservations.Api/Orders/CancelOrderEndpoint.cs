@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Reservations.Application.Contracts;
@@ -19,12 +18,11 @@ public sealed class CancelOrderEndpoint : IEndpoint
                 [FromRoute] OrderId orderId,
                 [FromServices] CancelOrderHandler handler,
                 CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, cancellationToken).ToNoContent())
+                await handler.HandleAsync(new CancelOrderCommand(orderId), cancellationToken).ToNoContent())
            .WithName("CancelOrder")
            .WithSummary(
                "Cancels a pending or checked-out order (its customer or the back office) and releases its seats.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
-           .Audited("audit.orders.cancelled", (OrderId orderId) => new() { ["orderId"] = orderId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);

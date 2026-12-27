@@ -17,7 +17,7 @@ migrator.AddReferencedModules().AddSettings();   // ConnectionStrings:Settings, 
 |`migrator.AddSettings(connectionStringName = "Settings")`|The settings migrations as a step of `ModeratoMigrator` ([Moderato.Migrations](Moderato.Migrations.md))|
 |`migrator.CorrectSettings(name, key, limit, correction)`|Data migration after a limit got tighter in code, once per name: a host's job corrects the values that do not fit|
 |`SettingsMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending migrations (tests) · `settings`|
-|`CreateSettingValues` · `CreateSettingSecrets` · `CreateSettingLimits` · `CreateSettingCorrections`|Versions 1 to 4; public only because FluentMigrator finds exported migrations|
+|`M_20261224_0001_CreateSettingValues` · `M_20261224_0002_CreateSettingSecrets` · `M_20261224_0003_CreateSettingLimits` · `M_20261224_0004_CreateSettingCorrections`|Versions 1 to 4; public only because FluentMigrator finds exported migrations|
 
 ## Rules
 - The schema matches the module's DbContext (`SchemaAssert` in the module's tests); a changed layout ships as a new migration in this package.

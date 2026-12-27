@@ -103,20 +103,20 @@ describe('the Playwright scaffold of the app template (#58)', () => {
   const sample = (path) => readFileSync(new URL(`../../samples/Ticketing/${path}`, import.meta.url), 'utf8');
 
   test('the home flow carries the tag of the area the template lists', () => {
-    const areas = JSON.parse(file('src/e2e/areas.json'));
+    const areas = JSON.parse(file('src/web/e2e/areas.json'));
     assert.deepEqual(Object.keys(areas.areas), ['@app', '@browser']);
-    assert.match(file('src/e2e/tests/home/home.spec.ts'), /tag: '@app'/);
+    assert.match(file('src/web/e2e/tests/home/home.spec.ts'), /tag: '@app'/);
   });
 
   test('the E2E package runs its flows with the script e2e, not test, so pnpm test needs no running stack', () => {
-    const { scripts } = JSON.parse(file('src/e2e/package.json'));
+    const { scripts } = JSON.parse(file('src/web/e2e/package.json'));
     assert.equal(scripts.e2e, 'playwright test');
     assert.equal(scripts.test, undefined);
   });
 
   test('Playwright is pinned to the version the Ticketing harness uses', () => {
     const version = (text) => JSON.parse(text).devDependencies['@playwright/test'];
-    assert.equal(version(file('src/e2e/package.json')), version(sample('src/e2e/package.json')));
+    assert.equal(version(file('src/web/e2e/package.json')), version(sample('src/web/e2e/package.json')));
   });
 
   test('the run script knows no Ticketing names and no payment provider', () => {
@@ -202,12 +202,12 @@ describe('moderato-app --tenant-resolvers (ADR-0064)', () => {
     assert.equal(symbols.tenantResolvers.isRequired, '(!singleTenant)');
     assert.equal(symbols.tenantResolvers.defaultValue, undefined);
   });
-  test('each name in the list switches on its line in Program.cs', () => {
-    const program = readFileSync(new URL('../../templates/app/src/ModeratoApp.Host/Program.cs', import.meta.url), 'utf8');
+  test('each name in the list switches on its line in Setup/Platform.cs', () => {
+    const platform = readFileSync(new URL('../../templates/app/src/ModeratoApp.Host/Setup/Platform.cs', import.meta.url), 'utf8');
     assert.deepEqual(chosen('path'), ['byPath']);
     assert.deepEqual(chosen('subdomain, header'), ['bySubdomain', 'byHeader']);
     assert.deepEqual(chosen('path,subdomain,header,session,claim'), ['byPath', 'bySubdomain', 'byHeader', 'bySession', 'byClaim']);
-    for (const symbol of chosen('path,subdomain,header,session,claim')) assert.match(program, new RegExp(`#if \\(${symbol}\\b`));
+    for (const symbol of chosen('path,subdomain,header,session,claim')) assert.match(platform, new RegExp(`#if \\(${symbol}\\b`));
   });
   test('another word switches on nothing: the app says so when it starts', () => assert.deepEqual(chosen('paths,none'), []));
 });
@@ -239,7 +239,7 @@ test('operationOf cuts one operation with the schemas it uses out of an OpenAPI 
   assert.throws(() => operationOf(document, 'Missing'), /Missing/);
 });
 
-for (const app of ['templates/app/src/web', 'samples/Ticketing/src/web', 'src/web/playground']) {
+for (const app of ['templates/app/src/web/app', 'samples/Ticketing/src/web/app', 'src/web/playground']) {
   test(`${app}: the build runs Vite before tsc, so a stale ui.gen.ts is rewritten before it is checked (ADR-0040)`, () => {
     const { scripts } = JSON.parse(readFileSync(new URL(`../../${app}/package.json`, import.meta.url), 'utf8').replace(/^\/\/#.*$/gm, ''));
     assert.match(scripts.build, /vite build && tsc -p tsconfig\.json$/);
@@ -248,7 +248,7 @@ for (const app of ['templates/app/src/web', 'samples/Ticketing/src/web', 'src/we
 
 test('app template locale files parse with the conditional blocks removed (no trailing comma, #434)', () => {
   for (const file of ['en', 'nl']) {
-    const text = readFileSync(new URL(`../../templates/app/src/web/src/locales/${file}.json`, import.meta.url), 'utf8');
+    const text = readFileSync(new URL(`../../templates/app/src/web/app/src/locales/${file}.json`, import.meta.url), 'utf8');
     assert.doesNotThrow(() => JSON.parse(text.replace(/^\s*\/\/#.*$/gm, '')), `${file}.json with every condition true`);
     const without = text.replace(/^\s*\/\/#if \(tenantDb && bff\)\n[\s\S]*?\n\s*\/\/#endif\n/m, '').replace(/^\s*\/\/#.*$/gm, '');
     assert.doesNotThrow(() => JSON.parse(without), `${file}.json without tenantDb`);
@@ -256,7 +256,7 @@ test('app template locale files parse with the conditional blocks removed (no tr
 });
 
 test('app template requires the first password pepper in Development only, so it can be removed after a change (#232)', () => {
-  const host = readFileSync(new URL('../../templates/app/src/ModeratoApp.Host/Program.cs', import.meta.url), 'utf8');
+  const host = readFileSync(new URL('../../templates/app/src/ModeratoApp.Host/Setup/SignIn.cs', import.meta.url), 'utf8');
   assert.match(host, /if \(builder\.Environment\.IsDevelopment\(\)\)\r?\n\s+builder\.AddModeratoSharedSecret\(IdentityModuleBuilder\.PasswordPepperKey\);/);
   assert.equal(host.match(/PasswordPepperKey/g).length, 1);
 });

@@ -5,7 +5,7 @@ Part of [Moderato.AspNetCore.Mcp](Moderato.AspNetCore.Mcp.md). For an app that w
 An example of every step: generate an app next to yours with `--mcp --user-scope per-tenant --auth fake` and compare.
 
 ## 1. The app keeps its users
-An AI client works as a user of the app. Skip this step when `Program.cs` has `AddModeratoIdentity`. Needs the cookie BFF with `oidc` or the fake provider; not with local accounts (#165).
+An AI client works as a user of the app. Skip this step when `Setup/SignIn.cs` has `AddModeratoIdentity`. Needs the cookie BFF with `oidc` or the fake provider; not with local accounts (#165).
 ```csharp
 builder.AddIdentityModule(identity => identity                              // after AddModeratoBff()
     .UseSqlServerConnectionString("Identity", fallbackName: "Default"));    // with tenants also .UseUsersPerTenant()

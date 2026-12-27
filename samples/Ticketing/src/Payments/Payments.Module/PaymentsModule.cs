@@ -10,15 +10,15 @@ using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.StronglyTypedValues;
 using Payments.Api.Payments;
+using Payments.Application.Contracts.Payments.Events;
 using Payments.Application.Contracts;
-using Payments.Application.Contracts.Payments;
 using Payments.Application.Payments;
 using Payments.Application.Payments.EventHandlers;
 using Payments.Domain.Payments.Events;
 using Payments.Domain.Shared;
 using Payments.Infrastructure.Database;
 using Payments.Infrastructure.FakePsp;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Events;
 
 namespace Payments.Module;
 

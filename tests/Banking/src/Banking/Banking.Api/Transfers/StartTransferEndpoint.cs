@@ -1,5 +1,5 @@
+using Banking.Application.Contracts.Transfers.Requests;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Transfers;
 using Banking.Application.Transfers;
 using Banking.Domain.Shared.Accounts.Errors;
 using Banking.Domain.Shared.Transfers.Errors;
@@ -7,10 +7,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Idempotency.AspNetCore;
 
 namespace Banking.Api.Transfers;
 
@@ -34,7 +33,6 @@ public sealed class StartTransferEndpoint : IEndpoint
            .WithSummary("Starts a transfer between two accounts.")
            .RequireAuthorization(BankingPermissions.AccountsTransact)
            .RequireIdempotencyKey()
-           .Audited("audit.transfers.started", (StartTransferRequest request) => new() { ["amount"] = request.Amount })
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound);
 }

@@ -1,11 +1,11 @@
 #nullable enable
 const Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.SectionName = "Moderato:Settings:Refresh" -> string!
-const Moderato.Modules.Settings.Infrastructure.SettingsTables.CorrectionsTableName = "SettingCorrections" -> string!
-const Moderato.Modules.Settings.Infrastructure.SettingsTables.LimitsTableName = "SettingLimits" -> string!
-const Moderato.Modules.Settings.Infrastructure.SettingsTables.RevisionTableName = "SettingsRevision" -> string!
-const Moderato.Modules.Settings.Infrastructure.SettingsTables.Schema = "settings" -> string!
-const Moderato.Modules.Settings.Infrastructure.SettingsTables.SecretsTableName = "SettingSecrets" -> string!
-const Moderato.Modules.Settings.Infrastructure.SettingsTables.ValuesTableName = "SettingValues" -> string!
+const Moderato.Modules.Settings.Infrastructure.Database.SettingsTables.CorrectionsTableName = "SettingCorrections" -> string!
+const Moderato.Modules.Settings.Infrastructure.Database.SettingsTables.LimitsTableName = "SettingLimits" -> string!
+const Moderato.Modules.Settings.Infrastructure.Database.SettingsTables.RevisionTableName = "SettingsRevision" -> string!
+const Moderato.Modules.Settings.Infrastructure.Database.SettingsTables.Schema = "settings" -> string!
+const Moderato.Modules.Settings.Infrastructure.Database.SettingsTables.SecretsTableName = "SettingSecrets" -> string!
+const Moderato.Modules.Settings.Infrastructure.Database.SettingsTables.ValuesTableName = "SettingValues" -> string!
 const Moderato.Modules.Settings.SettingsModule.AuditedEntityType = "setting" -> string!
 const Moderato.Modules.Settings.SettingsModule.AuditedLimitEntityType = "setting-limit" -> string!
 const Moderato.Modules.Settings.SettingsModule.ModuleName = "settings" -> string!
@@ -19,7 +19,7 @@ Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.Interval.set -> 
 Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.IsEnabled.get -> bool
 Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.IsEnabled.set -> void
 Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.SettingsRefreshOptions() -> void
-Moderato.Modules.Settings.Infrastructure.SettingsTables
+Moderato.Modules.Settings.Infrastructure.Database.SettingsTables
 Moderato.Modules.Settings.SettingsModule
 Moderato.Modules.Settings.SettingsModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
 Moderato.Modules.Settings.SettingsModule.Name.get -> string!

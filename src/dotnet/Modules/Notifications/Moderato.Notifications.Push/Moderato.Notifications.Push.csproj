@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host and modules: the web push channel of notifications (PWA): sends a notification to the devices of the user with Moderato.WebPush, neutral text on the lock screen when the type says so (ADR-0071).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Notifications/Moderato.Notifications.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.WebPush/Moderato.WebPush.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <ProjectReference Include="../../Localization/Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+    <InternalsVisibleTo Include="Moderato.Notifications.Push.Tests" />
+  </ItemGroup>
+</Project>

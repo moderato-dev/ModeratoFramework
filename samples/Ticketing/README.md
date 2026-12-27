@@ -30,25 +30,25 @@ No secret in a committed file, also no development one: the SQL password is gene
 any other environment fails to start without it.
 
 ## Frontend
-The frontend is a pnpm workspace (React, Vite, Turborepo): the app `src/web`, its end-to-end tests `src/e2e` and one package per feature in `src/web-features/`.
+The frontend is a pnpm workspace (React, Vite, Turborepo): the app `src/web/app`, its end-to-end tests `src/web/e2e` and one package per feature in `src/web/features/`.
 ```bash
 dotnet build                      # writes the OpenAPI documents the client is generated from
 pnpm install
-pnpm api:generate && pnpm -r run generate   # src/web-api (one client) + message types; `pnpm api:check` fails on drift
-pnpm build                        # then dotnet run serves src/web/dist (Moderato:Frontend:Path, else wwwroot)
+pnpm api:generate && pnpm -r run generate   # src/web/api (one client) + message types; `pnpm api:check` fails on drift
+pnpm build                        # then dotnet run serves src/web/app/dist (Moderato:Frontend:Path, else wwwroot)
 pnpm --filter @ticketing/web dev   # dev server: /bff and the API are proxied to https://localhost:7180
-pnpm gen:feature --args <name> <Module>    # new feature package; register it in src/web/src/features.ts and add the dependency
+pnpm gen:feature --args <name> <Module>    # new feature package; register it in src/web/app/src/features.ts and add the dependency
 ```
 The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint with `index.html` (a client-side route); those paths keep their 404.
 
 ## Sign-in
-The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (a frontend hosted elsewhere): `builder.AddModeratoBearer()` instead, without the `Moderato.AspNetCore.Bff` package.
+The cookie BFF: `builder.AddModeratoBff()` in `Setup/SignIn.cs`; bearer tokens only (a frontend hosted elsewhere): `builder.AddModeratoBearer()` instead, without the `Moderato.AspNetCore.Bff` package.
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
-  `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; roles and their permissions: `AppRoles.cs`.
+  `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; fixed roles and their permissions: a class per role in `src/Ticketing.Host/Roles/`; an admin of an organisation adds own roles at `/roles`.
 - App users (`Moderato.Modules.Identity`, ADR-0062): who signs in is stored in schema `identity`, per tenant, and keeps the same app user id
   after a restart (`ICurrentUser.UserId`, the customer of an order). The app manages the roles (`ManageRoles`, `/api/moderato/identity`): who signs in first is `viewer`,
   the address named at the creation of a tenant is its `admin`. Screen: `/users` (`@moderato-dev/module-identity`): search, filter, block and unblock; one page per user; roles: `/roles`. Reservations cancels the unpaid orders of a user without any role left.
-- Venues (ADR-0065): the one unit type, `Venue` in Catalog (`Catalog.Application.Contracts/Venues`, table `catalog.Venues`, `AddModeratoUnits` in `Program.cs`: `/v/{venue}`); `seed` opens `city-theatre` and `riverside-hall` per organisation. Behind a venue's address, `/v/city-theatre/admin` lists members (`/users`), roles (`/roles`) and the settings of that venue (`/venue`: its name); `venue-admin` (`AppRoles`) is given on one venue and sees only that one.
+- Venues (ADR-0065): the one unit type, `Venue` in Catalog (`Catalog.Domain.Shared/Venues`, table `catalog.Venues`, `AddModeratoUnits` in `Setup/Platform.cs`: `/v/{venue}`); `seed` opens `city-theatre` and `riverside-hall` per organisation. Behind a venue's address, `/v/city-theatre/admin` lists members (`/users`), roles (`/roles`) and the settings of that venue (`/venue`: its name); `venue-admin` (`AppRoles`) is given on one venue and sees only that one.
 - Organisations (`Moderato.Modules.Tenants`): in the database; `seed` creates the two of the demo and the platform administrator (`petra`). Screens: `@moderato-dev/module-tenants`.
 - AI clients: `claude mcp add --transport http ticketing https://localhost:7180/mcp`; the user signs in and gives consent. Tools: `PerformanceTools`
   (Catalog, read only). The app is its own authorization server; outside Development and Testing it needs certificates (`UseKeyVaultCertificates`).
@@ -113,12 +113,12 @@ Switch the `moderato` source in `nuget.config` to your feed before the first com
 Demo: start the stack above, `pnpm build`, open https://localhost:7180 and pick `bob`, `carol` (buyers, `globex-live`) or `alice`
 (back office, `acme-events`). After paying at FakePsp you are back at your order.
 
-### End-to-end tests (Playwright, `src/e2e`)
+### End-to-end tests (Playwright, `src/web/e2e`)
 ```bash
 node scripts/e2e/run.mjs --affected   # E2E-fast, only the areas this change touches (after every ticket); MODERATO_TEST_SQL set
 node scripts/e2e/run.mjs              # all: @catalog, @booking, @backoffice · --grep @booking · --full: Service Bus + Hangfire (host via tools/E2eHost)
 node scripts/e2e/run.mjs --check-host # only: tools/E2eHost starts (SQL Server, no Service Bus, no browser)
 ```
 Builds, creates `ticketing_e2e_<random>` (migrated + seeded), starts FakeOidc, FakePsp and the host, runs Chromium, drops the
-database; logs in `artifacts/e2e/`. Paths → tags: `src/e2e/areas.json`. First time: `npx playwright install chromium`
-in `src/e2e`.
+database; logs in `artifacts/e2e/`. Paths → tags: `src/web/e2e/areas.json`. First time: `npx playwright install chromium`
+in `src/web/e2e`.

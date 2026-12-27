@@ -1,4 +1,5 @@
 {
+  "payments.money-invalid": "{reason, select, notPositive {Het te betalen bedrag moet meer dan nul zijn.} other {De munteenheid is geen drieletterige code.}}",
   "payments.not-found": "De betaling bestaat niet.",
   "payments.not-refundable": "{state, select, pending {De betaling is nog niet voltooid.} failed {De betaling is mislukt: er valt niets terug te betalen.} cancelled {De betaling is geannuleerd: er valt niets terug te betalen.} other {De betaling kan niet worden terugbetaald.}}",
   "payments.order-not-payable": "De bestelling kan niet betaald worden: ze wacht niet meer op betaling of komt niet overeen met de checkout.",
@@ -9,6 +10,7 @@
   "audit.field.payment.amountInCents": "Bedrag in centen",
   "audit.field.payment.isRefundRequested": "Terugbetaling gevraagd",
   "audit.field.payment.refundReason": "Reden van de terugbetaling",
+  "audit.field.payment.refundReference": "Referentie van de terugbetaling",
   "audit.field.payment.refundedAt": "Terugbetaald op",
   "audit.field.payment.completedAt": "Afgerond op"
 }

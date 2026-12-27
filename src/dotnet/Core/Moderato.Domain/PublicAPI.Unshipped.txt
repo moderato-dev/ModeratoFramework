@@ -1,0 +1,13 @@
+#nullable enable
+Moderato.Domain.AggregateRoot
+Moderato.Domain.AggregateRoot.AggregateRoot() -> void
+Moderato.Domain.AggregateRoot.AggregateRoot(long version) -> void
+Moderato.Domain.AggregateRoot.DequeueEvents() -> System.Collections.Generic.IReadOnlyList<Moderato.Domain.IDomainEvent!>!
+Moderato.Domain.AggregateRoot.Events.get -> System.Collections.Generic.IReadOnlyList<Moderato.Domain.IDomainEvent!>!
+Moderato.Domain.AggregateRoot.MarkChanged() -> void
+Moderato.Domain.AggregateRoot.Raise(Moderato.Domain.IDomainEvent! domainEvent) -> void
+Moderato.Domain.AggregateRoot.Version.get -> long
+Moderato.Domain.IDomainEvent
+Moderato.Domain.IVersionedAggregate
+Moderato.Domain.IVersionedAggregate.AcceptStoredVersion(long version) -> void
+Moderato.Domain.IVersionedAggregate.IsMarkedChanged.get -> bool

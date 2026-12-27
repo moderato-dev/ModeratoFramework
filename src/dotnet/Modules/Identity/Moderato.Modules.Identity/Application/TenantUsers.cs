@@ -1,4 +1,6 @@
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts.Queries;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Results;
@@ -30,7 +32,7 @@ internal sealed class TenantUsers(
         _ = tenant.RequiredTenantId;
         var current = await users.IsEnabledAsync(appUserId, cancellationToken);
         if (current is null)
-            return (SwitchTenantUserError)new UserNotFoundError(appUserId);
+            return new UserNotFoundError(appUserId);
 
         // Blocking again is a retry: ending the tokens of the user may have failed.
         if (isEnabled && current.Value)

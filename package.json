@@ -14,6 +14,7 @@
     "test": "turbo run test",
     "test:stories": "node scripts/story-tests.mjs",
     "size": "turbo run size",
+    "storybook": "turbo run storybook --filter=@moderato-dev/storybook-tailwind",
     "storybook:build": "turbo run storybook:build",
     "gen:feature": "turbo gen moderato-feature",
     "format": "prettier --write \"src/{web,dotnet/Modules/*/web}/**/*.{ts,tsx,js,mjs,json,css,md}\"",

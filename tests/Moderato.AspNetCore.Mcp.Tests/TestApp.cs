@@ -4,13 +4,13 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Client;
-using Moderato.AspNetCore.MultiTenancy;
-using Moderato.AspNetCore.Units;
 using Moderato.Modularity;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 using Moderato.Units.Abstractions;
+using Moderato.Units.AspNetCore;
 using Moderato.Units.Primitives;
 
 namespace Moderato.AspNetCore.Mcp.Tests;
@@ -146,4 +146,8 @@ internal sealed class TestApp : IAsyncDisposable
     }
 }
 
-public sealed class Workspace : Unit;
+public sealed class Workspace(
+    UnitId id,
+    UnitSlug slug,
+    string name
+) : Unit(id, slug, name);

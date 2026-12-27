@@ -1,16 +1,15 @@
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
 using Banking.Domain.Shared.Customers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Idempotency.AspNetCore;
 
 namespace Banking.Api.Accounts;
 
@@ -24,7 +23,7 @@ public sealed class OpenAccountEndpoint : IEndpoint
                 [FromBody] OpenAccountRequest request,
                 [FromServices] OpenAccountHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(customerId, request, cancellationToken).ToCreated(
+                handler.HandleAsync(new OpenAccountCommand(customerId, request), cancellationToken).ToCreated(
                     "GetAccount",
                     ok => new { accountId = ok.AccountId },
                     error => error switch
@@ -38,7 +37,6 @@ public sealed class OpenAccountEndpoint : IEndpoint
            .WithSummary("Opens a new bank account for a customer.")
            .RequireAuthorization(BankingPermissions.AccountsOpen)
            .RequireIdempotencyKey()
-           .Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name })
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

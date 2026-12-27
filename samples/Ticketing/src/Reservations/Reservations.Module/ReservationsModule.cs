@@ -1,4 +1,4 @@
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Events;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
@@ -6,22 +6,26 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
+using Moderato.Contracts;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
-using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Contracts.Events;
+using Moderato.Results;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 using Moderato.StronglyTypedValues;
-using Payments.Application.Contracts.Payments;
+using Payments.Application.Contracts.Payments.Events;
 using Reservations.Api.DiscountCodes;
 using Reservations.Api.Orders;
 using Reservations.Api.Seatings;
+using Reservations.Application.Contracts.DiscountCodes.Events;
+using Reservations.Application.Contracts.Orders.Events;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.DiscountCodes;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Queries;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.DiscountCodes;
 using Reservations.Application.DiscountCodes.EventHandlers;
 using Reservations.Application.Orders;
@@ -31,6 +35,7 @@ using Reservations.Application.Seatings;
 using Reservations.Application.Seatings.EventHandlers;
 using Reservations.Application.Seatings.Jobs;
 using Reservations.Domain.Orders.Events;
+using Reservations.Domain.Shared.Orders.Errors;
 using Reservations.Domain.Shared;
 using Reservations.Infrastructure.Database;
 
@@ -85,7 +90,10 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         services.AddScoped<GetDiscountCodeHandler>();
         services.AddScoped<MarkOrderPaid>();
         services.AddScoped<CancelOrderAfterFailedPayment>();
-        services.AddScoped<IPayableOrders, PayableOrders>();    // the synchronous contract for Payments
+        // for other modules
+        services.AddScoped<
+            IQueryHandler<GetPayableOrderQuery, Result<PayableOrder, OrderErrors.NotFound>>,
+            GetPayableOrderHandler>();
 
         services.AddMessaging(Name, messaging => messaging
             .Publishes<OrderPlacedIntegrationEvent>()

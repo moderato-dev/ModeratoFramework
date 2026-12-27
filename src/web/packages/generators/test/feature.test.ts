@@ -89,7 +89,7 @@ describe('The feature template', () => {
     expect(pkg.scripts['build']).toContain('moderato-i18n check');
   });
 
-  it("calls its module through the app's one API client, generated once in src/web-api (#284)", () => {
+  it("calls its module through the app's one API client, generated once in src/web/api (#284)", () => {
     expect(pkg.dependencies['@acme/api']).toBe('workspace:*');
     expect(JSON.stringify(pkg.scripts)).not.toContain('moderato-api');
     expect(pkg.devDependencies['orval']).toBeUndefined();
@@ -144,9 +144,9 @@ describe('The feature template', () => {
     );
   });
 
-  it('can use the form helpers of the shell: @tanstack/react-form is a peer and dev dependency', () => {
-    expect(pkg.peerDependencies['@tanstack/react-form']).toBeDefined();
-    expect(pkg.devDependencies['@tanstack/react-form']).toMatch(/^\d+\.\d+\.\d+$/);
+  it('gets its forms from the shell: no form library of its own', () => {
+    expect(pkg.peerDependencies['@tanstack/react-form']).toBeUndefined();
+    expect(pkg.devDependencies['@tanstack/react-form']).toBeUndefined();
   });
 
   it('can write a form schema: zod (v4, zod/mini) is a peer and dev dependency', () => {
@@ -196,9 +196,8 @@ describe('The feature template', () => {
     expect(page).toContain('list.pagination(data)');
     expect(page).not.toContain('useNavigate');
     expect(template.files['src/search.ts']).toBeUndefined();
-    expect(template.files['src/routes.ts']).toContain(
-      'search: { middlewares: [stripSearchParams(listDefaults(customerNotesSearch))] }',
-    );
+    expect(template.files['src/routes.ts']).toContain('...urlState(customerNotesSearch),');
+    expect(template.files['src/routes.ts']).not.toContain('stripSearchParams');
   });
 
   it('searches the list with the ?q= of the URL', () => {
@@ -255,12 +254,12 @@ describe('Rendering a feature', () => {
   it('writeFeature writes the files and refuses an existing feature', async () => {
     const app = mkdtempSync(join(tmpdir(), 'moderato-feature-'));
     try {
-      const root = await writeFeature(join(app, 'src', 'web-features'), options, existsSync);
+      const root = await writeFeature(join(app, 'src', 'web', 'features'), options, existsSync);
       expect(readFileSync(join(root, 'src/queries.ts'), 'utf8')).toContain(
         'listCustomerNotesQuery',
       );
       await expect(
-        writeFeature(join(app, 'src', 'web-features'), options, existsSync),
+        writeFeature(join(app, 'src', 'web', 'features'), options, existsSync),
       ).rejects.toThrow(/already exists/);
     } finally {
       rmSync(app, { recursive: true, force: true });

@@ -4,7 +4,7 @@ The unit of the current scope: one unit with every unit above it. Works with and
 
 ## Install
 1. `<ModeratoUnits>true</ModeratoUnits>` (next to `Moderato.Layer.Host`), or `<PackageReference Include="Moderato.Units" />`
-2. Web host: `builder.AddModeratoUnits(units => ...)` ([Moderato.AspNetCore.Units](Moderato.AspNetCore.Units.md)); a worker: `builder.Services.AddModeratoUnits()`.
+2. Web host: `builder.AddModeratoUnits(units => ...)` ([Moderato.Units.AspNetCore](Moderato.Units.AspNetCore.md)); a worker: `builder.Services.AddModeratoUnits()`.
 
 ## Use
 ```csharp
@@ -25,4 +25,4 @@ unitContext.Path?.Find<Workspace>();   // UnitId?; null = the scope is in no wor
 
 ## Rules
 - [Units](../../dotnet-backend/references/units.md)
-- Domain and application code never use `IUnitContext`; the database filter does ([Moderato.EntityFrameworkCore.Units](Moderato.EntityFrameworkCore.Units.md)).
+- Domain and application code never use `IUnitContext`; the database filter does ([Moderato.Units.EntityFrameworkCore](Moderato.Units.EntityFrameworkCore.md)).

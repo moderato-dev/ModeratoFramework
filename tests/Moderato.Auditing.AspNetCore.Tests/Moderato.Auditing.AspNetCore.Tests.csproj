@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <ProjectReference Include="../../src/dotnet/Modules/Audit/Moderato.Auditing.AspNetCore/Moderato.Auditing.AspNetCore.csproj" />
+    <ProjectReference Include="../../src/dotnet/AspNetCore/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Audit/Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

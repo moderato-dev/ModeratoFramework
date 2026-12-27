@@ -1,0 +1,60 @@
+# Publishes the public documentation site on GitHub Pages (ADR-0016): the site of one tag, called by the release or by hand.
+# The same tag gives the same site: no secrets, no build cache, exact versions of the runner, Node and every action.
+name: Documentation site
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to build
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build (v0.1.0-preview.11 or later)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-site
+  cancel-in-progress: false # a deployment is never stopped halfway
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 (version from packageManager)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/docs-site.mjs
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: artifacts/docs-site
+
+  deploy:
+    needs: build
+    name: Deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write # proves to Pages which workflow deploys
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

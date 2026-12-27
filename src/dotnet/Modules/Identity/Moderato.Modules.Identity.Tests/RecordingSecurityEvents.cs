@@ -1,3 +1,4 @@
+using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
@@ -8,7 +9,6 @@ using Moderato.AspNetCore.Identity;
 using Moderato.Auditing.Abstractions;
 using Moderato.Auditing.Primitives;
 using Moderato.Context;
-using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 

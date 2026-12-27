@@ -36,6 +36,7 @@ internal static class ResultsStandIn
 
         [MustUse] public readonly record struct Success;
         [MustUse] public readonly record struct Success<T>(T Value) where T : notnull;
+        [MustUse] public readonly record struct Failure(DomainError Error);
         [MustUse] public readonly record struct Failure<TError>(TError Error) where TError : notnull;
 
         [MustUse]
@@ -49,6 +50,9 @@ internal static class ResultsStandIn
             public T Value => IsSuccess ? _value : throw new InvalidOperationException();
             public TError Error => IsFailure ? _error : throw new InvalidOperationException();
             public static implicit operator Result<T, TError>(T value) => new(value, default!, true);
+            public Failure Failure => throw new NotSupportedException();
+            public static implicit operator Result<T, TError>(DomainError error) => throw new NotSupportedException();
+            public static implicit operator Result<T, TError>(Failure failure) => throw new NotSupportedException();
             public static implicit operator Result<T, TError>(TError error) => new(default!, error, false);
             public static implicit operator Result<T, TError>(Success<T> success) => new(success.Value, default!, true);
             public static implicit operator Result<T, TError>(Failure<TError> failure) => new(default!, failure.Error, false);
@@ -66,6 +70,9 @@ internal static class ResultsStandIn
             public bool IsSuccess { get; }
             public bool IsFailure => !IsSuccess;
             public TError Error => IsFailure ? _error : throw new InvalidOperationException();
+            public Failure Failure => throw new NotSupportedException();
+            public static implicit operator Result<TError>(DomainError error) => throw new NotSupportedException();
+            public static implicit operator Result<TError>(Failure failure) => throw new NotSupportedException();
             public static implicit operator Result<TError>(TError error) => new(error, false);
             public static implicit operator Result<TError>(Success success) => new(default!, true);
             public static implicit operator Result<TError>(Failure<TError> failure) => new(failure.Error, false);

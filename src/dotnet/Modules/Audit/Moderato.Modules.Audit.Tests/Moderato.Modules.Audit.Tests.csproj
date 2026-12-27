@@ -19,17 +19,17 @@
     <!-- The module's migrations, as the app's Migrator runs them; the notes module's outbox from the frozen script. -->
     <ProjectReference Include="../Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
     <!-- The host around the module: in-process transport, tenant and user from the request, Problem Details for validation. -->
-    <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../../Messaging/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../Moderato.Auditing.AspNetCore/Moderato.Auditing.AspNetCore.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
     <!-- The document the client of the module's frontend is generated from. -->
-    <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <!-- The audited sample module of the end-to-end test: its changes travel through its own outbox. -->
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
-    <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
-    <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../Moderato.Auditing.EntityFrameworkCore/Moderato.Auditing.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy.EntityFrameworkCore/Moderato.MultiTenancy.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../../Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../../Tooling/Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

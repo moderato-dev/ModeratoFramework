@@ -72,9 +72,9 @@ describe('the allowed lists of Domain and Domain.Shared follow the level table (
     return [...list.matchAll(/"(Moderato\.[^"*]+)"/g)].map(([, name]) => name).sort();
   };
   test('BclOnlyReferences (MOD0503/MOD0504) names level 0 without .Primitives, Moderato.Domain and the bundles', () =>
-    assert.deepEqual(named('src/dotnet/Moderato.Analyzers/Architecture/BclOnlyReferences.cs', 'Names ='), expected));
+    assert.deepEqual(named('src/dotnet/Tooling/Moderato.Analyzers/Architecture/BclOnlyReferences.cs', 'Names ='), expected));
   test('ModuleConventions names level 0 without .Primitives, Moderato.Domain and the bundles', () =>
-    assert.deepEqual(named('src/dotnet/Moderato.Testing.Architecture/ModuleConventions.References.cs', 'BclOnlyNames ='), expected));
+    assert.deepEqual(named('src/dotnet/Tooling/Moderato.Testing.Architecture/ModuleConventions.References.cs', 'BclOnlyNames ='), expected));
 });
 
 describe('every package <Description> starts with its project layer (ADR-0042, #125)', () => {

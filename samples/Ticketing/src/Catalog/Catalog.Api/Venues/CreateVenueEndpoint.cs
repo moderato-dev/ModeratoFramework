@@ -1,15 +1,16 @@
+using Catalog.Application.Contracts.Venues.Requests;
+using Catalog.Application.Contracts.Venues.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Venues;
 using Catalog.Application.Venues;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Idempotency.AspNetCore;
 using Moderato.Units.Abstractions;
+using Moderato.Units.Primitives;
 
 namespace Catalog.Api.Venues;
 
@@ -31,7 +32,6 @@ public sealed class CreateVenueEndpoint : IEndpoint
            .WithSummary("Opens a venue.")
            .RequireAuthorization(CatalogPermissions.VenuesCreate)   // on the tenant
            .RequireIdempotencyKey()
-           .Audited("audit.venues.created")
            .Produces<CreateVenueResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);

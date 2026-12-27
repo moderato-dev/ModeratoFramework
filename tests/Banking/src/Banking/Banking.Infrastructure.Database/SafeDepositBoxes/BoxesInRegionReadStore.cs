@@ -1,12 +1,12 @@
-using Banking.Application.Contracts.Branches;
-using Banking.Application.Contracts.SafeDepositBoxes;
+using Banking.Application.Contracts.SafeDepositBoxes.Responses;
+using Banking.Domain.Shared.Branches;
 using Banking.Application.SafeDepositBoxes;
 using Banking.Domain.SafeDepositBoxes;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
-using Moderato.EntityFrameworkCore.Units;
 using Moderato.Units.Abstractions;
+using Moderato.Units.EntityFrameworkCore;
 using Moderato.Units.Primitives;
 
 namespace Banking.Infrastructure.Database.SafeDepositBoxes;

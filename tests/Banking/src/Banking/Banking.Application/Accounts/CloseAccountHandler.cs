@@ -1,30 +1,37 @@
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
+using Moderato.Auditing.Abstractions;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Banking.Application.Accounts;
 
+public sealed record CloseAccountCommand(AccountId AccountId);
+
 public sealed class CloseAccountHandler(
-    IAccountRepository accounts
-)
+    IAccountRepository accounts,
+    IAuditScopeFactory audits
+) : ICommandHandler<CloseAccountCommand, Result<AccountResponse, CloseAccountError>>
 {
     public async Task<Result<AccountResponse, CloseAccountError>> HandleAsync(
-        AccountId accountId,
+        CloseAccountCommand command,
         CancellationToken cancellationToken)
     {
-        var account = await accounts.GetAsync(accountId, cancellationToken);
+        var account = await accounts.GetAsync(command.AccountId, cancellationToken);
         if (account is null)
-            return (CloseAccountError)new AccountErrors.NotFound(accountId);
+            return new AccountErrors.NotFound(command.AccountId);
 
         var closed = account.Close();
         if (closed.IsFailure)
-            return (CloseAccountError)closed.Error;
+            return closed.Failure;
+
+        using var audit = audits.Begin("audit.accounts.closed");
 
         var saved = await accounts.SaveAsync(account, cancellationToken);
         if (saved.IsFailure)
-            return (CloseAccountError)saved.Error;
+            return saved.Failure;
 
         return account.ToResponse();
     }

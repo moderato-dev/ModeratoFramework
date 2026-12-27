@@ -8,9 +8,6 @@ Source: `tests/Banking/src/Banking/Banking.Domain.Shared`, `Banking.Domain`. Con
 public static class BankingNames
 {
     public const string Module = "banking";
-    public const string Schema = "banking";
-    public const string ConnectionStringName = "Banking";
-    public const string DefaultConnectionStringName = "Default";
 }
 
 // Banking.Domain.Shared/Customers/CustomerId.cs — default: long identity.
@@ -104,10 +101,10 @@ public sealed class Account : AggregateRoot
         Customer customer, int openAccounts, int maxAccounts, AccountName name, TimeProvider time)
     {
         if (customer.IsBlocked)
-            return (OpenAccountRuleError)new CustomerErrors.Blocked(customer.Id); // one cast: case → union
+            return new CustomerErrors.Blocked(customer.Id);
 
         if (openAccounts >= maxAccounts)
-            return (OpenAccountRuleError)new AccountErrors.MaxReached(openAccounts + 1, maxAccounts);
+            return new AccountErrors.MaxReached(openAccounts + 1, maxAccounts);
 
         var openedAt = time.GetUtcNow();
         var account = new Account(
@@ -120,7 +117,7 @@ public sealed class Account : AggregateRoot
     public Result<AccountErrors.Closed> Deposit(Amount amount) // no value: Result<TError>
     {
         if (IsClosed)
-            return new AccountErrors.Closed(Id); // single error type: no cast
+            return new AccountErrors.Closed(Id);
 
         Balance += amount.Value;
         return Result.Ok();

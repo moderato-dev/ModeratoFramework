@@ -76,6 +76,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "Jmbmx74sY685XLLHciz87TJUlY9eiEYc4h+B1ayC4HRV632DQGLt2z5bieAQJXZuctgS8v5NO18UNdNlqakYog==",
         "dependencies": {
+          "BouncyCastle.Cryptography": "2.7.0",
           "FluentMigrator": "8.0.1",
           "FluentMigrator.Runner.SqlServer": "8.0.1",
           "Microsoft.Bcl.Cryptography": "11.0.1",
@@ -126,6 +127,11 @@
           "Moderato.Migrations": "0.0.0-dev",
           "System.Security.Cryptography.Pkcs": "11.0.1"
         }
+      },
+      "BouncyCastle.Cryptography": {
+        "type": "Transitive",
+        "resolved": "2.7.0",
+        "contentHash": "U+12df8UEWHgBi04YVf/Lgi2dy3SItlIYvHjjEVa/BngCQIzDCDRBk50DDByCfDvSbe5pRNFr3b7UrVK2kMcLw=="
       },
       "FluentMigrator.Abstractions": {
         "type": "Transitive",

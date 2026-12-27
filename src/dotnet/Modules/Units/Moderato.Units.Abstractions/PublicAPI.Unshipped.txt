@@ -1,0 +1,133 @@
+#nullable enable
+Moderato.Units.Abstractions.ChangeUnitStatusError
+Moderato.Units.Abstractions.ChangeUnitStatusError.ChangeUnitStatusError() -> void
+Moderato.Units.Abstractions.ChangeUnitStatusError.ChangeUnitStatusError(Moderato.Results.ConcurrencyConflictError! value) -> void
+Moderato.Units.Abstractions.ChangeUnitStatusError.ChangeUnitStatusError(Moderato.Units.Abstractions.UnitNotFoundError! value) -> void
+Moderato.Units.Abstractions.ChangeUnitStatusError.ChangeUnitStatusError(Moderato.Units.Abstractions.UnitSlugTakenError! value) -> void
+Moderato.Units.Abstractions.ChangeUnitStatusError.ChangeUnitStatusError(Moderato.Units.Primitives.UnitArchivedError! value) -> void
+Moderato.Units.Abstractions.ChangeUnitStatusError.Value.get -> object?
+Moderato.Units.Abstractions.CreateUnitError
+Moderato.Units.Abstractions.CreateUnitError.CreateUnitError() -> void
+Moderato.Units.Abstractions.CreateUnitError.CreateUnitError(Moderato.Units.Abstractions.UnitNotFoundError! value) -> void
+Moderato.Units.Abstractions.CreateUnitError.CreateUnitError(Moderato.Units.Abstractions.UnitSlugTakenError! value) -> void
+Moderato.Units.Abstractions.CreateUnitError.CreateUnitError(Moderato.Units.Primitives.InvalidUnitNameError! value) -> void
+Moderato.Units.Abstractions.CreateUnitError.CreateUnitError(Moderato.Units.Primitives.UnitArchivedError! value) -> void
+Moderato.Units.Abstractions.CreateUnitError.Value.get -> object?
+Moderato.Units.Abstractions.FormerUnitSlug
+Moderato.Units.Abstractions.FormerUnitSlug.<Clone>$() -> Moderato.Units.Abstractions.FormerUnitSlug!
+Moderato.Units.Abstractions.FormerUnitSlug.Deconstruct(out Moderato.Units.Primitives.UnitSlug Slug, out System.DateTimeOffset? FreeFrom) -> void
+Moderato.Units.Abstractions.FormerUnitSlug.Equals(Moderato.Units.Abstractions.FormerUnitSlug? other) -> bool
+Moderato.Units.Abstractions.FormerUnitSlug.FormerUnitSlug(Moderato.Units.Primitives.UnitSlug Slug, System.DateTimeOffset? FreeFrom) -> void
+Moderato.Units.Abstractions.FormerUnitSlug.FreeFrom.get -> System.DateTimeOffset?
+Moderato.Units.Abstractions.FormerUnitSlug.FreeFrom.init -> void
+Moderato.Units.Abstractions.FormerUnitSlug.Slug.get -> Moderato.Units.Primitives.UnitSlug
+Moderato.Units.Abstractions.FormerUnitSlug.Slug.init -> void
+Moderato.Units.Abstractions.IUnitAccess
+Moderato.Units.Abstractions.IUnitAccess.GetAsync(string! permission, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Moderato.Units.Abstractions.VisibleUnits!>
+Moderato.Units.Abstractions.IUnitRepository<TUnit>
+Moderato.Units.Abstractions.IUnitRepository<TUnit>.AddAsync(TUnit! unit, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Units.Abstractions.UnitSlugTakenError!>>!
+Moderato.Units.Abstractions.IUnitRepository<TUnit>.GetAsync(Moderato.Units.Primitives.UnitId id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TUnit?>!
+Moderato.Units.Abstractions.IUnitRepository<TUnit>.SaveAsync(TUnit! unit, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Units.Abstractions.SaveUnitError>>!
+Moderato.Units.Abstractions.IUnitRepository<TUnit>.SlugExistsAsync(Moderato.Units.Primitives.UnitSlug slug, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Units.Abstractions.IUnitRepository<TUnit>.SlugExistsBelowAsync(Moderato.Units.Primitives.UnitId parentId, Moderato.Units.Primitives.UnitSlug slug, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Units.Abstractions.IUnitRepository<TUnit>.SlugExistsBesideAsync(TUnit! unit, Moderato.Units.Primitives.UnitSlug slug, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Units.Abstractions.IUnitTree
+Moderato.Units.Abstractions.IUnitTree.Evict() -> void
+Moderato.Units.Abstractions.IUnitTree.GetAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Moderato.Units.Abstractions.UnitTree!>
+Moderato.Units.Abstractions.IUnitTree.GetNow() -> Moderato.Units.Abstractions.UnitTree!
+Moderato.Units.Abstractions.RenameUnitError
+Moderato.Units.Abstractions.RenameUnitError.RenameUnitError() -> void
+Moderato.Units.Abstractions.RenameUnitError.RenameUnitError(Moderato.Results.ConcurrencyConflictError! value) -> void
+Moderato.Units.Abstractions.RenameUnitError.RenameUnitError(Moderato.Units.Abstractions.UnitNotFoundError! value) -> void
+Moderato.Units.Abstractions.RenameUnitError.RenameUnitError(Moderato.Units.Abstractions.UnitSlugTakenError! value) -> void
+Moderato.Units.Abstractions.RenameUnitError.RenameUnitError(Moderato.Units.Primitives.InvalidUnitNameError! value) -> void
+Moderato.Units.Abstractions.RenameUnitError.RenameUnitError(Moderato.Units.Primitives.UnitArchivedError! value) -> void
+Moderato.Units.Abstractions.RenameUnitError.Value.get -> object?
+Moderato.Units.Abstractions.SaveUnitError
+Moderato.Units.Abstractions.SaveUnitError.SaveUnitError() -> void
+Moderato.Units.Abstractions.SaveUnitError.SaveUnitError(Moderato.Results.ConcurrencyConflictError! value) -> void
+Moderato.Units.Abstractions.SaveUnitError.SaveUnitError(Moderato.Units.Abstractions.UnitSlugTakenError! value) -> void
+Moderato.Units.Abstractions.SaveUnitError.Value.get -> object?
+Moderato.Units.Abstractions.UnitArchivedException
+Moderato.Units.Abstractions.UnitArchivedException.UnitArchivedException(Moderato.Units.Primitives.UnitId unitId) -> void
+Moderato.Units.Abstractions.UnitArchivedException.UnitId.get -> Moderato.Units.Primitives.UnitId
+Moderato.Units.Abstractions.UnitNode
+Moderato.Units.Abstractions.UnitNode.<Clone>$() -> Moderato.Units.Abstractions.UnitNode!
+Moderato.Units.Abstractions.UnitNode.Deconstruct(out System.Type! UnitType, out Moderato.Units.Primitives.UnitId Id, out Moderato.Units.Primitives.UnitId? ParentId) -> void
+Moderato.Units.Abstractions.UnitNode.Equals(Moderato.Units.Abstractions.UnitNode? other) -> bool
+Moderato.Units.Abstractions.UnitNode.FormerSlugs.get -> System.Collections.Generic.IReadOnlyList<Moderato.Units.Abstractions.FormerUnitSlug!>!
+Moderato.Units.Abstractions.UnitNode.FormerSlugs.init -> void
+Moderato.Units.Abstractions.UnitNode.Id.get -> Moderato.Units.Primitives.UnitId
+Moderato.Units.Abstractions.UnitNode.Id.init -> void
+Moderato.Units.Abstractions.UnitNode.IsArchived.get -> bool
+Moderato.Units.Abstractions.UnitNode.IsArchived.init -> void
+Moderato.Units.Abstractions.UnitNode.Name.get -> string!
+Moderato.Units.Abstractions.UnitNode.Name.init -> void
+Moderato.Units.Abstractions.UnitNode.ParentId.get -> Moderato.Units.Primitives.UnitId?
+Moderato.Units.Abstractions.UnitNode.ParentId.init -> void
+Moderato.Units.Abstractions.UnitNode.Slug.get -> Moderato.Units.Primitives.UnitSlug
+Moderato.Units.Abstractions.UnitNode.Slug.init -> void
+Moderato.Units.Abstractions.UnitNode.UnitNode(System.Type! UnitType, Moderato.Units.Primitives.UnitId Id, Moderato.Units.Primitives.UnitId? ParentId) -> void
+Moderato.Units.Abstractions.UnitNode.UnitType.get -> System.Type!
+Moderato.Units.Abstractions.UnitNode.UnitType.init -> void
+Moderato.Units.Abstractions.UnitNotFoundError
+Moderato.Units.Abstractions.UnitNotFoundError.Deconstruct(out Moderato.Units.Primitives.UnitId UnitId) -> void
+Moderato.Units.Abstractions.UnitNotFoundError.Equals(Moderato.Units.Abstractions.UnitNotFoundError? other) -> bool
+Moderato.Units.Abstractions.UnitNotFoundError.UnitId.get -> Moderato.Units.Primitives.UnitId
+Moderato.Units.Abstractions.UnitNotFoundError.UnitId.init -> void
+Moderato.Units.Abstractions.UnitNotFoundError.UnitNotFoundError(Moderato.Units.Primitives.UnitId UnitId) -> void
+Moderato.Units.Abstractions.UnitSlugTakenError
+Moderato.Units.Abstractions.UnitSlugTakenError.Deconstruct(out Moderato.Units.Primitives.UnitSlug Slug) -> void
+Moderato.Units.Abstractions.UnitSlugTakenError.Equals(Moderato.Units.Abstractions.UnitSlugTakenError? other) -> bool
+Moderato.Units.Abstractions.UnitSlugTakenError.Slug.get -> Moderato.Units.Primitives.UnitSlug
+Moderato.Units.Abstractions.UnitSlugTakenError.Slug.init -> void
+Moderato.Units.Abstractions.UnitSlugTakenError.UnitSlugTakenError(Moderato.Units.Primitives.UnitSlug Slug) -> void
+Moderato.Units.Abstractions.UnitTree
+Moderato.Units.Abstractions.UnitTree.All.get -> System.Collections.Generic.IReadOnlyCollection<Moderato.Units.Abstractions.UnitNode!>!
+Moderato.Units.Abstractions.UnitTree.Below(Moderato.Units.Primitives.UnitId id) -> System.Collections.Generic.IEnumerable<Moderato.Units.Abstractions.UnitNode!>!
+Moderato.Units.Abstractions.UnitTree.Find(Moderato.Units.Primitives.UnitId id) -> Moderato.Units.Abstractions.UnitNode?
+Moderato.Units.Abstractions.UnitTree.FindBySlug(System.Type! unitType, Moderato.Units.Primitives.UnitId? parentId, Moderato.Units.Primitives.UnitSlug slug, System.DateTimeOffset now) -> Moderato.Units.Abstractions.UnitNode?
+Moderato.Units.Abstractions.UnitTree.IsArchived(Moderato.Units.Primitives.UnitId id) -> bool
+Moderato.Units.Abstractions.UnitTree.IsAtOrBelow(Moderato.Units.Primitives.UnitId id, Moderato.Units.Primitives.UnitId higher) -> bool
+Moderato.Units.Abstractions.UnitTree.UnitTree(System.Collections.Generic.IEnumerable<Moderato.Units.Abstractions.UnitNode!>! units) -> void
+Moderato.Units.Abstractions.UnitTree.Units.get -> System.Collections.Generic.IReadOnlyCollection<Moderato.Units.Abstractions.UnitNode!>!
+Moderato.Units.Abstractions.UnitTree.WithAbove(Moderato.Units.Primitives.UnitId id) -> System.Collections.Generic.IReadOnlyList<Moderato.Units.Abstractions.UnitNode!>!
+Moderato.Units.Abstractions.VisibleUnits
+Moderato.Units.Abstractions.VisibleUnits.Below<THigher>() -> Moderato.Units.Abstractions.VisibleUnitsBelow<THigher!>!
+Moderato.Units.Abstractions.VisibleUnits.Contains(Moderato.Units.Primitives.UnitId id) -> bool
+Moderato.Units.Abstractions.VisibleUnits.ContainsWithBelow(Moderato.Units.Primitives.UnitId id) -> bool
+Moderato.Units.Abstractions.VisibleUnits.IsEverywhere.get -> bool
+Moderato.Units.Abstractions.VisibleUnits.IsNone.get -> bool
+Moderato.Units.Abstractions.VisibleUnits.ThisLevelOnly.get -> System.Collections.Generic.IReadOnlySet<Moderato.Units.Primitives.UnitId>!
+Moderato.Units.Abstractions.VisibleUnits.Tree.get -> Moderato.Units.Abstractions.UnitTree!
+Moderato.Units.Abstractions.VisibleUnits.WithBelow.get -> System.Collections.Generic.IReadOnlySet<Moderato.Units.Primitives.UnitId>!
+Moderato.Units.Abstractions.VisibleUnitsBelow<THigher>
+Moderato.Units.Abstractions.VisibleUnitsBelow<THigher>.Visible.get -> Moderato.Units.Abstractions.VisibleUnits!
+const Moderato.Units.Abstractions.UnitArchivedException.Code = "units.archived" -> string!
+override Moderato.Units.Abstractions.FormerUnitSlug.Equals(object? obj) -> bool
+override Moderato.Units.Abstractions.FormerUnitSlug.GetHashCode() -> int
+override Moderato.Units.Abstractions.FormerUnitSlug.ToString() -> string!
+override Moderato.Units.Abstractions.UnitNode.Equals(object? obj) -> bool
+override Moderato.Units.Abstractions.UnitNode.GetHashCode() -> int
+override Moderato.Units.Abstractions.UnitNode.ToString() -> string!
+override Moderato.Units.Abstractions.UnitNotFoundError.<Clone>$() -> Moderato.Units.Abstractions.UnitNotFoundError!
+override Moderato.Units.Abstractions.UnitNotFoundError.Equals(object? obj) -> bool
+override Moderato.Units.Abstractions.UnitNotFoundError.GetHashCode() -> int
+override Moderato.Units.Abstractions.UnitNotFoundError.ToString() -> string!
+override Moderato.Units.Abstractions.UnitSlugTakenError.<Clone>$() -> Moderato.Units.Abstractions.UnitSlugTakenError!
+override Moderato.Units.Abstractions.UnitSlugTakenError.Equals(object? obj) -> bool
+override Moderato.Units.Abstractions.UnitSlugTakenError.GetHashCode() -> int
+override Moderato.Units.Abstractions.UnitSlugTakenError.ToString() -> string!
+override sealed Moderato.Units.Abstractions.UnitNotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
+override sealed Moderato.Units.Abstractions.UnitSlugTakenError.Equals(Moderato.Results.StateConflictError? other) -> bool
+static Moderato.Units.Abstractions.FormerUnitSlug.operator !=(Moderato.Units.Abstractions.FormerUnitSlug? left, Moderato.Units.Abstractions.FormerUnitSlug? right) -> bool
+static Moderato.Units.Abstractions.FormerUnitSlug.operator ==(Moderato.Units.Abstractions.FormerUnitSlug? left, Moderato.Units.Abstractions.FormerUnitSlug? right) -> bool
+static Moderato.Units.Abstractions.UnitNode.operator !=(Moderato.Units.Abstractions.UnitNode? left, Moderato.Units.Abstractions.UnitNode? right) -> bool
+static Moderato.Units.Abstractions.UnitNode.operator ==(Moderato.Units.Abstractions.UnitNode? left, Moderato.Units.Abstractions.UnitNode? right) -> bool
+static Moderato.Units.Abstractions.UnitNotFoundError.operator !=(Moderato.Units.Abstractions.UnitNotFoundError? left, Moderato.Units.Abstractions.UnitNotFoundError? right) -> bool
+static Moderato.Units.Abstractions.UnitNotFoundError.operator ==(Moderato.Units.Abstractions.UnitNotFoundError? left, Moderato.Units.Abstractions.UnitNotFoundError? right) -> bool
+static Moderato.Units.Abstractions.UnitSlugTakenError.operator !=(Moderato.Units.Abstractions.UnitSlugTakenError? left, Moderato.Units.Abstractions.UnitSlugTakenError? right) -> bool
+static Moderato.Units.Abstractions.UnitSlugTakenError.operator ==(Moderato.Units.Abstractions.UnitSlugTakenError? left, Moderato.Units.Abstractions.UnitSlugTakenError? right) -> bool
+static Moderato.Units.Abstractions.UnitTree.Empty.get -> Moderato.Units.Abstractions.UnitTree!
+static Moderato.Units.Abstractions.VisibleUnits.Everywhere(Moderato.Units.Abstractions.UnitTree! tree) -> Moderato.Units.Abstractions.VisibleUnits!
+static Moderato.Units.Abstractions.VisibleUnits.Of(Moderato.Units.Abstractions.UnitTree! tree, System.Collections.Generic.IEnumerable<Moderato.Units.Primitives.UnitId>! withBelow, params System.Collections.Generic.IEnumerable<Moderato.Units.Primitives.UnitId>! thisLevelOnly) -> Moderato.Units.Abstractions.VisibleUnits!

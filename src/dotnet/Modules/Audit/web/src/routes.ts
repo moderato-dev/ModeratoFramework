@@ -1,5 +1,5 @@
-import { lazyPage, listDefaults, listSearch, loadFile, rootRoute } from '@moderato-dev/shell';
-import { createRoute, stripSearchParams } from '@tanstack/react-router';
+import { lazyPage, listSearch, loadFile, rootRoute, urlState } from '@moderato-dev/shell';
+import { createRoute } from '@tanstack/react-router';
 import { z } from 'zod/mini';
 import { auditCategories, auditChannels } from './lib/auditFilters.js';
 
@@ -26,8 +26,7 @@ const auditSearch = listSearch({
 export const auditLogRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'audit',
-  validateSearch: auditSearch,
-  search: { middlewares: [stripSearchParams(listDefaults(auditSearch))] },
+  ...urlState(auditSearch),
   loaderDeps: ({ search }) => search,
   loader: async ({ context, deps }) => {
     const { findAuditRecords } = await loadFile(() => import('./queries.js'));

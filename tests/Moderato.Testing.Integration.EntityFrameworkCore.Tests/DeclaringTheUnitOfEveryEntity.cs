@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.Units;
 using Moderato.Units;
+using Moderato.Units.EntityFrameworkCore;
 using Moderato.Units.Primitives;
 using Xunit.Sdk;
 
@@ -36,7 +36,11 @@ public sealed class DeclaringTheUnitOfEveryEntity
             .BuildServiceProvider();
 }
 
-public sealed class Depot : Unit;
+public sealed class Depot(
+    UnitId id,
+    UnitSlug slug,
+    string name
+) : Unit(id, slug, name);
 
 public sealed class Shelf
 {

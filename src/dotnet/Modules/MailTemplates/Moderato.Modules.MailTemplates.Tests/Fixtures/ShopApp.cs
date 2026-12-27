@@ -1,3 +1,4 @@
+using Moderato.Modules.MailTemplates.Infrastructure.Database;
 using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
@@ -5,9 +6,8 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Jobs;
@@ -22,6 +22,7 @@ using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Mail;
 using Moderato.Modules.MailTemplates.Domain;
 using Moderato.Modules.MailTemplates.Infrastructure;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 

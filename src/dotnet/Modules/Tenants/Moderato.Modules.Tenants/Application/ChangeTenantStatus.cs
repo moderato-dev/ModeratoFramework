@@ -1,5 +1,6 @@
 using Moderato.Auditing.Abstractions;
 using Moderato.Context;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Domain;
 using Moderato.MultiTenancy.Primitives;
@@ -11,18 +12,35 @@ internal sealed class ChangeTenantStatus(
     ITenantStore tenants,
     GetTenant reader,
     ICurrentUser user,
+    IAuditScopeFactory audits,
     ISecurityEventRecorder? securityEvents = null
 )
 {
-    public Task<Result<TenantResponse, ChangeTenantStatusError>> SuspendAsync(
+    public async Task<Result<TenantResponse, ChangeTenantStatusError>> SuspendAsync(
         TenantId tenantId,
-        CancellationToken cancellationToken) =>
-        ChangeAsync(tenantId, tenant => tenant.Suspend(), SecurityEventKeys.TenantSuspended, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.tenants.suspended");
 
-    public Task<Result<TenantResponse, ChangeTenantStatusError>> ResumeAsync(
+        return await ChangeAsync(
+            tenantId,
+            tenant => tenant.Suspend(),
+            SecurityEventKeys.TenantSuspended,
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<Result<TenantResponse, ChangeTenantStatusError>> ResumeAsync(
         TenantId tenantId,
-        CancellationToken cancellationToken) =>
-        ChangeAsync(tenantId, tenant => tenant.Resume(), SecurityEventKeys.TenantResumed, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.tenants.resumed");
+
+        return await ChangeAsync(
+            tenantId,
+            tenant => tenant.Resume(),
+            SecurityEventKeys.TenantResumed,
+            cancellationToken).ConfigureAwait(false);
+    }
 
     private async Task<Result<TenantResponse, ChangeTenantStatusError>> ChangeAsync(
         TenantId tenantId,
@@ -32,7 +50,7 @@ internal sealed class ChangeTenantStatus(
     {
         var tenant = await tenants.GetAsync(tenantId, cancellationToken).ConfigureAwait(false);
         if (tenant is null)
-            return (ChangeTenantStatusError)new TenantNotFoundError(tenantId);
+            return new TenantNotFoundError(tenantId);
 
         var before = tenant.Status;
         change(tenant);
@@ -40,7 +58,7 @@ internal sealed class ChangeTenantStatus(
         {
             var saved = await tenants.SaveAsync(tenant, cancellationToken).ConfigureAwait(false);
             if (saved.IsFailure)
-                return (ChangeTenantStatusError)new ConcurrencyConflictError();
+                return new ConcurrencyConflictError();
 
             await RecordAsync(tenantId, securityEventKey, cancellationToken).ConfigureAwait(false);
         }

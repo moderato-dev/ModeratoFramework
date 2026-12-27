@@ -1,5 +1,5 @@
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Branches;
+using Banking.Domain.Shared.Branches;
 using Banking.Database.Migrations;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared;
@@ -9,11 +9,11 @@ using Banking.Module;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Moderato.AspNetCore.Units;
 using Moderato.Http;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
 using Moderato.Testing.Integration.Mcp;
+using Moderato.Units.AspNetCore;
 
 namespace Banking.IntegrationTests.Fixtures;
 
@@ -29,7 +29,7 @@ public sealed class BankingApi(
 
     public ConcurrentWrites ConcurrentWrites { get; } = new();
 
-    protected override string ConnectionStringName => BankingNames.ConnectionStringName;
+    protected override string ConnectionStringName => BankingNames.Module;
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {

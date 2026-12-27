@@ -1,0 +1,59 @@
+#nullable enable
+Moderato.Files.EntityFrameworkCore.EntityFrameworkFiles
+Moderato.Files.EntityFrameworkCore.FileCleanupResult
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.<Clone>$() -> Moderato.Files.EntityFrameworkCore.FileCleanupResult!
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.ContentWithoutRecord.get -> int
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.ContentWithoutRecord.init -> void
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.Deconstruct(out int NotPickedUp, out int ContentWithoutRecord, out int RecordsWithoutContent, out int Evidence) -> void
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.Equals(Moderato.Files.EntityFrameworkCore.FileCleanupResult? other) -> bool
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.Evidence.get -> int
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.Evidence.init -> void
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.FileCleanupResult(int NotPickedUp, int ContentWithoutRecord, int RecordsWithoutContent, int Evidence) -> void
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.NotPickedUp.get -> int
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.NotPickedUp.init -> void
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.RecordsWithoutContent.get -> int
+Moderato.Files.EntityFrameworkCore.FileCleanupResult.RecordsWithoutContent.init -> void
+Moderato.Files.EntityFrameworkCore.FileTables
+Moderato.Files.EntityFrameworkCore.FileUploadOptions
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.AllowedExtensions.get -> System.Collections.Generic.IList<string!>!
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.EvidenceRetention.get -> System.TimeSpan
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.EvidenceRetention.set -> void
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.FileUploadOptions() -> void
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.IsScanningEnabled.get -> bool
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.IsScanningEnabled.set -> void
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.MaxSize.get -> long?
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.MaxSize.set -> void
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.OrphanRetention.get -> System.TimeSpan
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.OrphanRetention.set -> void
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.PickUpWindow.get -> System.TimeSpan
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.PickUpWindow.set -> void
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.UploadLifetime.get -> System.TimeSpan
+Moderato.Files.EntityFrameworkCore.FileUploadOptions.UploadLifetime.set -> void
+Moderato.Files.EntityFrameworkCore.FilesModelBuilderExtensions
+Moderato.Files.EntityFrameworkCore.FilesTelemetry
+Moderato.Files.EntityFrameworkCore.IFileCleanup
+Moderato.Files.EntityFrameworkCore.IFileCleanup.CleanUpAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.EntityFrameworkCore.FileCleanupResult!>!
+Moderato.Files.EntityFrameworkCore.ModuleFilesBuilder
+Moderato.Files.EntityFrameworkCore.ModuleFilesBuilder.Owner<TRow>(string! entityType, System.Func<TRow!, object!>! id, Moderato.Files.EntityFrameworkCore.OwnerDeletion onDelete = Moderato.Files.EntityFrameworkCore.OwnerDeletion.DeleteFiles) -> Moderato.Files.EntityFrameworkCore.ModuleFilesBuilder!
+Moderato.Files.EntityFrameworkCore.ModuleFilesBuilder.StoredIn(string! module) -> Moderato.Files.EntityFrameworkCore.ModuleFilesBuilder!
+Moderato.Files.EntityFrameworkCore.ModuleFilesBuilder.Upload(Moderato.Files.Abstractions.FileUpload! upload) -> Moderato.Files.EntityFrameworkCore.ModuleFilesBuilder!
+Moderato.Files.EntityFrameworkCore.OwnerDeletion
+Moderato.Files.EntityFrameworkCore.OwnerDeletion.DeleteFiles = 0 -> Moderato.Files.EntityFrameworkCore.OwnerDeletion
+Moderato.Files.EntityFrameworkCore.OwnerDeletion.KeepFiles = 1 -> Moderato.Files.EntityFrameworkCore.OwnerDeletion
+const Moderato.Files.EntityFrameworkCore.FileTables.TableName = "Files" -> string!
+const Moderato.Files.EntityFrameworkCore.FileUploadOptions.QuarantineContainer = "quarantine" -> string!
+const Moderato.Files.EntityFrameworkCore.FileUploadOptions.SectionName = "Moderato:Files:Uploads" -> string!
+const Moderato.Files.EntityFrameworkCore.FileUploadOptions.ZoneContainer = "uploads" -> string!
+const Moderato.Files.EntityFrameworkCore.FilesTelemetry.InfectedInstrument = "moderato.files.infected" -> string!
+const Moderato.Files.EntityFrameworkCore.FilesTelemetry.MeterName = "Moderato.Files" -> string!
+const Moderato.Files.EntityFrameworkCore.FilesTelemetry.ModuleTag = "moderato.module" -> string!
+const Moderato.Files.EntityFrameworkCore.FilesTelemetry.PurposeTag = "moderato.files.purpose" -> string!
+const Moderato.Files.EntityFrameworkCore.FilesTelemetry.ScanFailedInstrument = "moderato.files.scan_failed" -> string!
+override Moderato.Files.EntityFrameworkCore.FileCleanupResult.Equals(object? obj) -> bool
+override Moderato.Files.EntityFrameworkCore.FileCleanupResult.GetHashCode() -> int
+override Moderato.Files.EntityFrameworkCore.FileCleanupResult.ToString() -> string!
+static Moderato.Files.EntityFrameworkCore.EntityFrameworkFiles.HostEntityFrameworkFiles<TDbContext>(this Moderato.Messaging.ModuleMessagingBuilder! builder, params System.Collections.Generic.IEnumerable<string!>! usedBy) -> Moderato.Messaging.ModuleMessagingBuilder!
+static Moderato.Files.EntityFrameworkCore.EntityFrameworkFiles.UseEntityFrameworkFiles<TDbContext>(this Moderato.Messaging.ModuleMessagingBuilder! builder, System.Action<Moderato.Files.EntityFrameworkCore.ModuleFilesBuilder!>! configure) -> Moderato.Messaging.ModuleMessagingBuilder!
+static Moderato.Files.EntityFrameworkCore.FileCleanupResult.operator !=(Moderato.Files.EntityFrameworkCore.FileCleanupResult? left, Moderato.Files.EntityFrameworkCore.FileCleanupResult? right) -> bool
+static Moderato.Files.EntityFrameworkCore.FileCleanupResult.operator ==(Moderato.Files.EntityFrameworkCore.FileCleanupResult? left, Moderato.Files.EntityFrameworkCore.FileCleanupResult? right) -> bool
+static Moderato.Files.EntityFrameworkCore.FilesModelBuilderExtensions.ApplyModeratoFiles(this Microsoft.EntityFrameworkCore.ModelBuilder! modelBuilder) -> Microsoft.EntityFrameworkCore.ModelBuilder!

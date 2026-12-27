@@ -7,13 +7,13 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Jobs/Moderato.Jobs.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Jobs/Moderato.Jobs/Moderato.Jobs.csproj" />
     <!-- Tenant and audit scope carriers: proves the executor restores every concern of the context. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Audit/Moderato.Auditing/Moderato.Auditing.csproj" />
     <!-- A real strongly typed ID in job arguments: proves the ID catalogs reach the serializer. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <Using Include="Xunit" />
   </ItemGroup>

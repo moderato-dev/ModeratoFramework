@@ -203,6 +203,7 @@ public sealed class AskingTheProviderAgain
         using var both = new Barrier(2);
         one.BeforeRefresh = two.BeforeRefresh = () => both.SignalAndWait(TimeSpan.FromSeconds(20));
         first.IdentityProvider.ChangeUser(Jan with { Roles = ["auditor"] });
+        store.WaitForReadBetweenWrites();
 
         first.Time.Advance(Interval);
         var ct = TestContext.Current.CancellationToken;
@@ -348,6 +349,15 @@ public sealed class AskingTheProviderAgain
     {
         private readonly System.Collections.Concurrent.ConcurrentQueue<byte[]> _written = [];
         private FakeTimeCache? _cache;
+        private TaskCompletionSource? _readBetween;
+        private int _tokenWrites;
+
+        // The second write of the tokens waits until the other instance has read the first one.
+        public void WaitForReadBetweenWrites()
+        {
+            _tokenWrites = 0;
+            _readBetween = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
 
         public TimeProvider Time { set => _cache = new FakeTimeCache(value); }
 
@@ -355,10 +365,17 @@ public sealed class AskingTheProviderAgain
 
         public byte[]? Get(string key) => throw new NotSupportedException();
 
-        public Task<byte[]?> GetAsync(string key, CancellationToken token = default) =>
-            key.StartsWith("bff:p:l:", StringComparison.Ordinal)
-                ? Task.FromResult<byte[]?>(null)
-                : _cache!.GetAsync(key, token);
+        public async Task<byte[]?> GetAsync(string key, CancellationToken token = default)
+        {
+            if (key.StartsWith("bff:p:l:", StringComparison.Ordinal))
+                return null;
+
+            var isBetween = IsTokens(key) && Volatile.Read(ref _tokenWrites) == 1;
+            var value = await _cache!.GetAsync(key, token);
+            if (isBetween)
+                _readBetween?.TrySetResult();
+            return value;
+        }
 
         public void Refresh(string key) => _cache!.Refresh(key);
 
@@ -371,14 +388,20 @@ public sealed class AskingTheProviderAgain
         public void Set(string key, byte[] value, DistributedCacheEntryOptions options) =>
             throw new NotSupportedException();
 
-        public Task SetAsync(
+        public async Task SetAsync(
             string key,
             byte[] value,
             DistributedCacheEntryOptions options,
             CancellationToken token = default)
         {
             _written.Enqueue(value);
-            return _cache!.SetAsync(key, value, options, token);
+            if (IsTokens(key) && _readBetween is { } read && Volatile.Read(ref _tokenWrites) == 1)
+                await read.Task.WaitAsync(TimeSpan.FromSeconds(20), token);
+            await _cache!.SetAsync(key, value, options, token);
+            if (IsTokens(key))
+                Interlocked.Increment(ref _tokenWrites);
         }
+
+        private static bool IsTokens(string key) => key.StartsWith("bff:p:t:", StringComparison.Ordinal);
     }
 }

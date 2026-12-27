@@ -1,4 +1,5 @@
-using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Halls.Queries;
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Application.Halls;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;

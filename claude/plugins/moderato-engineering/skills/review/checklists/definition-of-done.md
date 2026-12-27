@@ -12,14 +12,14 @@
 |Error codes documented + translated|Analyzer + convention test|
 |All texts translated|Analyzer (backend), CI check (frontend)|
 |Edit forms guard unsaved changes (`<UnsavedChangesGuard form={form} />`)|Review|
-|Forms validate with one Zod mini schema per form (`schemaValidation`), messages from `t`; `isRequired`/`maxLength` from `fieldConstraints`, no length literals or `pattern=` in JSX|Review|
+|Forms validate with one Zod mini schema per form (`useSchemaForm`), messages from `t`; fields are `FormField`, which takes `isRequired`/`maxLength` from the schema, no length literals or `pattern=` in JSX|Review|
 |No value copied between features or from the backend; lists filtered by the API, not in the browser|Review|
-|A failed save is one `<FormProblem error={save.error} />` above the form (`save.mutate`, no `try`/`catch`, no message `useState`); every field takes `bindField(field, useFieldErrors(…))`, and an endpoint names the field of a rule about one field (ADR-0055)|Review|
+|A failed save is one message above the form and at the field it names (`error: save.error` of `useSchemaForm`, `save.mutate`, no `try`/`catch`, no message `useState`); an endpoint names the field of a rule about one field (ADR-0055)|Review|
 |Frontend files ≤ 150 lines, one component per file|ESLint `max-lines`, `moderato/one-component`|
 |Tests select by test id, never by translated text|ESLint `moderato/test-id-query`|
 |UI component: contract with TSDoc, a story per state, axe + keyboard tests in jsdom, axe + approved screenshot in Chromium, light and dark (done bar, ADR-0060)|`stories.test.tsx`, CI job `stories`; a new image: review|
 |Every failing action shows its server error; no unhandled `mutateAsync` rejection|ESLint `moderato/shown-mutation-error`|
-|Audit / personal-data config|MOD0803 (endpoint), `EveryAggregateHasAuditConfiguration` (aggregate) + review (content)|
+|Audit / personal-data config|MOD0803 (command handler), `EveryAggregateHasAuditConfiguration` (aggregate) + review (content)|
 |Key flows in the trace|Review|
 |ADR for architectural choice|Review (architecture is outside the whitelist anyway)|
 |Docs updated in their one home, same PR (ADR-0014)|`docs-check.mjs` (links, sizes, index) + review|

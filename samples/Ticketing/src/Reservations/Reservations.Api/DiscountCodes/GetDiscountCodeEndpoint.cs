@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
+using Reservations.Application.Contracts.DiscountCodes.Responses;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes;
 
@@ -20,7 +20,7 @@ public sealed class GetDiscountCodeEndpoint : IEndpoint
                 [FromRoute] DiscountCodeId discountCodeId,
                 [FromServices] GetDiscountCodeHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(discountCodeId, cancellationToken).ToOk())
+                handler.HandleAsync(new GetDiscountCodeQuery(discountCodeId), cancellationToken).ToOk())
            .WithName("GetDiscountCode")
            .WithSummary(
                "Reads a discount code: validity, redemptions used and remaining, its status now and the paid orders "

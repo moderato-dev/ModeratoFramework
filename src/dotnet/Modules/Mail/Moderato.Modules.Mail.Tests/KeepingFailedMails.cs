@@ -1,3 +1,4 @@
+using Moderato.Modules.Mail.Infrastructure.Database;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,7 +8,6 @@ using Moderato.Jobs.Abstractions;
 using Moderato.Mail;
 using Moderato.Mail.Abstractions;
 using Moderato.Modules.Mail.Application;
-using Moderato.Modules.Mail.Infrastructure;
 using Moderato.Modules.Mail.Tests.Fixtures;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;

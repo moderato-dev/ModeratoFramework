@@ -1,38 +1,47 @@
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
+using Moderato.Auditing.Abstractions;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Banking.Application.Accounts;
 
 // <snippet:rename-account-handler>
 // Load, compare the version, one domain method, save.
+public sealed record RenameAccountCommand(AccountId AccountId, RenameAccountRequest Request, long ExpectedVersion);
+
 public sealed class RenameAccountHandler(
-    IAccountRepository accounts
-)
+    IAccountRepository accounts,
+    IAuditScopeFactory audits
+) : ICommandHandler<RenameAccountCommand, Result<AccountResponse, RenameAccountError>>
 {
     public async Task<Result<AccountResponse, RenameAccountError>> HandleAsync(
-        AccountId accountId, RenameAccountRequest request, long expectedVersion, CancellationToken cancellationToken)
+        RenameAccountCommand command,
+        CancellationToken cancellationToken)
     {
-        var name = AccountName.Create(request.Name);
+        var name = AccountName.Create(command.Request.Name);
         if (name.IsFailure)
-            return (RenameAccountError)name.Error;
+            return name.Failure;
 
-        var account = await accounts.GetAsync(accountId, cancellationToken);
+        var account = await accounts.GetAsync(command.AccountId, cancellationToken);
         if (account is null)
-            return (RenameAccountError)new AccountErrors.NotFound(accountId);
+            return new AccountErrors.NotFound(command.AccountId);
 
-        if (account.Version != expectedVersion)
-            return (RenameAccountError)new StaleVersionError(expectedVersion, account.Version);
+        if (account.Version != command.ExpectedVersion)
+            return new StaleVersionError(command.ExpectedVersion, account.Version);
 
         var renamed = account.Rename(name.Value);
         if (renamed.IsFailure)
-            return (RenameAccountError)renamed.Error;
+            return renamed.Failure;
+
+        using var audit = audits.Begin("audit.accounts.renamed", ("accountName", account.Name.Value));
 
         var saved = await accounts.SaveAsync(account, cancellationToken);
         if (saved.IsFailure)
-            return (RenameAccountError)saved.Error;
+            return saved.Failure;
 
         return account.ToResponse();
     }

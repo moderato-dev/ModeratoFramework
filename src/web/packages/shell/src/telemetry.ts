@@ -1,7 +1,6 @@
-import { isApiProblem, type ApiProblem, type ApiTransport } from '@moderato-dev/api';
+import { httpStatus, isApiProblem, type ApiProblem, type ApiTransport } from '@moderato-dev/api';
 import type { Metric } from 'web-vitals';
 
-const httpUnauthorized = 401;
 const hexRadix = 16;
 const traceIdBytes = 16;
 const spanIdBytes = 8;
@@ -65,7 +64,7 @@ export function problemLogger(
   { sessionEnds = true } = {},
 ): (problem: ApiProblem) => void {
   return (problem) => {
-    if (problem.kind === 'network' || (sessionEnds && problem.status === httpUnauthorized)) {
+    if (problem.kind === 'network' || (sessionEnds && problem.status === httpStatus.unauthorized)) {
       return;
     }
     sink({

@@ -4,6 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
-    <ProjectReference Include="../../src/dotnet/Moderato.WebPush/Moderato.WebPush.csproj" />
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.WebPush/Moderato.WebPush.csproj" />
   </ItemGroup>
 </Project>

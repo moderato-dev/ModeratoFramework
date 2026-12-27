@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Jobs/Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

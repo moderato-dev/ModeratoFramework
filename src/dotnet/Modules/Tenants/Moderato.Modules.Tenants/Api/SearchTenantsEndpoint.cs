@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Modules.Tenants.Application;
+using Moderato.Modules.Tenants.Contracts.Queries;
 using Moderato.Modules.Tenants.Contracts;
 
 namespace Moderato.Modules.Tenants.Api;

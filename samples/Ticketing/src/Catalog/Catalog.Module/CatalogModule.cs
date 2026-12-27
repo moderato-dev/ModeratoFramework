@@ -1,8 +1,10 @@
 using Catalog.Api.Halls;
 using Catalog.Api.Performances;
 using Catalog.Api.Venues;
+using Catalog.Application.Contracts.Performances.Events;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Queries;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Halls;
 using Catalog.Application.Performances;
 using Catalog.Application.Performances.EventHandlers;
@@ -10,6 +12,8 @@ using Catalog.Application.Performances.Jobs;
 using Catalog.Application.Venues;
 using Catalog.Domain.Performances.Events;
 using Catalog.Domain.Shared;
+using Catalog.Domain.Shared.Performances;
+using Catalog.Domain.Shared.Performances.Errors;
 using Catalog.Infrastructure.Database;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
@@ -18,11 +22,13 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Mcp;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
+using Moderato.Contracts;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
+using Moderato.Results;
 using Moderato.StronglyTypedValues;
 
 namespace Catalog.Module;
@@ -41,7 +47,8 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints, IModuleWithMc
             localization => localization.AddResources(CatalogMessages.Assembly, CatalogMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
             .Entity("hall", AuditLevel.Full, hall => hall.Ignore("seats"))   // thousands per hall
-            .Entity("performance", AuditLevel.Full));
+            .Entity("performance", AuditLevel.Full)
+            .Entity("venue", AuditLevel.Full));
 
         services.AddCatalogDatabase(configuration);
 
@@ -54,11 +61,18 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints, IModuleWithMc
         services.AddScoped<SchedulePerformanceHandler>();
         services.AddScoped<GetPerformanceHandler>();
         services.AddScoped<SetPriceListHandler>();
+        services.AddScoped<GetPerformancePatchHandler>();
         services.AddScoped<ChangePerformanceHandler>();
         services.AddScoped<PutPerformanceOnSaleHandler>();
         services.AddScoped<CancelPerformanceHandler>();
         services.AddScoped<FindPerformancesHandler>();
-        services.AddScoped<ICatalogPerformances, CatalogPerformances>();   // the synchronous contract for other modules
+        // for other modules
+        services.AddScoped<
+            IQueryHandler<GetPriceListQuery, Result<PerformancePriceList, PerformanceErrors.NotFound>>,
+            GetPriceListHandler>();
+        services.AddScoped<
+            IQueryHandler<GetTitlesQuery, IReadOnlyDictionary<PerformanceId, string>>,
+            GetTitlesHandler>();
 
         services.AddMessaging(Name, messaging => messaging
             .Publishes<PerformancePutOnSaleIntegrationEvent>()

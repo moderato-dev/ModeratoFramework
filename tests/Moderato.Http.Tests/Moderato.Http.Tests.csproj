@@ -6,7 +6,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Http/Moderato.Http.csproj" />
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.Http/Moderato.Http.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

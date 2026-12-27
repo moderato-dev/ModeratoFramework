@@ -1,0 +1,74 @@
+#nullable enable
+Moderato.Migrations.Bff.Migrations.M_20261223_0001_EndBffSessionsOfTextTenantIds
+Moderato.Migrations.Bff.Migrations.M_20261223_0001_EndBffSessionsOfTextTenantIds.M_20261223_0001_EndBffSessionsOfTextTenantIds() -> void
+Moderato.Migrations.FileTableScripts
+Moderato.Migrations.IdempotencyTableScripts
+Moderato.Migrations.ModuleMigrations
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute.ConnectionStringName.get -> string!
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute.Migrations.get -> System.Type!
+Moderato.Migrations.ModuleMigrationsAssemblyAttribute.ModuleMigrationsAssemblyAttribute(System.Type! migrations, string! connectionStringName) -> void
+Moderato.Migrations.ModuleVersionTable
+Moderato.Migrations.ModuleVersionTable.AppliedOnColumnName.get -> string!
+Moderato.Migrations.ModuleVersionTable.ColumnName.get -> string!
+Moderato.Migrations.ModuleVersionTable.CreateWithPrimaryKey.get -> bool
+Moderato.Migrations.ModuleVersionTable.DescriptionColumnName.get -> string!
+Moderato.Migrations.ModuleVersionTable.ModuleVersionTable(string! schema) -> void
+Moderato.Migrations.ModuleVersionTable.OwnsSchema.get -> bool
+Moderato.Migrations.ModuleVersionTable.SchemaName.get -> string!
+Moderato.Migrations.ModuleVersionTable.TableName.get -> string!
+Moderato.Migrations.ModuleVersionTable.UniqueIndexName.get -> string!
+Moderato.Migrations.OutboxTableScripts
+Moderato.Migrations.TenantIdMigration
+Moderato.Migrations.TenantIdMigration.TenantIdMigration(string! schema) -> void
+override Moderato.Migrations.Bff.Migrations.M_20261223_0001_EndBffSessionsOfTextTenantIds.Down() -> void
+override Moderato.Migrations.Bff.Migrations.M_20261223_0001_EndBffSessionsOfTextTenantIds.Up() -> void
+override Moderato.Migrations.TenantIdMigration.Down() -> void
+override Moderato.Migrations.TenantIdMigration.Up() -> void
+static Moderato.Migrations.FileTableScripts.CreateV1(string! schema) -> string!
+static Moderato.Migrations.IdempotencyTableScripts.CreateV1(string! schema) -> string!
+static Moderato.Migrations.IdempotencyTableScripts.CreateV2(string! schema) -> string!
+static Moderato.Migrations.ModuleMigrations.MigrateUp(string! connectionString, string! schema, Moderato.Migrations.FrameworkTables tables, System.Reflection.Assembly! migrationsAssembly, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null, System.Collections.Generic.IReadOnlyCollection<string!>? tags = null) -> void
+static Moderato.Migrations.OutboxTableScripts.CreateV1(string! schema) -> string!
+static readonly Moderato.Migrations.ModuleMigrations.LockTimeout -> System.TimeSpan
+const Moderato.Migrations.BffSessionStoreMigrations.Schema = "bff" -> string!
+Moderato.Migrations.BffSessionStoreMigrations
+Moderato.Migrations.Bff.Migrations.M_20261217_0001_CreateBffSessions
+Moderato.Migrations.Bff.Migrations.M_20261217_0001_CreateBffSessions.M_20261217_0001_CreateBffSessions() -> void
+override Moderato.Migrations.Bff.Migrations.M_20261217_0001_CreateBffSessions.Down() -> void
+override Moderato.Migrations.Bff.Migrations.M_20261217_0001_CreateBffSessions.Up() -> void
+static Moderato.Migrations.BffSessionStoreMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void
+const Moderato.Migrations.ModeratoMigrator.ConnectionStringsSection = "ConnectionStrings" -> string!
+const Moderato.Migrations.ModeratoMigrator.DefaultConnectionStringName = "Default" -> string!
+Moderato.Migrations.MigratorBuilder
+Moderato.Migrations.MigratorBuilder.Add(string! connectionStringName, System.Func<string!, Microsoft.Extensions.Logging.ILoggerFactory?, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! migrate) -> Moderato.Migrations.MigratorBuilder!
+Moderato.Migrations.MigratorBuilder.Add(string! connectionStringName, System.Action<string!, Microsoft.Extensions.Logging.ILoggerFactory?>! migrate) -> Moderato.Migrations.MigratorBuilder!
+Moderato.Migrations.MigratorBuilder.AddBffSessions(string! connectionStringName = "Default") -> Moderato.Migrations.MigratorBuilder!
+Moderato.Migrations.MigratorBuilder.MigratorBuilder() -> void
+Moderato.Migrations.MigratorBuilder.Steps.get -> System.Collections.Generic.IReadOnlyList<Moderato.Migrations.MigratorStep!>!
+Moderato.Migrations.MigratorStep
+Moderato.Migrations.MigratorStep.ConnectionStringName.get -> string!
+Moderato.Migrations.MigratorStep.Migrate.get -> System.Func<string!, Microsoft.Extensions.Logging.ILoggerFactory?, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+Moderato.Migrations.MigratorStep.MigratorStep(string! connectionStringName, System.Func<string!, Microsoft.Extensions.Logging.ILoggerFactory?, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! migrate) -> void
+Moderato.Migrations.ModeratoMigrator
+static Moderato.Migrations.ModeratoMigrator.ConnectionString(Microsoft.Extensions.Configuration.IConfiguration! configuration, string! name) -> string!
+static Moderato.Migrations.ModeratoMigrator.MigrateAsync(Microsoft.Extensions.Configuration.IConfiguration! configuration, System.Action<Moderato.Migrations.MigratorBuilder!>! configure, System.Threading.CancellationToken cancellationToken, bool isCreatingMissingDatabases = false, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> System.Threading.Tasks.Task!
+static Moderato.Migrations.ModeratoMigrator.RunAsync(string![]! args, System.Action<Moderato.Migrations.MigratorBuilder!>! configure) -> System.Threading.Tasks.Task<int>!
+Moderato.Migrations.MigratorBuilder.Configuration.get -> Microsoft.Extensions.Configuration.IConfiguration!
+Moderato.Migrations.MigratorBuilder.MigratorBuilder(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
+Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions
+Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions.M_20261225_0001_CreateBffUserSessions() -> void
+override Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions.Down() -> void
+override Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions.Up() -> void
+Moderato.Migrations.FrameworkTables
+Moderato.Migrations.FrameworkTables.Idempotency = 2 -> Moderato.Migrations.FrameworkTables
+Moderato.Migrations.FrameworkTables.None = 0 -> Moderato.Migrations.FrameworkTables
+Moderato.Migrations.FrameworkTables.Outbox = 1 -> Moderato.Migrations.FrameworkTables
+Moderato.Migrations.Framework.Migrations.M_20261227_0001_CreateOutbox
+Moderato.Migrations.Framework.Migrations.M_20261227_0001_CreateOutbox.M_20261227_0001_CreateOutbox(FluentMigrator.Runner.VersionTableInfo.IVersionTableMetaData! history) -> void
+override Moderato.Migrations.Framework.Migrations.M_20261227_0001_CreateOutbox.Down() -> void
+override Moderato.Migrations.Framework.Migrations.M_20261227_0001_CreateOutbox.Up() -> void
+Moderato.Migrations.Framework.Migrations.M_20261227_0002_CreateIdempotencyRecords
+Moderato.Migrations.Framework.Migrations.M_20261227_0002_CreateIdempotencyRecords.M_20261227_0002_CreateIdempotencyRecords(FluentMigrator.Runner.VersionTableInfo.IVersionTableMetaData! history) -> void
+override Moderato.Migrations.Framework.Migrations.M_20261227_0002_CreateIdempotencyRecords.Down() -> void
+override Moderato.Migrations.Framework.Migrations.M_20261227_0002_CreateIdempotencyRecords.Up() -> void

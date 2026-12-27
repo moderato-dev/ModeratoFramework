@@ -2,10 +2,10 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Api;
@@ -29,7 +29,6 @@ internal sealed class CopyRoleEndpoint : IEndpoint
            .WithName("CopyRole")
            .WithSummary("Copies a role, static or own, to a new own role.")
            .RequirePermissionOnTenant(IdentityPermissions.RolesCopy)
-           .Audited("audit.identity.role-copied")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

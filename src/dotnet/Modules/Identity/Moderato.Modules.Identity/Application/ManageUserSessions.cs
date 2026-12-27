@@ -1,5 +1,7 @@
 using Moderato.AspNetCore.Identity;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 
@@ -8,7 +10,8 @@ namespace Moderato.Modules.Identity.Application;
 internal sealed class ManageUserSessions(
     IUserStore users,
     IUserSessionReadStore sessions,
-    UserReach reach
+    UserReach reach,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<PagedResult<UserSessionItem>, UserNotFoundError>> ListAsync(
@@ -26,6 +29,9 @@ internal sealed class ManageUserSessions(
         Guid? sessionId,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin(
+            sessionId is null ? IdentityAuditKeys.UserSessionsEnded : IdentityAuditKeys.UserSessionEnded);
+
         if (!await ExistsAsync(userId.Value, IdentityPermissions.SessionsEnd, cancellationToken))
             return new UserNotFoundError(userId.Value);
 

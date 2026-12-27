@@ -5,9 +5,9 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
-    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
     <!-- End-to-end: this project is a real consumer of the generator (sample IDs in Fixtures/), under the repo's strict settings. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <Using Include="Xunit" />
   </ItemGroup>

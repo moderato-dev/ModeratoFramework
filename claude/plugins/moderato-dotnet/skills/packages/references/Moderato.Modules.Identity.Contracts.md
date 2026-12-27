@@ -8,6 +8,8 @@ The integration events, permissions and API types of the [identity module](Moder
 
 ## Use
 ```csharp
+using Moderato.Modules.Identity.Contracts.Events;
+
 services.AddMessaging(LessonsNames.Module, m => m
     .On<AppUserCreatedIntegrationEvent>().HandleWith<CreateStudent>());
 ```
@@ -25,7 +27,7 @@ services.AddMessaging(LessonsNames.Module, m => m
 |`IAccessResolver` → `UserAccess`|The current user's permissions: `Has(p)` whole tenant, `Has(p, unitId)` with roles on higher units, `HasOnAnyLevel(p)`, `UnitsWith(p)` → `VisibleUnits`; needs `ManageRoles`. A system actor has every declared permission|
 |`ITenantAdmins`|`AddAsync(appUserId)` · `NameFirstAsync(email)`: the first admin of a tenant, for a sign-up of the app; checks no permission|
 |`ITenantUsers`|The users of the tenant of the scope for the platform (the tenant module uses it): `SearchAsync`, `DisableAsync`, `EnableAsync`; needs `UseUsersPerTenant()`; checks no permission|
-|Requests, responses and errors of the role and user endpoints|[Moderato.Modules.Identity](Moderato.Modules.Identity.md)|
+|`….Requests`, `….Responses`, `….Queries` and the errors of the role and user endpoints|[Moderato.Modules.Identity](Moderato.Modules.Identity.md)|
 
 ## Rules
 - `AppUserId` = `ICurrentUser.UserId`; key your own domain object on it. No name or e-mail in an event.

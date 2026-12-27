@@ -4,11 +4,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Contracts;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.AuthorizationServer.Management;
 
@@ -36,7 +35,6 @@ internal sealed class AccountEndpoints : IEndpoint
                 return TypedResults.NoContent();
             })
                .WithName("EndOwnConnection")
-               .Audited("audit.authorization-server.connection-ended")
                .WithSummary("Ends an own connection: the application loses its access at once.");
         account.MapGetAndHead("/personal-keys",
             async ([AsParameters] PageRequest page, [FromServices] ManagePersonalKeys handler, CancellationToken ct) =>
@@ -65,7 +63,6 @@ internal sealed class AccountEndpoints : IEndpoint
                 }
             })
                .WithName("CreateOwnPersonalKey")
-               .Audited("audit.authorization-server.personal-key-created")
                .WithSummary("Makes an own personal key, with the permission groups and units the user picked.")
                .Produces<CreatedPersonalKeyResponse>()
                .ProducesValidationProblem();
@@ -85,7 +82,6 @@ internal sealed class AccountEndpoints : IEndpoint
                 }
             })
                .WithName("DuplicateOwnPersonalKey")
-               .Audited("audit.authorization-server.personal-key-duplicated")
                .WithSummary("Copies an own key with a new secret and expiry; the old key keeps working.")
                .Produces<CreatedPersonalKeyResponse>()
                .ProducesValidationProblem()
@@ -97,7 +93,6 @@ internal sealed class AccountEndpoints : IEndpoint
                 return TypedResults.NoContent();
             })
                .WithName("RevokeOwnPersonalKey")
-               .Audited("audit.authorization-server.personal-key-revoked")
                .WithSummary("Stops an own personal key for good.");
     }
 

@@ -1,7 +1,0 @@
-{
-  "apiBaseUrl": "/",
-  //#if (byPath && !singleTenant)
-  "tenantPath": "/t/{tenant}",
-  //#endif
-  "bffBaseUrl": ""
-}

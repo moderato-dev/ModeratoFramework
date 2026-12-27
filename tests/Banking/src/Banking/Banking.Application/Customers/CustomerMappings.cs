@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.Customers;
+using Banking.Application.Contracts.Customers.Responses;
 using Banking.Domain.Customers;
 
 namespace Banking.Application.Customers;

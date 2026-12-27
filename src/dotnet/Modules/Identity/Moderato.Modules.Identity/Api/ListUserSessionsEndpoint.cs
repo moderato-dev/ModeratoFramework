@@ -8,6 +8,7 @@ using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Contracts;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Api;

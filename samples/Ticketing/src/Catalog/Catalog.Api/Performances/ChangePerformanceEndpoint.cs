@@ -1,5 +1,6 @@
+using Catalog.Application.Contracts.Performances.Requests;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
@@ -8,7 +9,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
@@ -22,11 +22,14 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
             async (
                 [FromRoute] PerformanceId performanceId,
                 [FromBody] JsonPatchDocument<PerformancePatch> patch,
+                [FromServices] GetPerformancePatchHandler reader,
                 [FromServices] ChangePerformanceHandler handler,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
             {
-                var current = await handler.GetPatchModelAsync(performanceId, cancellationToken);
+                var current = await reader.HandleAsync(
+                    new GetPerformancePatchQuery(performanceId),
+                    cancellationToken);
                 if (current.IsFailure)
                     return Problems.From(current.Error);
 
@@ -35,9 +38,7 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
                     return Problems.From(patched.Error);
 
                 return await handler.HandleAsync(
-                    performanceId,
-                    patched.Value,
-                    current.Value.Version,
+                    new ChangePerformanceCommand(performanceId, patched.Value, current.Value.Version),
                     cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
@@ -52,7 +53,6 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
                "Changes a performance's title or times with JSON Patch (a test of the current value before every "
                + "replace).")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
-           .Audited("audit.performances.changed")
            .Produces<PerformanceResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status400BadRequest)

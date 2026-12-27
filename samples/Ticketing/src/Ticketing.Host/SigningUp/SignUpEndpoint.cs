@@ -1,12 +1,12 @@
-using Catalog.Application.Contracts.SigningUp;
+using Catalog.Application.Contracts.SigningUp.Requests;
+using Catalog.Application.Contracts.SigningUp.Responses;
 using Catalog.Domain.Shared.Halls.Errors;
 using Microsoft.AspNetCore.Mvc;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.ServiceDefaults;
 
 namespace Ticketing.Host.SigningUp;
@@ -17,7 +17,7 @@ public sealed class SignUpEndpoint : IEndpoint
         app.MapPost("/sign-up",
             (
                 [FromBody] SignUpRequest request,
-                [FromServices] SignUpHandler handler,
+                [FromServices] SignUpOrganisationHandler handler,
                 CancellationToken cancellationToken) =>
                 handler.HandleAsync(request, cancellationToken).ToOk(
                     error => error switch
@@ -33,7 +33,6 @@ public sealed class SignUpEndpoint : IEndpoint
            .WithSummary("Creates an organisation with its first admin and first hall; anyone may call it.")
            .AllowAnonymous()
            .SkipTenantResolution()
-           .Audited("audit.organisations.signed-up")
            .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
            .Produces<SignUpResponse>()
            .ProducesValidationProblem()

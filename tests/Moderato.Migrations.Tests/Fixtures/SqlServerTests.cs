@@ -30,4 +30,13 @@ internal static class Sql
         await using var command = new SqlCommand(query, connection);
         return (T)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
     }
+
+    [SuppressMessage("Security", "CA2100", Justification = "Test helper: constant statements or the DDL under test.")]
+    public static async Task ExecuteAsync(string connectionString, string statements)
+    {
+        await using var connection = new SqlConnection(connectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new SqlCommand(statements, connection);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+    }
 }

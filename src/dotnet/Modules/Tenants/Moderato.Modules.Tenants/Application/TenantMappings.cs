@@ -1,4 +1,4 @@
-using Moderato.Modules.Tenants.Contracts;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Domain;
 
 namespace Moderato.Modules.Tenants.Application;

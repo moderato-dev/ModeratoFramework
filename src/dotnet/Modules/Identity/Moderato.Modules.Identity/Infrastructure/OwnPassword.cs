@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.Auditing.Abstractions;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Results;
@@ -32,17 +33,17 @@ internal sealed class OwnPassword(
     {
         var known = await check.CheckAsync(userId, currentPassword);
         if (known.IsFailure)
-            return (ChangeOwnPasswordError)known.Error;
+            return known.Failure;
 
         var user = known.Value;
 
         if (newPassword == currentPassword)
-            return (ChangeOwnPasswordError)new UnchangedPasswordError();
+            return new UnchangedPasswordError();
 
         var changed = await users.ChangePasswordAsync(user, currentPassword, newPassword);
         if (!changed.Succeeded)
         {
-            return (ChangeOwnPasswordError)changed.ToNewPasswordRefused();
+            return changed.ToNewPasswordRefused();
         }
 
         var id = userId.ToString(null, CultureInfo.InvariantCulture);

@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Events;
 using Banking.Domain.Shared.Accounts;
 using Banking.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,6 +40,10 @@ public sealed class WelcomingANewCustomer(
         Assert.Equal(
             (0m, AccountConstants.WelcomeBonus),
             (beforeTheWeek.GetProperty("balance").GetDecimal(), account.GetProperty("balance").GetDecimal()));
+        var paid = Assert.Single(
+            await BankingDatabase.ReadAuditTrailAsync(api.Database, accountId.ToString()),
+            record => record.ScopeKey == "audit.accounts.welcome-bonus-paid");
+        Assert.NotNull(paid.ParentScopeId);
     }
 
     [Fact]

@@ -38,4 +38,34 @@ public sealed class AggregatesAndAuditConfiguration : IDisposable
         Assert.DoesNotContain("SharedBase", message, StringComparison.Ordinal);
         Assert.DoesNotContain("Money", message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void A_unit_type_in_the_shared_domain_assembly_is_an_aggregate_too()
+    {
+        using var sample = new Sample();
+        sample.Add("Moderato.Units.Primitives", """
+            namespace Moderato.Units.Primitives
+            {
+                public abstract class Unit { }
+                public abstract class Unit<TParent> : Unit where TParent : Unit { }
+            }
+            """);
+        var shared = sample.Add("Shops.Domain.Shared", """
+            namespace Shops.Domain.Shared
+            {
+                public sealed class Region : Moderato.Units.Primitives.Unit { }
+                public sealed class Shop : Moderato.Units.Primitives.Unit<Region> { }
+                public sealed class ShopNames { }
+            }
+            """);
+        var domain = sample.Add("Shops.Domain", "namespace Shops.Domain { public sealed class Price { } }");
+
+        var message = Violations.Of(() =>
+            ModuleConventions.For(module => module.Domain(domain)).EveryAggregateHasAuditConfiguration(
+                [shared.GetType("Shops.Domain.Shared.Region")!]));
+
+        Assert.Contains("Shops.Domain.Shared.Shop has no audit configuration", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("Region", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("ShopNames", message, StringComparison.Ordinal);
+    }
 }

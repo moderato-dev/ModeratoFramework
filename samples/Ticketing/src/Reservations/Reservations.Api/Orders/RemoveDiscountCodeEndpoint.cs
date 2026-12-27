@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Reservations.Application.Contracts;
@@ -19,13 +18,10 @@ public sealed class RemoveDiscountCodeEndpoint : IEndpoint
                 [FromRoute] OrderId orderId,
                 [FromServices] RemoveDiscountCodeHandler handler,
                 CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, cancellationToken).ToNoContent())
+                await handler.HandleAsync(new RemoveDiscountCodeCommand(orderId), cancellationToken).ToNoContent())
            .WithName("RemoveDiscountCode")
            .WithSummary("Removes the discount code from a pending order; the group discount stays automatic.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)
-           .Audited(
-               "audit.orders.discount-code-removed",
-               (OrderId orderId) => new() { ["orderId"] = orderId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);

@@ -6,9 +6,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const project = fileURLToPath(new URL('../../src/dotnet/Moderato.Results/Moderato.Results.csproj', import.meta.url));
+const project = fileURLToPath(new URL('../../src/dotnet/Core/Moderato.Results/Moderato.Results.csproj', import.meta.url));
 
-const sdkFile = (name) => readFileSync(new URL(`../../src/dotnet/Moderato.Sdk/Sdk/${name}`, import.meta.url), 'utf8');
+const sdkFile = (name) => readFileSync(new URL(`../../src/dotnet/Tooling/Moderato.Sdk/Sdk/${name}`, import.meta.url), 'utf8');
 
 // Evaluates a project built with Moderato.Sdk, with CI markers removed unless given.
 const evaluate = (args, ci = {}) => {
@@ -67,13 +67,20 @@ describe('Moderato.Sdk', () => {
     assert.doesNotMatch(sdkFile('Moderato.globalconfig'), /CA2000|CA1812/);
   });
 
+  // Migration classes carry their number in the name (M_20261223_0002_Name): underscores are intended there only.
+  test('turns CA1707 off in migration projects only', () => {
+    assert.match(sdkFile('Moderato.Migrations.globalconfig'), /^dotnet_diagnostic\.CA1707\.severity = none$/m);
+    assert.match(sdkFile('Sdk.targets'), /Condition="\$\(MSBuildProjectName\.EndsWith\('\.Migrations'\)\)"[^]*?Moderato\.Migrations\.globalconfig/);
+    assert.doesNotMatch(sdkFile('Moderato.globalconfig'), /CA1707/);
+  });
+
   // The XML comment generator of Microsoft.AspNetCore.OpenApi only runs for interceptors in this namespace.
   test('lets the OpenAPI XML comment generator intercept the host AddOpenApi call', () => {
     assert.match(property('InterceptorsNamespaces'), /(^|;)Microsoft\.AspNetCore\.OpenApi\.Generated(;|$)/);
   });
 
   describe('ModeratoOpenApiXmlDocs', () => {
-    const sdkProps = fileURLToPath(new URL('../../src/dotnet/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));
+    const sdkProps = fileURLToPath(new URL('../../src/dotnet/Tooling/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));
     // Runs the target on fake resolved references: a Moderato package, a project reference and a third-party package, each with an XML file.
     const additionalFiles = () => {
       const dir = mkdtempSync(join(tmpdir(), 'moderato-sdk-'));
@@ -112,7 +119,7 @@ describe('Moderato.Sdk', () => {
 
   // The Web SDK writes web.config after Publish, also when IsPublishable=false skipped the publish itself (#197).
   test('publishing a web project that is not publishable succeeds and writes nothing', () => {
-    const sdkProps = fileURLToPath(new URL('../../src/dotnet/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));
+    const sdkProps = fileURLToPath(new URL('../../src/dotnet/Tooling/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));
     const dir = mkdtempSync(join(tmpdir(), 'moderato-sdk-'));
     try {
       const csproj = join(dir, 'Tool.csproj');
@@ -136,7 +143,7 @@ describe('Moderato.Sdk', () => {
 
   // ADR-0042: one switch per app adds the multitenancy package that matches each layer package (like UseWPF).
   describe('ModeratoMultiTenancy', () => {
-    const sdkProps = fileURLToPath(new URL('../../src/dotnet/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));
+    const sdkProps = fileURLToPath(new URL('../../src/dotnet/Tooling/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));
     // A consumer project outside the repo: Moderato.Sdk props, the given layer package, Moderato.Project.targets after the body.
     const references = (layer, args = []) => {
       const dir = mkdtempSync(join(tmpdir(), 'moderato-sdk-'));
@@ -164,8 +171,8 @@ describe('Moderato.Sdk', () => {
       ['Moderato.Layer.Domain', 'Moderato.MultiTenancy.Primitives'],
       ['Moderato.Layer.Contracts', 'Moderato.MultiTenancy.Primitives'],
       ['Moderato.Layer.Application', 'Moderato.MultiTenancy.Abstractions'],
-      ['Moderato.Layer.Api', 'Moderato.AspNetCore.MultiTenancy'],
-      ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.EntityFrameworkCore.MultiTenancy'],
+      ['Moderato.Layer.Api', 'Moderato.MultiTenancy.AspNetCore'],
+      ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.MultiTenancy.EntityFrameworkCore'],
       ['Moderato.Layer.Host', 'Moderato.MultiTenancy'],
     ]) test(`when on, adds ${family} next to ${layer}`, () => {
       assert.deepEqual(references(layer, ['-p:ModeratoMultiTenancy=true']), [layer, family].sort());
@@ -179,10 +186,10 @@ describe('Moderato.Sdk', () => {
       ['Moderato.Layer.Domain.Shared', 'Moderato.Units.Primitives'],
       ['Moderato.Layer.Domain', 'Moderato.Units.Primitives'],
       ['Moderato.Layer.Contracts', 'Moderato.Units.Primitives'],
-      ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.EntityFrameworkCore.Units'],
+      ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.Units.EntityFrameworkCore'],
       ['Moderato.Layer.Application', 'Moderato.Units.Abstractions'],
-      ['Moderato.Layer.Api', 'Moderato.AspNetCore.Units'],
-      ['Moderato.Layer.Host', 'Moderato.AspNetCore.Units', 'Moderato.Units'],
+      ['Moderato.Layer.Api', 'Moderato.Units.AspNetCore'],
+      ['Moderato.Layer.Host', 'Moderato.Units.AspNetCore', 'Moderato.Units'],
     ]) test(`ModeratoUnits adds ${family.join(' and ')} next to ${layer}`, () => {
       assert.deepEqual(references(layer, ['-p:ModeratoUnits=true']), [layer, ...family].sort());
     });

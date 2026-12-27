@@ -4,7 +4,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
@@ -12,10 +11,12 @@ using Moderato.Mail;
 using Moderato.Mail.Messaging;
 using Moderato.Messaging;
 using Moderato.Modularity;
-using Moderato.MultiTenancy.Abstractions;
 using Moderato.Modules.Mail.Api;
 using Moderato.Modules.Mail.Application;
 using Moderato.Modules.Mail.Infrastructure;
+using Moderato.Modules.Mail.Infrastructure.Database;
+using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.Mail;
 

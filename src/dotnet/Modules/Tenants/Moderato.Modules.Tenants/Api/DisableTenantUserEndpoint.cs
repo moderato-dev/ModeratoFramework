@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Modules.Tenants.Application;
@@ -21,7 +20,6 @@ internal sealed class DisableTenantUserEndpoint : IEndpoint
            .WithName("DisableTenantUser")
            .WithSummary("Disables a user of a tenant: no sign-in, and the session ends.")
            .RequireAuthorization(TenantsPermissions.UsersDisable)
-           .Audited("audit.tenants.user-disabled")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

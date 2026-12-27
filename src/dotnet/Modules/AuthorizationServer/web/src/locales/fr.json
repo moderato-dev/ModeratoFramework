@@ -54,8 +54,6 @@
   "settings.named": "Produits nommés",
   "settings.namedHelp": "Uniquement pour « Uniquement les produits nommés » : ID client figurant aussi dans la liste autorisée, un par ligne.",
   "settings.clientId": "Un ID client compte au plus 100 caractères et aucun espace.",
-  "settings.save": "Enregistrer",
-  "settings.useDefault": "Utiliser la valeur par défaut",
   "keys.new": "Nouvelle clé",
   "keys.create": "Créer la clé",
   "keys.created": "Clé créée",

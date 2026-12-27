@@ -2,11 +2,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Application;
+using Moderato.Modules.Tenants.Contracts.Requests;
 using Moderato.Modules.Tenants.Contracts;
 
 namespace Moderato.Modules.Tenants.Api;
@@ -31,7 +31,6 @@ internal sealed class CreateTenantEndpoint : IEndpoint
            .WithName("CreateTenant")
            .WithSummary("Creates a tenant.")
            .RequireAuthorization(TenantsPermissions.Create)
-           .Audited("audit.tenants.created")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

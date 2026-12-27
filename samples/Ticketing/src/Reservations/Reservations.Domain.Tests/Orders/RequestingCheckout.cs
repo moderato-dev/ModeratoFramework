@@ -35,6 +35,21 @@ public sealed class RequestingCheckout
     }
 
     [Fact]
+    public void A_free_order_is_paid_at_once_without_a_payment()
+    {
+        var order = Stored.Free();
+
+        order.RequestCheckout(Stored.Buyer(), Stored.Clock()).AssertSuccess();
+
+        Assert.Equal((OrderState.Paid, null, Stored.Now), (order.State, order.PaymentId, order.PaidAt));
+        var paid = Assert.IsType<OrderPaid>(Assert.Single(order.DequeueEvents()));
+        Assert.Equal((null, 0), (paid.PaymentId, paid.AmountInCents));
+
+        order.RequestCheckout(Stored.Buyer(), Stored.Clock()).AssertSuccess();
+        order.AssertNoEventsRaised();
+    }
+
+    [Fact]
     public void Another_buyer_cannot_check_out_an_order_awaiting_payment()
     {
         var other = Buyer.Create("grace@example.com", "Grace Hopper").AssertSuccess();

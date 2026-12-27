@@ -1,10 +1,12 @@
 using System.Net;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
 using Moderato.Messaging;
+using Moderato.Modules.Audit.Contracts.Queries;
+using Moderato.Modules.Audit.Contracts.Responses;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.Modules.Audit.Tests.Fixtures;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Testing.Integration;
 
 namespace Moderato.Modules.Audit.Tests;

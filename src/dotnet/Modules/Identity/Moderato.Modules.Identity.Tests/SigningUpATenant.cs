@@ -11,6 +11,7 @@ using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Identity.Tests;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.MultiTenancy;
@@ -185,7 +186,7 @@ public sealed class SigningUpATenant(
         Func<IServiceProvider, CancellationToken, Task<Result<InvalidAdminEmailError>>> setUp)
     {
         await using var scope = app.Services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<ITenants>().CreateAsync(
+        return await scope.ServiceProvider.GetRequiredService<ITenantCreator>().CreateAsync(
             new NewTenant(TenantSlug.From(slug), slug),
             error => throw new InvalidOperationException(error.ToString()),
             setUp,

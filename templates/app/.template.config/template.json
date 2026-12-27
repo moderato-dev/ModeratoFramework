@@ -11,7 +11,7 @@
   ],
   "identity": "Moderato.Template.App",
   "name": "Moderato application",
-  "description": "A Moderato solution: the web host (pipeline, its modules and adapters in AppModules.cs, OpenAPI at build, audit module, serves the built frontend), the Migrator (migrates every database before the host starts), the web app (pnpm workspace, shell, Tailwind adapter, feature generator), convention tests, devcontainer and compose; --auth (required) picks the sign-in: fake, oidc, windows, local or none; --worker adds the worker host. Add modules with moderato-module.",
+  "description": "A Moderato solution: the web host (pipeline, its parts in Setup/, OpenAPI at build, audit module, serves the built frontend), the Migrator (migrates every database before the host starts), the web app (pnpm workspace, shell, Tailwind adapter, feature generator), convention tests, devcontainer and compose; --auth (required) picks the sign-in: fake, oidc, windows, local or none; --worker adds the worker host. Add modules with moderato-module.",
   "shortName": "moderato-app",
   "tags": {
     "language": "C#",
@@ -60,7 +60,7 @@
     "jobs": {
       "type": "parameter",
       "datatype": "choice",
-      "description": "The job adapter outside Development and Testing (those always run in-memory jobs): AppModules.cs chooses it in code and the host references only its package.",
+      "description": "The job adapter outside Development and Testing (those always run in-memory jobs): Setup/Platform.cs chooses it in code and the host references only its package.",
       "defaultValue": "inmemory",
       "choices": [
         {
@@ -76,7 +76,7 @@
     "messaging": {
       "type": "parameter",
       "datatype": "choice",
-      "description": "The message transport outside Development and Testing (those always run in-process): AppModules.cs chooses it in code and the host references only its package.",
+      "description": "The message transport outside Development and Testing (those always run in-process): Setup/Platform.cs chooses it in code and the host references only its package.",
       "defaultValue": "inprocess",
       "choices": [
         {
@@ -129,7 +129,7 @@
       "type": "parameter",
       "datatype": "choice",
       "defaultValue": "bff",
-      "description": "How the API authenticates the signed-in user (not with --auth none): one line in the host's Program.cs and its package. Switch later: change that line (+ package).",
+      "description": "How the API authenticates the signed-in user (not with --auth none): one line in the host's Setup/SignIn.cs and its package. Switch later: change that line (+ package).",
       "choices": [
         {
           "choice": "bff",
@@ -268,7 +268,7 @@
       "type": "parameter",
       "datatype": "text",
       "isRequired": "(!singleTenant)",
-      "description": "How a request names its tenant (ADR-0064), one or more, comma separated; required unless --single-tenant, no default: path (/t/acme), subdomain (acme.app.com; acme.localhost locally), header (tenant-id, for API and service calls), session (the last tenant signed in to in this browser; with the cookie BFF only), claim (the one tenant of the identity provider's token). Chosen in code in Program.cs. Spaces around a name are ignored. The CLI validates the names; an app from plain dotnet new without a valid one does not start.",
+      "description": "How a request names its tenant (ADR-0064), one or more, comma separated; required unless --single-tenant, no default: path (/t/acme), subdomain (acme.app.com; acme.localhost locally), header (tenant-id, for API and service calls), session (the last tenant signed in to in this browser; with the cookie BFF only), claim (the one tenant of the identity provider's token). Chosen in code in Setup/Platform.cs. Spaces around a name are ignored. The CLI validates the names; an app from plain dotnet new without a valid one does not start.",
       "replaces": "TENANT_RESOLVERS"
     },
     "byPath": {
@@ -502,7 +502,7 @@
         {
           "condition": "(!appUsers)",
           "exclude": [
-            "src/ModeratoApp.Host/AppRoles.cs"
+            "src/ModeratoApp.Host/Roles/**"
           ]
         },
         {
@@ -514,6 +514,7 @@
         {
           "condition": "(!appUsers || !tenantDb)",
           "exclude": [
+            "src/ModeratoApp.Host/Roles/PlatformRole.cs",
             "src/ModeratoApp.Host/Seeding/PlatformAdmin.cs"
           ]
         },
@@ -540,7 +541,7 @@
           "exclude": [
             "tools/FakeOidc/**",
             "personas.json",
-            "src/e2e/tests/shared/personas.ts",
+            "src/web/e2e/tests/shared/personas.ts",
             "tests/ModeratoApp.ConventionTests/UsingTheFakeIdentityProvider.cs",
             "src/ModeratoApp.Host/appsettings.Testing.json"
           ]
@@ -548,14 +549,14 @@
         {
           "condition": "(!bff)",
           "exclude": [
-            "src/web/account/**",
-            "src/e2e/tests/sign-in/**"
+            "src/web/app/account/**",
+            "src/web/e2e/tests/sign-in/**"
           ]
         },
         {
           "condition": "(!authLocal)",
           "exclude": [
-            "src/e2e/tests/sign-in/first-admin.spec.ts",
+            "src/web/e2e/tests/sign-in/first-admin.spec.ts",
             "tests/ModeratoApp.FlowTests/SigningInAsTheFirstAdmin.cs"
           ]
         },

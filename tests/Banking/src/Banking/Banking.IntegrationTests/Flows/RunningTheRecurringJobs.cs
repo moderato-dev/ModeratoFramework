@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Events;
 using Banking.IntegrationTests.Fixtures;
 using Moderato.Context;
 using Moderato.Testing.Integration;

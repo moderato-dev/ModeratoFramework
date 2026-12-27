@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Events;
 using Banking.Domain.Customers;
 using Banking.Domain.Shared.Customers.Errors;
 using Moderato.Messaging.Abstractions;

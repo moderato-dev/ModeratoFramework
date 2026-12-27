@@ -42,6 +42,5 @@
   "settings.contactName": "Contactpersoon",
   "settings.contactEmail": "E-mailadres van het contact",
   "settings.emailInvalid": "Vul een geldig e-mailadres in.",
-  "settings.save": "Opslaan",
   "settings.loading": "De organisatie wordt geladen"
 }

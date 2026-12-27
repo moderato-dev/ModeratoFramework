@@ -1,4 +1,3 @@
-using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 
@@ -27,16 +26,7 @@ internal union OwnTwoFactorError(
     PasswordLockedOutError,
     AuthenticatorCodeWrongError,
     TwoFactorOffError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator OwnTwoFactorError(PasswordCheckError error) => error switch
-    {
-        UserNotFoundError e => e,
-        NoPasswordError e => e,
-        WrongPasswordError e => e,
-        PasswordLockedOutError e => e,
-    };
-}
+    ConcurrencyConflictError);
 
 internal union ResetTwoFactorError(
     UserNotFoundError,
@@ -44,12 +34,4 @@ internal union ResetTwoFactorError(
     PermissionsNotHeldError,
     OwnSecondStepError,
     TwoFactorOffError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator ResetTwoFactorError(UserGuardError error) => error switch
-    {
-        UserNotFoundError e => e,
-        UserOnOtherUnitsError e => e,
-        PermissionsNotHeldError e => e,
-    };
-}
+    ConcurrencyConflictError);

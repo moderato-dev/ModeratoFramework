@@ -1,10 +1,9 @@
-using Catalog.Application.Contracts.Venues;
+using Catalog.Application.Contracts.Venues.Requests;
 using Catalog.Application.Venues;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Units.Abstractions;
@@ -18,7 +17,7 @@ public sealed class RenameVenueEndpoint : IEndpoint
         app.MapPut("/venues/{venueId}",
             ([FromRoute] UnitId venueId, [FromBody] RenameVenueRequest request,
              [FromServices] RenameVenueHandler handler, CancellationToken cancellationToken) =>
-                handler.HandleAsync(venueId, request, cancellationToken).ToNoContent(
+                handler.HandleAsync(new RenameVenueCommand(venueId, request), cancellationToken).ToNoContent(
                     error => error switch
                     {
                         InvalidUnitNameError e => Problems.Validation(e, nameof(RenameVenueRequest.Name)),
@@ -28,7 +27,6 @@ public sealed class RenameVenueEndpoint : IEndpoint
            .WithName("RenameVenue")
            .WithSummary("Changes the name and the slug of a venue.")
            .RequireAuthorization()   // the handler asks the permission on the venue
-           .Audited("audit.venues.renamed")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

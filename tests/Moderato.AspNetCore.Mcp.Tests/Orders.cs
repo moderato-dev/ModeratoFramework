@@ -66,6 +66,8 @@ public sealed record CustomerBlocked() : InvalidReferenceError("orders.customer-
 
 public sealed record CustomerInvalid() : InvalidError("orders.customer-invalid");
 
+public union PlaceOrderError(CustomerInvalid, CustomerBlocked, TooManyOrders);
+
 [McpServerToolType]
 public sealed class OrderTools
 {
@@ -90,7 +92,7 @@ public sealed class OrderTools
 
     [McpServerTool]
     [Authorize(Policy = OrdersModule.Change)]
-    public static Task<Result<Order, DomainError>> PlaceOrder(PlaceOrder order) =>
+    public static Task<Result<Order, PlaceOrderError>> PlaceOrder(PlaceOrder order) =>
         Decide(order).WithArgument(error => error is CustomerInvalid ? "order.customer" : null);
 
     [McpServerTool]
@@ -119,8 +121,8 @@ public sealed class OrderTools
     [Authorize(Policy = OrdersModule.Change)]
     public static string AddNote(string note) => note;
 
-    private static Task<Result<Order, DomainError>> Decide(PlaceOrder order) =>
-        Task.FromResult<Result<Order, DomainError>>(order.Customer switch
+    private static Task<Result<Order, PlaceOrderError>> Decide(PlaceOrder order) =>
+        Task.FromResult<Result<Order, PlaceOrderError>>(order.Customer switch
         {
             "?" => new CustomerInvalid(),
             "Bob" => new CustomerBlocked(),

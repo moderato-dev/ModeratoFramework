@@ -9,7 +9,7 @@ using Reservations.Application.Contracts;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Ticketing.FlowTests.Fixtures;
-using Ticketing.Host;
+using Ticketing.Host.Roles;
 
 namespace Ticketing.FlowTests.Flows;
 
@@ -74,7 +74,7 @@ public sealed class RememberingAppUsers(
         var orderId = await buyer.HoldAsync(performanceId, "S1");
         await api.SettleAsync(() => Task.FromResult(true), Cancellation);
 
-        await GiveRolesAsync(userId, AppRoles.Admin);
+        await GiveRolesAsync(userId, AdminRole.Name);
         Assert.NotEqual(0, await api.RelayAsync(Cancellation));
         await api.PassAsync(TimeSpan.FromSeconds(1), Cancellation);
 

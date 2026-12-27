@@ -1,5 +1,5 @@
+using Catalog.Application.Contracts.Halls.Queries;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Halls;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;

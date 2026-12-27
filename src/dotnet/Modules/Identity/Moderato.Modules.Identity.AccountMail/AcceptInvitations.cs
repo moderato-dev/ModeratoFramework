@@ -1,3 +1,5 @@
+using Moderato.Auditing.Abstractions;
+using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -23,7 +25,8 @@ internal sealed class AcceptInvitations(
     IOptions<InvitationOptions> options,
     IOptions<IdentityOptions> identity,
     IOptions<BffOptions> bff,
-    IServiceProvider services
+    IServiceProvider services,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<OpenInvitationResponse, InvalidInvitationError>> OpenAsync(
@@ -58,16 +61,18 @@ internal sealed class AcceptInvitations(
         AcceptInvitationRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.invitation-accepted");
+
         if (!known.HasRoleClaims
             || await FindAsync(request.Token, cancellationToken) is not { Tenant: null } found)
         {
-            return (AcceptInvitationError)new InvalidInvitationError();
+            return new InvalidInvitationError();
         }
 
         var email = found.Row.Email;
         var normalized = users.NormalizeEmail(email);
         if (await db.Users.AnyAsync(user => user.NormalizedEmail == normalized, cancellationToken))
-            return (AcceptInvitationError)new InvalidInvitationError();
+            return new InvalidInvitationError();
 
         var account = new IdentityModuleUser(email)
         {
@@ -90,14 +95,14 @@ internal sealed class AcceptInvitations(
 
             db.ChangeTracker.Clear();
             return created.Errors.Any(error => error.Code == nameof(IdentityErrorDescriber.DuplicateUserName))
-                ? (AcceptInvitationError)new InvalidInvitationError()
-                : (AcceptInvitationError)created.ToNewPasswordRefused();
+                ? new InvalidInvitationError()
+                : created.ToNewPasswordRefused();
         }
         catch (DbUpdateException exception)
             when (exception is DbUpdateConcurrencyException || IdentityAppUserStore.IsDuplicate(exception))
         {
             db.ChangeTracker.Clear();
-            return (AcceptInvitationError)new InvalidInvitationError();
+            return new InvalidInvitationError();
         }
     }
 

@@ -1,6 +1,7 @@
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Queries;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Customers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -21,7 +22,7 @@ public sealed class CustomerAccountsEndpoint : IEndpoint
                 [AsParameters] CustomerAccountsQuery query,
                 [FromServices] CustomerAccountsHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(customerId, query, cancellationToken).ToOk())
+                handler.HandleAsync(new ListCustomerAccountsQuery(customerId, query), cancellationToken).ToOk())
            .WithName("CustomerAccounts")
            .WithSummary("Lists a customer's accounts, oldest first.")
            .RequireAuthorization(BankingPermissions.AccountsRead)

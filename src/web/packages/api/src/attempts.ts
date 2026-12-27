@@ -1,9 +1,6 @@
 import type { ApiRequestInit } from './fetch.js';
+import { httpStatus } from './http-status.js';
 import { isApiProblem } from './problem.js';
-
-const httpUnauthorized = 401;
-const httpRequestTimeout = 408;
-const httpTooManyRequests = 429;
 
 // Nobody knows whether the server did it: no answer, a 5xx of a server or proxy, or the first call still runs. A 401 or
 // 429 comes before the server looks at the key, so it says nothing about an earlier call with that key.
@@ -12,9 +9,9 @@ function isAnswerUnknown(error: unknown): boolean {
     !isApiProblem(error) ||
     error.kind === 'network' ||
     error.kind === 'server' ||
-    error.status === httpUnauthorized ||
-    error.status === httpRequestTimeout ||
-    error.status === httpTooManyRequests ||
+    error.status === httpStatus.unauthorized ||
+    error.status === httpStatus.requestTimeout ||
+    error.status === httpStatus.tooManyRequests ||
     error.code === 'idempotency.in-flight'
   );
 }

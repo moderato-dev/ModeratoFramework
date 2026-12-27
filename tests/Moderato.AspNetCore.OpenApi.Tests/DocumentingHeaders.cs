@@ -6,9 +6,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
-using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.OpenApi.Tests.Fixtures;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Idempotency.AspNetCore;
 
 namespace Moderato.AspNetCore.OpenApi.Tests;
 

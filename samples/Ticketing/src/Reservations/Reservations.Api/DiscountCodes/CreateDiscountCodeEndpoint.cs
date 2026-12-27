@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Idempotency.AspNetCore;
+using Reservations.Application.Contracts.DiscountCodes.Requests;
+using Reservations.Application.Contracts.DiscountCodes.Responses;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes.Errors;
@@ -38,9 +38,6 @@ public sealed class CreateDiscountCodeEndpoint : IEndpoint
                "Creates a discount code: percentage, validity, maximum of redemptions, optionally for one performance.")
            .RequireAuthorization(ReservationsPermissions.DiscountsManage)
            .RequireIdempotencyKey()
-           .Audited(
-               "audit.discount-codes.created",
-               (CreateDiscountCodeRequest request) => new() { ["code"] = request.Code })
            .Produces<CreateDiscountCodeResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);

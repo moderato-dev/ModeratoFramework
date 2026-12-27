@@ -1,3 +1,5 @@
+using Catalog.Application.Contracts.Halls.Requests;
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Application.Contracts;
 using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Halls;
@@ -7,10 +9,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Idempotency.AspNetCore;
 
 namespace Catalog.Api.Halls;
 
@@ -36,7 +37,6 @@ public sealed class CreateHallEndpoint : IEndpoint
            .WithSummary("Creates a hall with its seating (at most 500 seats, seat labels unique within the hall).")
            .RequireAuthorization(CatalogPermissions.HallsManage)
            .RequireIdempotencyKey()
-           .Audited("audit.halls.created", (CreateHallRequest request) => new() { ["hallName"] = request.Name })
            .Produces<CreateHallResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

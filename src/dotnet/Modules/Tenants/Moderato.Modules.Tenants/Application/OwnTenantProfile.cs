@@ -1,3 +1,6 @@
+using Moderato.Auditing.Abstractions;
+using Moderato.Modules.Tenants.Contracts.Requests;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Domain;
 using Moderato.MultiTenancy.Abstractions;
@@ -8,7 +11,8 @@ namespace Moderato.Modules.Tenants.Application;
 // The profile of the tenant the request works in: an admin of a tenant reaches no other.
 internal sealed class OwnTenantProfile(
     ITenantStore tenants,
-    ITenantContext context
+    ITenantContext context,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<TenantProfileResponse, TenantNotFoundError>> GetAsync(
@@ -25,24 +29,27 @@ internal sealed class OwnTenantProfile(
         long expectedVersion,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.tenants.profile-changed");
+
         if (!Tenant.IsValidName(request.Name))
-            return (ChangeTenantProfileError)new InvalidTenantNameError();
+            return new InvalidTenantNameError();
 
         if (!Tenant.IsValidContactEmail(request.ContactEmail))
-            return (ChangeTenantProfileError)new InvalidTenantContactError();
+            return new InvalidTenantContactError();
 
         var tenantId = context.RequiredTenantId;
         var tenant = await tenants.GetAsync(tenantId, cancellationToken).ConfigureAwait(false);
         if (tenant is null)
-            return (ChangeTenantProfileError)new TenantNotFoundError(tenantId);
+            return new TenantNotFoundError(tenantId);
 
         if (tenant.Version != expectedVersion)
-            return (ChangeTenantProfileError)new StaleVersionError(expectedVersion, tenant.Version);
+            return new StaleVersionError(expectedVersion, tenant.Version);
 
         tenant.ChangeProfile(request.Name, request.ContactName, request.ContactEmail);
         var saved = await tenants.SaveAsync(tenant, cancellationToken).ConfigureAwait(false);
+        // The slug does not change here, so only a concurrent change can fail the save.
         if (saved.IsFailure)
-            return (ChangeTenantProfileError)saved.Error;
+            return new ConcurrencyConflictError();
 
         return tenant.ToProfile();
     }

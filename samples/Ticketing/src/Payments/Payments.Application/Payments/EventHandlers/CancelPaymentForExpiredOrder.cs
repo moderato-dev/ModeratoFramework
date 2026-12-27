@@ -1,6 +1,6 @@
 using Moderato.Messaging.Abstractions;
 using Payments.Domain.Shared.Payments;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Events;
 
 namespace Payments.Application.Payments.EventHandlers;
 

@@ -1,40 +1,52 @@
-using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Halls.Requests;
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Halls.Errors;
+using Moderato.Auditing.Abstractions;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Catalog.Application.Halls;
 
+public sealed record ChangeHallLayoutCommand(HallId HallId, ChangeHallLayoutRequest Request, long ExpectedVersion);
+
 public sealed class ChangeHallLayoutHandler(
     IHallRepository halls,
     IPerformanceRepository performances,
-    TimeProvider time
-)
+    TimeProvider time,
+    IAuditScopeFactory audits
+) : ICommandHandler<ChangeHallLayoutCommand, Result<HallResponse, ChangeHallLayoutError>>
 {
     public async Task<Result<HallResponse, ChangeHallLayoutError>> HandleAsync(
-        HallId hallId, ChangeHallLayoutRequest request, long expectedVersion, CancellationToken cancellationToken)
+        ChangeHallLayoutCommand command,
+        CancellationToken cancellationToken)
     {
-        var hall = await halls.GetAsync(hallId, cancellationToken);
+        var hall = await halls.GetAsync(command.HallId, cancellationToken);
         if (hall is null)
-            return (ChangeHallLayoutError)new HallErrors.NotFound(hallId);
+            return new HallErrors.NotFound(command.HallId);
 
-        if (hall.Version != expectedVersion)
-            return (ChangeHallLayoutError)new StaleVersionError(expectedVersion, hall.Version);
+        if (hall.Version != command.ExpectedVersion)
+            return new StaleVersionError(command.ExpectedVersion, hall.Version);
 
-        var layout = HallLayout.Create(request.Zones.ToZones());
+        var layout = HallLayout.Create(command.Request.Zones.ToZones());
         if (layout.IsFailure)
-            return (ChangeHallLayoutError)layout.Error;
+            return layout.Failure;
 
-        var upcoming = await performances.CountUpcomingInHallAsync(hallId, time.GetUtcNow(), cancellationToken);
+        var upcoming = await performances.CountUpcomingInHallAsync(command.HallId, time.GetUtcNow(), cancellationToken);
         var changed = hall.ChangeLayout(layout.Value, upcoming);
         if (changed.IsFailure)
-            return (ChangeHallLayoutError)changed.Error;
+            return changed.Failure;
+
+        using var audit = audits.Begin(
+            "audit.halls.layout-changed",
+            ("hallName", hall.Name.Value),
+            ("zones", hall.Layout.Zones.Count));
 
         var saved = await halls.SaveAsync(hall, cancellationToken);
         if (saved.IsFailure)
-            return (ChangeHallLayoutError)saved.Error;
+            return saved.Failure;
 
         return hall.ToResponse();
     }

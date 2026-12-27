@@ -1,6 +1,6 @@
 # Files (ADR-0059)
 
-Upload first, then the action uses the file; every download goes through the owning module's endpoint. Opt-in packages: [Files.Abstractions](../../packages/references/Moderato.Files.Abstractions.md) (Application), [AspNetCore.Files](../../packages/references/Moderato.AspNetCore.Files.md) (Api), [EntityFrameworkCore.Files](../../packages/references/Moderato.EntityFrameworkCore.Files.md) (Infrastructure.Database), [Files](../../packages/references/Moderato.Files.md) + one adapter (host).
+Upload first, then the action uses the file; every download goes through the owning module's endpoint. Opt-in packages: [Files.Abstractions](../../packages/references/Moderato.Files.Abstractions.md) (Application), [Files.AspNetCore](../../packages/references/Moderato.Files.AspNetCore.md) (Api), [Files.EntityFrameworkCore](../../packages/references/Moderato.Files.EntityFrameworkCore.md) (Infrastructure.Database), [Files](../../packages/references/Moderato.Files.md) + one adapter (host).
 
 ## Steps
 |Step|Who|What|
@@ -60,35 +60,31 @@ builder.AddModeratoFiles(files =>
 
 ## 3. Use the file in the action
 ```csharp
+public sealed record SetFloorplanCommand(EventId Id, SetFloorplanRequest Request);
+
 public sealed class SetFloorplanHandler(
     IEventRepository events,
     [FromKeyedServices(EventsNames.Module)] IFiles files
-)
+) : ICommandHandler<SetFloorplanCommand, Result<SetFloorplanError>>
 {
     public async Task<Result<SetFloorplanError>> HandleAsync(
-        EventId id,
-        SetFloorplanRequest request,
+        SetFloorplanCommand command,
         CancellationToken cancellationToken)
     {
-        var @event = await events.GetAsync(id, cancellationToken);
+        var @event = await events.GetAsync(command.Id, cancellationToken);
         if (@event is null)
-            return (SetFloorplanError)new EventErrors.NotFound(id);
+            return new EventErrors.NotFound(command.Id);
 
-        var owner = EventFiles.OwnerOf(id);
-        var pickedUp = await files.PickUpAsync(EventFiles.Floorplan, request.FileId, owner, cancellationToken);
+        var fileId = command.Request.FileId;
+        var owner = EventFiles.OwnerOf(command.Id);
+        var pickedUp = await files.PickUpAsync(EventFiles.Floorplan, fileId, owner, cancellationToken);
         if (pickedUp.IsFailure)
-        {
-            return pickedUp.Error switch
-            {
-                FileErrors.Unknown unknown => (SetFloorplanError)unknown,
-                FileErrors.NotClean notClean => (SetFloorplanError)notClean,
-            };
-        }
+            return pickedUp.Failure;
 
-        if (@event.FloorplanId is { } replaced && replaced != request.FileId)
+        if (@event.FloorplanId is { } replaced && replaced != fileId)
             files.Remove(owner, replaced);
 
-        @event.SetFloorplan(request.FileId);
+        @event.SetFloorplan(fileId);
         return await events.SaveAsync(@event, cancellationToken);   // saves the pick-up too
     }
 }
@@ -100,7 +96,7 @@ The aggregate keeps the file ID only; name, size and type come from `files.FindA
 app.MapFileUpload("/{id}/floorplan/upload", EventFiles.Floorplan).RequireAuthorization(EventPermissions.Edit);
 
 app.MapGet("/{id}/floorplan", async (EventId id, DownloadFloorplanHandler handler, CancellationToken cancellationToken) =>
-        await handler.HandleAsync(id, cancellationToken).ToFileResult())   // null = 404
+        await handler.HandleAsync(new DownloadFloorplanQuery(id), cancellationToken).ToFileResult())   // null = 404
     .WithName("DownloadFloorplan")
     .RequireAuthorization(EventPermissions.Read);
 ```
@@ -117,18 +113,15 @@ const floorplanMaxSize = 10 * 1024 * 1024;
 // Schema: '' = still uploading, being checked or refused; null = no file
 fileId: z.uuid(t('floorplan.notReady')),   // optional: z.nullable(z.uuid(…))
 
-<form.Field name="fileId">
-  {(field) => (
-    <FileUploadField
-      label={t('floorplan.label')}
-      path={getStartEventsFloorplanUploadUrl(eventId)}
-      types={floorplanTypes}
-      maxSize={floorplanMaxSize}
-      {...fieldConstraints(schema.shape.fileId)}
-      {...bindField<string | null>(field)}
-    />
-  )}
-</form.Field>
+<FormField
+  of={form} // useSchemaForm
+  as={FileUploadField}
+  name="fileId"
+  label={t('floorplan.label')}
+  path={getStartEventsFloorplanUploadUrl(eventId)}
+  types={floorplanTypes}
+  maxSize={floorplanMaxSize}
+/>
 
 <FileList
   label={t('floorplan.label')}
@@ -145,5 +138,5 @@ fileId: z.uuid(t('floorplan.notReady')),   // optional: z.nullable(z.uuid(…))
 - Deleting the owner through the DbContext deletes its files; keep them with `OwnerDeletion.KeepFiles`. `ExecuteDelete` needs `files.RemoveAll(owner)`.
 - Every upload has its own folder or shares one within its module: the start fails when two modules use one folder.
 - Never remove a definition while files wait for their action: the cleanup works in the registered folders.
-- Malware: moved to the `quarantine` container, kept 30 days, audited (`audit.files.infected`, category `security`); the uploader sees the state, the administrators get the metric alert ([scan](../../packages/references/Moderato.EntityFrameworkCore.Files.md#scan)).
+- Malware: moved to the `quarantine` container, kept 30 days, audited (`audit.files.infected`, category `security`); the uploader sees the state, the administrators get the metric alert ([scan](../../packages/references/Moderato.Files.EntityFrameworkCore.md#scan)).
 - Tests: `UseDevScanner()` finds the EICAR test text anywhere in a file; poll `GET {fileId}` until `Clean`.

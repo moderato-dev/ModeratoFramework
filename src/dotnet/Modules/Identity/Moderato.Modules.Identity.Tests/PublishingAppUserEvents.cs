@@ -1,3 +1,4 @@
+using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;

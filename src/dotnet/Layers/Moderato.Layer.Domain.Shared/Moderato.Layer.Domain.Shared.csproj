@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Domain.Shared: results, strongly typed values, shared string lengths and error keys with their generators.</Description>
+    <!-- Meta-package: no code, only dependencies on its parts. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <!--
+    For <M>.Domain.Shared (level 0, ADR-0042): never Moderato.Domain (MOD0504). PrivateAssets="none": the generators reach the
+    consumer as analyzers, and Localization.Generators its buildTransitive props (locale files as AdditionalFiles/resources).
+    Multi-tenant apps: <ModeratoMultiTenancy>true</ModeratoMultiTenancy> adds Moderato.MultiTenancy.Primitives (Moderato.Sdk).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../../Core/Moderato.Results/Moderato.Results.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Core/Moderato.Contracts/Moderato.Contracts.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Core/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Core/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Localization/Moderato.Localization.Generators/Moderato.Localization.Generators.csproj" PrivateAssets="none" />
+  </ItemGroup>
+</Project>

@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   packageId, parseNewPackageArgs, solutionFolder, packageLevel, levelRuleViolation, packageCsproj, testCsproj, assemblyMarker,
-  packageDoc, addProjectsToSlnx, addPackageVersion, packagePaths, misplacedModuleProjects, tracksPublicApi, publicApiFile, registrationNameViolation, genericRegistrationViolations,
+  packageDoc, addProjectsToSlnx, addPackageVersion, packagePaths, packageGroup, misplacedProjects, tracksPublicApi, publicApiFile, registrationNameViolation, genericRegistrationViolations,
 } from '../lib/packages.mjs';
 
 describe('packageId', () => {
@@ -39,7 +39,7 @@ describe('packageLevel places every package on its ADR-0042 level', () => {
   const cases = {
     'Moderato.Results': 0, 'Moderato.StronglyTypedValues': 0, 'Moderato.StronglyTypedValues.Generators': 0, 'Moderato.Localization.Generators': 0, 'Moderato.Contracts': 0,
     'Moderato.Domain': 1, 'Moderato.Context': 1, 'Moderato.Modularity': 1, 'Moderato.Localization': 1, 'Moderato.Jobs': 1, 'Moderato.Jobs.InMemory': 1, 'Moderato.Messaging.InProcess': 1,
-    'Moderato.Http': 2, 'Moderato.Migrations': 2, 'Moderato.Jobs.Hangfire': 2, 'Moderato.AspNetCore.Identity': 2, 'Moderato.EntityFrameworkCore.StronglyTypedValues': 2, 'Moderato.Testing.Integration.EntityFrameworkCore': 2, 'Moderato.Hosting': 2,
+    'Moderato.Http': 2, 'Moderato.Migrations': 2, 'Moderato.Jobs.Hangfire': 2, 'Moderato.AspNetCore.Identity': 2, 'Moderato.StronglyTypedValues.EntityFrameworkCore': 2, 'Moderato.Testing.Integration.EntityFrameworkCore': 2, 'Moderato.Hosting': 2,
     'Moderato.Modules.Audit': 3, 'Moderato.Modules.Audit.Migrations': 3,
     'Moderato.Sdk': 'tooling', 'Moderato.Analyzers.CodeFixes': 'tooling', 'Moderato.Templates': 'tooling', 'Moderato.Cli': 'tooling', 'Moderato.Layer.Host': 'bundle',
     '@moderato-dev/ui-contracts': 0, '@moderato-dev/api': 1, '@moderato-dev/shell': 2, '@moderato-dev/module-audit': 3, '@moderato-dev/generators': 'tooling',
@@ -60,6 +60,8 @@ describe('levelRuleViolation: a package references only lower levels (ADR-0042)'
     ['Moderato.Jobs', 'Moderato.MultiTenancy.Abstractions', "level 1: another family's .Abstractions"],
     ['Moderato.Messaging.Abstractions', 'Moderato.Domain', 'level 1: a foundation'],
     ['Moderato.AspNetCore.Bff', 'Moderato.AspNetCore.Endpoints', 'level 2: own family'],
+    ['Moderato.Files.AspNetCore', 'Moderato.AspNetCore.Endpoints', 'level 2: same technology'],
+    ['Moderato.Testing.Integration.EntityFrameworkCore', 'Moderato.Files.EntityFrameworkCore', 'level 2: test support, not a family of its technology'],
     ['Moderato.Testing.Integration', 'Moderato.AspNetCore.Endpoints', 'level 2: test support composes a host like an app'],
     ['Moderato.Hosting', 'Moderato.ServiceDefaults', 'level 2: host composition composes the level-2 integrations'],
     ['Moderato.Hosting', 'Moderato.AspNetCore.Endpoints', 'level 2: host composition composes the level-2 integrations'],
@@ -72,8 +74,8 @@ describe('levelRuleViolation: a package references only lower levels (ADR-0042)'
   ];
   for (const [from, to, why] of allowed) test(`${from} may reference ${to} (${why})`, () => assert.equal(levelRuleViolation(from, to), undefined));
   const refused = [
-    ['Moderato.EntityFrameworkCore.Auditing', 'Moderato.Modules.Audit.Contracts', /higher level/],
-    ['Moderato.EntityFrameworkCore.Idempotency', 'Moderato.AspNetCore.Idempotency', /level 2.*own family/],
+    ['Moderato.Auditing.EntityFrameworkCore', 'Moderato.Modules.Audit.Contracts', /higher level/],
+    ['Moderato.Idempotency.EntityFrameworkCore', 'Moderato.Idempotency.AspNetCore', /level 2.*own family/],
     ['Moderato.Jobs', 'Moderato.Messaging', /level 1.*own family.*Abstractions.*foundation/],
     ['Moderato.Modules.Billing', 'Moderato.Modules.Identity', /another module only through its contracts/],
     ['Moderato.Modules.Billing', 'Moderato.Modules.Audit.Contracts', /never through the audit module/],
@@ -109,12 +111,12 @@ describe('solutionFolder follows the package levels', () => {
 });
 
 describe('packagePaths', () => {
-  test('puts sources under src/dotnet, tests under tests and docs in the packages skill', () =>
+  test('puts sources in their group folder, tests under tests and docs in the packages skill', () =>
     assert.deepEqual(packagePaths('Moderato.Results'), {
-      project: 'src/dotnet/Moderato.Results/Moderato.Results.csproj',
-      marker: 'src/dotnet/Moderato.Results/AssemblyMarker.cs',
-      publicApiShipped: 'src/dotnet/Moderato.Results/PublicAPI.Shipped.txt',
-      publicApiUnshipped: 'src/dotnet/Moderato.Results/PublicAPI.Unshipped.txt',
+      project: 'src/dotnet/Core/Moderato.Results/Moderato.Results.csproj',
+      marker: 'src/dotnet/Core/Moderato.Results/AssemblyMarker.cs',
+      publicApiShipped: 'src/dotnet/Core/Moderato.Results/PublicAPI.Shipped.txt',
+      publicApiUnshipped: 'src/dotnet/Core/Moderato.Results/PublicAPI.Unshipped.txt',
       testProject: 'tests/Moderato.Results.Tests/Moderato.Results.Tests.csproj',
       doc: 'claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Results.md',
     }));
@@ -126,23 +128,37 @@ describe('packagePaths', () => {
   });
 });
 
-describe('misplacedModuleProjects', () => {
+describe('packageGroup', () => {
+  const cases = {
+    'Moderato.Results': 'Core', 'Moderato.WebPush': 'Core', 'Moderato.StronglyTypedValues.EntityFrameworkCore': 'Core',
+    'Moderato.AspNetCore.Bff.SqlServer': 'AspNetCore', 'Moderato.EntityFrameworkCore.Outbox': 'EntityFrameworkCore',
+    'Moderato.Layer.Domain.Shared': 'Layers', 'Moderato.Testing.Integration.Mcp': 'Tooling', 'Moderato.Analyzers.CodeFixes': 'Tooling',
+    'Moderato.Files.S3': 'Modules/Files', 'Moderato.Modules.Files.Migrations': 'Modules/Files', 'Moderato.Files.AspNetCore': 'Modules/Files',
+    'Moderato.Auditing.Primitives': 'Modules/Audit', 'Moderato.Modules.Audit': 'Modules/Audit',
+  };
+  for (const [id, group] of Object.entries(cases)) test(`${id} lies in ${group}`, () => assert.equal(packageGroup(id), group));
+  test('a package of an unknown family is refused and points to the group table', () => assert.throws(() => packageGroup('Moderato.Unknown'), /no group folder.*scripts\/lib\/packages\.mjs/));
+});
+
+describe('misplacedProjects', () => {
   test('accepts module projects and their tests in the folder of the module, and every other project', () =>
-    assert.deepEqual(misplacedModuleProjects([
+    assert.deepEqual(misplacedProjects([
       'src/dotnet/Modules/Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj',
       'src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj',
-      'src/dotnet/Moderato.Modularity/Moderato.Modularity.csproj',
+      'src/dotnet/Core/Moderato.Modularity/Moderato.Modularity.csproj',
       'tests/Moderato.Results.Tests/Moderato.Results.Tests.csproj',
     ]), []));
-  test('names each module project outside its module folder and where it belongs', () =>
-    assert.deepEqual(misplacedModuleProjects([
+  test('names each project outside its folder and where it belongs', () =>
+    assert.deepEqual(misplacedProjects([
       'src/dotnet/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj',
       'tests/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj',
       'src/dotnet/Modules/Identity/Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj',
+      'src/dotnet/Moderato.Results/Moderato.Results.csproj',
     ]), [
       'src/dotnet/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj: belongs in src/dotnet/Modules/Audit/Moderato.Modules.Audit/',
       'tests/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj: belongs in src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/',
       'src/dotnet/Modules/Identity/Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj: belongs in src/dotnet/Modules/Audit/Moderato.Modules.Audit.Contracts/',
+      'src/dotnet/Moderato.Results/Moderato.Results.csproj: belongs in src/dotnet/Core/Moderato.Results/',
     ]));
 });
 
@@ -157,7 +173,7 @@ describe('packageCsproj', () => {
     const xml = packageCsproj({ id: 'Moderato.Modules.Billing', refs: ['Moderato.Modules.Billing.Contracts', 'Moderato.Modules.Audit.Contracts', 'Moderato.Domain'] });
     assert.match(xml, /Include="\.\.\/Moderato\.Modules\.Billing\.Contracts\/Moderato\.Modules\.Billing\.Contracts\.csproj"/);
     assert.match(xml, /Include="\.\.\/\.\.\/Audit\/Moderato\.Modules\.Audit\.Contracts\/Moderato\.Modules\.Audit\.Contracts\.csproj"/);
-    assert.match(xml, /Include="\.\.\/\.\.\/\.\.\/Moderato\.Domain\/Moderato\.Domain\.csproj"/);
+    assert.match(xml, /Include="\.\.\/\.\.\/\.\.\/Core\/Moderato\.Domain\/Moderato\.Domain\.csproj"/);
   });
   test('a package without references has no empty item group', () => assert.doesNotMatch(packageCsproj({ id: 'Moderato.Results' }), /ItemGroup/));
   test('an analyzer targets netstandard2.0 and is a Roslyn component', () => {
@@ -166,13 +182,13 @@ describe('packageCsproj', () => {
     assert.match(xml, /<IsRoslynComponent>true<\/IsRoslynComponent>/);
   });
   test('a meta-package ships no build output and passes analyzers of its parts through', () => {
-    const xml = packageCsproj({ id: 'Moderato.Layer.Domain', meta: true, refs: ['Moderato.Results', 'Moderato.Ids.Generators'] });
+    const xml = packageCsproj({ id: 'Moderato.Layer.Domain', meta: true, refs: ['Moderato.Results', 'Moderato.StronglyTypedValues.Generators'] });
     assert.match(xml, /<IncludeBuildOutput>false<\/IncludeBuildOutput>/);
     assert.match(xml, /NU5128/);
     assert.match(xml, /Moderato\.Results\.csproj" PrivateAssets="none" \/>/);
-    assert.match(xml, /Moderato\.Ids\.Generators\.csproj" PrivateAssets="none" \/>/);
+    assert.match(xml, /Moderato\.StronglyTypedValues\.Generators\.csproj" PrivateAssets="none" \/>/);
   });
-  test('output ends with a single newline', () => assert.match(packageCsproj({ id: 'Moderato.X' }), /<\/Project>\n$/));
+  test('output ends with a single newline', () => assert.match(packageCsproj({ id: 'Moderato.Results' }), /<\/Project>\n$/));
 });
 
 describe('testCsproj', () => {
@@ -180,12 +196,12 @@ describe('testCsproj', () => {
     const xml = testCsproj({ id: 'Moderato.Results' });
     assert.match(xml, /<IsTestProject>true<\/IsTestProject>/);
     assert.match(xml, /<PackageReference Include="xunit\.v3" \/>/);
-    assert.match(xml, /<ProjectReference Include="\.\.\/\.\.\/src\/dotnet\/Moderato\.Results\/Moderato\.Results\.csproj" \/>/);
+    assert.match(xml, /<ProjectReference Include="\.\.\/\.\.\/src\/dotnet\/Core\/Moderato\.Results\/Moderato\.Results\.csproj" \/>/);
     assert.doesNotMatch(xml, /Version=/);
   });
   test('of a framework module references the package beside it', () =>
     assert.match(testCsproj({ id: 'Moderato.Modules.Audit' }), /<ProjectReference Include="\.\.\/Moderato\.Modules\.Audit\/Moderato\.Modules\.Audit\.csproj" \/>/));
-  test('contains no placeholder test', () => assert.doesNotMatch(testCsproj({ id: 'Moderato.X' }), /Compile/));
+  test('contains no placeholder test', () => assert.doesNotMatch(testCsproj({ id: 'Moderato.Results' }), /Compile/));
 });
 
 describe('assemblyMarker', () => {

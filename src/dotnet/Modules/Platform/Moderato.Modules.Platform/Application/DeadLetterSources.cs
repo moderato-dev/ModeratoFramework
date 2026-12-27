@@ -1,5 +1,6 @@
 using Moderato.Jobs.Abstractions;
 using Moderato.Messaging.Abstractions;
+using Moderato.Modules.Platform.Contracts.Responses;
 using Moderato.Modules.Platform.Contracts;
 
 namespace Moderato.Modules.Platform.Application;

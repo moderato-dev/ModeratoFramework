@@ -9,8 +9,8 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
-    <ProjectReference Include="../../../Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
-    <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
+    <ProjectReference Include="../../Localization/Moderato.Localization/Moderato.Localization.csproj" />
     <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>

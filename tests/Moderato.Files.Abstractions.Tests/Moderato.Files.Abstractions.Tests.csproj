@@ -4,6 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Files.Abstractions/Moderato.Files.Abstractions.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Files/Moderato.Files.Abstractions/Moderato.Files.Abstractions.csproj" />
   </ItemGroup>
 </Project>

@@ -2,11 +2,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
-using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Api;
@@ -22,7 +22,6 @@ internal sealed class DisableRoleEndpoint : IEndpoint
            .WithName("DisableRole")
            .WithSummary("Switches a static role off: it grants nothing.")
            .RequirePermissionOnTenant(IdentityPermissions.RolesDisable)
-           .Audited("audit.identity.role-disabled")
            .Produces<RoleResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

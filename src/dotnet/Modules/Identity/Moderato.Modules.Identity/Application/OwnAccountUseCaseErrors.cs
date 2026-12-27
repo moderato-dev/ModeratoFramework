@@ -36,13 +36,4 @@ internal union ChangeOwnPasswordError(
     WrongPasswordError,
     PasswordLockedOutError,
     UnchangedPasswordError,
-    NewPasswordRefusedError)
-{
-    public static implicit operator ChangeOwnPasswordError(PasswordCheckError error) => error switch
-    {
-        UserNotFoundError e => e,
-        NoPasswordError e => e,
-        WrongPasswordError e => e,
-        PasswordLockedOutError e => e,
-    };
-}
+    NewPasswordRefusedError);

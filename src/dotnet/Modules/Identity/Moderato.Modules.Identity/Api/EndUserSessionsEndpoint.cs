@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.ProblemDetails;
@@ -21,6 +20,5 @@ internal sealed class EndUserSessionsEndpoint : IEndpoint
            .WithName("EndUserSessions")
            .WithSummary("Signs a user out everywhere.")
            .RequireAuthorization(IdentityPermissions.SessionsEnd)
-           .Audited(IdentityAuditKeys.UserSessionsEnded)
            .ProducesProblem(StatusCodes.Status404NotFound);
 }

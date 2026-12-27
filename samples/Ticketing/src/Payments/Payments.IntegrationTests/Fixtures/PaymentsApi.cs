@@ -1,15 +1,19 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Contracts;
 using Moderato.Http;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
+using Moderato.Results;
 using Moderato.Testing.Integration;
 using Payments.Application.Contracts;
 using Payments.Database.Migrations;
 using Payments.Domain.Shared;
 using Payments.Infrastructure.FakePsp;
 using Payments.Module;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Queries;
+using Reservations.Application.Contracts.Orders.Responses;
+using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Payments.IntegrationTests.Fixtures;
 
@@ -21,7 +25,7 @@ public sealed class PaymentsApi(
     public const string Globex = "0193f000-0000-7000-8000-000000000002";
     public const string WebhookSecret = "payments-tests-webhook-secret";
 
-    protected override string ConnectionStringName => PaymentsNames.ConnectionStringName;
+    protected override string ConnectionStringName => PaymentsNames.Module;
     public FakePspServer Psp { get; } = new();
     public ScriptedPayableOrders Orders { get; } = new();
 
@@ -47,7 +51,7 @@ public sealed class PaymentsApi(
             "https://ticketing.test/booking/orders/{orderId}")
         .WithSetting(PspClientSetting(nameof(ModeratoHttpClientOptions.BaseAddress)), "https://psp.example.com/")
         .WithSetting(PspClientSetting(nameof(ModeratoHttpClientOptions.AttemptTimeout)), "00:00:00.200")
-        .ReplaceService<IPayableOrders>(Orders)
+        .ReplaceService<IQueryHandler<GetPayableOrderQuery, Result<PayableOrder, OrderErrors.NotFound>>>(Orders)
         .ConfigureServices(services =>
             services.AddHttpClient(FakePspClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Psp));
 

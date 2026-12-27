@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Infrastructure.Database: typed IDs, concurrency, tenant isolation, outbox and migrations on EF Core and SQL Server.</Description>
+    <!-- Meta-package: no code, only dependencies on its parts. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <!-- For <M>.Infrastructure.Database: the EF Core packages and the messaging runtime the outbox plugs into. -->
+  <ItemGroup>
+    <ProjectReference Include="../../Core/Moderato.StronglyTypedValues.EntityFrameworkCore/Moderato.StronglyTypedValues.EntityFrameworkCore.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../EntityFrameworkCore/Moderato.EntityFrameworkCore/Moderato.EntityFrameworkCore.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Audit/Moderato.Auditing.EntityFrameworkCore/Moderato.Auditing.EntityFrameworkCore.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Idempotency/Moderato.Idempotency.EntityFrameworkCore/Moderato.Idempotency.EntityFrameworkCore.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Messaging/Moderato.Messaging/Moderato.Messaging.csproj" PrivateAssets="none" />
+  </ItemGroup>
+</Project>

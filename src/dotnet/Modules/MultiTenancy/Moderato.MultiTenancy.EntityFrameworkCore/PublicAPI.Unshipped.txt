@@ -1,0 +1,18 @@
+#nullable enable
+const Moderato.MultiTenancy.EntityFrameworkCore.TenantOwnership.QueryFilterName = "Moderato.Tenant" -> string!
+const Moderato.MultiTenancy.EntityFrameworkCore.TenantOwnership.TenantIdProperty = "TenantId" -> string!
+Moderato.MultiTenancy.EntityFrameworkCore.ITenantIsolatedDbContext
+Moderato.MultiTenancy.EntityFrameworkCore.ITenantIsolatedDbContext.TenantIsolation.get -> Moderato.MultiTenancy.EntityFrameworkCore.TenantIsolation!
+Moderato.MultiTenancy.EntityFrameworkCore.TenantIdConverter
+Moderato.MultiTenancy.EntityFrameworkCore.TenantIdConverter.TenantIdConverter() -> void
+Moderato.MultiTenancy.EntityFrameworkCore.TenantIsolation
+Moderato.MultiTenancy.EntityFrameworkCore.TenantIsolation.BypassForHostMaintenance(string! reason) -> System.IDisposable!
+Moderato.MultiTenancy.EntityFrameworkCore.TenantIsolation.IsBypassed.get -> bool
+Moderato.MultiTenancy.EntityFrameworkCore.TenantIsolation.TenantId.get -> Moderato.MultiTenancy.Primitives.TenantId?
+Moderato.MultiTenancy.EntityFrameworkCore.TenantIsolation.TenantIsolation(Moderato.MultiTenancy.Abstractions.ITenantContext! tenantContext) -> void
+Moderato.MultiTenancy.EntityFrameworkCore.TenantIsolationDbContextOptionsBuilderExtensions
+Moderato.MultiTenancy.EntityFrameworkCore.TenantOwnership
+static Moderato.MultiTenancy.EntityFrameworkCore.TenantIsolationDbContextOptionsBuilderExtensions.UseTenantIsolation(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder! optionsBuilder) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!
+static Moderato.MultiTenancy.EntityFrameworkCore.TenantIsolationDbContextOptionsBuilderExtensions.UseTenantIsolation<TContext>(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>! optionsBuilder) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>!
+static Moderato.MultiTenancy.EntityFrameworkCore.TenantOwnership.IsTenantOwned<TRow>(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TRow!>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TRow!>!
+static Moderato.MultiTenancy.EntityFrameworkCore.TenantOwnership.IsTenantOwned<TOwner, TDependent>(this Microsoft.EntityFrameworkCore.Metadata.Builders.OwnedNavigationBuilder<TOwner!, TDependent!>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.OwnedNavigationBuilder<TOwner!, TDependent!>!

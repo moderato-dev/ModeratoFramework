@@ -1,0 +1,96 @@
+<Project>
+  <!--
+    Imported after the project body (CustomAfterDirectoryBuildTargets, registered in Sdk.props). Property conditions here
+    see values set in a project file; Sdk.targets cannot, because <Sdk Name="Moderato.Sdk" /> in Directory.Build.props
+    imports it at the end of that file, before the project body.
+  -->
+
+  <!-- Lock files: same packages everywhere; CI fails when packages.lock.json is stale.
+       Opt out in a project file with <ModeratoLockFiles>false</ModeratoLockFiles>. -->
+  <PropertyGroup Condition="'$(ModeratoLockFiles)' != 'false'">
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(ContinuousIntegrationBuild)' == 'true'">true</RestoreLockedMode>
+  </PropertyGroup>
+
+  <!-- Tests live beside the code they test, inside the module's folder (ADR-0012): never a package or part of a publish. -->
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+  </PropertyGroup>
+
+  <!-- The Web SDK still transforms web.config when IsPublishable=false skipped the publish: it fails on the missing folder. -->
+  <PropertyGroup Condition="'$(IsPublishable)' == 'false'">
+    <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
+  </PropertyGroup>
+
+  <!-- Opt-in multitenancy (ADR-0042): <ModeratoMultiTenancy>true</ModeratoMultiTenancy> in the app's Directory.Build.props adds
+       the family package that matches the layer package a project references (like UseWPF in Microsoft.NET.Sdk). NuGet
+       dependencies are static, so the layer packages leave the family out; an MSBuild project SDK is resolved before restore. -->
+  <ItemGroup Condition="'$(ModeratoMultiTenancy)' == 'true'">
+    <PackageReference Include="Moderato.MultiTenancy.Primitives"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.MultiTenancy.Primitives'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Domain.Shared'))' == 'true' or '@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Domain'))' == 'true' or '@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Contracts'))' == 'true')" />
+    <PackageReference Include="Moderato.MultiTenancy.Abstractions"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.MultiTenancy.Abstractions'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Application'))' == 'true')" />
+    <PackageReference Include="Moderato.MultiTenancy.AspNetCore"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.MultiTenancy.AspNetCore'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Api'))' == 'true')" />
+    <PackageReference Include="Moderato.MultiTenancy.EntityFrameworkCore"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.MultiTenancy.EntityFrameworkCore'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Infrastructure.EfCore'))' == 'true')" />
+    <PackageReference Include="Moderato.MultiTenancy"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.MultiTenancy'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Host'))' == 'true')" />
+  </ItemGroup>
+
+  <!-- Opt-in units (ADR-0065), the same way: <ModeratoUnits>true</ModeratoUnits>. With or without multitenancy. -->
+  <ItemGroup Condition="'$(ModeratoUnits)' == 'true'">
+    <PackageReference Include="Moderato.Units.Primitives"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Units.Primitives'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Domain.Shared'))' == 'true' or '@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Domain'))' == 'true' or '@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Contracts'))' == 'true')" />
+    <PackageReference Include="Moderato.Units.Abstractions"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Units.Abstractions'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Application'))' == 'true')" />
+    <PackageReference Include="Moderato.Units.AspNetCore"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Units.AspNetCore'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Api'))' == 'true' or '@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Host'))' == 'true')" />
+    <PackageReference Include="Moderato.Units.EntityFrameworkCore"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Units.EntityFrameworkCore'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Infrastructure.EfCore'))' == 'true')" />
+    <PackageReference Include="Moderato.Units"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Units'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Host'))' == 'true')" />
+  </ItemGroup>
+
+  <!-- OpenAPI descriptions and examples (ASP.NET Core's XML comment generator in the host's compilation): it reads the XML docs of
+       project references only, and only through the targets of a directly referenced Microsoft.AspNetCore.OpenApi (the Moderato
+       package references it transitively). Also hand it those of project references and of Moderato packages (PagedResult, ...). -->
+  <Target Name="ModeratoOpenApiXmlDocs" AfterTargets="ResolveReferences;GenerateAdditionalXmlFilesForOpenApi">
+    <ItemGroup>
+      <_ModeratoXmlDocDll Include="@(ReferencePath)"
+                          Condition="'%(Extension)' == '.dll' and ('%(ReferenceSourceTarget)' == 'ProjectReference' or $([System.String]::new('%(Filename)').StartsWith('Moderato.')))" />
+      <_ModeratoXmlDoc Include="@(_ModeratoXmlDocDll->'%(RootDir)%(Directory)%(Filename).xml')" />
+      <AdditionalFiles Include="@(_ModeratoXmlDoc)" Exclude="@(AdditionalFiles)" Condition="Exists('%(FullPath)')" KeepMetadata="Identity" />
+    </ItemGroup>
+  </Target>
+
+  <!-- XML docs of NuGet packages next to the host's assemblies (runtime readers of docs: OpenAPI, MCP tool descriptions). Hosts only;
+       opt out with <ModeratoCopyPackageXmlDocs>false</ModeratoCopyPackageXmlDocs>. -->
+  <Target Name="ModeratoCopyPackageXmlDocs" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(OutputType)' == 'Exe' and '$(ModeratoCopyPackageXmlDocs)' != 'false'">
+    <ItemGroup>
+      <_ModeratoPackageDll Include="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.dll' and '%(ReferenceCopyLocalPaths.NuGetPackageId)' != ''" />
+      <_ModeratoPackageXml Include="@(_ModeratoPackageDll->'%(RootDir)%(Directory)%(Filename).xml')" />
+      <_ModeratoPackageXmlExisting Include="@(_ModeratoPackageXml)" Condition="Exists('%(FullPath)')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_ModeratoPackageXmlExisting)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- The build-time tool names a document after the project (<Host>_<module>.json): a module document gets its own name
+       (openapi/<module>.json), the combined one keeps <Host>.json. The tool's file list says which it wrote. -->
+  <Target Name="ModeratoModuleOpenApiDocuments" AfterTargets="GenerateOpenApiDocuments"
+          Condition="'$(_OpenApiDocumentsCache)' != '' and Exists('$(_OpenApiDocumentsCache)')">
+    <ReadLinesFromFile File="$(_OpenApiDocumentsCache)">
+      <Output TaskParameter="Lines" ItemName="_ModeratoOpenApiDocument" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_ModeratoModuleOpenApiDocument Include="@(_ModeratoOpenApiDocument->'%(FullPath)')"
+                                      Condition="$([System.String]::new('%(Filename)').StartsWith('$(MSBuildProjectName)_')) and Exists('%(FullPath)')" />
+      <_ModeratoModuleOpenApiDocument Update="@(_ModeratoModuleOpenApiDocument)">
+        <ModuleFile>%(RootDir)%(Directory)$([System.String]::new('%(Filename)').Substring($([MSBuild]::Add($(MSBuildProjectName.Length), 1))))%(Extension)</ModuleFile>
+      </_ModeratoModuleOpenApiDocument>
+    </ItemGroup>
+    <Move SourceFiles="@(_ModeratoModuleOpenApiDocument)" DestinationFiles="@(_ModeratoModuleOpenApiDocument->'%(ModuleFile)')" />
+  </Target>
+</Project>

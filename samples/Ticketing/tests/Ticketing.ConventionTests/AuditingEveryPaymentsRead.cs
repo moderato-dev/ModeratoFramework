@@ -1,8 +1,8 @@
-using Payments.Application.Contracts.Payments;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.Auditing;
 using Moderato.Auditing;
+using Moderato.Auditing.AspNetCore;
+using Payments.Application.Contracts.Payments.Responses;
 
 namespace Ticketing.ConventionTests;
 

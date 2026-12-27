@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
+using Moderato.Auditing.Abstractions;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 using Moderato.Units.Abstractions;
@@ -12,7 +14,8 @@ internal sealed class AssignRole(
     IRoleAssignmentStore assignments,
     KnownRoles known,
     UserReach reach,
-    IServiceProvider services
+    IServiceProvider services,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<UserRolesResponse, UserNotFoundError>> GetAsync(
@@ -35,12 +38,14 @@ internal sealed class AssignRole(
         Guid? unitId,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-assigned");
+
         var allowed = await CheckAsync(key, unitId, cancellationToken);
         if (allowed.IsFailure)
             return allowed;
 
         var saved = await assignments.AssignAsync(userId.Value, key, unitId, cancellationToken);
-        return saved.IsFailure ? (AssignRoleError)saved.Error : new Success();
+        return saved.IsFailure ? saved.Failure : new Success();
     }
 
     // Whether the caller may give the role there. For the whole tenant the permission to assign is the endpoint's.
@@ -50,16 +55,16 @@ internal sealed class AssignRole(
         CancellationToken cancellationToken)
     {
         if (unitId is null && known.HasExternalRoles)
-            return (AssignRoleError)new ExternalRolesError();
+            return new ExternalRolesError();
 
         if (await catalog.FindAsync(key, cancellationToken) is not { } role)
-            return (AssignRoleError)new RoleNotFoundError(key);
+            return new RoleNotFoundError(key);
 
         if (role.IsDisabled)
-            return (AssignRoleError)new RoleDisabledError(key);
+            return new RoleDisabledError(key);
 
         if (!role.Levels.HasFlag(unitId is null ? catalog.Level : RoleLevels.Unit))
-            return (AssignRoleError)new RoleLevelError(key);
+            return new RoleLevelError(key);
 
         var missing = await NotHeldAsync(
             IdentityPermissions.RoleAssignmentsAssign,
@@ -68,13 +73,13 @@ internal sealed class AssignRole(
             unitId,
             cancellationToken);
         if (missing.Count > 0)
-            return (AssignRoleError)new PermissionsNotHeldError(missing);
+            return new PermissionsNotHeldError(missing);
 
         if (unitId is { } unit
             && (await services.GetRequiredService<IUnitTree>().GetAsync(cancellationToken))
                 .Find(UnitId.From(unit)) is null)
         {
-            return (AssignRoleError)new UnitNotFoundError(UnitId.From(unit));
+            return new UnitNotFoundError(UnitId.From(unit));
         }
 
         return new Success();
@@ -87,8 +92,10 @@ internal sealed class AssignRole(
         Guid? unitId,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-removed");
+
         if (unitId is null && known.HasExternalRoles)
-            return (AssignRoleError)new ExternalRolesError();
+            return new ExternalRolesError();
 
         var role = await catalog.FindAsync(key, cancellationToken);
         var missing = await NotHeldAsync(
@@ -98,10 +105,10 @@ internal sealed class AssignRole(
             unitId,
             cancellationToken);
         if (missing.Count > 0)
-            return (AssignRoleError)new PermissionsNotHeldError(missing);
+            return new PermissionsNotHeldError(missing);
 
         var saved = await assignments.RemoveAsync(userId.Value, key, unitId, cancellationToken);
-        return saved.IsFailure ? (AssignRoleError)saved.Error : new Success();
+        return saved.IsFailure ? saved.Failure : new Success();
     }
 
     // On a unit also the permission itself: the endpoint asked it for the unit, not for the units below.

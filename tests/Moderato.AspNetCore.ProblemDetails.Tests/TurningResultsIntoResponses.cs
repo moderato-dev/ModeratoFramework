@@ -154,8 +154,8 @@ public sealed class TurningResultsIntoResponses : IAsyncLifetime
     private static Task<Result<RenameError>> Rename(long accountId) =>
         Task.FromResult<Result<RenameError>>(accountId switch
         {
-            400 => (RenameError)new InvalidAccountNameError(AccountNameProblem.Empty),
-            404 => (RenameError)new CustomerNotFoundError(accountId),
+            400 => new InvalidAccountNameError(AccountNameProblem.Empty),
+            404 => new CustomerNotFoundError(accountId),
             _ => Result.Ok(),
         });
 }

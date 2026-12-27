@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Modules.Identity.Application;
 
@@ -20,6 +19,5 @@ internal sealed class EndOwnSessionEndpoint : IEndpoint
             })
            .WithName("EndOwnSession")
            .WithSummary("Ends one own session.")
-           .RequireAuthorization()
-           .Audited(IdentityAuditKeys.OwnSessionEnded);
+           .RequireAuthorization();
 }

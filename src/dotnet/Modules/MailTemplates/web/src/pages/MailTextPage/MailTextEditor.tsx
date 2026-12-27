@@ -3,13 +3,11 @@ import {
   bindField,
   FormErrorSummary,
   FormProblem,
-  schemaValidation,
   UnsavedChangesGuard,
-  useFieldErrors,
+  useSchemaForm,
 } from '@moderato-dev/shell';
 import { Form, Stack } from '@moderato-dev/ui-contracts/components';
 import { TemplateField } from '@moderato-dev/ui-markdown-contracts/components';
-import { useForm } from '@tanstack/react-form';
 import { useEffect, useMemo, useRef } from 'react';
 import type { MailTextResponse } from '../../api/generated/mail-templates/index.js';
 import { fieldOptions } from '../../lib/fieldOptions.js';
@@ -41,24 +39,24 @@ export function MailTextEditor({ reach, text }: MailTextEditorProps) {
     tries.test.reset();
   };
   const schema = useMemo(() => mailTextSchema(t), [t]);
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: { subject: text.subject, body: text.body },
-    ...schemaValidation(schema),
-    onSubmit: ({ value }) => {
+    error: change.error ?? tries.preview.error ?? tries.test.error,
+    onSubmit: (values) => {
       forget();
-      change.mutate(schema.parse(value));
+      change.mutate(values);
     },
   });
   useEffect(() => {
     resetForm.current = () => {
-      form.reset(form.state.values);
+      form.api.reset(form.api.state.values);
     };
   }, [form]);
   const use = (subject: string, body: string) => {
-    form.setFieldValue('subject', subject);
-    form.setFieldValue('body', body);
+    form.api.setFieldValue('subject', subject);
+    form.api.setFieldValue('body', body);
   };
-  const serverErrors = useFieldErrors(change.error ?? tries.preview.error ?? tries.test.error);
   const common = { isRequired: true, isReadOnly: !text.canEdit };
   const blocks = useMemo(() => mailBlocks(t), [t]);
   const onUse = text.canEdit ? use : undefined;
@@ -66,19 +64,19 @@ export function MailTextEditor({ reach, text }: MailTextEditorProps) {
     <Stack gap="lg">
       <Form
         aria-label={text.name}
-        onSubmit={() => void form.handleSubmit()}
+        onSubmit={() => void form.api.handleSubmit()}
         summary={
           <>
             <FormProblem error={change.error} testId="mail-text-problem" />
-            <FormErrorSummary form={form} title={text.name} />
+            <FormErrorSummary form={form.api} title={text.name} />
           </>
         }
       >
         <Stack gap="md">
-          <form.Field name="subject">
+          <form.api.Field name="subject">
             {(field) => (
               <TemplateField
-                {...bindField<string>(field, serverErrors)}
+                {...bindField<string>(field, form.serverErrors)}
                 {...common}
                 label={t('subject')}
                 fields={fieldOptions(text.fields, field.state.value)}
@@ -86,11 +84,11 @@ export function MailTextEditor({ reach, text }: MailTextEditorProps) {
                 testId="mail-text-subject"
               />
             )}
-          </form.Field>
-          <form.Field name="body">
+          </form.api.Field>
+          <form.api.Field name="body">
             {(field) => (
               <TemplateField
-                {...bindField<string>(field, serverErrors)}
+                {...bindField<string>(field, form.serverErrors)}
                 {...common}
                 label={t('body')}
                 description={t('body.help')}
@@ -101,24 +99,24 @@ export function MailTextEditor({ reach, text }: MailTextEditorProps) {
                 testId="mail-text-body"
               />
             )}
-          </form.Field>
+          </form.api.Field>
           {text.canEdit ? (
-            <form.Subscribe selector={(state) => state}>
-              {() => <MailTextActions form={form} reach={reach} text={text} save={save} />}
-            </form.Subscribe>
+            <form.api.Subscribe selector={(state) => state}>
+              {() => <MailTextActions form={form.api} reach={reach} text={text} save={save} />}
+            </form.api.Subscribe>
           ) : null}
         </Stack>
-        <UnsavedChangesGuard form={form} />
+        <UnsavedChangesGuard form={form.api} />
       </Form>
       <TryMailText
         tries={tries}
         onPreview={() => {
           forget();
-          tries.preview.mutate(form.state.values);
+          tries.preview.mutate(form.api.state.values);
         }}
         onSendTest={() => {
           forget();
-          tries.test.mutate(form.state.values);
+          tries.test.mutate(form.api.state.values);
         }}
       />
       <OriginalText text={text} onUse={onUse} />

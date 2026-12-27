@@ -1,8 +1,10 @@
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Moderato.Modules.Identity.Infrastructure.Database;
 
 namespace Moderato.Modules.Identity.Infrastructure;
 
@@ -42,9 +44,10 @@ internal sealed partial class SignInHistoryCleanup(
             while (await timer.WaitForNextTickAsync(stoppingToken))
                 await TryRunAsync(stoppingToken);
         }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        catch (Exception exception) when (stoppingToken.IsCancellationRequested
+            && exception is OperationCanceledException or DbException)
         {
-            // The host stops.
+            // The host stops; SqlClient can answer a cancelled command with a SqlException.
         }
     }
 

@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 
@@ -19,13 +18,10 @@ public sealed class CancelPerformanceEndpoint : IEndpoint
                 [FromRoute] PerformanceId performanceId,
                 [FromServices] CancelPerformanceHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(performanceId, cancellationToken).ToNoContent())
+                handler.HandleAsync(new CancelPerformanceCommand(performanceId), cancellationToken).ToNoContent())
            .WithName("CancelPerformance")
            .WithSummary("Cancels a draft or a performance on sale, until it starts.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
-           .Audited(
-               "audit.performances.cancelled",
-               (PerformanceId performanceId) => new() { ["performanceId"] = performanceId.ToString() })
            .Produces(StatusCodes.Status204NoContent)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

@@ -1,5 +1,5 @@
 using System.Net;
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
 using Banking.IntegrationTests.Fixtures;
 using Moderato.Testing.Integration;
 

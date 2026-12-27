@@ -1,14 +1,15 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.Auditing;
-using Moderato.EntityFrameworkCore.Files;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Files.EntityFrameworkCore;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
 using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Files.Application;
 using Moderato.Modules.Files.Infrastructure;
+using Moderato.Modules.Files.Infrastructure.Database;
 
 namespace Moderato.Modules.Files;
 

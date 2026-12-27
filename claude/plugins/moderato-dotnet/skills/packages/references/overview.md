@@ -8,7 +8,8 @@ The namespace is the package name, extension methods included (`AddModeratoJobs`
 |Package|Namespace|
 |-|-|
 |`Moderato.StronglyTypedValues`: JSON converter bases|`Moderato.StronglyTypedValues.Json`|
-|`Moderato.Modules.<Name>` (not AuthorizationServer: its package name): its builder, tables and stored user (`IdentityModuleBuilder`, `AuditTables`)|`Moderato.Modules.<Name>.Infrastructure`|
+|`Moderato.Modules.<Name>` (not AuthorizationServer: its package name): its builder and stored user (`IdentityModuleBuilder`)|`Moderato.Modules.<Name>.Infrastructure`|
+|`Moderato.Modules.<Name>`: its `*Tables` type (`AuditTables`)|`Moderato.Modules.<Name>.Infrastructure.Database`|
 |`Moderato.Modules.<Name>.Migrations`: `AddAudit()`, `AddIdentity()`, … on the Migrator|`Moderato.Migrations`|
 |`Moderato.Modules.AuthorizationServer.KeyVault`|`Moderato.Modules.AuthorizationServer`|
 
@@ -47,7 +48,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Modularity.Generators`|`builder.AddReferencedModules()`: one `AddModule<T>()` per referenced module, generated in a host project (`AppModules.g.cs`)|
 |`Moderato.Localization`|JSON + ICU `IStringLocalizer`|
 |`Moderato.MultiTenancy.Abstractions` · `Moderato.MultiTenancy`|`ITenantContext`, `ITenantCatalog` · implementation, configured catalog; opt-in|
-|`Moderato.Units.Abstractions` · `Moderato.Units`|`IUnits`: create, rename, archive, restore; `IUnitAccess`, `VisibleUnits`, `IUnitTree`: where the user has a permission · `UnitPath`, `IUnitContext`: the unit of the scope; opt-in|
+|`Moderato.Units.Abstractions` · `Moderato.Units`|`IUnitRepository<TUnit>`: load and save units; `IUnitAccess`, `VisibleUnits`, `IUnitTree`: where the user has a permission · `UnitPath`, `IUnitContext`: the unit of the scope; opt-in|
 |`Moderato.Auditing.Abstractions` · `Moderato.Auditing`|`IAuditScopeFactory`, `IAuditScope` · ambient scope, audit policy, runtime ports (`IAuditPolicy`, `IAuditRecordSink`)|
 |`Moderato.Settings.Abstractions` · `Moderato.Settings`|`ISettingsWriter`, `ISettingInspector`, `SettingLimit`, `SettingLayer`, `SecretReference`, `ISecretReader` · `AddSettings<T>`: a module's settings as layered options with limits and locks, ports `ISettingValueSource`, `ISecretStore` (ADR-0058)|
 |`Moderato.Idempotency.Abstractions`|`IIdempotencyStore` port and its key, request, response, claim (a store exists without ASP.NET Core)|
@@ -59,7 +60,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Files`|`IFileStorage`: files in configured containers, kept apart per tenant; adapter ports `IBlobStore` and `IFileScanner` (malware); opt-in in the host (ADR-0059)|
 |`Moderato.Files.FileSystem`|File storage in directories (local, one server)|
 |`Moderato.Mail.Abstractions` · `Moderato.Mail`|`IMail` builder, `IMailTemplate`, `MailSender`, `IMailTransport` · sending: current text, language, sender profiles, throttling per tenant and provider; opt-in (ADR-0070)|
-|`Moderato.Notifications.Abstractions` · `Moderato.Notifications` · `.Messaging` · `.Inbox` · `.Mail` · `.Push` · `AspNetCore.Notifications`|Notification types in code, `INotifications` builder, channel port · routes with tenant limits and user choices, dispatching, summary mails, one-click unsubscribe, action links; app inbox with read state, archive, retention and its endpoints; mail channel with summary mails; web push channel; opt-in (ADR-0071)|
+|`Moderato.Notifications.Abstractions` · `Moderato.Notifications` · `.Messaging` · `.Inbox` · `.Mail` · `.Push` · `.AspNetCore`|Notification types in code, `INotifications` builder, channel port · routes with tenant limits and user choices, dispatching, summary mails, one-click unsubscribe, action links; app inbox with read state, archive, retention and its endpoints; mail channel with summary mails; web push channel; opt-in (ADR-0071)|
 |`Moderato.WebPush`|Encrypts, signs (VAPID) and sends web push messages; no packages besides .NET; the push channel uses it (ADR-0071)|
 
 ## Level 2: integrations that bind a technology
@@ -68,18 +69,19 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |Package|Contents|Depends on|
 |-|-|-|
 |`Moderato.AspNetCore.Endpoints`|`IEndpoint`, `IModuleWithEndpoints`, `MapModules`, `MapQuery`, permissions, header metadata|`Modularity`, `Contracts`|
-|`Moderato.AspNetCore.ProblemDetails` · `.ETags` · `.Idempotency` · `.Auditing` · `.MultiTenancy` · `.OpenApi`|One concern each (problems, ETag/If-Match/PATCH, `Idempotency-Key`, `.Audited`, user + tenant resolution, OpenAPI 3.2)|ASP.NET Core, `.Endpoints`/`Localization`|
+|`Moderato.AspNetCore.ProblemDetails` · `.ETags` · `.Idempotency` · `.Auditing` · `.MultiTenancy` · `.OpenApi`|One concern each (problems, ETag/If-Match/PATCH, `Idempotency-Key`, `.AuditedRead`, user + tenant resolution, OpenAPI 3.2)|ASP.NET Core, `.Endpoints`/`Localization`|
 |`Moderato.AspNetCore.Mcp`|Tools and resources of the modules for AI clients over MCP, a permission per tool (ADR-0067); opt-in|`.Endpoints`, `.MultiTenancy`, `Modularity`, MCP C# SDK|
-|`Moderato.AspNetCore.Units`|The unit of the request (path or own resolver), links into a unit, the lists of the breadcrumb (ADR-0065); opt-in|`Units`, `.Endpoints`, `Localization`|
+|`Moderato.Units.AspNetCore`|The unit of the request (path or own resolver), links into a unit, the lists of the breadcrumb (ADR-0065); opt-in|`Units`, `.Endpoints`, `Localization`|
 |`Moderato.AspNetCore.Identity`|App users + logins on the BFF session: sign-in policies, `IAppUserResolver`, one role source, role providers, role refresh, persona sign-in (ADR-0036); opt-in in the host|`.Bff`|
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.AspNetCore.Bff.SqlServer`|The BFF session store in SQL Server (keyed `IDistributedCache`, table `bff.Sessions`; ADR-0047); opt-in in the host|`.Bff`, Microsoft SQL Server cache|
+|`Moderato.EntityFrameworkCore`|`AddModuleDbContext`: a module's DbContext on its connection string, else `Default`; clean-up of the framework tables|EF Core (SQL Server), `Modularity`|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency` · `.Querying`|One concern each|EF Core (SQL Server)|
-|`Moderato.EntityFrameworkCore.Files` · `Moderato.AspNetCore.Files`|File records, malware scan, pick-up, audited downloads, cleanup · upload endpoints, download result; opt-in in the module (not in a layer package)|EF Core (SQL Server), `.Files`, `.Auditing`, `.Messaging` · `.Files.Abstractions`|
-|`Moderato.EntityFrameworkCore.Units`|`IsOwnedBy<TUnit>()`: key column, filter and save guard per unit, lists over units (ADR-0065); opt-in|EF Core, `Units`, `.MultiTenancy`|
-|`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
+|`Moderato.Files.EntityFrameworkCore` · `Moderato.Files.AspNetCore`|File records, malware scan, pick-up, audited downloads, cleanup · upload endpoints, download result; opt-in in the module (not in a layer package)|EF Core (SQL Server), `.Files`, `.Auditing`, `.Messaging` · `.Files.Abstractions`|
+|`Moderato.Units.EntityFrameworkCore`|`IsOwnedBy<TUnit>()`: key column, filter and save guard per unit, lists over units (ADR-0065); opt-in|EF Core, `Units`, `.MultiTenancy`|
+|`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`) and the framework tables per schema; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
-|`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoRateLimits` (calls per user and per application), `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, `Settings`, ASP.NET Core JwtBearer|
+|`Moderato.Hosting`|The web host: `AddModeratoDefaults`, `AddModeratoRateLimits` (calls per user and per application), `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, `Settings`, ASP.NET Core JwtBearer|
 |`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
 |`Moderato.Jobs.Hangfire` · `Moderato.Messaging.AzureServiceBus`|Job adapter (Hangfire) · transport (Azure Service Bus)|Hangfire · Azure Service Bus SDK|
 |`Moderato.Files.AzureBlob` · `Moderato.Files.S3`|File storage in Azure Blob Storage, scanned by Defender · Amazon S3 and compatible|Azure.Storage.Blobs · AWSSDK.S3|
@@ -99,13 +101,13 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Modules.Identity.TwoFactor` · `Moderato.Modules.Identity.Passkeys`|Opt-in, local accounts: a second step with an authenticator app and the ways back the app chooses ([page](Moderato.Modules.Identity.TwoFactor.md)) · passkeys, as the sign-in or as the second step ([page](Moderato.Modules.Identity.Passkeys.md))|
 |`Moderato.Modules.Identity.Contracts` · `Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0062): the app users, logins and roles in ASP.NET Core Identity on EF Core, schema `identity`; users per tenant or one pool; accounts of the BFF's `local` sign-in; publishes app user events · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Files` · `.Migrations`|Central files module (ADR-0059): keeps the file records of the listed modules, cleans up every night · its migrations|
-|`Moderato.Mail.Templates` · `Moderato.AspNetCore.Mail`|Markdown mails with sandboxed Fluid placeholders in a code-owned master layout, building blocks, model contracts · the one-click unsubscribe endpoint (ADR-0070)|
+|`Moderato.Mail.Templates` · `Moderato.Mail.AspNetCore`|Markdown mails with sandboxed Fluid placeholders in a code-owned master layout, building blocks, model contracts · the one-click unsubscribe endpoint (ADR-0070)|
 |`Moderato.Mail.Smtp` · `Moderato.Mail.AzureCommunication`|Mail providers, one chosen by the app: SMTP (MailKit, Mailpit in dev) · Azure Communication Services (managed identity) (ADR-0070)|
 |`Moderato.Mail.Messaging` · `Moderato.Modules.Mail` · `.Migrations`|Queues mail through a module's outbox, encrypted (Data Protection) · central mail module (ADR-0070): send job with retries, list of failed mails, schema `mail` · its migrations|
 |`Moderato.Modules.MailTemplates` · `.Migrations`|Optional: admins change the Markdown text of mails per language, platform and tenant, with versions, preview and test mail (ADR-0070) · its migrations|
 |`Moderato.Modules.NotificationTemplates` · `.Migrations`|Optional: admins change the Markdown text of notifications per type, channel and language, platform and tenant, with versions and preview (ADR-0071) · its migration|[page](Moderato.Modules.NotificationTemplates.md)|
 |`Moderato.Modules.Platform.Contracts` · `Moderato.Modules.Platform` · `.Migrations`|Platform module: wire types and permissions · dead letters of messages and jobs: list, content, replay, discard, host command `dead-letters` · its migrations (for the app's Migrator)|
-|`Moderato.Modules.Tenants.Contracts` · `Moderato.Modules.Tenants` · `.Migrations`|Tenant module (ADR-0064): `ITenants` and wire types · tenants in the database: create, rename, suspend, release a slug · its migrations (for the app's Migrator)|
+|`Moderato.Modules.Tenants.Contracts` · `Moderato.Modules.Tenants` · `.Migrations`|Tenant module (ADR-0064): `ITenantCreator` and wire types · tenants in the database: create, rename, suspend, release a slug · its migrations (for the app's Migrator)|
 |`Moderato.Modules.AuthorizationServer` · `.KeyVault` · `.Migrations`|The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: applications (`IApplications`) connect as a user of the app, with permission groups; AI products register themselves; `RequireAccessToken()` · its certificates from Azure Key Vault · its migrations (for the app's Migrator)|
 
 ## Layer packages (bundles, outside the levels)
@@ -117,8 +119,8 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`….Domain`|`Layer.Domain.Shared` + Domain|
 |`….Contracts`|Results, StronglyTypedValues (+generator), Contracts|
 |`….Application`|Results, Context, Authorization, `Auditing`/`Jobs`/`Messaging`/`Settings.Abstractions`, Localization|
-|`….Api`|`AspNetCore.*` except `.Bff` and `.MultiTenancy` (Endpoints, ProblemDetails, OpenApi, ETags, Idempotency, Auditing)|
-|`….Infrastructure.EfCore`|`EntityFrameworkCore.*` except `.MultiTenancy` (StronglyTypedValues, Concurrency, Outbox, Auditing, Idempotency, Querying) + Messaging|
+|`….Api`|`AspNetCore.*` (Endpoints, ProblemDetails, OpenApi, ETags; not Bff) + `Idempotency.AspNetCore`, `Auditing.AspNetCore`|
+|`….Infrastructure.EfCore`|`EntityFrameworkCore` + `.*` (Concurrency, Outbox, Querying) + `StronglyTypedValues.EntityFrameworkCore`, `Auditing.EntityFrameworkCore`, `Idempotency.EntityFrameworkCore`, Messaging|
 |`….Module`|Modularity, Messaging, Jobs, Auditing, Settings, Localization|
 |`….Host`|Modularity (+generator), ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
 |`….Testing`|all `Testing.*` + xunit.v3|
@@ -135,7 +137,7 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`@moderato-dev/module-audit`|Screen of the audit module: the audit log ([page](Moderato.Modules.Audit.md#screen))|
 |`@moderato-dev/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
 |`@moderato-dev/generators`|`turbo gen moderato-feature`|
-|`@moderato-dev/ui-story-tests` (not published)|Every story in Chromium, light and dark: axe + approved screenshot (ADR-0060)|
+|`@moderato-dev/ui-story-tests` · `storybook-tailwind` (not published)|Every story in Chromium, light and dark: axe + approved screenshot (ADR-0060) · one Storybook of all components on the public site (ADR-0016)|
 |`@moderato-dev/size-budget`|Gzipped bundle budgets that fail the build|
 |`@moderato-dev/module-identity`|Screens of the identity module: the users an administrator manages, one page per user, and the roles with their permissions as a tree ([page](Moderato.Modules.Identity.md#screen))|
 |`@moderato-dev/module-authorization-server`|Applications, connections and personal keys for admins and on the account page, and which AI products may connect ([page](Moderato.Modules.AuthorizationServer.Screens.md))|

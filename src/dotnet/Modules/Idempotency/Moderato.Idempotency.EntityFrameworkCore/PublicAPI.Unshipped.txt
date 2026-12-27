@@ -1,0 +1,13 @@
+#nullable enable
+const Moderato.Idempotency.EntityFrameworkCore.IdempotencyTables.TableName = "IdempotencyRecords" -> string!
+Moderato.Idempotency.EntityFrameworkCore.EntityFrameworkIdempotencyOptions
+Moderato.Idempotency.EntityFrameworkCore.EntityFrameworkIdempotencyOptions.EntityFrameworkIdempotencyOptions() -> void
+Moderato.Idempotency.EntityFrameworkCore.EntityFrameworkIdempotencyOptions.LockTimeout.get -> System.TimeSpan
+Moderato.Idempotency.EntityFrameworkCore.EntityFrameworkIdempotencyOptions.LockTimeout.set -> void
+Moderato.Idempotency.EntityFrameworkCore.EntityFrameworkIdempotencyServiceCollectionExtensions
+Moderato.Idempotency.EntityFrameworkCore.IdempotencyModelBuilderExtensions
+Moderato.Idempotency.EntityFrameworkCore.IdempotencyRetentionExtensions
+Moderato.Idempotency.EntityFrameworkCore.IdempotencyTables
+static Moderato.Idempotency.EntityFrameworkCore.EntityFrameworkIdempotencyServiceCollectionExtensions.AddEntityFrameworkIdempotency<TDbContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! module) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Idempotency.EntityFrameworkCore.IdempotencyModelBuilderExtensions.ApplyModeratoIdempotency(this Microsoft.EntityFrameworkCore.ModelBuilder! modelBuilder) -> Microsoft.EntityFrameworkCore.ModelBuilder!
+static Moderato.Idempotency.EntityFrameworkCore.IdempotencyRetentionExtensions.DeleteExpiredIdempotencyRecordsAsync(this Microsoft.EntityFrameworkCore.DbContext! db, System.DateTimeOffset now, int batchSize, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!

@@ -78,24 +78,30 @@ Each module has its own endpoints: no generic settings endpoint. One handler ser
 <!-- snippet: change-settings-handler -->
 ```csharp
 // Banking.Application/Accounts/ChangeAccountLimitsHandler.cs
+public sealed record ChangeAccountLimitsCommand(SettingLayer Layer, ChangeAccountLimitsRequest Request);
+
 public sealed class ChangeAccountLimitsHandler(
-    ISettingsWriter settings
-)
+    ISettingsWriter settings,
+    IAuditScopeFactory audits
+) : ICommandHandler<ChangeAccountLimitsCommand, Result<ChangeSettingsError>>
 {
-    public Task<Result<ChangeSettingsError>> HandleAsync(
-        SettingLayer layer,
-        ChangeAccountLimitsRequest request,
-        CancellationToken cancellationToken) =>
-        settings.ChangeAsync<AccountLimitSettings>(
-            layer,
+    public async Task<Result<ChangeSettingsError>> HandleAsync(
+        ChangeAccountLimitsCommand command,
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.account-limits.changed");
+
+        return await settings.ChangeAsync<AccountLimitSettings>(
+            command.Layer,
             change =>
             {
-                if (request.MaxAccountsPerCustomer is { } maximum)
+                if (command.Request.MaxAccountsPerCustomer is { } maximum)
                     change.Set(s => s.MaxAccountsPerCustomer, maximum);
                 else
                     change.Reset(s => s.MaxAccountsPerCustomer); // follow the layer below again
             },
             cancellationToken);
+    }
 }
 ```
 <!-- /snippet -->
@@ -113,7 +119,9 @@ public sealed class ChangePlatformAccountLimitsEndpoint : IEndpoint
                 [FromBody] ChangeAccountLimitsRequest request,
                 [FromServices] ChangeAccountLimitsHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(SettingLayer.Platform, request, cancellationToken).ToNoContent(
+                handler.HandleAsync(
+                    new ChangeAccountLimitsCommand(SettingLayer.Platform, request),
+                    cancellationToken).ToNoContent(
                     error => error switch
                     {
                         SettingsErrors.Invalid e => Problems.Validation(e, nameof(request.MaxAccountsPerCustomer)),
@@ -124,23 +132,18 @@ public sealed class ChangePlatformAccountLimitsEndpoint : IEndpoint
            .WithSummary("Changes the default account limits of every tenant.")
            .RequireAuthorization(BankingPermissions.SettingsManagePlatform)
            .SkipTenantResolution() // the platform layer belongs to no tenant
-           .Audited("audit.account-limits.changed")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);
 }
 ```
 <!-- /snippet -->
-- `ISettingsWriter` checks the layer's permission too and saves on its own: all changes of one call or none. Call it outside the module's own transaction.
-- Only a signed-in user changes settings; a job or message is refused.
-- Errors, 400 on the field: `settings.invalid`, `settings.outside-limit`, `settings.limit-widened`; 409: `settings.locked`, `settings.correction-required`, `settings.not-changeable` (the host has no settings module).
-- Audited by the settings module: entity types `setting` and `setting-limit`, ID `Tenant/<key>` or `Platform/<key>`, old and new value.
+- `ISettingsWriter` checks the layer's permission too and saves on its own: all changes of one call or none. Call it outside the module's own transaction. Only a signed-in user changes settings; a job or message is refused.
+- Errors, 400 on the field: `settings.invalid`, `settings.outside-limit`, `settings.limit-widened`; 409: `settings.locked`, `settings.correction-required`, `settings.not-changeable` (the host has no settings module). Audited by the settings module: entity types `setting` and `setting-limit`, ID `Tenant/<key>` or `Platform/<key>`, old and new value.
 
 ## Host
 1. `builder.AddSettingsModule(s => s.UseSqlServerConnectionString("Settings", fallbackName: "Default"))` ([Moderato.Modules.Settings](../../packages/references/Moderato.Modules.Settings.md)).
 2. `.AddSettings()` in the Migrator, before the host starts: it loads the stored values first.
 3. List `SettingsModule.ModuleName` in `AuditedModules(...)`, else the audit records are not stored.
-4. The host has a jobs runtime (`AddModeratoJobs`), else it does not start.
-5. Tests that start the host without a database: `Moderato:Settings:Refresh:IsEnabled` = `false`.
-
-The instance that makes a change uses it at once, the others within `Moderato:Settings:Refresh:Interval` (5 s). Do not cache a setting yourself.
+4. The host has a jobs runtime (`AddModeratoJobs`), else it does not start. Tests that start the host without a database: `Moderato:Settings:Refresh:IsEnabled` = `false`.
+5. The instance that makes a change uses it at once, the others within `Moderato:Settings:Refresh:Interval` (5 s). Do not cache a setting yourself.

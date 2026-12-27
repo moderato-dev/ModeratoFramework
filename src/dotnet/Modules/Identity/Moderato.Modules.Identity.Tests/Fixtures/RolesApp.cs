@@ -1,3 +1,4 @@
+using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Globalization;
 using System.Net;
 using System.Security.Claims;
@@ -16,6 +17,7 @@ using Moderato.AspNetCore.Identity.Tests;
 using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy;
@@ -380,9 +382,18 @@ internal sealed class RolesApp(
     }
 }
 
-public sealed class District : Unit;
+public sealed class District(
+    UnitId id,
+    UnitSlug slug,
+    string name
+) : Unit(id, slug, name);
 
-public sealed class Branch : Unit<District>;
+public sealed class Branch(
+    UnitId id,
+    UnitId parentId,
+    UnitSlug slug,
+    string name
+) : Unit<District>(id, parentId, slug, name);
 
 public sealed class DistrictAndBranch : IUnitTree
 {

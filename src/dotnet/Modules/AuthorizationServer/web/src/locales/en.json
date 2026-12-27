@@ -65,8 +65,6 @@
   "settings.named": "Named products",
   "settings.namedHelp": "Only for “Only the named products”: client IDs that are on the allow-list too, one per line.",
   "settings.clientId": "A client ID has at most 100 characters and no spaces.",
-  "settings.save": "Save",
-  "settings.useDefault": "Use the default",
   "keys.new": "New key",
   "keys.create": "Create key",
   "keys.created": "Key created",

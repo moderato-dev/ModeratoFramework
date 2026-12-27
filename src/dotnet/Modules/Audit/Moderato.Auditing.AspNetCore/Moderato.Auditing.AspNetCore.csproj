@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Api layer: declarative audit of reads on endpoints (.AuditedRead) and the HTTP audit context.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- IAuditPolicy (runtime port) lives in the runtime package. -->
+    <ProjectReference Include="../Moderato.Auditing/Moderato.Auditing.csproj" />
+  </ItemGroup>
+</Project>

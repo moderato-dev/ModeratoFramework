@@ -7,7 +7,7 @@ namespace Reservations.Domain.Orders.Events;
 public sealed record OrderPaid(
     OrderId OrderId,
     PerformanceId PerformanceId,
-    Guid PaymentId,
+    Guid? PaymentId,
     int AmountInCents,
     string Currency,
     IReadOnlyList<string> Seats,

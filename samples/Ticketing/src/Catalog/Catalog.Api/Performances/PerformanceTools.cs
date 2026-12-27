@@ -1,6 +1,7 @@
 using System.ComponentModel;
+using Catalog.Application.Contracts.Performances.Queries;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
@@ -31,5 +32,5 @@ public sealed class PerformanceTools(
     public Task<Result<PerformanceResponse, PerformanceErrors.NotFound>> GetPerformance(
         PerformanceId performanceId,
         CancellationToken cancellationToken) =>
-        getPerformance.HandleAsync(performanceId, cancellationToken);
+        getPerformance.HandleAsync(new GetPerformanceQuery(performanceId), cancellationToken);
 }

@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Moderato.AspNetCore.Identity;
@@ -10,7 +11,8 @@ internal sealed class ManageConnections(
     IApplicationConnections connections,
     IApplications applications,
     AdminScopes scopes,
-    OwnerNames names
+    OwnerNames names,
+    IAuditScopeFactory audits
 )
 {
     // A tenant sees the applications its users connected; what is registered is of the platform.
@@ -55,14 +57,20 @@ internal sealed class ManageConnections(
     }
 
     // One that has ended already, or that the caller cannot see, is no error.
-    public Task EndAsync(ManagedReach reach, Guid connectionId, CancellationToken ct) =>
-        connections.EndAsync(scopes.ConnectionsOf(reach), connectionId, ct);
+    public async Task EndAsync(ManagedReach reach, Guid connectionId, CancellationToken ct)
+    {
+        using var audit = audits.Begin("audit.authorization-server.connection-ended");
+
+        await connections.EndAsync(scopes.ConnectionsOf(reach), connectionId, ct);
+    }
 
     public async Task<EndedConnectionsResponse> EndAllAsync(
         ManagedReach reach,
         EndConnectionsRequest request,
         CancellationToken ct)
     {
+        using var audit = audits.Begin("audit.authorization-server.connections-ended");
+
         var scope = scopes.ConnectionsOf(reach);
         if (request.UserId is { } userId)
         {

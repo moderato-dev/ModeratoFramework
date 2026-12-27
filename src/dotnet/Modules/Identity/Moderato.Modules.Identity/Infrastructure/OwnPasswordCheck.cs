@@ -16,18 +16,18 @@ internal sealed class OwnPasswordCheck(
     {
         var users = signIn.UserManager;
         if (await users.FindByIdAsync(userId.ToString()) is not { } user)
-            return (PasswordCheckError)new UserNotFoundError(userId);
+            return new UserNotFoundError(userId);
 
         if (!await users.HasPasswordAsync(user))
-            return (PasswordCheckError)new NoPasswordError();
+            return new NoPasswordError();
 
         // Counts wrong passwords as the sign-in does: a session that was left open is no way to guess it.
         var check = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
         if (check.IsLockedOut)
-            return (PasswordCheckError)new PasswordLockedOutError();
+            return new PasswordLockedOutError();
 
         if (!check.Succeeded)
-            return (PasswordCheckError)new WrongPasswordError();
+            return new WrongPasswordError();
 
         return user;
     }

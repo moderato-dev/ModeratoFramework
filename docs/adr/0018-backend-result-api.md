@@ -8,6 +8,8 @@ Amendment decided 2026-12-20: endpoints answer with `ToOk`/`ToCreated`/`ToNoCont
 
 Amendment decided 2026-12-21: `Match` names `success:` / `failure:`, one argument per line (MOD0108); a blank line after a guard clause (MOD0902); at most 120 columns (MOD0903) (#213)
 
+Amendment decided 2026-12-27: an error returns without a cast, `result.Failure` passes one on, MOD0109 guards the union (#540)
+
 ## Context
 - ADR-0002 names `Result`, `Result<T>`, `Result<T, TError>` and union errors, not the API.
 - Owner requirement: an error must be impossible to ignore.
@@ -26,8 +28,8 @@ Amendment decided 2026-12-21: `Match` names `success:` / `failure:`, one argumen
 |`Result<TError>`|Operation without a value (save, delete)|
 
 - No untyped `Result` and no value-only `Result<T>`: every failure has a declared error type.
-- Members: `IsSuccess`, `IsFailure`, `Value`, `Error`, `Match` (named `success:` / `failure:`, one per line), `Map`, `MapError`, value equality, `ToString`.
-- Creation: implicit from a value, an error, or a marker from the static factories:
+- Members: `IsSuccess`, `IsFailure`, `Value`, `Error`, `Failure`, `Match` (named `success:` / `failure:`, one per line), `Map`, `MapError`, value equality, `ToString`.
+- Creation: implicit from a value, an error (`TError` or any `DomainError`), a `Failure`, or a marker from the static factories:
 
 |Factory|Marker|Converts to|
 |-|-|-|
@@ -36,28 +38,22 @@ Amendment decided 2026-12-21: `Match` names `success:` / `failure:`, one argumen
 |`Result.Fail(error)`|`Failure<TError>`|both, exact `TError`|
 
 - Markers exist because inference cannot see the target type, and because C# ignores user-defined conversions from interfaces (`Result.Ok<IReadOnlyList<X>>(list)`).
-- One-cast rule: a union case becomes a result with one cast to its union.
+- An error returns as itself; the failure of another call returns as `Failure` (amendment 2026-12-27, #540):
 ```csharp
-return (OpenAccountRuleError)new CustomerBlockedError(CustomerId);   // case → union (cast) → Result (implicit)
-return new InvalidAccountNameError("empty");                         // single error type: no cast
-```
-- Widening between unions: an implicit operator in the body of the wider (use-case) union, with an exhaustive switch.
-```csharp
-public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
-    MaxAccountsReachedError, CustomerBlockedError, ConcurrencyConflictError)
-{
-    public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch
-    {
-        MaxAccountsReachedError e => e,
-        CustomerBlockedError e => e,
-    };
-}
-// handler
-if (opened.IsFailure)
-    return (OpenAccountError)opened.Error;
+if (performance is null)
+    return new PerformanceErrors.NotFound(performanceId);   // also when TError is a union
 
+var set = performance.SetPriceList(priceList, hall);
+if (set.IsFailure)
+    return set.Failure;                                     // also to a union with more errors
 ```
-- A new rule error then fails the build in one place (the operator) instead of in every handler.
+- How: both result types convert from the base class `DomainError` and from `Failure` (the error without its union). The conversion finds the constructor of the union for the error type and keeps it per type; it looks into a union inside the union, and an error that is not listed throws `ArgumentException`.
+- That error is a build error: MOD0109 compares the error, or every error of `other.Failure`, with the union of the result. So a new rule error still fails the build, in each handler that does not list it. MOD0110 (code fix) reports the old cast and a returned `other.Error`.
+- An error typed as `DomainError`, or a `Failure` from a local, is MOD0109 too: its type does not say which errors it can be.
+- A union value outside a result (`MapError`, a function that maps errors) widens through an implicit operator in the body of the wider union, with an exhaustive switch; only where such a value exists:
+```csharp
+public static implicit operator SignUpError(CreateTenantError error) => error switch { … };
+```
 - Handlers return early (`if (x.IsFailure) return …`); no `Bind`/`Then`/`Ensure`, no async variants.
 - Exhaustiveness: CS8509 is an error (`TreatWarningsAsErrors`); Moderato.Analyzers forbid what defeats it.
 - Ignoring an error is a build error or an exception, never silent:
@@ -66,7 +62,8 @@ if (opened.IsFailure)
 |-|-|
 |Discarded result (statement or `_ =`), also of an awaited task|Analyzer error, keyed on `Moderato.Results.MustUseAttribute` on the type|
 |`_`, `var` or base-type arm, or switch statement, over a union|Analyzer error|
-|`Value` on a failure, `Error` on a success|`InvalidOperationException`|
+|An error, or `other.Failure`, that `TError` does not list|MOD0109 (error); `ArgumentException` when it runs|
+|`Value` on a failure, `Error` or `Failure` on a success|`InvalidOperationException`|
 |`default(Result<…>)` used|`InvalidOperationException` from every member but equality and `ToString`|
 |`null` or `default(SomeUnion)` as error|`ArgumentNullException` / `ArgumentException` at creation|
 
@@ -106,8 +103,10 @@ error => error switch
 |Class-based results|Allocation per call; `null` result is a third state the compiler cannot rule out|
 |`default` = success (or failure)|An uninitialised field or array slot would pass silently|
 |`closed` hierarchies (`closed record OpenAccountError`, cases derive from it)|An error belongs to several sets (`MaxAccountsReachedError` in the rule and the use-case error); single inheritance forces wrapper records per set; unions compose existing types|
-|Chained implicit conversions (case → Result)|Not expressible in C#: one user-defined conversion per conversion|
-|Per-case conversion operators on `Result`|Generic types cannot enumerate union cases|
+|Chained implicit conversions (case → union → Result)|Not expressible in C#: one user-defined conversion per conversion|
+|Per-case conversion operators on `Result`|Generic types cannot enumerate union cases; one operator from the base class `DomainError` can (#540)|
+|One cast per return (the original decision)|312 casts that repeat what the signature says (#540)|
+|`return new(error)`, `return Result.Fail(error)`|Longer than the error itself, and say nothing more|
 |`Bind`, `Ensure`, async `Match`/`Map`|Not needed by the handler style; lambda chains hide the early return|
 |Inline switch per handler to widen|Repeated per handler; the operator is one exhaustive place; after `x is { } y` on a nullable union CA1508 flags every arm (#32)|
 |`TryGetValue`-style API|Easy to ignore the `false` branch|
@@ -117,10 +116,12 @@ error => error switch
 |Per-error boundary maps (B) and module overrides (C) now|Not needed yet; kinds cover Banking, the template and Ticketing|
 
 ## Consequences
-- Authors write one cast per union case; the compiler error (CS0029) points at the missing cast.
+- The compiler accepts any `DomainError` where a result is expected; without Moderato.Analyzers a wrong one shows only when it runs.
+- The first failure of each error type costs one reflection lookup; after that a dictionary read and a constructor call.
+- `DomainError` itself is no `TError` (MOD0105): its two conversions would be ambiguous.
 - Every `union` trips CA1815 (equality) and CA2225 (named alternate for the widening operator) under `AnalysisLevel latest-all`: Moderato.Analyzers suppress both for unions (DiagnosticSuppressor).
 - Tests read a union error with `result.Error.Value` and `Assert.IsType<TCase>`.
 - Choosing the kind is a domain decision per error (`AccountClosedError` is a `StateConflictError`: 409, not 422); a wrong kind shows as a wrong status in the endpoint's integration test.
 - A catch-all `_ => Problems.From(error)` gives up exhaustiveness for the overrides: a new error that needs a field mapping falls back to its kind (400 without a field) until the endpoint adds an arm.
 - A test that calls an operation for its side effects asserts on the result instead of discarding it.
-- Skills and ADR-0002 drop `Result` / `Result<T>`; handler example uses the widening operator.
+- Skills and ADR-0002 drop `Result` / `Result<T>`.

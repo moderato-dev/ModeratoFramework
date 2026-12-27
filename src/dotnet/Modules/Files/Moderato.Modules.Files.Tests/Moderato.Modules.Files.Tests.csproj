@@ -13,11 +13,11 @@
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../Moderato.Modules.Files/Moderato.Modules.Files.csproj" />
     <ProjectReference Include="../Moderato.Modules.Files.Migrations/Moderato.Modules.Files.Migrations.csproj" />
-    <ProjectReference Include="../../../Moderato.Files.FileSystem/Moderato.Files.FileSystem.csproj" />
-    <ProjectReference Include="../../../Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
-    <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
-    <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
-    <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../Moderato.Files.FileSystem/Moderato.Files.FileSystem.csproj" />
+    <ProjectReference Include="../../Jobs/Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
+    <ProjectReference Include="../../Messaging/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../../Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../../Tooling/Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

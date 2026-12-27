@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Idempotency.AspNetCore;
+using Reservations.Application.Contracts.Orders.Requests;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders;
 using Reservations.Domain.Shared.Seatings.Errors;
 
@@ -35,7 +35,6 @@ public sealed class PlaceOrderEndpoint : IEndpoint
                + "now.")
            .RequireAuthorization(ReservationsPermissions.OrdersPlace)
            .RequireIdempotencyKey()
-           .Audited("audit.orders.placed", (PlaceOrderRequest request) => new() { ["seats"] = request.Seats.Count })
            .Produces<PlaceOrderResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict)

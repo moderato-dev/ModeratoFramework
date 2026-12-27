@@ -77,7 +77,9 @@ public sealed class ReadingAnAccount(
         Task<bool> CanReadAsync(string tenant) => api.InTenantAsync(tenant, async scope =>
         {
             scope.GetRequiredService<CurrentUserAccessor>().RunAsSystem(SystemActors.Job("banking.export"));
-            return (await scope.GetRequiredService<GetAccountHandler>().HandleAsync(accountId, Cancellation)).IsSuccess;
+            return (await scope.GetRequiredService<GetAccountHandler>().HandleAsync(
+                new GetAccountQuery(accountId),
+                Cancellation)).IsSuccess;
         });
     }
 
@@ -108,7 +110,7 @@ public sealed class ReadingAnAccount(
             HttpMethod.Get,
             $"/api/banking/customers/{customerId}/accounts?page=2&pageSize=2");
 
-        var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.AccountListItem>(
+        var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.Responses.AccountListItem>(
             BankingJson.Options,
             Cancellation);
         Assert.Equal((3L, 2, "Account 3"), (page.TotalItems, page.TotalPages, Assert.Single(page.Items).Name));
@@ -129,7 +131,7 @@ public sealed class ReadingAnAccount(
             HttpMethod.Get,
             $"/api/banking/customers/{customerId}/accounts?sort=OpenedAt&direction=Descending");
 
-        var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.AccountListItem>(
+        var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.Responses.AccountListItem>(
             BankingJson.Options,
             Cancellation);
         Assert.Equal(["Second", "First"], page.Items.Select(a => a.Name));

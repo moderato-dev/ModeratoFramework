@@ -54,8 +54,6 @@
   "settings.named": "Genannte Produkte",
   "settings.namedHelp": "Nur für „Nur die genannten Produkte“: Client-IDs, die auch auf der Zulassungsliste stehen, eine pro Zeile.",
   "settings.clientId": "Eine Client-ID hat höchstens 100 Zeichen und keine Leerzeichen.",
-  "settings.save": "Speichern",
-  "settings.useDefault": "Standard verwenden",
   "keys.new": "Neuer Schlüssel",
   "keys.create": "Schlüssel erstellen",
   "keys.created": "Schlüssel erstellt",

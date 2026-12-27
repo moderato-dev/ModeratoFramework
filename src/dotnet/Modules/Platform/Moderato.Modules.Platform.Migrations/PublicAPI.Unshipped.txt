@@ -1,11 +1,7 @@
 #nullable enable
 Moderato.Migrations.PlatformMigratorBuilderExtensions
-Moderato.Modules.Platform.Migrations.CreatePlatform
-Moderato.Modules.Platform.Migrations.CreatePlatform.CreatePlatform() -> void
 Moderato.Modules.Platform.Migrations.PlatformMigrations
 const Moderato.Migrations.PlatformMigratorBuilderExtensions.ConnectionStringName = "Platform" -> string!
 const Moderato.Modules.Platform.Migrations.PlatformMigrations.Schema = "platform" -> string!
-override Moderato.Modules.Platform.Migrations.CreatePlatform.Down() -> void
-override Moderato.Modules.Platform.Migrations.CreatePlatform.Up() -> void
 static Moderato.Migrations.PlatformMigratorBuilderExtensions.AddPlatform(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Platform") -> Moderato.Migrations.MigratorBuilder!
 static Moderato.Modules.Platform.Migrations.PlatformMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void

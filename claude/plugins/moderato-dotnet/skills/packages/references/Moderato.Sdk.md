@@ -16,7 +16,7 @@ MSBuild SDK with Moderato's build settings, analyzers and package versions.
 |Packages|Central package management + transitive pinning; `PackageVersion` of all `Moderato.*` and of the third-party packages the framework uses, security pins included (`Moderato.ThirdParty.props`: an app never copies them, it only lists packages of its own); adds `Moderato.Analyzers` (opt out: `ModeratoAnalyzers=false`)|
 |XML docs|A host (`OutputType` Exe) copies the XML docs of its NuGet packages next to its assemblies (opt out: `ModeratoCopyPackageXmlDocs=false`)|
 |Lock files|`packages.lock.json` per project; locked mode in CI (opt out: `ModeratoLockFiles=false`)|
-|Rules|`Moderato.globalconfig` (CA1716 skips namespaces, so `<Module>.Domain.Shared` builds); `Moderato.Tests.globalconfig` (underscored test names, no `LoggerMessage`, no CA2000: fixtures and hosts own disposal, no CA1812: containers create test doubles) for projects with `<IsTestProject>true</IsTestProject>`; an xUnit v3 test project also needs `<OutputType>Exe</OutputType>`|
+|Rules|`Moderato.globalconfig` (CA1716 skips namespaces, so `<Module>.Domain.Shared` builds); `Moderato.Tests.globalconfig` (underscored test names, no `LoggerMessage`, no CA2000: fixtures and hosts own disposal, no CA1812: containers create test doubles) for projects with `<IsTestProject>true</IsTestProject>`; `Moderato.Migrations.globalconfig` (CA1707 off: `M_<yyyyMMdd>_<nnnn>_<Name>`) for projects named `*.Migrations`; an xUnit v3 test project also needs `<OutputType>Exe</OutputType>`|
 |Tests|A project with `<IsTestProject>true</IsTestProject>` is never packed or published (`IsPackable`, `IsPublishable` false): tests lie beside the code in the module's folder|
 |Local tools|`<IsPublishable>false</IsPublishable>` in the project file (web projects too): `dotnet publish` of the solution skips the project|
 |Multitenancy|`ModeratoMultiTenancy` (default `false`; the app template sets `true`, `false` with `--single-tenant`) adds the multitenancy package next to each layer package (below)|
@@ -40,8 +40,8 @@ Set once in the app's `Directory.Build.props`: `<ModeratoMultiTenancy>true</Mode
 |-|-|
 |`Moderato.Layer.Domain.Shared` · `.Domain` · `.Contracts`|`Moderato.MultiTenancy.Primitives` (`TenantId`)|
 |`Moderato.Layer.Application`|`Moderato.MultiTenancy.Abstractions`|
-|`Moderato.Layer.Api`|`Moderato.AspNetCore.MultiTenancy`|
-|`Moderato.Layer.Infrastructure.EfCore`|`Moderato.EntityFrameworkCore.MultiTenancy`|
+|`Moderato.Layer.Api`|`Moderato.MultiTenancy.AspNetCore`|
+|`Moderato.Layer.Infrastructure.EfCore`|`Moderato.MultiTenancy.EntityFrameworkCore`|
 |`Moderato.Layer.Host`|`Moderato.MultiTenancy`|
 
 `Moderato.Layer.Module` gets nothing: the `<M>.Module` project has the family through its `<M>.Api` and `<M>.Infrastructure` references. A project that lists packages by hand, or already references the family package, gets nothing extra. Proof: `scripts/tests/sdk.test.mjs`.
@@ -52,10 +52,10 @@ Set once in the app's `Directory.Build.props`: `<ModeratoMultiTenancy>true</Mode
 |Project references|Gets|
 |-|-|
 |`Moderato.Layer.Domain.Shared` · `.Domain` · `.Contracts`|`Moderato.Units.Primitives`|
-|`Moderato.Layer.Infrastructure.EfCore`|`Moderato.EntityFrameworkCore.Units`|
+|`Moderato.Layer.Infrastructure.EfCore`|`Moderato.Units.EntityFrameworkCore`|
 |`Moderato.Layer.Application`|`Moderato.Units.Abstractions`|
-|`Moderato.Layer.Api`|`Moderato.AspNetCore.Units`|
-|`Moderato.Layer.Host`|`Moderato.Units`, `Moderato.AspNetCore.Units`|
+|`Moderato.Layer.Api`|`Moderato.Units.AspNetCore`|
+|`Moderato.Layer.Host`|`Moderato.Units`, `Moderato.Units.AspNetCore`|
 
 ## Lock files
 - Every project gets `packages.lock.json`; commit it. CI restores in locked mode: a stale lock file fails the build.

@@ -1,15 +1,13 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import {
-  bindField,
   FormErrorSummary,
+  FormField,
   FormProblem,
-  schemaValidation,
   UnsavedChangesGuard,
-  useFieldErrors,
+  useSchemaForm,
 } from '@moderato-dev/shell';
 import { Form, Stack } from '@moderato-dev/ui-contracts/components';
 import { TemplateField } from '@moderato-dev/ui-markdown-contracts/components';
-import { useForm } from '@tanstack/react-form';
 import { useEffect, useMemo, useRef } from 'react';
 import type { TemplateTextResponse } from '../../api/generated/notification-templates/index.js';
 import type { Reach } from '../../lib/reach.js';
@@ -39,24 +37,24 @@ export function TemplateTextEditor({ reach, text }: TemplateTextEditorProps) {
     tries.preview.reset();
   };
   const schema = useMemo(() => templateTextSchema(t), [t]);
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: { title: text.title, body: text.body },
-    ...schemaValidation(schema),
-    onSubmit: ({ value }) => {
+    error: change.error ?? tries.preview.error,
+    onSubmit: (values) => {
       forget();
-      change.mutate(schema.parse(value));
+      change.mutate(values);
     },
   });
   useEffect(() => {
     resetForm.current = () => {
-      form.reset(form.state.values);
+      form.api.reset(form.api.state.values);
     };
   }, [form]);
   const use = (title: string, body: string) => {
-    form.setFieldValue('title', title);
-    form.setFieldValue('body', body);
+    form.api.setFieldValue('title', title);
+    form.api.setFieldValue('body', body);
   };
-  const serverErrors = useFieldErrors(change.error ?? tries.preview.error);
   const common = { isRequired: true, isReadOnly: !text.canEdit };
   const fields = useMemo(() => fieldOptions(text.fields), [text.fields]);
   const onUse = text.canEdit ? use : undefined;
@@ -64,54 +62,50 @@ export function TemplateTextEditor({ reach, text }: TemplateTextEditorProps) {
     <Stack gap="lg">
       <Form
         aria-label={text.name}
-        onSubmit={() => void form.handleSubmit()}
+        onSubmit={() => void form.api.handleSubmit()}
         summary={
           <>
             <FormProblem error={change.error} testId="template-text-problem" />
-            <FormErrorSummary form={form} title={text.name} />
+            <FormErrorSummary form={form.api} title={text.name} />
           </>
         }
       >
         <Stack gap="md">
-          <form.Field name="title">
-            {(field) => (
-              <TemplateField
-                {...bindField<string>(field, serverErrors)}
-                {...common}
-                label={t('title.field')}
-                fields={fields}
-                maxLength={maxTitle}
-                testId="template-text-title"
-              />
-            )}
-          </form.Field>
-          <form.Field name="body">
-            {(field) => (
-              <TemplateField
-                {...bindField<string>(field, serverErrors)}
-                {...common}
-                label={t('body')}
-                description={t('body.help')}
-                fields={fields}
-                rows={6}
-                maxLength={maxBody}
-                testId="template-text-body"
-              />
-            )}
-          </form.Field>
+          <FormField
+            of={form}
+            as={TemplateField}
+            name="title"
+            {...common}
+            label={t('title.field')}
+            fields={fields}
+            maxLength={maxTitle}
+            testId="template-text-title"
+          />
+          <FormField
+            of={form}
+            as={TemplateField}
+            name="body"
+            {...common}
+            label={t('body')}
+            description={t('body.help')}
+            fields={fields}
+            rows={6}
+            maxLength={maxBody}
+            testId="template-text-body"
+          />
           {text.canEdit ? (
-            <form.Subscribe selector={(state) => state}>
-              {() => <TemplateTextActions form={form} reach={reach} text={text} save={save} />}
-            </form.Subscribe>
+            <form.api.Subscribe selector={(state) => state}>
+              {() => <TemplateTextActions form={form.api} reach={reach} text={text} save={save} />}
+            </form.api.Subscribe>
           ) : null}
         </Stack>
-        <UnsavedChangesGuard form={form} />
+        <UnsavedChangesGuard form={form.api} />
       </Form>
       <TryTemplateText
         tries={tries}
         onPreview={() => {
           forget();
-          tries.preview.mutate(form.state.values);
+          tries.preview.mutate(form.api.state.values);
         }}
       />
       <OriginalText text={text} onUse={onUse} />

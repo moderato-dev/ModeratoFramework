@@ -6,16 +6,18 @@ using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity;
 using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Context;
-using Moderato.EntityFrameworkCore.Auditing;
-using Moderato.EntityFrameworkCore.Files;
 using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Files.EntityFrameworkCore;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Events;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.Modules.Identity.Infrastructure.Database;
 
 namespace Moderato.Modules.Identity;
 

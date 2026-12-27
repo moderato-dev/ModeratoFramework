@@ -1,4 +1,8 @@
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Queries;
+using Catalog.Application.Contracts.Performances.Responses;
+using Catalog.Domain.Shared.Performances.Errors;
+using Moderato.Contracts;
+using Moderato.Results;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
@@ -8,13 +12,13 @@ using CatalogState = Catalog.Domain.Shared.Performances.PerformanceState;
 namespace Reservations.Application.Seatings;
 
 public sealed class CatalogPriceLists(
-    ICatalogPerformances catalog
+    IQueryHandler<GetPriceListQuery, Result<PerformancePriceList, PerformanceErrors.NotFound>> priceLists
 )
 {
     public async Task<CatalogPriceList?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken)
     {
-        var priceList = await catalog.GetPriceListAsync(
-            new CatalogPerformanceId(performanceId.Value),
+        var priceList = await priceLists.HandleAsync(
+            new GetPriceListQuery(new CatalogPerformanceId(performanceId.Value)),
             cancellationToken);
         if (priceList.IsFailure)
             return null;

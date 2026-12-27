@@ -1,15 +1,15 @@
+using Catalog.Application.Contracts.Performances.Requests;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Idempotency.AspNetCore;
 
 namespace Catalog.Api.Performances;
 
@@ -39,9 +39,6 @@ public sealed class SchedulePerformanceEndpoint : IEndpoint
                "Schedules a draft performance in a hall: in the future, 60 minutes from the hall's other performances.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)
            .RequireIdempotencyKey()
-           .Audited(
-               "audit.performances.scheduled",
-               (SchedulePerformanceRequest request) => new() { ["title"] = request.Title })
            .Produces<SchedulePerformanceResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict)

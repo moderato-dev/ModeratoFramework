@@ -29,8 +29,8 @@ ${loaders}
 }
 
 export function routesModule(n: FeatureNames) {
-  return `import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
-import { createRoute, stripSearchParams } from '@tanstack/react-router';
+  return `import { lazyPage, listSearch, rootRoute, urlState } from '@moderato-dev/shell';
+import { createRoute } from '@tanstack/react-router';
 import { get${n.item.pascal}, list${n.pascal} } from './queries.js';
 
 // Sortable once the API sorts: \`listSearch(['Name'], { sort: 'Name' })\`.
@@ -40,8 +40,7 @@ const ${n.camel}Search = listSearch();
 export const ${n.camel}ListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '${n.kebab}',
-  validateSearch: ${n.camel}Search,
-  search: { middlewares: [stripSearchParams(listDefaults(${n.camel}Search))] },
+  ...urlState(${n.camel}Search),
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => context.queryClient.query({ ...list${n.pascal}(deps), staleTime: 'static' }),
   component: lazyPage(() => import('./pages/${n.pascal}ListPage/${n.pascal}ListPage.js'), '${n.pascal}ListPage'),

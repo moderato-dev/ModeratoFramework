@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using Moderato.Results;
@@ -8,7 +9,8 @@ namespace Moderato.Modules.AuthorizationServer.Management;
 [SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection.")]
 internal sealed class ManageMcpClients(
     ISettingInspector inspector,
-    ISettingsWriter writer
+    ISettingsWriter writer,
+    IAuditScopeFactory audits
 )
 {
     public McpClientSettingsResponse Read()
@@ -27,11 +29,14 @@ internal sealed class ManageMcpClients(
         };
     }
 
-    public Task<Result<ChangeSettingsError>> ChangeAsync(
+    public async Task<Result<ChangeSettingsError>> ChangeAsync(
         ManagedReach reach,
         ChangeMcpClientSettingsRequest request,
-        CancellationToken ct) =>
-        writer.ChangeAsync<McpClientSettings>(
+        CancellationToken ct)
+    {
+        using var audit = audits.Begin("audit.authorization-server.mcp-clients-changed");
+
+        return await writer.ChangeAsync<McpClientSettings>(
             AdminScopes.SettingsOf(reach),
             change =>
             {
@@ -40,6 +45,7 @@ internal sealed class ManageMcpClients(
                 SetOrReset(change, s => s.NamedClients, request.NamedClients);
             },
             ct);
+    }
 
     private static void SetOrReset<TValue>(
         SettingChanges<McpClientSettings> change,

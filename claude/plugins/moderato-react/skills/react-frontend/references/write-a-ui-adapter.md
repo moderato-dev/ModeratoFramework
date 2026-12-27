@@ -30,6 +30,7 @@ export default {
 ```
 ```tsx
 // .storybook/preview.tsx: decorators
+import '../src/styles/index.css';   // your stylesheet: the built Storybook drops the import in `src/index.ts`
 (Story) => <UiProvider navigate={() => undefined}><ToastProvider><main><Story /></main></ToastProvider></UiProvider>
 ```
 - `contractStories()` = the folder of the base contracts + a fixed pattern, no path into another package; `relativeTo`: the Vitest add-on finds no story by an absolute path. Of a UI module: `contractStories({ relativeTo: import.meta.dirname, components: import.meta.resolve('@acme/ui-map-contracts/components') })`.

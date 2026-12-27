@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts.Events;
 
 namespace Moderato.Modules.Identity.Contracts.Tests;
 

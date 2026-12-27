@@ -1,5 +1,5 @@
 using Moderato.Messaging.Abstractions;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Events;
 using Reservations.Domain.Orders.Events;
 
 namespace Reservations.Application.Orders.EventHandlers;

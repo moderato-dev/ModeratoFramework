@@ -67,7 +67,7 @@ public sealed class GetOrderOverHttp(
         scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().RunAsSystem(
             SystemActors.Job("reservations.export"));
         var inAJob = await scope.ServiceProvider.GetRequiredService<GetOrderHandler>().HandleAsync(
-            placed.OrderId,
+            new GetOrderQuery(placed.OrderId),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(isFound, inAJob.IsSuccess);

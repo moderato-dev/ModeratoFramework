@@ -14,22 +14,7 @@ internal union RemoveLoginError(
     PermissionsNotHeldError,
     LoginNotFoundError,
     LastLoginError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator RemoveLoginError(UserGuardError error) => error switch
-    {
-        UserNotFoundError e => e,
-        UserOnOtherUnitsError e => e,
-        PermissionsNotHeldError e => e,
-    };
-
-    public static implicit operator RemoveLoginError(SaveLoginError error) => error switch
-    {
-        LoginNotFoundError e => e,
-        LastLoginError e => e,
-        ConcurrencyConflictError e => e,
-    };
-}
+    ConcurrencyConflictError);
 
 internal union SaveMergeError(
     UserNotFoundError,
@@ -47,21 +32,4 @@ internal union MergeUsersError(
     MergeBlockedUserError,
     MergeLocalAccountError,
     TooManyRolesError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator MergeUsersError(UserGuardError error) => error switch
-    {
-        UserNotFoundError e => e,
-        UserOnOtherUnitsError e => e,
-        PermissionsNotHeldError e => e,
-    };
-
-    public static implicit operator MergeUsersError(SaveMergeError error) => error switch
-    {
-        UserNotFoundError e => e,
-        MergeBlockedUserError e => e,
-        MergeLocalAccountError e => e,
-        TooManyRolesError e => e,
-        ConcurrencyConflictError e => e,
-    };
-}
+    ConcurrencyConflictError);

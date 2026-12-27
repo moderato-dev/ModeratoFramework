@@ -29,7 +29,7 @@ public sealed class FollowingTheModuleConventions
     public void Other_modules_are_reached_only_through_their_contracts() => Banking.ModulesReferenceOnlyContracts();
 
     [Fact]
-    public void Every_handler_takes_a_CancellationToken() => Banking.HandlersTakeCancellationToken();
+    public void Every_handler_implements_the_contract() => Banking.HandlersImplementTheContract();
 
     [Fact]
     public void Every_use_case_saves_through_one_repository() => Banking.HandlersWriteThroughOneRepository();
@@ -57,6 +57,9 @@ public sealed class FollowingTheModuleConventions
 
     [Fact]
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
+
+    [Fact]
+    public void The_migrations_are_numbered_in_their_names() => Banking.MigrationsAreNumbered();
 
     [Fact]
     public void Folders_follow_the_aggregate_with_its_subfolders() => Banking.FoldersFollowTheAggregate();

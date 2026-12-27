@@ -6,7 +6,7 @@
     <!-- Tests only: the DI container, configuration and host implementations. The package itself stays host-neutral. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../../src/dotnet/Core/Moderato.Modularity/Moderato.Modularity.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

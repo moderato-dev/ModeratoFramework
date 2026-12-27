@@ -29,7 +29,7 @@ using var child = scopes.Begin("audit.customers.checked");   // child.ParentId =
 |`TimeProvider`|`TimeProvider.System` unless one is registered|
 
 ## Runtime ports
-Used by `Moderato.EntityFrameworkCore.Auditing` and `Moderato.AspNetCore.Auditing`; app code never calls them (ADR-0042).
+Used by `Moderato.Auditing.EntityFrameworkCore` and `Moderato.Auditing.AspNetCore`; app code never calls them (ADR-0042).
 
 |Type|Meaning|
 |-|-|
@@ -54,7 +54,7 @@ Used by `Moderato.EntityFrameworkCore.Auditing` and `Moderato.AspNetCore.Auditin
 |Module without policy · entity without config · field without config|`Basic` · module level · `Recorded`|
 |Module, entity or field configured twice|`InvalidOperationException` · `ArgumentException` · `ArgumentException`|
 
-Records are written by the persistence package (`Moderato.EntityFrameworkCore.Auditing`) through `IAuditRecordSink`.
+Records are written by the persistence package (`Moderato.Auditing.EntityFrameworkCore`) through `IAuditRecordSink`.
 
 ## Rules
 - [Audit and personal data](../../dotnet-backend/references/audit.md)

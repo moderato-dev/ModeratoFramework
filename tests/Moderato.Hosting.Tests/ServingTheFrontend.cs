@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration;
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Hosting.Tests;
 
@@ -252,5 +252,21 @@ public sealed class ServingTheFrontend : IDisposable
 
         Assert.Equal(HttpStatusCode.NotFound, route.StatusCode);
         Assert.True(route.Headers.Contains(ModeratoFrontendExtensions.EnvironmentHeaderName));
+    }
+
+    [Fact]
+    public async Task Without_a_build_the_host_still_serves_the_config_with_the_paths_it_knows()
+    {
+        await using var app = await TestHost.StartAsync(builder =>
+        {
+            builder.Services.AddModeratoTestAuthentication();
+            builder.AddModeratoMultiTenancy(tenants => tenants.UsePath("/org/{tenant}"));
+            builder.AddModeratoFrontend();
+        }, settings: new Dictionary<string, string?> { [PathKey] = Path.Combine(_folder, "not-built") });
+
+        var config = await ConfigOf(app);
+
+        Assert.Equal("/org/{tenant}", config["tenantPath"]!.GetValue<string>());
+        Assert.Equal("""{"name":"Testing"}""", config["environment"]!.ToJsonString());
     }
 }

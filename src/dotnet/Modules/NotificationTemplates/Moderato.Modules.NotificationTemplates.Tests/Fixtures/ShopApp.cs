@@ -1,3 +1,4 @@
+using Moderato.Modules.NotificationTemplates.Infrastructure.Database;
 using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
@@ -5,9 +6,8 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Jobs;
@@ -16,10 +16,11 @@ using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.Modules.Audit;
-using Moderato.Notifications;
 using Moderato.Modules.NotificationTemplates.Domain;
 using Moderato.Modules.NotificationTemplates.Infrastructure;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.MultiTenancy.Primitives;
+using Moderato.Notifications;
 using Moderato.Testing.Integration;
 
 namespace Moderato.Modules.NotificationTemplates.Tests.Fixtures;

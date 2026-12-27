@@ -76,3 +76,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0069](0069-security-sign-in-pages-in-their-own-bundle.md)|Sign-in pages are their own bundle at /account|security|Accepted|
 |[0070](0070-backend-mail.md)|Mail: typed mails, encrypted while waiting, filled in when sending|backend|Accepted|
 |[0071](0071-backend-notifications.md)|Notifications: types in code, channels chosen by the client app, on top of mail|backend|Accepted|
+|[0072](0072-backend-handler-contract.md)|One fixed contract for use-case handlers: `IQueryHandler`, `ICommandHandler`|backend|Accepted|

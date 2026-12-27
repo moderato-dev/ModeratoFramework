@@ -1,6 +1,6 @@
 # Moderato.Modules.Platform.Migrations
 
-The migrations of the platform module ([Moderato.Modules.Platform](Moderato.Modules.Platform.md)), for the app's Migrator: schema `platform`, the module's outbox (it carries the audit records), history `platform.VersionInfo`.
+The migrations of the platform module ([Moderato.Modules.Platform](Moderato.Modules.Platform.md)), for the app's Migrator: schema `platform`, only the module's outbox (it carries the audit records), history `platform.ModeratoVersionInfo`.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Platform.Migrations" />` in `<App>.Migrator` (never in the host).
@@ -16,7 +16,6 @@ migrator.AddReferencedModules().AddPlatform();   // ConnectionStrings:Platform, 
 |-|-|
 |`migrator.AddPlatform(connectionStringName = "Platform")`|The platform migrations as a step of `ModeratoMigrator` ([Moderato.Migrations](Moderato.Migrations.md))|
 |`PlatformMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending migrations · `platform`|
-|`CreatePlatform`|Version 1 (`2026_12_25_0001`); public only because FluentMigrator finds exported migrations|
 
 ## Rules
 - A changed layout ships as a new migration in this package.

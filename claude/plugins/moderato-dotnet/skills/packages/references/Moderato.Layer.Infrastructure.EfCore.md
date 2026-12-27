@@ -15,12 +15,12 @@ Everything a module's `<M>.Infrastructure.Database` needs on EF Core and SQL Ser
 
 |Part|Why here|
 |-|-|
-|[Moderato.EntityFrameworkCore.StronglyTypedValues](Moderato.EntityFrameworkCore.StronglyTypedValues.md)|`UseStronglyTypedValues`: converters, identity keys|
+|[Moderato.StronglyTypedValues.EntityFrameworkCore](Moderato.StronglyTypedValues.EntityFrameworkCore.md)|`UseStronglyTypedValues`: converters, identity keys|
 |[Moderato.EntityFrameworkCore.Concurrency](Moderato.EntityFrameworkCore.Concurrency.md)|`HasVersion`, `SaveAggregateAsync`, `SaveErrors` (unique index → domain error)|
-|[Moderato.EntityFrameworkCore.MultiTenancy](Moderato.EntityFrameworkCore.MultiTenancy.md)|`UseTenantIsolation`, `IsTenantOwned`; added by `ModeratoMultiTenancy=true` (Moderato.Sdk), not bundled|
+|[Moderato.MultiTenancy.EntityFrameworkCore](Moderato.MultiTenancy.EntityFrameworkCore.md)|`UseTenantIsolation`, `IsTenantOwned`; added by `ModeratoMultiTenancy=true` (Moderato.Sdk), not bundled|
 |[Moderato.EntityFrameworkCore.Outbox](Moderato.EntityFrameworkCore.Outbox.md)|`UseEntityFrameworkOutbox`, inbox|
-|[Moderato.EntityFrameworkCore.Auditing](Moderato.EntityFrameworkCore.Auditing.md)|`UseEntityFrameworkAuditing`, `HasAuditColumns`|
-|[Moderato.EntityFrameworkCore.Idempotency](Moderato.EntityFrameworkCore.Idempotency.md)|Durable `IIdempotencyStore`|
+|[Moderato.Auditing.EntityFrameworkCore](Moderato.Auditing.EntityFrameworkCore.md)|`UseEntityFrameworkAuditing`, `HasAuditColumns`|
+|[Moderato.Idempotency.EntityFrameworkCore](Moderato.Idempotency.EntityFrameworkCore.md)|Durable `IIdempotencyStore`|
 |[Moderato.EntityFrameworkCore.Querying](Moderato.EntityFrameworkCore.Querying.md)|`WhereIf`, `ToPagedResultAsync` in read stores|
 |[Moderato.Messaging](Moderato.Messaging.md)|`AddMessaging`, the runtime the outbox registers into|
 

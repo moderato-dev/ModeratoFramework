@@ -167,14 +167,14 @@ public sealed class Order : AggregateRoot
     {
         var now = time.GetUtcNow();
         if (State != OrderState.Pending)
-            return (ApplyDiscountCodeRuleError)new OrderErrors.NotPending(State);
+            return new OrderErrors.NotPending(State);
 
         if (now >= ExpiresAt)
-            return (ApplyDiscountCodeRuleError)new OrderErrors.HoldExpired(ExpiresAt);
+            return new OrderErrors.HoldExpired(ExpiresAt);
 
         var applicable = discountCode.CheckApplicableTo(PerformanceId, now);
         if (applicable.IsFailure)
-            return (ApplyDiscountCodeRuleError)applicable.Error;
+            return applicable.Failure;
 
         DiscountCode = new AppliedDiscountCode(discountCode.Id, discountCode.Code, discountCode.Percentage);
         TotalInCents = CalculateTotal();
@@ -193,17 +193,23 @@ public sealed class Order : AggregateRoot
 
     public Result<CheckoutRuleError> RequestCheckout(Buyer buyer, TimeProvider time)
     {
-        if (State == OrderState.AwaitingPayment && buyer == Buyer)
+        if (buyer == Buyer && (State == OrderState.AwaitingPayment || IsPaidWithoutPayment))
             return Result.Ok();
 
         if (State != OrderState.Pending)
-            return (CheckoutRuleError)new OrderErrors.NotPending(State);
+            return new OrderErrors.NotPending(State);
 
         if (time.GetUtcNow() >= ExpiresAt)
-            return (CheckoutRuleError)new OrderErrors.HoldExpired(ExpiresAt);
+            return new OrderErrors.HoldExpired(ExpiresAt);
+
+        Buyer = buyer;
+        if (TotalInCents == 0)
+        {
+            Pay(paymentId: null, time.GetUtcNow());
+            return Result.Ok();
+        }
 
         State = OrderState.AwaitingPayment;
-        Buyer = buyer;
         Raise(new OrderCheckoutRequested(Id, PerformanceId, TotalInCents, OrderConstants.Currency, buyer, ExpiresAt));
         return Result.Ok();
     }
@@ -266,6 +272,23 @@ public sealed class Order : AggregateRoot
             return PaymentOutcome.Rejected;
         }
 
+        Pay(paymentId, now);
+        return PaymentOutcome.Paid;
+    }
+
+    public bool RecordPaymentFailure(TimeProvider time)
+    {
+        if (State != OrderState.AwaitingPayment)
+            return false;
+
+        if (Expire(time))
+            return true;
+
+        return Cancel(Shared.Orders.CancellationReason.PaymentFailed, time).IsSuccess;
+    }
+
+    private void Pay(Guid? paymentId, DateTimeOffset now)
+    {
         State = OrderState.Paid;
         PaymentId = paymentId;
         PaidAt = now;
@@ -280,19 +303,9 @@ public sealed class Order : AggregateRoot
                 now));
         if (Discount is { Kind: DiscountKind.Code, DiscountCodeId: { } discountCodeId })
             Raise(new DiscountCodeUsed(discountCodeId, Id));
-        return PaymentOutcome.Paid;
     }
 
-    public bool RecordPaymentFailure(TimeProvider time)
-    {
-        if (State != OrderState.AwaitingPayment)
-            return false;
-
-        if (Expire(time))
-            return true;
-
-        return Cancel(Shared.Orders.CancellationReason.PaymentFailed, time).IsSuccess;
-    }
+    private bool IsPaidWithoutPayment => State == OrderState.Paid && PaymentId is null;
 
     private int CalculateTotal() => SubtotalInCents - (Discount?.AmountInCents ?? 0);
 }

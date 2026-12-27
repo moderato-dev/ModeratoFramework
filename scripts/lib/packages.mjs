@@ -41,7 +41,8 @@ const LEVEL_TABLE = {
   1: ['Domain', 'Context', 'Authorization', 'Modularity', 'Modularity.Generators', 'Localization', 'MultiTenancy', 'Units', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess', 'Files', 'Files.FileSystem', 'Settings', 'Mail', 'Notifications', 'Notifications.Inbox', 'WebPush'],
   2: ['Http', 'ServiceDefaults', 'Migrations', 'Jobs.Hangfire', 'Messaging.AzureServiceBus', 'Files.AzureBlob', 'Files.S3', 'Settings.AzureKeyVault', 'Mail.Messaging', 'Mail.Smtp', 'Mail.AzureCommunication', 'Mail.Templates', 'Notifications.Messaging', 'Notifications.Mail', 'Notifications.Push'],
 };
-const SUFFIX_LEVEL = { Primitives: 0, Abstractions: 1 };
+const SUFFIX_LEVEL = { Primitives: 0, Abstractions: 1, AspNetCore: 2, EntityFrameworkCore: 2 };
+const TECHNOLOGIES = ['AspNetCore', 'EntityFrameworkCore'];
 // Families that sit on one level as a whole (family = the name segment after `Moderato.`).
 const FAMILY_LEVEL = { Hosting: 2, AspNetCore: 2, EntityFrameworkCore: 2, Testing: 2, Modules: 3, Layer: 'bundle', Sdk: 'tooling', Analyzers: 'tooling', Templates: 'tooling', Cli: 'tooling' };
 // Level-1 packages every level-1 package may use.
@@ -50,7 +51,7 @@ const FOUNDATIONS = ['Domain', 'Context', 'Modularity', 'Localization'];
 const MODULE_PACKAGE = /^@moderato-dev\/module-/;
 const JS_LEVEL = {
   'ui-contracts': 0, 'ui-markdown-contracts': 1, api: 1, i18n: 1, 'ui-tailwind': 2, 'ui-markdown': 2, shell: 2, account: 2,
-  tsconfig: 'tooling', 'eslint-config': 'tooling', 'size-budget': 'tooling', generators: 'tooling', 'ui-story-tests': 'tooling',
+  tsconfig: 'tooling', 'eslint-config': 'tooling', 'size-budget': 'tooling', generators: 'tooling', 'ui-story-tests': 'tooling', 'storybook-tailwind': 'tooling',
 };
 
 /** Level of a `Moderato.*` or `@moderato-dev/*` package: 0-3, 'tooling', 'bundle', or undefined (not in the table). */
@@ -64,11 +65,14 @@ export function packageLevel(id) {
   return level === undefined ? FAMILY_LEVEL[segments[0]] : Number(level);
 }
 
-// Family: `Jobs` for Moderato.Jobs.InMemory; a module (`Modules.Audit`) for level 3; the package itself in src/web.
+// Family: `Jobs` for Moderato.Jobs.InMemory; the technology for Moderato.Files.AspNetCore, so it uses AspNetCore.Endpoints but never
+// Files.EntityFrameworkCore; a module (`Modules.Audit`) for level 3; the package itself in src/web.
 const family = (id) => {
   if (id.startsWith('@moderato-dev/')) return id;
-  const [first, second] = id.replace(/^Moderato\./, '').split('.');
-  return first === 'Modules' ? `Modules.${second}` : first;
+  const segments = id.replace(/^Moderato\./, '').split('.');
+  const [first, second] = segments;
+  if (first === 'Modules') return `Modules.${second}`;
+  return first !== 'Testing' && TECHNOLOGIES.includes(segments.at(-1)) ? segments.at(-1) : first;
 };
 
 /** Why `from` may not reference `to` under ADR-0042 (names both packages and the rule), or undefined when allowed. */
@@ -106,16 +110,35 @@ export function solutionFolder(id) {
   return family(id) === 'Testing' ? '/Testing/' : `/Level${level}/`;
 }
 
-const MODULES = 'src/dotnet/Modules';
+const SOURCES = 'src/dotnet';
+const MODULES = `${SOURCES}/Modules`;
 const MODULE_PROJECT = /^Moderato\.Modules\.([^.]+)/;
 const MODULE_MANIFEST = /^src\/dotnet\/Modules\/([^/]+)\/web\/package\.json$/;
 
-/** The folder of a project: a framework module keeps its packages and their tests together (ADR-0012); other tests lie under tests/. */
-const projectFolder = (name) => {
-  const module = MODULE_PROJECT.exec(name)?.[1];
-  if (module) return `${MODULES}/${module}/${name}`;
-  return name.endsWith('.Tests') ? `tests/${name}` : `src/dotnet/${name}`;
+// ADR-0012 groups: the one home of the group table. Everything of a family lies in one folder under Modules/, with the framework module of that name.
+const MODULE_FAMILIES = {
+  Auditing: 'Audit', Files: 'Files', Idempotency: 'Idempotency', Jobs: 'Jobs', Localization: 'Localization', Mail: 'Mail', Messaging: 'Messaging',
+  MultiTenancy: 'MultiTenancy', Notifications: 'Notifications', Settings: 'Settings', Units: 'Units',
 };
+const GROUP_OF_FAMILY = {
+  Layer: 'Layers', AspNetCore: 'AspNetCore', EntityFrameworkCore: 'EntityFrameworkCore',
+  Sdk: 'Tooling', Analyzers: 'Tooling', Cli: 'Tooling', Templates: 'Tooling', Testing: 'Tooling',
+  Authorization: 'Core', Context: 'Core', Contracts: 'Core', Domain: 'Core', Hosting: 'Core', Http: 'Core', Migrations: 'Core', Modularity: 'Core',
+  Results: 'Core', ServiceDefaults: 'Core', StronglyTypedValues: 'Core', WebPush: 'Core',
+};
+
+/** The folder of a package under src/dotnet: `Core`, `Modules/Files`, ... Refuses a family that is not in the table. */
+export function packageGroup(id) {
+  const module = MODULE_PROJECT.exec(id)?.[1];
+  if (module) return `Modules/${module}`;
+  const [name] = id.replace(/^Moderato\./, '').split('.');
+  if (name in MODULE_FAMILIES) return `Modules/${MODULE_FAMILIES[name]}`;
+  if (name in GROUP_OF_FAMILY) return GROUP_OF_FAMILY[name];
+  throw new Error(`${id} has no group folder: add its family to the group table in scripts/lib/packages.mjs (ADR-0012)`);
+}
+
+/** The folder of a project: a framework module keeps its packages and their tests together (ADR-0012); other tests lie under tests/. */
+const projectFolder = (name) => (name.endsWith('.Tests') && !MODULE_PROJECT.test(name) ? `tests/${name}` : `${SOURCES}/${packageGroup(name)}/${name}`);
 
 export const packagePaths = (id) => {
   const folder = projectFolder(id);
@@ -129,10 +152,10 @@ export const packagePaths = (id) => {
   };
 };
 
-/** One message per `Moderato.Modules.*` project (root-relative POSIX paths) outside `src/dotnet/Modules/<Module>/<Project>/`. */
-export const misplacedModuleProjects = (files) => files
+/** One message per package under src/dotnet, and per `Moderato.Modules.*` project anywhere, outside its group folder (root-relative POSIX paths). */
+export const misplacedProjects = (files) => files
   .map((file) => ({ file, name: posix.basename(file, '.csproj') }))
-  .filter(({ file, name }) => MODULE_PROJECT.test(name) && file !== `${projectFolder(name)}/${name}.csproj`)
+  .filter(({ file, name }) => (MODULE_PROJECT.test(name) || file.startsWith(`${SOURCES}/`)) && file !== `${projectFolder(name)}/${name}.csproj`)
   .map(({ file, name }) => `${file}: belongs in ${projectFolder(name)}/`);
 
 /** One message per `@moderato-dev/module-*` package (`{ manifest, name }`) outside `src/dotnet/Modules/<Module>/web/`, or another package inside it. */

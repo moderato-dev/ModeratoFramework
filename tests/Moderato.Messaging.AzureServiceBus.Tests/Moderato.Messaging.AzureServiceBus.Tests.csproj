@@ -18,9 +18,9 @@
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <!-- The emulator and its SQL Server companion; Testcontainers.MsSql brings the core Testcontainers API (generic containers, networks). -->
     <PackageReference Include="Testcontainers.MsSql" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Messaging/Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
     <!-- The in-memory outbox/inbox stores for the contract hosts. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Messaging/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <!-- The adapter contract tests, shared with every transport and store adapter. -->
     <Compile Include="../Shared/MessagingContract/**/*.cs" LinkBase="Contract" />
     <Using Include="Xunit" />

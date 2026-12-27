@@ -1,15 +1,15 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Moderato.EntityFrameworkCore.Files;
 using Moderato.Files;
+using Moderato.Files.EntityFrameworkCore;
 using Moderato.Files.FileSystem;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
-using Moderato.Modules.Files.Infrastructure;
+using Moderato.Modules.Files.Infrastructure.Database;
 using Moderato.Modules.Files.Migrations;
 using Moderato.Testing.Integration;
 using Moderato.Testing.Integration.EntityFrameworkCore;

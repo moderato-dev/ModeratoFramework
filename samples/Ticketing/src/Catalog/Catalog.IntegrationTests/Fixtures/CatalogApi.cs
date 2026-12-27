@@ -1,19 +1,19 @@
+using Catalog.Application.Contracts.Performances.Events;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
-using Catalog.Application.Contracts.Venues;
+using Catalog.Domain.Shared.Venues;
 using Catalog.Database.Migrations;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared;
 using Catalog.Infrastructure.Database.Performances;
 using Catalog.Module;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.Units;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 using Moderato.Testing.Integration.Mcp;
+using Moderato.Units.AspNetCore;
 
 namespace Catalog.IntegrationTests.Fixtures;
 
@@ -25,7 +25,7 @@ public sealed class CatalogApi(
     public const string Globex = "0193f000-0000-7000-8000-000000000002";
     public const string ProbeModule = "catalogProbe";
 
-    protected override string ConnectionStringName => CatalogNames.ConnectionStringName;
+    protected override string ConnectionStringName => CatalogNames.Module;
     public CatalogEventsProbe Probe => Services.GetRequiredService<CatalogEventsProbe>();
     public ConcurrentWrites ConcurrentWrites => Services.GetRequiredService<ConcurrentWrites>();
 

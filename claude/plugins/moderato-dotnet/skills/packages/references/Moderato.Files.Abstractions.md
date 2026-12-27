@@ -4,7 +4,7 @@ What a module's handlers and endpoints see of files: the upload definition, `IFi
 
 ## Install
 1. `<PackageReference Include="Moderato.Files.Abstractions" />` in `<M>.Application` (not in a layer package).
-2. The implementation: [Moderato.EntityFrameworkCore.Files](Moderato.EntityFrameworkCore.Files.md).
+2. The implementation: [Moderato.Files.EntityFrameworkCore](Moderato.Files.EntityFrameworkCore.md).
 
 ## Use
 |Type|Meaning|

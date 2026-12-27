@@ -22,12 +22,22 @@ Proposed · backend · 2026-12-20
 - **Eject**: the package page `Moderato.Hosting.md`, "What UseModerato does", lists exactly the public calls in order; a test compares it with the code. Ejecting = paste the list in place of `UseModerato()`.
 - **Template**: `--api-auth bff|bearer` (default `bff`; bearer only with `--auth fake|oidc`) writes the sign-in line and its package. `Host:Authentication` goes.
 
+- **Amendment (#536): one line per part.** With every option on, one line per capability was 175 lines in the template. `Program.cs` has one line per part; each part is a file in the host's `Setup/` with its capability lines:
+
+|Part|Holds|
+|-|-|
+|`AddPlatform()`|Defaults, rate limits, multi-tenancy, units, messaging, jobs, frontend|
+|`AddSignIn()`|Tenant and identity module, BFF or bearer, AI clients|
+|`Add<App>Modules()`|The app's modules (`AddReferencedModules()`), its own services; `Map<App>()` its own endpoints|
+|`AddModeratoModules()`|Settings, audit, mail, OpenAPI documents. Last: the audit reads the registered modules, the documents need every module|
+
 ## Rejected
 |Alternative|Why|
 |-|-|
 |Runtime switch `Host:Authentication`|Both packages always referenced, four `if`s; the choice is known at build time|
 |`Moderato.Hosting` references `Moderato.AspNetCore.Bff`|A bearer host would carry the OIDC and Negotiate handlers; only the chosen package is referenced (#210)|
 |Template-owned `HostPipeline.cs`|Copied per app, drifts; the framework owns the order|
+|One file with all registrations next to `Program.cs`|Moves the long file, does not split it|
 |`IStartupFilter` per capability|Runs around the whole pipeline: cannot place middleware after authentication|
 
 ## Consequences

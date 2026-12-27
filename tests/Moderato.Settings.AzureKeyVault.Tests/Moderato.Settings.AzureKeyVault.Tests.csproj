@@ -5,7 +5,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Settings.AzureKeyVault/Moderato.Settings.AzureKeyVault.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Settings/Moderato.Settings.AzureKeyVault/Moderato.Settings.AzureKeyVault.csproj" />
     <!-- The tests every secret store passes. -->
     <Compile Include="../Moderato.Settings.Tests/SecretStoreTests.cs" Link="SecretStoreTests.cs" />
     <Using Include="Xunit" />

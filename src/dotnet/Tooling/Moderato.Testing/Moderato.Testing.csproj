@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For test projects: xUnit assert extensions for domain events and Result outcomes.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.assert" />
+    <ProjectReference Include="../../Core/Moderato.Domain/Moderato.Domain.csproj" />
+    <ProjectReference Include="../../Core/Moderato.Results/Moderato.Results.csproj" />
+  </ItemGroup>
+</Project>

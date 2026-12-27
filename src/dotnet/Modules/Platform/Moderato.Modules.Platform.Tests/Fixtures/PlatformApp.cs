@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Jobs.Abstractions;
 using Moderato.Messaging;
@@ -12,7 +11,8 @@ using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.InProcess;
 using Moderato.Modules.Audit;
 using Moderato.Modules.Platform.Contracts;
-using Moderato.Modules.Platform.Infrastructure;
+using Moderato.Modules.Platform.Infrastructure.Database;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Testing.Integration;
 
 namespace Moderato.Modules.Platform.Tests.Fixtures;

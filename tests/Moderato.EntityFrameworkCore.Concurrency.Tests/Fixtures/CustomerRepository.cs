@@ -26,7 +26,7 @@ public sealed class CustomerRepository(
 
         var saved = await db.SaveAggregateAsync(row, customer, cancellationToken);
         if (saved.IsFailure)
-            return saved.Error;
+            return saved.Failure;
 
         return row.Id;
     }

@@ -26,6 +26,7 @@ public static class IdentityMigrations
         ModuleMigrations.MigrateUp(
             connectionString,
             Schema,
+            FrameworkTables.Outbox,
             typeof(IdentityMigrations).Assembly,
             loggerFactory,
             hasUsersPerTenant ? [UsersPerTenantTag] : []);

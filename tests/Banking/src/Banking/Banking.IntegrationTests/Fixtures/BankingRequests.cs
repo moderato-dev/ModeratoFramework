@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using Banking.Application.Contracts.Accounts;
-using Banking.Application.Contracts.Customers;
+using Banking.Application.Contracts.Accounts.Requests;
+using Banking.Application.Contracts.Customers.Requests;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Customers;
 using Moderato.Testing.Integration;

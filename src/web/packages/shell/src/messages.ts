@@ -5,6 +5,7 @@ import {
   notificationMessages,
   type NotificationMessages,
 } from './notifications/notification-messages.js';
+import type { SettingsMessages } from './settings/settings-messages.js';
 
 /** Texts the shell renders itself: its i18n namespace `shell` (en, nl), else English; `messages.shell` overrides one. */
 export interface ShellMessages {
@@ -48,23 +49,7 @@ export interface ShellMessages {
   /** The admin area (`adminArea`). */
   admin: { title: string; empty: string; open: string };
   /** The settings places (`tenantSettings`, `platformSettings`) and where a value comes from (`useSettingField`). */
-  settings: {
-    title: string;
-    platformTitle: string;
-    /** Beside the list, no section open. */
-    choose: string;
-    setInApp: string;
-    setInPlatform: string;
-    setInTenant: string;
-    lockedByPlatform: string;
-    lockedByTenant: string;
-    /** A secret field: the value itself is never shown. */
-    secretSet: string;
-    secretNotSet: string;
-    secretRemoved: string;
-    removeSecret: string;
-    keepSecret: string;
-  };
+  settings: SettingsMessages;
   /** The bell and the inbox of the notifications (`NotificationBell`). */
   notifications: NotificationMessages;
   /** The breadcrumb of the units (`UnitBreadcrumb`). */
@@ -134,6 +119,8 @@ export function toShellMessages(text: ShellText): ShellMessages {
       'setInTenant',
       'lockedByPlatform',
       'lockedByTenant',
+      'save',
+      'useDefault',
       'secretSet',
       'secretNotSet',
       'secretRemoved',

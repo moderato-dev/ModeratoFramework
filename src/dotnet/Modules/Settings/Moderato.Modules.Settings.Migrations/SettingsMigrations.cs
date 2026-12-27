@@ -19,7 +19,12 @@ public static class SettingsMigrations
     /// <param name="connectionString">The settings database, with rights to run DDL.</param>
     /// <param name="loggerFactory">Logs the module and every applied migration; none: silent.</param>
     public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null) =>
-        ModuleMigrations.MigrateUp(connectionString, Schema, typeof(SettingsMigrations).Assembly, loggerFactory);
+        ModuleMigrations.MigrateUp(
+            connectionString,
+            Schema,
+            FrameworkTables.Outbox,
+            typeof(SettingsMigrations).Assembly,
+            loggerFactory);
 
     /// <summary>Asks the settings module to correct the stored values that do not fit <paramref name="limit"/>, once
     /// per <paramref name="name"/>. The app's hosts do it, audited, within five minutes; until then the values in use

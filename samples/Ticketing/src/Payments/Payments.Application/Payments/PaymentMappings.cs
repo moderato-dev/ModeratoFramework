@@ -1,5 +1,5 @@
 using System.Linq.Expressions;
-using Payments.Application.Contracts.Payments;
+using Payments.Application.Contracts.Payments.Responses;
 using Payments.Domain.Payments;
 
 namespace Payments.Application.Payments;

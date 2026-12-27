@@ -14,18 +14,19 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 |-|-|-|
 |Conventions, examples, checklists (Claude Code plugins)|`claude/plugins/`, marketplace `.claude-plugin/marketplace.json`|Built: dotnet, react, engineering, azure|
 |Decisions|`docs/adr/`|ADR-0001 to 0045, Accepted except 0011 (Experiment) and 0034, 0035 (moved to the ModeratoFactory repo)|
-|MSBuild SDK `Moderato.Sdk`, analyzers|`src/dotnet/Moderato.Sdk/`, `Moderato.Analyzers`|Built, packed locally (`pack-smoke`)|
+|MSBuild SDK `Moderato.Sdk`, analyzers|`src/dotnet/Tooling/Moderato.Sdk/`, `Moderato.Analyzers`|Built, packed locally (`pack-smoke`)|
 |.NET packages (core, messaging, jobs, EF Core, ASP.NET Core, BFF, audit module, testing, layer bundles)|`src/dotnet/` (`src/README.md`)|Built, each with tests and a doc|
-|JavaScript packages `@moderato-dev/*` (account, api, i18n, shell, ui-contracts, ui-tailwind, eslint-config, tsconfig, generators, size-budget; not published: ui-story-tests)|`src/web/`|Built; `playground`, `features/demo`|
+|JavaScript packages `@moderato-dev/*` (account, api, i18n, shell, ui-contracts, ui-tailwind, eslint-config, tsconfig, generators, size-budget; not published: ui-story-tests, storybook-tailwind)|`src/web/`|Built; `playground`, `features/demo`|
 |`dotnet new moderato-app / -module / -feature`, `turbo gen moderato-feature`|`templates/`, `src/web/packages/generators`|Built, gated by `template-smoke`|
-|Start CLI `dnx Moderato.Cli new <App>` (empty repository → app that builds)|`src/dotnet/Moderato.Cli`|Built, gated by `cli-smoke`|
+|Start CLI `dnx Moderato.Cli new <App>` (empty repository → app that builds)|`src/dotnet/Tooling/Moderato.Cli`|Built, gated by `cli-smoke`|
 |Banking snippet library (compiled, tested source of the skill code)|`tests/Banking/`|Built: two aggregates with their endpoints, messaging, jobs, audit; its OpenAPI documents (`Banking.Host/openapi/`) are checked in|
 |Ticketing sample (built with the templates and the plugins)|`samples/Ticketing/`|Built: three modules (Catalog, Reservations, Payments), frontend, Playwright flows, ADRs; gap log in `samples/Ticketing/docs/framework-gaps.md`|
 |Project template (copyable files)|`templates/project/`|Built|
 |Version sync, docs check, AI index, changelog|`scripts/`, `llms.txt` (made at a release, attached to it), `CHANGELOG.md`|Built|
 |Skill evals|`claude/EVALS.md`|Built|
 |CI|`.github/workflows/` (CI on ready PRs; on demand: nightly slow tests + smoke gates + Ticketing, evals, E2E), Dependabot; apps: `templates/app/.github/workflows/ci.yml`, `infra/`, `.github/pull_request_template.md`|Framework CI on GitHub Actions; the app template's GitHub Actions CI, security (PSRule on `infra/`) and Bicep have not run|
-|Docs site, remote MCP (ADR-0016)|—|Planned|
+|Public site: home and the Storybook of the Tailwind adapter (ADR-0016)|`docs-site/`, https://moderato-dev.github.io/ModeratoFramework/|Built; published by the next release|
+|Framework documentation on the site, remote MCP (ADR-0016)|—|Planned|
 
 ## Not yet verified
 - Nothing deployed to real Azure: Bicep, Service Bus roles.

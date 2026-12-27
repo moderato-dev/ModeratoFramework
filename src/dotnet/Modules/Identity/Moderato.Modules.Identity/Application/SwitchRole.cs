@@ -1,4 +1,6 @@
 using Moderato.AspNetCore.Identity;
+using Moderato.Auditing.Abstractions;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Domain;
 using Moderato.Results;
@@ -11,11 +13,15 @@ internal sealed class SwitchRole(
     IRoleStore roles,
     ManagedRoles settings,
     ReadRoles reader,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 )
 {
-    public Task<Result<RoleResponse, RoleError>> DisableAsync(string key, CancellationToken cancellationToken) =>
-        ChangeAsync(
+    public async Task<Result<RoleResponse, RoleError>> DisableAsync(string key, CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.identity.role-disabled");
+
+        return await ChangeAsync(
             key,
             entry => Task.FromResult(entry switch
             {
@@ -26,32 +32,49 @@ internal sealed class SwitchRole(
             }),
             role => role.Disable(),
             cancellationToken);
+    }
 
-    public Task<Result<RoleResponse, RoleError>> EnableAsync(string key, CancellationToken cancellationToken) =>
-        ChangeAsync(
+    public async Task<Result<RoleResponse, RoleError>> EnableAsync(string key, CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.identity.role-enabled");
+
+        return await ChangeAsync(
             key,
             async entry => entry.IsStatic
                 ? await NotHeldAsync(entry, cancellationToken)
                 : new RoleNotStaticError(key),
             role => role.Enable(),
             cancellationToken);
+    }
 
-    public Task<Result<RoleResponse, RoleError>> MakeNotDefaultAsync(string key, CancellationToken cancellationToken) =>
-        ChangeAsync(key, _ => Task.FromResult<RoleError?>(null), role => role.MakeNotDefault(), cancellationToken);
+    public async Task<Result<RoleResponse, RoleError>> MakeNotDefaultAsync(
+        string key,
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.identity.role-made-not-default");
+
+        return await ChangeAsync(
+            key,
+            _ => Task.FromResult<RoleError?>(null),
+            role => role.MakeNotDefault(),
+            cancellationToken);
+    }
 
     public async Task<Result<RoleResponse, RoleError>> MakeDefaultAsync(
         string key,
         int confirmedUsers,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-made-default");
+
         if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
-            return (RoleError)new RoleNotFoundError(key);
+            return new RoleNotFoundError(key);
 
         if (entry.IsDisabled)
-            return (RoleError)new RoleDisabledError(key);
+            return new RoleDisabledError(key);
 
         if (!entry.Levels.HasFlag(catalog.Level))
-            return (RoleError)new RoleLevelError(key);
+            return new RoleLevelError(key);
 
         if (await NotHeldAsync(entry, cancellationToken) is { } refusal)
             return refusal;
@@ -62,7 +85,7 @@ internal sealed class SwitchRole(
             role.MakeDefault();
             var saved = await roles.SaveForEveryUserAsync(role, confirmedUsers, cancellationToken);
             if (saved.IsFailure)
-                return (RoleError)saved.Error;
+                return saved.Failure;
         }
 
         return await RespondAsync(key, cancellationToken);
@@ -75,7 +98,7 @@ internal sealed class SwitchRole(
         CancellationToken cancellationToken)
     {
         if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
-            return (RoleError)new RoleNotFoundError(key);
+            return new RoleNotFoundError(key);
 
         if (await refuse(entry) is { } refusal)
             return refusal;
@@ -87,7 +110,7 @@ internal sealed class SwitchRole(
         {
             var saved = await roles.SaveAsync(role, cancellationToken);
             if (saved.IsFailure)
-                return (RoleError)saved.Error;
+                return saved.Failure;
         }
 
         return await RespondAsync(key, cancellationToken);
@@ -101,6 +124,6 @@ internal sealed class SwitchRole(
     private async Task<Result<RoleResponse, RoleError>> RespondAsync(string key, CancellationToken cancellationToken)
     {
         var response = await reader.GetAsync(key, cancellationToken);
-        return response.IsSuccess ? response.Value : (RoleError)response.Error;
+        return response.IsSuccess ? response.Value : response.Failure;
     }
 }

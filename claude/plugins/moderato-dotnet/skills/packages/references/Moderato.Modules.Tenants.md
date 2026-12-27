@@ -8,7 +8,7 @@ A new app: `dotnet new moderato-app … --tenant-catalog database` does all of t
 2. `builder.AddTenantsModule(...)`; its catalog replaces the configured one, before or after `AddModeratoMultiTenancy`. `Moderato:MultiTenancy:Tenants` is then not read: delete it.
 3. Migration: `.AddTenants()` in the app's Migrator ([Moderato.Modules.Tenants.Migrations](Moderato.Modules.Tenants.Migrations.md)).
 4. Audit: add `TenantsModule.ModuleName` to `AuditedModules(...)` ([Moderato.Modules.Audit](Moderato.Modules.Audit.md)).
-5. Give the permissions of [Moderato.Modules.Tenants.Contracts](Moderato.Modules.Tenants.Contracts.md) to platform roles: `.AddRole("platform", RoleLevels.App, TenantsPermissions.Platform)`; the tenant admin role only `ProfileRead` and `ProfileEdit` (the own organisation); the platform role gets neither (it has no tenant of its own).
+5. Give the permissions of [Moderato.Modules.Tenants.Contracts](Moderato.Modules.Tenants.Contracts.md) to platform roles: `TenantsPermissions.Platform` in a `PlatformRole` with `RoleLevels.App`; the tenant admin role only `ProfileRead` and `ProfileEdit` (the own organisation); the platform role gets neither (it has no tenant of its own).
 6. Screens: npm package `@moderato-dev/module-tenants` ([below](#screens)).
 
 ## Use
@@ -20,7 +20,7 @@ builder.AddTenantsModule(tenants => tenants
     .FreeOldSlugsAfter(TimeSpan.FromDays(90)));   // or ReserveOldSlugs(), FreeOldSlugsAtOnce()
 
 ```
-From the app's own code, alone or with a first admin and own data: `ITenants` ([Contracts](Moderato.Modules.Tenants.Contracts.md)).
+From the app's own code, alone or with a first admin and own data: `ITenantCreator` ([Contracts](Moderato.Modules.Tenants.Contracts.md)).
 
 |Endpoint (`/api/moderato/tenants`)|Permission|Result|
 |-|-|-|
@@ -39,7 +39,7 @@ From the app's own code, alone or with a first admin and own data: `ITenants` ([
 No endpoint lists the users of all tenants, and the rest of a tenant's data stays closed for the platform.
 
 ## Screens
-`@moderato-dev/module-tenants` (en, nl, fr, de), for users without a tenant who have `tenants.read`; example `samples/Ticketing/src/web/src/`.
+`@moderato-dev/module-tenants` (en, nl, fr, de), for users without a tenant who have `tenants.read`; example `samples/Ticketing/src/web/app/src/`.
 
 |Export|Where|
 |-|-|

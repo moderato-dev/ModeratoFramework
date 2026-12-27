@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.Transfers;
+using Banking.Application.Contracts.Transfers.Events;
 using Banking.Domain.Accounts.Events;
 using Moderato.Messaging.Abstractions;
 

@@ -15,11 +15,11 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Jobs/Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
+    <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <!-- The contract restores tenant and audit scope. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Audit/Moderato.Auditing/Moderato.Auditing.csproj" />
     <!-- The adapter contract, shared with every job adapter (the in-memory adapter links the same files). -->
     <Compile Include="../Shared/JobsContract/**/*.cs" LinkBase="Contract" />
     <Using Include="Xunit" />

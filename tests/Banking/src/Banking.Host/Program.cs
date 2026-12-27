@@ -1,12 +1,10 @@
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Branches;
+using Banking.Domain.Shared.Branches;
 using Banking.Domain.Shared;
 using Banking.Host;
 using Banking.Module;
 using Moderato.AspNetCore.Mcp;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
-using Moderato.AspNetCore.Units;
 using Moderato.Hosting;
 using Moderato.Jobs;
 using Moderato.Jobs.Hangfire;
@@ -16,7 +14,9 @@ using Moderato.Messaging.AzureServiceBus;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
+using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Settings.AzureKeyVault;
+using Moderato.Units.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,7 +58,7 @@ builder.AddModeratoJobs(jobs =>
     else
         jobs.UseHangfire(
             HostSettings.JobsConnectionStringName,
-            fallbackName: BankingNames.DefaultConnectionStringName);
+            fallbackName: HostSettings.DefaultConnectionStringName);
 });
 // </snippet:adapters-chosen-in-code>
 
@@ -73,7 +73,7 @@ builder.AddAuditModule(audit => audit
     .AuditedModules(BankingNames.Module)
     .UseSqlServerConnectionString(
         HostSettings.AuditConnectionStringName,
-        fallbackName: BankingNames.DefaultConnectionStringName));
+        fallbackName: HostSettings.DefaultConnectionStringName));
 
 // <snippet:openapi-documents>
 // One document per module and a combined one, after the last module. AddOpenApi is called here, in the host project:

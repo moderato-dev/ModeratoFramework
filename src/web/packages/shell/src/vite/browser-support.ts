@@ -67,8 +67,11 @@ export function browserCheckScript(pattern: RegExp, unsupportedUrl: string): str
 }
 
 function unsupportedPage(languages: readonly string[], browsers: readonly string[]): string {
-  const locales: Partial<Record<string, Record<ShellKey, string>>> = shellLocales;
-  const texts = (language: string) => locales[language.split('-')[0] ?? ''] ?? shellLocales.en;
+  const locales: Partial<Record<string, Partial<Record<ShellKey, string>>>> = shellLocales;
+  const texts = (language: string): Record<ShellKey, string> => ({
+    ...shellLocales.en,
+    ...locales[language.split('-')[0] ?? ''],
+  });
   const sections = languages.map((language) => {
     const t = texts(language);
     return `<section lang="${escapeHtml(language)}"><h1>${escapeHtml(t['unsupported.title'])}</h1><p>${escapeHtml(t['unsupported.body'])}</p></section>`;

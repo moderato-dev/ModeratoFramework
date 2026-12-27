@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
-using Moderato.EntityFrameworkCore.Idempotency;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
+using Moderato.Idempotency.EntityFrameworkCore;
+using Moderato.StronglyTypedValues.EntityFrameworkCore;
 //#if (!singleTenant)
-using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 //#endif
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.StronglyTypedValues;
@@ -38,8 +38,10 @@ public sealed class ModeratoModuleDbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema(ModeratoModuleNames.Schema);
+        modelBuilder.HasDefaultSchema(ModeratoModuleNames.Module);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
+        // Per entity a Configurations/<Entity>EntityTypeConfiguration, registered one by one:
+        // modelBuilder.ApplyConfiguration(new <Entity>EntityTypeConfiguration());
     }
 }

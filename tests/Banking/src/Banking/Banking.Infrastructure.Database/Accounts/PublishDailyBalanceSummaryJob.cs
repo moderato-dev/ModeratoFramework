@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Events;
 using Banking.Domain.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,0 +1,251 @@
+#nullable enable
+Moderato.AspNetCore.Identity.AppUser
+Moderato.AspNetCore.Identity.AppUser.<Clone>$() -> Moderato.AspNetCore.Identity.AppUser!
+Moderato.AspNetCore.Identity.AppUser.AppUser(Moderato.AspNetCore.Identity.AppUserId Id, string! DisplayName) -> void
+Moderato.AspNetCore.Identity.AppUser.Deconstruct(out Moderato.AspNetCore.Identity.AppUserId Id, out string! DisplayName) -> void
+Moderato.AspNetCore.Identity.AppUser.DisplayName.get -> string!
+Moderato.AspNetCore.Identity.AppUser.DisplayName.init -> void
+Moderato.AspNetCore.Identity.AppUser.Equals(Moderato.AspNetCore.Identity.AppUser? other) -> bool
+Moderato.AspNetCore.Identity.AppUser.Id.get -> Moderato.AspNetCore.Identity.AppUserId
+Moderato.AspNetCore.Identity.AppUser.Id.init -> void
+Moderato.AspNetCore.Identity.AppUser.IsEnabled.get -> bool
+Moderato.AspNetCore.Identity.AppUser.IsEnabled.init -> void
+Moderato.AspNetCore.Identity.AppUser.Roles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Identity.AppUser.Roles.init -> void
+Moderato.AspNetCore.Identity.AppUser.UnitRoles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Identity.AppUser.UnitRoles.init -> void
+Moderato.AspNetCore.Identity.AppUserEmail
+Moderato.AspNetCore.Identity.AppUserEmail.<Clone>$() -> Moderato.AspNetCore.Identity.AppUserEmail!
+Moderato.AspNetCore.Identity.AppUserEmail.AppUserEmail(Moderato.AspNetCore.Identity.AppUser! User, bool IsVerified) -> void
+Moderato.AspNetCore.Identity.AppUserEmail.Deconstruct(out Moderato.AspNetCore.Identity.AppUser! User, out bool IsVerified) -> void
+Moderato.AspNetCore.Identity.AppUserEmail.Equals(Moderato.AspNetCore.Identity.AppUserEmail? other) -> bool
+Moderato.AspNetCore.Identity.AppUserEmail.IsVerified.get -> bool
+Moderato.AspNetCore.Identity.AppUserEmail.IsVerified.init -> void
+Moderato.AspNetCore.Identity.AppUserEmail.User.get -> Moderato.AspNetCore.Identity.AppUser!
+Moderato.AspNetCore.Identity.AppUserEmail.User.init -> void
+Moderato.AspNetCore.Identity.AppUserId
+Moderato.AspNetCore.Identity.AppUserId.AppUserId() -> void
+Moderato.AspNetCore.Identity.AppUserId.AppUserId(System.Guid Value) -> void
+Moderato.AspNetCore.Identity.AppUserId.Deconstruct(out System.Guid Value) -> void
+Moderato.AspNetCore.Identity.AppUserId.Equals(Moderato.AspNetCore.Identity.AppUserId other) -> bool
+Moderato.AspNetCore.Identity.AppUserId.Value.get -> System.Guid
+Moderato.AspNetCore.Identity.AppUserId.Value.init -> void
+Moderato.AspNetCore.Identity.AppUserIdJsonConverter
+Moderato.AspNetCore.Identity.AppUserIdJsonConverter.AppUserIdJsonConverter() -> void
+Moderato.AspNetCore.Identity.ClaimMapping
+Moderato.AspNetCore.Identity.ClaimMapping.ClaimMapping() -> void
+Moderato.AspNetCore.Identity.ClaimMapping.ClaimType.get -> string!
+Moderato.AspNetCore.Identity.ClaimMapping.ClaimType.set -> void
+Moderato.AspNetCore.Identity.ClaimMapping.Role.get -> string!
+Moderato.AspNetCore.Identity.ClaimMapping.Role.set -> void
+Moderato.AspNetCore.Identity.ClaimMapping.Value.get -> string!
+Moderato.AspNetCore.Identity.ClaimMapping.Value.set -> void
+Moderato.AspNetCore.Identity.ClaimsRoleSource
+Moderato.AspNetCore.Identity.ClaimsRoleSource.ClaimsRoleSource(Microsoft.Extensions.Options.IOptionsMonitor<Moderato.AspNetCore.Identity.ModeratoIdentityOptions!>! options, Moderato.AspNetCore.Identity.IAppUserStore! store) -> void
+Moderato.AspNetCore.Identity.ClaimsRoleSource.GetRolesAsync(Moderato.AspNetCore.Identity.AppUserId user, string! scheme, System.Security.Claims.ClaimsPrincipal? signIn, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Moderato.AspNetCore.Identity.DatabaseRoleSource
+Moderato.AspNetCore.Identity.DatabaseRoleSource.DatabaseRoleSource(Moderato.AspNetCore.Identity.IAppUserStore! store) -> void
+Moderato.AspNetCore.Identity.DatabaseRoleSource.GetRolesAsync(Moderato.AspNetCore.Identity.AppUserId user, string! scheme, System.Security.Claims.ClaimsPrincipal? signIn, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Moderato.AspNetCore.Identity.IAppUserInvitations
+Moderato.AspNetCore.Identity.IAppUserInvitations.AcceptAsync(string! token, System.Security.Claims.ClaimsPrincipal! signIn, Microsoft.AspNetCore.Identity.UserLoginInfo! login, string! displayName, Moderato.AspNetCore.Identity.AppUser? user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Identity.IAppUserInvitations.CanAcceptAsync(string! token, System.Security.Claims.ClaimsPrincipal! signIn, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Identity.IAppUserMerger
+Moderato.AspNetCore.Identity.IAppUserMerger.MergeAsync(Moderato.AspNetCore.Identity.AppUserId surviving, Moderato.AspNetCore.Identity.AppUserId merged, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<bool>!
+Moderato.AspNetCore.Identity.IAppUserPermissions
+Moderato.AspNetCore.Identity.IAppUserPermissions.GetAsync(Moderato.AspNetCore.Identity.AppUser! user, string! scheme, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Moderato.AspNetCore.Identity.IAppUserResolver
+Moderato.AspNetCore.Identity.IAppUserResolver.ResolveAsync(Microsoft.AspNetCore.Identity.UserLoginInfo! login, System.Security.Claims.ClaimsPrincipal! signIn, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Moderato.AspNetCore.Identity.AppUserId?>
+Moderato.AspNetCore.Identity.IAppUserStore
+Moderato.AspNetCore.Identity.IAppUserStore.AddLoginAsync(Moderato.AspNetCore.Identity.AppUserId user, Microsoft.AspNetCore.Identity.UserLoginInfo! login, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Identity.IAppUserStore.CreateAsync(Moderato.AspNetCore.Identity.AppUser! user, Microsoft.AspNetCore.Identity.UserLoginInfo! login, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Identity.IAppUserStore.FindByEmailAsync(string! email, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Identity.AppUserEmail!>!>
+Moderato.AspNetCore.Identity.IAppUserStore.FindByIdAsync(Moderato.AspNetCore.Identity.AppUserId id, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Moderato.AspNetCore.Identity.AppUser?>
+Moderato.AspNetCore.Identity.IAppUserStore.FindByLoginAsync(string! loginProvider, string! providerKey, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Moderato.AspNetCore.Identity.AppUser?>
+Moderato.AspNetCore.Identity.IAppUserStore.GetLoginsAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Microsoft.AspNetCore.Identity.UserLoginInfo!>!>
+Moderato.AspNetCore.Identity.IAppUserStore.HasUsersPerTenant.get -> bool
+Moderato.AspNetCore.Identity.IAppUserStore.KeepProviderProfileAsync(Moderato.AspNetCore.Identity.AppUserId user, Moderato.AspNetCore.Identity.ProviderProfile! profile, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.IAppUserStore.MarkRolesSyncedAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.IAppUserStore.SetRolesAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Collections.Generic.IReadOnlyList<string!>! roles, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.IAppUserStore.UpdateAsync(Moderato.AspNetCore.Identity.AppUser! user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.IFirstTenantAdmin
+Moderato.AspNetCore.Identity.IFirstTenantAdmin.ClaimAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.IFirstTenantAdmin.IsNamedAsync(System.Security.Claims.ClaimsPrincipal! signIn, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Identity.ILoginCodeMail
+Moderato.AspNetCore.Identity.ILoginCodeMail.SendAsync(Moderato.AspNetCore.Identity.AppUserId user, string! code, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Moderato.AspNetCore.Identity.IRolePermissions
+Moderato.AspNetCore.Identity.IRolePermissions.GetAsync(System.Collections.Generic.IEnumerable<string!>! roles, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Moderato.AspNetCore.Identity.IRoleProvider
+Moderato.AspNetCore.Identity.IRoleProvider.GetPermissionsAsync(string! role, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<string!>!>
+Moderato.AspNetCore.Identity.IRoleProvider.IsRoleDisabledAsync(string! role, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Identity.IRoleSource
+Moderato.AspNetCore.Identity.IRoleSource.GetRolesAsync(Moderato.AspNetCore.Identity.AppUserId user, string! scheme, System.Security.Claims.ClaimsPrincipal? signIn, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Moderato.AspNetCore.Identity.ISignInPolicy
+Moderato.AspNetCore.Identity.ISignInPolicy.DecideAsync(Microsoft.AspNetCore.Identity.UserLoginInfo! login, System.Security.Claims.ClaimsPrincipal! signIn, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Moderato.AspNetCore.Identity.SignInDecision!>
+Moderato.AspNetCore.Identity.IStaticRole
+Moderato.AspNetCore.Identity.IStaticRole.Levels.get -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.IStaticRole.Name.get -> string!
+Moderato.AspNetCore.Identity.IStaticRole.Permissions.get -> System.Collections.Generic.IEnumerable<string!>!
+Moderato.AspNetCore.Identity.IStaticRoles
+Moderato.AspNetCore.Identity.IStaticRoles.All.get -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Identity.StaticRole!>!
+Moderato.AspNetCore.Identity.IUserAccessEnder
+Moderato.AspNetCore.Identity.IUserAccessEnder.EndAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Moderato.AspNetCore.Identity.IdentityDefaults
+Moderato.AspNetCore.Identity.IdentityHostApplicationBuilderExtensions
+Moderato.AspNetCore.Identity.IdentityProblemCodes
+Moderato.AspNetCore.Identity.IdentityStronglyTypedValues
+Moderato.AspNetCore.Identity.IdentityStronglyTypedValues.Accept(Moderato.StronglyTypedValues.IStronglyTypedValueVisitor! visitor) -> void
+Moderato.AspNetCore.Identity.InMemoryAppUserStore
+Moderato.AspNetCore.Identity.InMemoryAppUserStore.AddLoginAsync(Moderato.AspNetCore.Identity.AppUserId user, Microsoft.AspNetCore.Identity.UserLoginInfo! login, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Identity.InMemoryAppUserStore.CreateAsync(Moderato.AspNetCore.Identity.AppUser! user, Microsoft.AspNetCore.Identity.UserLoginInfo! login, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Identity.InMemoryAppUserStore.FindByIdAsync(Moderato.AspNetCore.Identity.AppUserId id, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Moderato.AspNetCore.Identity.AppUser?>
+Moderato.AspNetCore.Identity.InMemoryAppUserStore.FindByLoginAsync(string! loginProvider, string! providerKey, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Moderato.AspNetCore.Identity.AppUser?>
+Moderato.AspNetCore.Identity.InMemoryAppUserStore.GetLoginsAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Microsoft.AspNetCore.Identity.UserLoginInfo!>!>
+Moderato.AspNetCore.Identity.InMemoryAppUserStore.InMemoryAppUserStore() -> void
+Moderato.AspNetCore.Identity.InMemoryAppUserStore.SetRolesAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Collections.Generic.IReadOnlyList<string!>! roles, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.InMemoryAppUserStore.UpdateAsync(Moderato.AspNetCore.Identity.AppUser! user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.KnownEmailLinking
+Moderato.AspNetCore.Identity.KnownEmailLinking.Automatic = 2 -> Moderato.AspNetCore.Identity.KnownEmailLinking
+Moderato.AspNetCore.Identity.KnownEmailLinking.CodeByMail = 4 -> Moderato.AspNetCore.Identity.KnownEmailLinking
+Moderato.AspNetCore.Identity.KnownEmailLinking.OldSignIn = 8 -> Moderato.AspNetCore.Identity.KnownEmailLinking
+Moderato.AspNetCore.Identity.KnownEmailLinking.Refuse = 1 -> Moderato.AspNetCore.Identity.KnownEmailLinking
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.AddPersonaSignIn() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.AddRole(string! role, Moderato.AspNetCore.Identity.RoleLevels levels, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.AddRole(string! role, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.AddRole<TRole>() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.AddRoleProvider<TProvider>() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseAppUserResolver<TResolver>() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseAppUserStore<TStore>() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseInMemoryAppUserStore() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseProviderManagedUsers(System.Collections.Generic.IReadOnlyDictionary<string!, string![]!>! roleMap, string? claimType = null, string! scheme = "Moderato.Bff.OpenIdConnect") -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseRoleSource<TSource>() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseSignInPolicy<TPolicy>(string! scheme) -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.WhenEmailIsKnown(string! scheme, Moderato.AspNetCore.Identity.KnownEmailLinking linking) -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.ClaimMappings.get -> System.Collections.Generic.IList<Moderato.AspNetCore.Identity.ClaimMapping!>!
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.KnownEmail.get -> System.Collections.Generic.IDictionary<string!, Moderato.AspNetCore.Identity.KnownEmailLinking>!
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.ModeratoIdentityOptions() -> void
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.Personas.get -> Moderato.AspNetCore.Identity.PersonaOptions!
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.RoleMap.get -> System.Collections.Generic.IDictionary<string!, System.Collections.Generic.IList<string!>!>!
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.RolePermissions.get -> System.Collections.Generic.IDictionary<string!, System.Collections.Generic.IList<string!>!>!
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.RoleRefresh.get -> Moderato.AspNetCore.Identity.RoleRefreshMode
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.RoleRefresh.set -> void
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.RoleRefreshInterval.get -> System.TimeSpan
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.RoleRefreshInterval.set -> void
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.RoleSource.get -> Moderato.AspNetCore.Identity.RoleSourceOptions!
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.Schemes.get -> System.Collections.Generic.IDictionary<string!, Moderato.AspNetCore.Identity.SignInSchemeOptions!>!
+Moderato.AspNetCore.Identity.PersonaOptions
+Moderato.AspNetCore.Identity.PersonaOptions.Environments.get -> System.Collections.Generic.IList<string!>!
+Moderato.AspNetCore.Identity.PersonaOptions.File.get -> string!
+Moderato.AspNetCore.Identity.PersonaOptions.File.set -> void
+Moderato.AspNetCore.Identity.PersonaOptions.PersonaOptions() -> void
+Moderato.AspNetCore.Identity.ProviderProfile
+Moderato.AspNetCore.Identity.ProviderProfile.<Clone>$() -> Moderato.AspNetCore.Identity.ProviderProfile!
+Moderato.AspNetCore.Identity.ProviderProfile.Deconstruct(out string? Name, out string? Email, out bool IsEmailVerified) -> void
+Moderato.AspNetCore.Identity.ProviderProfile.Email.get -> string?
+Moderato.AspNetCore.Identity.ProviderProfile.Email.init -> void
+Moderato.AspNetCore.Identity.ProviderProfile.Equals(Moderato.AspNetCore.Identity.ProviderProfile? other) -> bool
+Moderato.AspNetCore.Identity.ProviderProfile.IsEmailVerified.get -> bool
+Moderato.AspNetCore.Identity.ProviderProfile.IsEmailVerified.init -> void
+Moderato.AspNetCore.Identity.ProviderProfile.Name.get -> string?
+Moderato.AspNetCore.Identity.ProviderProfile.Name.init -> void
+Moderato.AspNetCore.Identity.ProviderProfile.ProviderProfile(string? Name, string? Email, bool IsEmailVerified) -> void
+Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.RoleLevels.App = 1 -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.RoleLevels.None = 0 -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.RoleLevels.Tenant = 2 -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.RoleLevels.ThisLevelOnly = 8 -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.RoleLevels.Unit = 4 -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.RoleRefreshMode
+Moderato.AspNetCore.Identity.RoleRefreshMode.EveryRequest = 1 -> Moderato.AspNetCore.Identity.RoleRefreshMode
+Moderato.AspNetCore.Identity.RoleRefreshMode.Interval = 0 -> Moderato.AspNetCore.Identity.RoleRefreshMode
+Moderato.AspNetCore.Identity.RoleSourceKind
+Moderato.AspNetCore.Identity.RoleSourceKind.Claims = 1 -> Moderato.AspNetCore.Identity.RoleSourceKind
+Moderato.AspNetCore.Identity.RoleSourceKind.Database = 0 -> Moderato.AspNetCore.Identity.RoleSourceKind
+Moderato.AspNetCore.Identity.RoleSourceOptions
+Moderato.AspNetCore.Identity.RoleSourceOptions.ClaimType.get -> string!
+Moderato.AspNetCore.Identity.RoleSourceOptions.ClaimType.set -> void
+Moderato.AspNetCore.Identity.RoleSourceOptions.Kind.get -> Moderato.AspNetCore.Identity.RoleSourceKind
+Moderato.AspNetCore.Identity.RoleSourceOptions.Kind.set -> void
+Moderato.AspNetCore.Identity.RoleSourceOptions.RoleSourceOptions() -> void
+Moderato.AspNetCore.Identity.RoleSourceOptions.Schemes.get -> System.Collections.Generic.IList<string!>!
+Moderato.AspNetCore.Identity.SignInDecision
+Moderato.AspNetCore.Identity.SignInDecision.<Clone>$() -> Moderato.AspNetCore.Identity.SignInDecision!
+Moderato.AspNetCore.Identity.SignInDecision.Deconstruct(out bool IsAllowed, out System.Collections.Generic.IReadOnlyList<string!>! Roles) -> void
+Moderato.AspNetCore.Identity.SignInDecision.Equals(Moderato.AspNetCore.Identity.SignInDecision? other) -> bool
+Moderato.AspNetCore.Identity.SignInDecision.IsAllowed.get -> bool
+Moderato.AspNetCore.Identity.SignInDecision.IsAllowed.init -> void
+Moderato.AspNetCore.Identity.SignInDecision.Roles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Identity.SignInDecision.Roles.init -> void
+Moderato.AspNetCore.Identity.SignInDecision.SignInDecision(bool IsAllowed, System.Collections.Generic.IReadOnlyList<string!>! Roles) -> void
+Moderato.AspNetCore.Identity.SignInPolicyKind
+Moderato.AspNetCore.Identity.SignInPolicyKind.InviteOnly = 0 -> Moderato.AspNetCore.Identity.SignInPolicyKind
+Moderato.AspNetCore.Identity.SignInPolicyKind.Open = 1 -> Moderato.AspNetCore.Identity.SignInPolicyKind
+Moderato.AspNetCore.Identity.SignInSchemeOptions
+Moderato.AspNetCore.Identity.SignInSchemeOptions.DefaultRoles.get -> System.Collections.Generic.IList<string!>!
+Moderato.AspNetCore.Identity.SignInSchemeOptions.SignIn.get -> Moderato.AspNetCore.Identity.SignInPolicyKind
+Moderato.AspNetCore.Identity.SignInSchemeOptions.SignIn.set -> void
+Moderato.AspNetCore.Identity.SignInSchemeOptions.SignInSchemeOptions() -> void
+Moderato.AspNetCore.Identity.StaticRole
+Moderato.AspNetCore.Identity.StaticRole.<Clone>$() -> Moderato.AspNetCore.Identity.StaticRole!
+Moderato.AspNetCore.Identity.StaticRole.Deconstruct(out string! Name, out Moderato.AspNetCore.Identity.RoleLevels Levels, out System.Collections.Generic.IReadOnlyList<string!>! Permissions) -> void
+Moderato.AspNetCore.Identity.StaticRole.Equals(Moderato.AspNetCore.Identity.StaticRole? other) -> bool
+Moderato.AspNetCore.Identity.StaticRole.Levels.get -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.StaticRole.Levels.init -> void
+Moderato.AspNetCore.Identity.StaticRole.Name.get -> string!
+Moderato.AspNetCore.Identity.StaticRole.Name.init -> void
+Moderato.AspNetCore.Identity.StaticRole.Permissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Identity.StaticRole.Permissions.init -> void
+Moderato.AspNetCore.Identity.StaticRole.StaticRole(string! Name, Moderato.AspNetCore.Identity.RoleLevels Levels, System.Collections.Generic.IReadOnlyList<string!>! Permissions) -> void
+const Moderato.AspNetCore.Identity.IdentityDefaults.PersonaQueryParameter = "persona" -> string!
+const Moderato.AspNetCore.Identity.IdentityDefaults.PersonaScheme = "persona" -> string!
+const Moderato.AspNetCore.Identity.IdentityDefaults.SectionName = "Moderato:Identity" -> string!
+const Moderato.AspNetCore.Identity.IdentityProblemCodes.LoginCodeLimited = "identity.login-code-limited" -> string!
+const Moderato.AspNetCore.Identity.IdentityProblemCodes.LoginCodeWrong = "identity.login-code-wrong" -> string!
+const Moderato.AspNetCore.Identity.IdentityProblemCodes.MergeRefused = "identity.merge-refused" -> string!
+const Moderato.AspNetCore.Identity.IdentityProblemCodes.SignInRefused = "identity.sign-in-refused" -> string!
+const Moderato.AspNetCore.Identity.IdentityProblemCodes.UnknownPersona = "identity.unknown-persona" -> string!
+override Moderato.AspNetCore.Identity.AppUser.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Identity.AppUser.GetHashCode() -> int
+override Moderato.AspNetCore.Identity.AppUser.ToString() -> string!
+override Moderato.AspNetCore.Identity.AppUserEmail.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Identity.AppUserEmail.GetHashCode() -> int
+override Moderato.AspNetCore.Identity.AppUserEmail.ToString() -> string!
+override Moderato.AspNetCore.Identity.AppUserId.GetHashCode() -> int
+override Moderato.AspNetCore.Identity.AppUserId.ToString() -> string!
+override Moderato.AspNetCore.Identity.ProviderProfile.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Identity.ProviderProfile.GetHashCode() -> int
+override Moderato.AspNetCore.Identity.ProviderProfile.ToString() -> string!
+override Moderato.AspNetCore.Identity.SignInDecision.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Identity.SignInDecision.GetHashCode() -> int
+override Moderato.AspNetCore.Identity.SignInDecision.ToString() -> string!
+override Moderato.AspNetCore.Identity.StaticRole.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Identity.StaticRole.GetHashCode() -> int
+override Moderato.AspNetCore.Identity.StaticRole.ToString() -> string!
+static Moderato.AspNetCore.Identity.AppUser.operator !=(Moderato.AspNetCore.Identity.AppUser? left, Moderato.AspNetCore.Identity.AppUser? right) -> bool
+static Moderato.AspNetCore.Identity.AppUser.operator ==(Moderato.AspNetCore.Identity.AppUser? left, Moderato.AspNetCore.Identity.AppUser? right) -> bool
+static Moderato.AspNetCore.Identity.AppUserEmail.operator !=(Moderato.AspNetCore.Identity.AppUserEmail? left, Moderato.AspNetCore.Identity.AppUserEmail? right) -> bool
+static Moderato.AspNetCore.Identity.AppUserEmail.operator ==(Moderato.AspNetCore.Identity.AppUserEmail? left, Moderato.AspNetCore.Identity.AppUserEmail? right) -> bool
+static Moderato.AspNetCore.Identity.AppUserId.From(System.Guid value) -> Moderato.AspNetCore.Identity.AppUserId
+static Moderato.AspNetCore.Identity.AppUserId.New(System.TimeProvider! time) -> Moderato.AspNetCore.Identity.AppUserId
+static Moderato.AspNetCore.Identity.AppUserId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Moderato.AspNetCore.Identity.AppUserId
+static Moderato.AspNetCore.Identity.AppUserId.Parse(string! s, System.IFormatProvider? provider) -> Moderato.AspNetCore.Identity.AppUserId
+static Moderato.AspNetCore.Identity.AppUserId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Moderato.AspNetCore.Identity.AppUserId result) -> bool
+static Moderato.AspNetCore.Identity.AppUserId.TryParse(string? s, System.IFormatProvider? provider, out Moderato.AspNetCore.Identity.AppUserId result) -> bool
+static Moderato.AspNetCore.Identity.AppUserId.operator !=(Moderato.AspNetCore.Identity.AppUserId left, Moderato.AspNetCore.Identity.AppUserId right) -> bool
+static Moderato.AspNetCore.Identity.AppUserId.operator ==(Moderato.AspNetCore.Identity.AppUserId left, Moderato.AspNetCore.Identity.AppUserId right) -> bool
+static Moderato.AspNetCore.Identity.IdentityHostApplicationBuilderExtensions.AddModeratoIdentity(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!>? configure = null) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.AspNetCore.Identity.IdentityStronglyTypedValues.Catalog.get -> Moderato.StronglyTypedValues.IStronglyTypedValueCatalog!
+static Moderato.AspNetCore.Identity.ProviderProfile.Of(System.Security.Claims.ClaimsPrincipal! signIn) -> Moderato.AspNetCore.Identity.ProviderProfile!
+static Moderato.AspNetCore.Identity.ProviderProfile.operator !=(Moderato.AspNetCore.Identity.ProviderProfile? left, Moderato.AspNetCore.Identity.ProviderProfile? right) -> bool
+static Moderato.AspNetCore.Identity.ProviderProfile.operator ==(Moderato.AspNetCore.Identity.ProviderProfile? left, Moderato.AspNetCore.Identity.ProviderProfile? right) -> bool
+static Moderato.AspNetCore.Identity.SignInDecision.Allow(params System.Collections.Generic.IReadOnlyList<string!>! roles) -> Moderato.AspNetCore.Identity.SignInDecision!
+static Moderato.AspNetCore.Identity.SignInDecision.Refuse.get -> Moderato.AspNetCore.Identity.SignInDecision!
+static Moderato.AspNetCore.Identity.SignInDecision.operator !=(Moderato.AspNetCore.Identity.SignInDecision? left, Moderato.AspNetCore.Identity.SignInDecision? right) -> bool
+static Moderato.AspNetCore.Identity.SignInDecision.operator ==(Moderato.AspNetCore.Identity.SignInDecision? left, Moderato.AspNetCore.Identity.SignInDecision? right) -> bool
+static Moderato.AspNetCore.Identity.StaticRole.operator !=(Moderato.AspNetCore.Identity.StaticRole? left, Moderato.AspNetCore.Identity.StaticRole? right) -> bool
+static Moderato.AspNetCore.Identity.StaticRole.operator ==(Moderato.AspNetCore.Identity.StaticRole? left, Moderato.AspNetCore.Identity.StaticRole? right) -> bool
+~override Moderato.AspNetCore.Identity.AppUserId.Equals(object obj) -> bool
+Moderato.AspNetCore.Identity.IAppUserStore.RefreshRolesAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Collections.Generic.IReadOnlyList<string!>! roles, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.IUserAccessEnder.EndAfterPasswordChangeAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!

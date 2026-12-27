@@ -1,4 +1,4 @@
-using Reservations.Application.Contracts.Seatings;
+using Reservations.Application.Contracts.Seatings.Responses;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared.Seatings;
 

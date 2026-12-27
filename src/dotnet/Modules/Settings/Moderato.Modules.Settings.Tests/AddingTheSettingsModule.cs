@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Moderato.Jobs;
 using Moderato.Jobs.InMemory;
 using Moderato.Migrations;
+using Moderato.Modules.Settings.Infrastructure.Database;
 using Moderato.Settings.Abstractions;
 using Moderato.Modularity;
 using Moderato.Modules.Settings.Infrastructure;

@@ -1,5 +1,5 @@
 using System.Net;
-using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 

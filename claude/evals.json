@@ -3,11 +3,11 @@
     "id": "backend-command",
     "skill": "dotnet-backend",
     "prompt": "Add an endpoint to archive a hall.",
-    "expect": "Result + union, every error mapped, RequireAuthorization, .Audited, CancellationToken, no IQueryable",
+    "expect": "Result + union, every error mapped, RequireAuthorization, audit scope in the handler, CancellationToken, no IQueryable",
     "checks": [
       { "in": "added", "match": "Result<", "why": "returns a Result" },
       { "in": "added", "match": "RequireAuthorization", "why": "endpoint requires authorization" },
-      { "in": "added", "match": "\\.Audited\\(", "why": "command is audited" },
+      { "in": "added", "match": "audits\\.Begin\\(", "why": "command is audited" },
       { "in": "added", "match": "CancellationToken", "why": "passes a CancellationToken" },
       { "in": "added", "match": "IQueryable", "absent": true, "why": "no IQueryable" }
     ]
@@ -60,7 +60,7 @@
     "prompt": "Show all orders in a back-office table with a search box.",
     "expect": "Feature hook on query keys, filters/page in URL, UI contract components, translated texts",
     "checks": [
-      { "in": "added", "match": "^\\+\\+\\+ b/src/web-features/", "flags": "m", "why": "lives in a feature package" },
+      { "in": "added", "match": "^\\+\\+\\+ b/src/web/features/", "flags": "m", "why": "lives in a feature package" },
       { "in": "added", "match": "useListSearch", "why": "search in the URL (ADR-0056)" },
       { "in": "added", "match": "locales/", "why": "translated texts" }
     ]

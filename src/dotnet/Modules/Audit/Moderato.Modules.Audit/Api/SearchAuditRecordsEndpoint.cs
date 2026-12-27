@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Contracts;
 using Moderato.Modules.Audit.Application;
-using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Audit.Contracts.Queries;
 
 namespace Moderato.Modules.Audit.Api;
 

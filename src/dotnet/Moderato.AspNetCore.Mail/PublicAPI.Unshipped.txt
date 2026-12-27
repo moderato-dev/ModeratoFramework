@@ -1,3 +1,0 @@
-#nullable enable
-Moderato.AspNetCore.Mail.MailUnsubscribeEndpointRouteBuilderExtensions
-static Moderato.AspNetCore.Mail.MailUnsubscribeEndpointRouteBuilderExtensions.MapMailUnsubscribe(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!

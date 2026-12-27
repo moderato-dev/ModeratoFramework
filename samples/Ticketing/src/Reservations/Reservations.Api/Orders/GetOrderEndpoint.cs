@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders;
 using Reservations.Domain.Shared.Orders;
 
@@ -18,7 +18,7 @@ public sealed class GetOrderEndpoint : IEndpoint
         app.MapGetAndHead("/orders/{orderId}",
             async ([FromRoute] OrderId orderId, [FromServices] GetOrderHandler handler,
                    HttpContext context, CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, cancellationToken)
+                await handler.HandleAsync(new GetOrderQuery(orderId), cancellationToken)
                     .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetOrder")
            .WithSummary(

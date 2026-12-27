@@ -1,8 +1,8 @@
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Responses;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.Auditing;
 using Moderato.Auditing;
+using Moderato.Auditing.AspNetCore;
 
 namespace Banking.ConventionTests;
 

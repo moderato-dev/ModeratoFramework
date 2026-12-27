@@ -1,13 +1,12 @@
-using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Auditing;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Auditing.Primitives;
-using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Localization;
 using Moderato.Messaging;
@@ -17,8 +16,10 @@ using Moderato.Modules.Tenants.Application;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Domain;
 using Moderato.Modules.Tenants.Infrastructure;
+using Moderato.Modules.Tenants.Infrastructure.Database;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.Tenants;
 
@@ -55,7 +56,7 @@ public sealed class TenantsModule : IFrameworkModule, IModuleWithEndpoints
         services.AddSingleton(settings.OldSlugs!);
         services.AddScoped<ITenantStore, TenantStore>();
         services.AddScoped<ITenantScopes, TenantScopes>();
-        services.AddScoped<ITenants, CreateTenant>();
+        services.AddScoped<ITenantCreator, TenantCreator>();
         services.AddScoped<CreateTenantWithAdmin>();
         services.AddScoped<GetTenant>();
         services.AddScoped<RenameTenant>();

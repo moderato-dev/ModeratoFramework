@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using Moderato.EntityFrameworkCore.MultiTenancy;
-using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 using Moderato.StronglyTypedValues;
+using Moderato.StronglyTypedValues.EntityFrameworkCore;
 
 namespace Moderato.EntityFrameworkCore.Concurrency.Tests.Example;
 

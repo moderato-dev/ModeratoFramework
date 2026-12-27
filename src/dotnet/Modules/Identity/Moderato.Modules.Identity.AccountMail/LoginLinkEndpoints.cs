@@ -2,11 +2,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Modules.Identity.Api;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.AccountMail;
@@ -20,7 +20,6 @@ internal static class LoginLinkEndpoints
            .WithName("RemoveOwnLogin")
            .WithSummary("Takes a login from the own account, never the last one; the other own sessions end.")
            .RequireAuthorization()
-           .Audited(IdentityAuditKeys.LoginRemoved)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
@@ -33,7 +32,6 @@ internal static class LoginLinkEndpoints
            .WithName("RemoveUserLogin")
            .WithSummary("Takes a login from a user, never the last one; all sessions of the user end.")
            .RequirePermissionOnAnyLevel(IdentityPermissions.UsersRemoveLogin)
-           .Audited(IdentityAuditKeys.LoginRemoved)
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
@@ -46,7 +44,6 @@ internal static class LoginLinkEndpoints
            .WithName("MergeUsers")
            .WithSummary("Makes one user of two: the logins and roles of the other one move to this one.")
            .RequirePermissionOnAnyLevel(IdentityPermissions.UsersMerge)
-           .Audited(IdentityAuditKeys.UsersMerged)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

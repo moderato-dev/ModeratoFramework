@@ -29,10 +29,10 @@ public sealed class CustomerAccounts(
     public Result<Account, OpenAccountRuleError> OpenAccount(AccountName name)
     {
         if (isBlocked)
-            return (OpenAccountRuleError)new CustomerBlockedError(CustomerId);   // case → union: one cast
+            return new CustomerBlockedError(CustomerId);
 
         if (accountCount >= 5)
-            return (OpenAccountRuleError)new MaxAccountsReachedError(accountCount + 1, 5);
+            return new MaxAccountsReachedError(accountCount + 1, 5);
 
         accountCount++;
         return new Account(Guid.CreateVersion7(), name);
@@ -70,19 +70,19 @@ public sealed class OpenAccountHandler(
     {
         var accountName = AccountName.Create(name);
         if (accountName.IsFailure)
-            return (OpenAccountError)accountName.Error;
+            return accountName.Failure;
 
         var customer = await repository.GetAsync(customerId, cancellationToken);
         if (customer is null)
-            return (OpenAccountError)new CustomerNotFoundError(customerId);
+            return new CustomerNotFoundError(customerId);
 
         var opened = customer.OpenAccount(accountName.Value);
         if (opened.IsFailure)
-            return (OpenAccountError)opened.Error;   // widening operator in OpenAccountError
+            return opened.Failure;
 
         var saved = await repository.SaveAsync(customer, cancellationToken);
         if (saved.IsFailure)
-            return (OpenAccountError)saved.Error;
+            return saved.Failure;
 
         return new OpenAccountResponse(opened.Value.Id);
     }

@@ -16,7 +16,7 @@ migrator.AddReferencedModules().AddAuthorizationServer();   // ConnectionStrings
 |-|-|
 |`migrator.AddAuthorizationServer(connectionStringName = "AuthorizationServer")`|The migrations as a step of `ModeratoMigrator` ([Moderato.Migrations](Moderato.Migrations.md))|
 |`AuthorizationServerMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending migrations · `oauth`|
-|`CreateAuthorizationServer`|Version 1 (`2026_12_24_0001`); public only because FluentMigrator finds exported migrations|
+|`M_20261224_0001_CreateAuthorizationServer`|Version 1 (`2026_12_24_0001`); public only because FluentMigrator finds exported migrations|
 
 ## Rules
 - The schema matches the module's DbContext (tested with `SchemaAssert` in the module's tests); a new OpenIddict version with another layout ships as a new migration in this package.

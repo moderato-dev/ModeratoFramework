@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Api layer: every error response as RFC 9457 Problem Details, mapped from domain errors.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../Core/Moderato.Results/Moderato.Results.csproj" />
+    <ProjectReference Include="../../Core/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <ProjectReference Include="../../Modules/Localization/Moderato.Localization/Moderato.Localization.csproj" />
+  </ItemGroup>
+</Project>

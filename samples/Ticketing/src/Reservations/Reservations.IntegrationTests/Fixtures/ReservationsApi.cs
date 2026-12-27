@@ -1,4 +1,3 @@
-using Catalog.Application.Contracts.Performances;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Modules.Settings;
 using Moderato.Modules.Settings.Migrations;
@@ -23,7 +22,7 @@ public sealed class ReservationsApi(
     public const string Acme = "0193f000-0000-7000-8000-000000000001";
     public const string Globex = "0193f000-0000-7000-8000-000000000002";
 
-    protected override string ConnectionStringName => ReservationsNames.ConnectionStringName;
+    protected override string ConnectionStringName => ReservationsNames.Module;
     public ScriptedCatalog Catalog { get; } = new();
     public ConcurrentHolds ConcurrentHolds => Services.GetRequiredService<ConcurrentHolds>();
     public ConcurrentCodes ConcurrentCodes => Services.GetRequiredService<ConcurrentCodes>();
@@ -46,13 +45,10 @@ public sealed class ReservationsApi(
         .WithTenants(Acme, Globex)
         .WithCultures("en", "nl")
         .ConfigureHost(host => host.AddSettingsModule( // stores the order settings admins change
-            settings => settings.UseSqlServerConnectionString(
-                ReservationsNames.ConnectionStringName,
-                fallbackName: ReservationsNames.DefaultConnectionStringName)))
+            settings => settings.UseSqlServerConnectionString(ReservationsNames.Module)))
         .ConfigureServices(services =>
         {
-            services.AddSingleton(Catalog);
-            services.AddScoped<ICatalogPerformances, ScriptedCatalogPerformances>();
+            services.AddScriptedCatalog(Catalog);
             services.AddSingleton<ConcurrentHolds>();
             services.AddScoped<SeatingRepository>();
             services.AddScoped<ISeatingRepository, InterleavingSeatingRepository>();

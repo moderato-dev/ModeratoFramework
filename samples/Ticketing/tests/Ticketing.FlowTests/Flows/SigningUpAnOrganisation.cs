@@ -1,7 +1,8 @@
 using System.Net;
 using System.Text.Json;
+using Catalog.Application.Contracts.SigningUp.Requests;
+using Catalog.Application.Contracts.SigningUp.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.SigningUp;
 using Microsoft.Data.SqlClient;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;

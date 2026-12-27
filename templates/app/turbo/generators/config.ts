@@ -4,7 +4,7 @@ import type { PlopTypes } from '@turbo/gen';
 
 export default function generators(plop: PlopTypes.NodePlopAPI): void {
   registerModeratoGenerators(plop, {
-    directory: 'src/web-features',
+    directory: 'src/web/features',
     scope: '@moderatoapp',
     app: 'ModeratoApp',
   });

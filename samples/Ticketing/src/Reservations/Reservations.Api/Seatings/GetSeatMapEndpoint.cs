@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
+using Reservations.Application.Contracts.Seatings.Responses;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.Seatings;
 using Reservations.Application.Seatings;
 using Reservations.Domain.Shared.Seatings;
 
@@ -21,7 +21,7 @@ public sealed class GetSeatMapEndpoint : IEndpoint
                 [FromServices] GetSeatMapHandler handler,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(performanceId, cancellationToken).ToResult(
+                handler.HandleAsync(new GetSeatMapQuery(performanceId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetSeatMap")
            .WithSummary(

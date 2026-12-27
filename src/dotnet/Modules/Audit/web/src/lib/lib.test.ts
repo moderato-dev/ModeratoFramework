@@ -45,8 +45,8 @@ describe('The texts of the events of the framework', () => {
   it.each(
     [
       'Modules/Identity/Moderato.Modules.Identity',
-      'Moderato.AspNetCore.Mcp',
-      'Moderato.EntityFrameworkCore.Files',
+      'AspNetCore/Moderato.AspNetCore.Mcp',
+      'Modules/Files/Moderato.Files.EntityFrameworkCore',
     ].flatMap((project) => languages.map((language) => [project, language] as const)),
   )('are those of %s (%s)', (project, language) => {
     const own = textsOf('Modules/Audit/web/src', language);
@@ -73,7 +73,10 @@ describe('The texts of the events of the framework', () => {
 
   it.each(languages)('have words for every reason a sign-in fails (%s)', (language) => {
     const own = textsOf('Modules/Audit/web/src', language);
-    const source = readFileSync(join(dotnet, 'Moderato.AspNetCore.Bff/LocalSignIn.cs'), 'utf8');
+    const source = readFileSync(
+      join(dotnet, 'AspNetCore/Moderato.AspNetCore.Bff/LocalSignIn.cs'),
+      'utf8',
+    );
     // Every lower-case literal in the class that checks the password is a reason.
     const checker = /class LocalSignIn<TUser>.*?^}/ms.exec(source)?.[0] ?? '';
     const local = [...checker.matchAll(/"([a-z][a-z-]+)"/g)].map(([, reason]) => reason ?? '');

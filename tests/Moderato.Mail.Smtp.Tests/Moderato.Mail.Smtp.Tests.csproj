@@ -14,7 +14,7 @@
     <PackageReference Include="xunit.v3" />
     <!-- Testcontainers.MsSql brings the core Testcontainers API (generic containers). -->
     <PackageReference Include="Testcontainers.MsSql" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Mail.Smtp/Moderato.Mail.Smtp.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/Mail/Moderato.Mail.Smtp/Moderato.Mail.Smtp.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

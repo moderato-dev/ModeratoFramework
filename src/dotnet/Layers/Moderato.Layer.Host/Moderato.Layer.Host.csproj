@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: modules, service defaults, execution context, tenancy, audit and the runtimes, wired once.</Description>
+    <!-- Meta-package: no code, only dependencies on its parts. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <!--
+    For the host: the implementations behind the abstractions, wired once. In-process transport and in-memory jobs are the
+    defaults; Moderato.Messaging.AzureServiceBus and Moderato.Jobs.Hangfire stay opt-in (cloud dependencies).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../../Core/Moderato.Modularity/Moderato.Modularity.csproj" PrivateAssets="none" />
+    <!-- AddReferencedModules() in the host's Setup/; reaches the host as an analyzer. -->
+    <ProjectReference Include="../../Core/Moderato.Modularity.Generators/Moderato.Modularity.Generators.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Core/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Core/Moderato.Context/Moderato.Context.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Audit/Moderato.Auditing/Moderato.Auditing.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Messaging/Moderato.Messaging/Moderato.Messaging.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Messaging/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Jobs/Moderato.Jobs/Moderato.Jobs.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Jobs/Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" PrivateAssets="none" />
+  </ItemGroup>
+</Project>

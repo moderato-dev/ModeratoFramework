@@ -1,3 +1,6 @@
+using Moderato.Auditing.Abstractions;
+using Moderato.Modules.Identity.Contracts.Requests;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Domain;
 using Moderato.Results;
@@ -8,13 +11,16 @@ internal sealed class ChangeOwnRole(
     RoleCatalog catalog,
     IRoleStore roles,
     ReadRoles reader,
-    TimeProvider time
+    TimeProvider time,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<RoleResponse, RoleError>> CreateAsync(
         SaveRoleRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-created");
+
         if (await RefusalAsync(request.Name, request.Permissions, cancellationToken) is { } refusal)
             return refusal;
 
@@ -27,8 +33,10 @@ internal sealed class ChangeOwnRole(
         CopyRoleRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-copied");
+
         if (await catalog.FindAsync(key, cancellationToken) is not { } source)
-            return (RoleError)new RoleNotFoundError(key);
+            return new RoleNotFoundError(key);
 
         if (await RefusalAsync(request.Name, source.Permissions, cancellationToken) is { } refusal)
             return refusal;
@@ -43,14 +51,16 @@ internal sealed class ChangeOwnRole(
         long expectedVersion,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-edited");
+
         if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
-            return (RoleError)new RoleNotFoundError(key);
+            return new RoleNotFoundError(key);
 
         if (entry is not { IsStatic: false, Stored: { } role })
-            return (RoleError)new StaticRoleReadOnlyError(key);
+            return new StaticRoleReadOnlyError(key);
 
         if (role.Version != expectedVersion)
-            return (RoleError)new StaleVersionError(expectedVersion, role.Version);
+            return new StaleVersionError(expectedVersion, role.Version);
 
         string[] added = [.. request.Permissions.Except(role.Permissions, StringComparer.Ordinal)];
         if (await RefusalAsync(request.Name, added, cancellationToken) is { } refusal)
@@ -62,14 +72,16 @@ internal sealed class ChangeOwnRole(
 
     public async Task<Result<RoleError>> DeleteAsync(string key, CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.role-deleted");
+
         if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
-            return (RoleError)new RoleNotFoundError(key);
+            return new RoleNotFoundError(key);
 
         if (entry is not { IsStatic: false, Stored: { } role })
-            return (RoleError)new StaticRoleReadOnlyError(key);
+            return new StaticRoleReadOnlyError(key);
 
         var deleted = await roles.DeleteAsync(role, cancellationToken);
-        return deleted.IsFailure ? (RoleError)deleted.Error : new Success();
+        return deleted.IsFailure ? deleted.Failure : new Success();
     }
 
     private async Task<RoleError?> RefusalAsync(
@@ -96,9 +108,9 @@ internal sealed class ChangeOwnRole(
     {
         var saved = await roles.SaveAsync(role, cancellationToken);
         if (saved.IsFailure)
-            return (RoleError)saved.Error;
+            return saved.Failure;
 
         var response = await reader.GetAsync(role.Key, cancellationToken);
-        return response.IsSuccess ? response.Value : (RoleError)response.Error;
+        return response.IsSuccess ? response.Value : response.Failure;
     }
 }

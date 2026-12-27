@@ -12,26 +12,26 @@
     <PackageReference Include="OpenIddict.AspNetCore" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore" />
     <!-- The browser session a client connects from, and the sign-in page that asks the user's consent. -->
-    <ProjectReference Include="../../../Moderato.AspNetCore.Bff/Moderato.AspNetCore.Bff.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Bff/Moderato.AspNetCore.Bff.csproj" />
     <!-- IAppUserStore: a blocked user loses every token. -->
-    <ProjectReference Include="../../../Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
+    <ProjectReference Include="../../MultiTenancy/Moderato.MultiTenancy.AspNetCore/Moderato.MultiTenancy.AspNetCore.csproj" />
     <!-- CredentialUnitsFeature: a key limited to units. -->
-    <ProjectReference Include="../../../Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
+    <ProjectReference Include="../../Units/Moderato.Units.AspNetCore/Moderato.Units.AspNetCore.csproj" />
     <!-- The API of the applications screen and the account page. -->
-    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
-    <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
-    <ProjectReference Include="../../../Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../../Localization/Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <ProjectReference Include="../../../AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.Auditing.AspNetCore/Moderato.Auditing.AspNetCore.csproj" />
     <!-- The message about a new connection, stored with it. -->
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
-    <ProjectReference Include="../../../Moderato.Notifications.Messaging/Moderato.Notifications.Messaging.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.Auditing.EntityFrameworkCore/Moderato.Auditing.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../Notifications/Moderato.Notifications.Messaging/Moderato.Notifications.Messaging.csproj" />
     <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
     <!-- Which AI products may connect: a setting per platform and tenant. -->
-    <ProjectReference Include="../../../Moderato.Settings/Moderato.Settings.csproj" />
+    <ProjectReference Include="../../Settings/Moderato.Settings/Moderato.Settings.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Moderato.Modules.AuthorizationServer.Tests" />

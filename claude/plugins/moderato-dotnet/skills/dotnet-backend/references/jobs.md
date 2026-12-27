@@ -10,7 +10,8 @@ public sealed record PayWelcomeBonusArgs(AccountId AccountId);
 
 // Banking.Application/Accounts/Jobs/PayWelcomeBonusJob.cs
 public sealed class PayWelcomeBonusJob(
-    IAccountRepository accounts
+    IAccountRepository accounts,
+    IAuditScopeFactory audits
 ) : IJob<PayWelcomeBonusArgs>
 {
     public static string Name => "banking.pay-welcome-bonus";
@@ -29,6 +30,8 @@ public sealed class PayWelcomeBonusJob(
             return JobOutcome.Succeeded;   // idempotent: runs at least once
 
         account.PayWelcomeBonus();
+        using var audit = audits.Begin("audit.accounts.welcome-bonus-paid");
+
         var saved = await accounts.SaveAsync(account, cancellationToken);
 
         return saved.Match(
@@ -67,10 +70,7 @@ services.AddJobs(Name, jobs => jobs
     .AddJob<ExpireTransferJob>()
     .AddJob<PublishDailyBalanceSummaryJob>()
     .AddRecurring(PublishDailyBalanceSummaryJob.Name, new PublishDailyBalanceSummaryArgs(),
-        JobSchedule.Cron("0 6 * * *"), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.PerTenant)
-    .AddJob<PurgeExpiredRecordsJob>()
-    .AddRecurring(PurgeExpiredRecordsJob.Name, new PurgeExpiredRecordsArgs(),
-        JobSchedule.Every(TimeSpan.FromHours(1)), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.Host));
+        JobSchedule.Cron("0 6 * * *"), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.PerTenant));
 ```
 - One job per args type in the host. Recurring: 5-field cron or `Every` (clock-aligned: divides an hour or a day), IANA zone, `RecurringScope.Host` (once) or `PerTenant` (once per tenant of `ITenantCatalog`, tenant in the context; no overlap per tenant, a failing tenant retries alone).
 - `PerTenant` is one declaration, one recurring ID, one entry in the registry (no tenant on it), never one per tenant: at every occurrence the runtime reads `ITenantCatalog` and enqueues one job per tenant. A new tenant is in from the next occurrence.
@@ -103,7 +103,7 @@ builder.AddModeratoJobs(jobs =>
     else
         jobs.UseHangfire(
             HostSettings.JobsConnectionStringName,
-            fallbackName: BankingNames.DefaultConnectionStringName);
+            fallbackName: HostSettings.DefaultConnectionStringName);
 });
 ```
 

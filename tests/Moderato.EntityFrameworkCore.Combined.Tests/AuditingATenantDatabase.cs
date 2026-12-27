@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.Auditing.Primitives;
 using Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;
-using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Combined.Tests;

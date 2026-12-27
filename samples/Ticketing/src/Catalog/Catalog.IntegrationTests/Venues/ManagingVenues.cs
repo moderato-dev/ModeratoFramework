@@ -1,6 +1,9 @@
+using Moderato.Auditing.Abstractions;
 using System.Net;
-using Catalog.Application.Contracts.Venues;
+using Catalog.Application.Contracts.Venues.Requests;
+using Catalog.Application.Contracts.Venues.Responses;
 using Catalog.Application.Venues;
+using Catalog.Domain.Shared.Venues;
 using Catalog.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Results;
@@ -37,9 +40,10 @@ public sealed class ManagingVenues(
         var tree = await services.GetRequiredService<IUnitTree>().GetAsync(Cancellation);
         var handler = new RenameVenueHandler(
             new FixedAccess(VisibleUnits.Of(tree, [managed])),
-            services.GetRequiredService<IUnits>());
+            services.GetRequiredService<IUnitRepository<Venue>>(),
+            services.GetRequiredService<IAuditScopeFactory>());
         var request = new RenameVenueRequest { Slug = UnitSlug.Parse(NewSlug(), null), Name = "Mine" };
-        return await handler.HandleAsync(venueId, request, Cancellation);
+        return await handler.HandleAsync(new RenameVenueCommand(venueId, request), Cancellation);
     }
 
     [Fact]
@@ -56,6 +60,28 @@ public sealed class ManagingVenues(
             new Uri($"/v/{NewSlug()}/api/catalog/halls", UriKind.Relative), Cancellation);
         Assert.Equal(HttpStatusCode.OK, known.StatusCode);
         await unknown.AssertProblemAsync(HttpStatusCode.NotFound, "units.unknown");
+    }
+
+    [Fact]
+    public async Task Opening_and_renaming_a_venue_is_audited()
+    {
+        using var manager = api.Manager();
+        var venueId = await OpenAsync(manager, NewSlug());
+
+        using var response = await manager.SendAsync(
+            HttpMethod.Put, $"{Route}/{venueId}", new { slug = NewSlug(), name = "Grand Theatre" });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var records = (await CatalogTables.ReadOutboxAsync(api.Database.ConnectionString, $"venue:{venueId.Value}"))
+            .Where(row => row.Type == "catalog.audit-recorded.v1")
+            .Select(row => $"{row.BodyJson.GetProperty("scopeKey").GetString()}: {FieldsOf(row)}");
+        Assert.Equal(["audit.venues.created: name, slug", "audit.venues.renamed: name, slug"], records.Order());
+
+        static string FieldsOf(OutboxRow row) => string.Join(
+            ", ",
+            row.BodyJson.GetProperty("changes").EnumerateArray()
+                .Select(change => change.GetProperty("field").GetString())
+                .Order());
     }
 
     [Fact]

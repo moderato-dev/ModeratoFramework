@@ -1,3 +1,4 @@
+using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Text;

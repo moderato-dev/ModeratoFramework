@@ -5,8 +5,8 @@ The durable `IOutboxStore` and `IInboxStore` of a module, over its own DbContext
 ## Install
 1. `<PackageReference Include="Moderato.EntityFrameworkCore.Outbox" />` in `<M>.Infrastructure.Database` (or via `Moderato.Layer.Infrastructure.EfCore`).
 2. DbContext: `modelBuilder.ApplyModeratoOutbox()` in `OnModelCreating`, after `HasDefaultSchema("<module>")`.
-3. Module: `services.AddMessaging(Name, m => m....UseEntityFrameworkOutbox<TDbContext>())` (or `services.AddEntityFrameworkOutbox<TDbContext>(Name)`). The DbContext is registered with `AddDbContext`.
-4. Migration: the tables below, from the module's migration: `Execute.Sql(OutboxTableScripts.CreateV1("banking"))` ([Moderato.Migrations](Moderato.Migrations.md)).
+3. Module: `services.AddMessaging(Name, m => m....UseEntityFrameworkOutbox<TDbContext>())` (or `services.AddEntityFrameworkOutbox<TDbContext>(Name)`). The DbContext is registered with `AddModuleDbContext`.
+4. Tables: `FrameworkTables.Outbox` in the module's `ModuleMigrations.MigrateUp`, no migration in the module ([Moderato.Migrations](Moderato.Migrations.md)).
 
 ## Use
 ```csharp
@@ -15,7 +15,7 @@ modelBuilder.HasDefaultSchema("orders");
 modelBuilder.ApplyModeratoOutbox();
 
 // OrdersModule.Install
-services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(connectionString));
+services.AddModuleDbContext<OrdersDbContext>(configuration, "orders");
 services.AddMessaging("orders", m => m
     .Publishes<OrderPlacedIntegrationEvent>()
     .UseEntityFrameworkOutbox<OrdersDbContext>());
@@ -35,8 +35,8 @@ return MessageOutcome.Handled;
 |-|-|
 |`ApplyModeratoOutbox()`|`ModelBuilder` extension: maps the tables and the sequence into the default schema|
 |`UseEntityFrameworkOutbox<TDbContext>()` · `AddEntityFrameworkOutbox<TDbContext>(module)`|Keyed scoped `IOutboxStore`, `IInboxStore` and `IOutboxUnitOfWork` over the scope's DbContext; a save interceptor nudges the relay|
-|`OutboxTables`|Table and sequence names the model maps (the DDL: `OutboxTableScripts` in `Moderato.Migrations`)|
-|`DeleteInboxMessagesProcessedBeforeAsync(cutoff, ct)`|`DbContext` extension for the module's retention job|
+|`OutboxTables`|Table and sequence names the model maps (the DDL: `Moderato.Migrations`)|
+|`DeleteInboxMessagesProcessedBeforeAsync(cutoff, batchSize, ct)`|`DbContext` extension; the clean-up calls it, a module does not have to|
 
 ## Tables (schema = module, e.g. `banking`)
 `OutboxMessageSequence`: `bigint`, start 1, increment 100 (EF Core HiLo: append order assigned on `Append`, one round trip per 100 messages).
@@ -82,7 +82,7 @@ Index `IX_OutboxMessages_Pending` on (`OccurredAt`, `Sequence`) include (`RetryA
 ## Decisions
 - Sent rows are deleted, not kept: the outbox is a queue; small tables keep the lease query cheap and need no cleanup job. History lives in the audit module, traces and the consumers' inboxes. Dead letters stay until replayed.
 - Order key is a HiLo sequence, not `IDENTITY`: SQL Server does not guarantee identity order inside one multi-row insert, so two events of one aggregate saved together could swap.
-- Inbox retention is the module's job (`DeleteInboxMessagesProcessedBeforeAsync`, e.g. older than 30 days); keep rows longer than a message can be redelivered (relay retries ≈ 2 h by default, dead-letter replays).
+- Inbox rows are deleted after 30 days on every host, without code in the module (`Moderato:ModuleTables:InboxRetention`, [Moderato.EntityFrameworkCore](Moderato.EntityFrameworkCore.md)); keep rows longer than a message can be redelivered (relay retries ≈ 2 h by default, dead-letter replays).
 
 `AddEntityFrameworkOutbox` also registers the module's `IDeadLetters` (non-keyed, one per module): list, content, replay and discard through the port; a replay is one conditional `UPDATE` (handled once). `At` is `OccurredAt` (the table has no time of death). The SQL below does the same by hand.
 

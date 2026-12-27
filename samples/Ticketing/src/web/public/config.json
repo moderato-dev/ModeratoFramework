@@ -1,5 +1,0 @@
-{
-  "apiBaseUrl": "/",
-  "bffBaseUrl": "",
-  "unitPaths": ["/v/{venue}"]
-}

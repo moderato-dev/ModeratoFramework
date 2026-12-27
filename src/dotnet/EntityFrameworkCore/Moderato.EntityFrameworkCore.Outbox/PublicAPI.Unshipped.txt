@@ -1,0 +1,13 @@
+#nullable enable
+const Moderato.EntityFrameworkCore.Outbox.OutboxTables.InboxTableName = "InboxMessages" -> string!
+const Moderato.EntityFrameworkCore.Outbox.OutboxTables.OutboxTableName = "OutboxMessages" -> string!
+const Moderato.EntityFrameworkCore.Outbox.OutboxTables.SequenceBlockSize = 100 -> int
+const Moderato.EntityFrameworkCore.Outbox.OutboxTables.SequenceName = "OutboxMessageSequence" -> string!
+Moderato.EntityFrameworkCore.Outbox.EntityFrameworkOutboxServiceCollectionExtensions
+Moderato.EntityFrameworkCore.Outbox.InboxRetentionExtensions
+Moderato.EntityFrameworkCore.Outbox.OutboxModelBuilderExtensions
+Moderato.EntityFrameworkCore.Outbox.OutboxTables
+static Moderato.EntityFrameworkCore.Outbox.EntityFrameworkOutboxServiceCollectionExtensions.AddEntityFrameworkOutbox<TDbContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! module) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.EntityFrameworkCore.Outbox.EntityFrameworkOutboxServiceCollectionExtensions.UseEntityFrameworkOutbox<TDbContext>(this Moderato.Messaging.ModuleMessagingBuilder! builder) -> Moderato.Messaging.ModuleMessagingBuilder!
+static Moderato.EntityFrameworkCore.Outbox.InboxRetentionExtensions.DeleteInboxMessagesProcessedBeforeAsync(this Microsoft.EntityFrameworkCore.DbContext! db, System.DateTimeOffset processedBefore, int batchSize, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+static Moderato.EntityFrameworkCore.Outbox.OutboxModelBuilderExtensions.ApplyModeratoOutbox(this Microsoft.EntityFrameworkCore.ModelBuilder! modelBuilder) -> Microsoft.EntityFrameworkCore.ModelBuilder!

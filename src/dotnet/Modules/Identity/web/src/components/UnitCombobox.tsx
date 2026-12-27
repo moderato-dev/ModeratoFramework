@@ -1,6 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { useDebounced } from '@moderato-dev/shell';
-import type { SelectProps } from '@moderato-dev/ui-contracts';
 import { Combobox } from '@moderato-dev/ui-contracts/components';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -9,12 +8,15 @@ import { suggestUnits } from '../queries.js';
 
 interface UnitComboboxProps {
   role: AssignableRoleItem;
-  field: Pick<SelectProps, 'name' | 'onChange' | 'onBlur' | 'error'>;
+  name: string;
+  value: string | null;
+  onChange: (unitId: string | null) => void;
+  onBlur: () => void;
+  error: string | undefined;
 }
 
-export function UnitCombobox({ role, field }: UnitComboboxProps) {
+export function UnitCombobox({ role, name, onChange, onBlur, error }: UnitComboboxProps) {
   const { t } = useTranslation('identity');
-  const { onChange, ...bound } = field;
   const [chosen, setChosen] = useState<{ id: string; label: string } | null>(null);
   const [typed, setTyped] = useState('');
   const wanted = typed.trim();
@@ -38,7 +40,9 @@ export function UnitCombobox({ role, field }: UnitComboboxProps) {
   const items = found.length === 0 && chosen?.label === typed ? [chosen] : found;
   return (
     <Combobox
-      {...bound}
+      name={name}
+      onBlur={onBlur}
+      error={error}
       testId="give-role-unit"
       label={t('give.unit')}
       description={role.isAssignable ? t('give.unitOptional') : t('give.unitHelp')}

@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Moderato.Authorization;
@@ -16,7 +17,8 @@ internal sealed class ManageOwnTwoFactor(
     OwnPasswordCheck passwords,
     AuthenticatorKeys keys,
     TwoFactorSettings settings,
-    ICurrentUser currentUser
+    ICurrentUser currentUser,
+    IAuditScopeFactory audits
 )
 {
     private Guid UserId => Guid.TryParse(currentUser.UserId, CultureInfo.InvariantCulture, out var id) ? id : default;
@@ -24,7 +26,7 @@ internal sealed class ManageOwnTwoFactor(
     public async Task<Result<OwnTwoFactorResponse, OwnTwoFactorError>> GetAsync(CancellationToken cancellationToken)
     {
         if (await steps.FindUserAsync(UserId.ToString()) is not { } user)
-            return (OwnTwoFactorError)new UserNotFoundError(UserId);
+            return new UserNotFoundError(UserId);
 
         var row = await steps.RowOfAsync(user, cancellationToken);
         return new OwnTwoFactorResponse
@@ -41,9 +43,11 @@ internal sealed class ManageOwnTwoFactor(
     public async Task<Result<NewAuthenticatorResponse, OwnTwoFactorError>> StartAuthenticatorAsync(
         ConfirmPasswordRequest request)
     {
+        using var audit = audits.Begin("audit.identity.authenticator-started");
+
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
-            return (OwnTwoFactorError)known.Error;
+            return known.Failure;
 
         var created = keys.Create(known.Value);
         return new NewAuthenticatorResponse { Key = created.Key, Uri = created.Uri, SetUpToken = created.State };
@@ -54,12 +58,14 @@ internal sealed class ManageOwnTwoFactor(
         SetAuthenticatorRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.authenticator-set");
+
         if (await steps.FindUserAsync(UserId.ToString()) is not { } user)
-            return (OwnTwoFactorError)new UserNotFoundError(UserId);
+            return new UserNotFoundError(UserId);
 
         var set = await steps.SetAuthenticatorAsync(user, request.SetUpToken, request.Code, cancellationToken);
         return set is null
-            ? (OwnTwoFactorError)new AuthenticatorCodeWrongError()
+            ? new AuthenticatorCodeWrongError()
             : new RecoveryCodesResponse { RecoveryCodes = set.RecoveryCodes ?? [] };
     }
 
@@ -67,31 +73,35 @@ internal sealed class ManageOwnTwoFactor(
         ConfirmPasswordRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.two-factor-turned-off");
+
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
-            return (OwnTwoFactorError)known.Error;
+            return known.Failure;
 
         if (!known.Value.TwoFactorEnabled)
-            return (OwnTwoFactorError)new TwoFactorOffError();
+            return new TwoFactorOffError();
 
         return await steps.TurnOffAsync(known.Value, cancellationToken)
             ? new Success()
-            : (OwnTwoFactorError)new ConcurrencyConflictError();
+            : new ConcurrencyConflictError();
     }
 
     public async Task<Result<RecoveryCodesResponse, OwnTwoFactorError>> ReplaceRecoveryCodesAsync(
         ConfirmPasswordRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.recovery-codes-replaced");
+
         var known = await passwords.CheckAsync(UserId, request.CurrentPassword);
         if (known.IsFailure)
-            return (OwnTwoFactorError)known.Error;
+            return known.Failure;
 
         if (!known.Value.TwoFactorEnabled)
-            return (OwnTwoFactorError)new TwoFactorOffError();
+            return new TwoFactorOffError();
 
         return await steps.ReplaceRecoveryCodesAsync(known.Value, cancellationToken) is { } codes
             ? new RecoveryCodesResponse { RecoveryCodes = codes }
-            : (OwnTwoFactorError)new ConcurrencyConflictError();
+            : new ConcurrencyConflictError();
     }
 }

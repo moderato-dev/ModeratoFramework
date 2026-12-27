@@ -7,13 +7,13 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
-    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.Bff/Moderato.AspNetCore.Bff.csproj" />
+    <ProjectReference Include="../../src/dotnet/AspNetCore/Moderato.AspNetCore.Bff/Moderato.AspNetCore.Bff.csproj" />
     <!-- Problem Details for bodiless 401/403, as the app template wires it. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../src/dotnet/AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <!-- ITenantContext implementation and the tenant catalog. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../src/dotnet/Modules/MultiTenancy/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <!-- AssertProblemAsync. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../src/dotnet/Tooling/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <Using Include="Xunit" />
     <Using Include="Moderato.Testing.Integration" />
   </ItemGroup>

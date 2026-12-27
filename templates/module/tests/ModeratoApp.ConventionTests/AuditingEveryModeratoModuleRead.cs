@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.Auditing;
 using Moderato.Auditing;
+using Moderato.Auditing.AspNetCore;
 
 namespace ModeratoApp.ConventionTests;
 

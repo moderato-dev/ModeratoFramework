@@ -1,7 +1,5 @@
-# One workspace for all JavaScript of the app (ADR-0007): the web app, its API client (src/web-api, generated), its end-to-end tests
-# and the feature packages the generator creates; a second app (src/web-admin) sits beside src/web.
+# One workspace for all JavaScript of the app (ADR-0007), all under src/web: the web app (app), its API client (api, generated), shared code (shared),
+# its end-to-end tests (e2e) and the feature packages the generator creates (features/*); a second app (src/web/admin) sits beside app.
 packages:
-  - src/web
-  - src/web-*
-  - src/e2e
-  - src/web-features/*
+  - src/web/*
+  - src/web/features/*

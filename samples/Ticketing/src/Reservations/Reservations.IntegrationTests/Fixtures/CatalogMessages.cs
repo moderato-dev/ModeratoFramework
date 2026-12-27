@@ -1,3 +1,4 @@
+using Catalog.Application.Contracts.Performances.Events;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Performances;
@@ -24,9 +25,10 @@ public static class CatalogMessages
         this ReservationsApi api,
         int seats = 8,
         TimeSpan? startsIn = null,
-        string tenant = ReservationsApi.Acme)
+        string tenant = ReservationsApi.Acme,
+        bool isFree = false)
     {
-        var onSale = api.PutOnSale(seats, startsIn, tenant);
+        var onSale = api.PutOnSale(seats, startsIn, tenant, isFree);
         await api.HandledAsync(onSale, tenant);
         return new PerformanceId(onSale.PerformanceId.Value);
     }
@@ -35,10 +37,12 @@ public static class CatalogMessages
         this ReservationsApi api,
         int seats = 8,
         TimeSpan? startsIn = null,
-        string tenant = ReservationsApi.Acme)
+        string tenant = ReservationsApi.Acme,
+        bool isFree = false)
     {
+        PerformancePrice[] prices = isFree ? [.. Prices.Select(price => price with { PriceInCents = 0 })] : Prices;
         var startsAt = api.Time.GetUtcNow() + (startsIn ?? TimeSpan.FromDays(7));
-        var performance = api.Script(PerformanceState.OnSale, tenant);
+        var performance = api.Script(PerformanceState.OnSale, tenant, prices);
         return new PerformancePutOnSaleIntegrationEvent(
             performance.PerformanceId,
             new HallId(Guid.CreateVersion7()),
@@ -46,11 +50,11 @@ public static class CatalogMessages
             startsAt,
             startsAt.AddHours(2),
             [.. Enumerable.Range(1, seats).Select(seat => new PerformanceSeat("Stalls", "S", $"S{seat}"))],
-            Prices);
+            prices);
     }
 
     public static PerformanceId Draft(this ReservationsApi api, string tenant = ReservationsApi.Acme) =>
-        new(api.Script(PerformanceState.Draft, tenant).PerformanceId.Value);
+        new(api.Script(PerformanceState.Draft, tenant, Prices).PerformanceId.Value);
 
     public static async Task CancelPerformanceAsync(
         this ReservationsApi api,
@@ -78,14 +82,18 @@ public static class CatalogMessages
             completed.Tenant);
     }
 
-    private static ScriptedPerformance Script(this ReservationsApi api, PerformanceState state, string tenant)
+    private static ScriptedPerformance Script(
+        this ReservationsApi api,
+        PerformanceState state,
+        string tenant,
+        IReadOnlyList<PerformancePrice> prices)
     {
         var performance = new ScriptedPerformance(
             new CatalogPerformanceId(Guid.CreateVersion7()),
             tenant,
             "Swan Lake",
             state,
-            Prices);
+            prices);
         api.Catalog.Add(performance);
         return performance;
     }

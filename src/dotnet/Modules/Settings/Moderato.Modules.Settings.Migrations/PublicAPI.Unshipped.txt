@@ -3,23 +3,23 @@ const Moderato.Migrations.SettingsMigratorBuilderExtensions.ConnectionStringName
 const Moderato.Modules.Settings.Migrations.SettingsMigrations.NameMaxLength = 128 -> int
 const Moderato.Modules.Settings.Migrations.SettingsMigrations.Schema = "settings" -> string!
 Moderato.Migrations.SettingsMigratorBuilderExtensions
-Moderato.Modules.Settings.Migrations.CreateSettingCorrections
-Moderato.Modules.Settings.Migrations.CreateSettingCorrections.CreateSettingCorrections() -> void
-Moderato.Modules.Settings.Migrations.CreateSettingLimits
-Moderato.Modules.Settings.Migrations.CreateSettingLimits.CreateSettingLimits() -> void
-Moderato.Modules.Settings.Migrations.CreateSettingSecrets
-Moderato.Modules.Settings.Migrations.CreateSettingSecrets.CreateSettingSecrets() -> void
-Moderato.Modules.Settings.Migrations.CreateSettingValues
-Moderato.Modules.Settings.Migrations.CreateSettingValues.CreateSettingValues() -> void
+Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0004_CreateSettingCorrections
+Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0004_CreateSettingCorrections.M_20261224_0004_CreateSettingCorrections() -> void
+Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0003_CreateSettingLimits
+Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0003_CreateSettingLimits.M_20261224_0003_CreateSettingLimits() -> void
+Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0002_CreateSettingSecrets
+Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0002_CreateSettingSecrets.M_20261224_0002_CreateSettingSecrets() -> void
+Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0001_CreateSettingValues
+Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0001_CreateSettingValues.M_20261224_0001_CreateSettingValues() -> void
 Moderato.Modules.Settings.Migrations.SettingsMigrations
-override Moderato.Modules.Settings.Migrations.CreateSettingCorrections.Down() -> void
-override Moderato.Modules.Settings.Migrations.CreateSettingCorrections.Up() -> void
-override Moderato.Modules.Settings.Migrations.CreateSettingLimits.Down() -> void
-override Moderato.Modules.Settings.Migrations.CreateSettingLimits.Up() -> void
-override Moderato.Modules.Settings.Migrations.CreateSettingSecrets.Down() -> void
-override Moderato.Modules.Settings.Migrations.CreateSettingSecrets.Up() -> void
-override Moderato.Modules.Settings.Migrations.CreateSettingValues.Down() -> void
-override Moderato.Modules.Settings.Migrations.CreateSettingValues.Up() -> void
+override Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0004_CreateSettingCorrections.Down() -> void
+override Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0004_CreateSettingCorrections.Up() -> void
+override Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0003_CreateSettingLimits.Down() -> void
+override Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0003_CreateSettingLimits.Up() -> void
+override Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0002_CreateSettingSecrets.Down() -> void
+override Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0002_CreateSettingSecrets.Up() -> void
+override Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0001_CreateSettingValues.Down() -> void
+override Moderato.Modules.Settings.Migrations.Migrations.M_20261224_0001_CreateSettingValues.Up() -> void
 static Moderato.Migrations.SettingsMigratorBuilderExtensions.AddSettings(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Settings") -> Moderato.Migrations.MigratorBuilder!
 static Moderato.Migrations.SettingsMigratorBuilderExtensions.CorrectSettings(this Moderato.Migrations.MigratorBuilder! migrator, string! name, string! key, Moderato.Settings.Abstractions.SettingLimit! limit, Moderato.Settings.Abstractions.SettingCorrection correction, string! connectionStringName = "Settings") -> Moderato.Migrations.MigratorBuilder!
 static Moderato.Modules.Settings.Migrations.SettingsMigrations.CorrectValues(string! connectionString, string! name, string! key, Moderato.Settings.Abstractions.SettingLimit! limit, Moderato.Settings.Abstractions.SettingCorrection correction) -> bool

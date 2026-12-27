@@ -1,5 +1,5 @@
 using System.Reflection;
-using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Testing.Architecture;
 using ModeratoModule.Infrastructure.Database;
 

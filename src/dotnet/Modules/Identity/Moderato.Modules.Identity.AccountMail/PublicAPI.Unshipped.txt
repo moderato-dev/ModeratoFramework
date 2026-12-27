@@ -76,7 +76,7 @@ Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.Equals(Moderato.
 Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.InvitationChoicesResponse() -> void
 Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.IsEverywhere.get -> bool
 Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.IsEverywhere.init -> void
-Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.AssignableRoleItem!>!
+Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.Responses.AssignableRoleItem!>!
 Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.Roles.init -> void
 Moderato.Modules.Identity.AccountMail.InvitationItem
 Moderato.Modules.Identity.AccountMail.InvitationItem.<Clone>$() -> Moderato.Modules.Identity.AccountMail.InvitationItem!
@@ -92,7 +92,7 @@ Moderato.Modules.Identity.AccountMail.InvitationItem.InvitedAt.get -> System.Dat
 Moderato.Modules.Identity.AccountMail.InvitationItem.InvitedAt.init -> void
 Moderato.Modules.Identity.AccountMail.InvitationItem.IsExpired.get -> bool
 Moderato.Modules.Identity.AccountMail.InvitationItem.IsExpired.init -> void
-Moderato.Modules.Identity.AccountMail.InvitationItem.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.RoleOption!>!
+Moderato.Modules.Identity.AccountMail.InvitationItem.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.Responses.RoleOption!>!
 Moderato.Modules.Identity.AccountMail.InvitationItem.Roles.init -> void
 Moderato.Modules.Identity.AccountMail.InvitationItem.SentAt.get -> System.DateTimeOffset
 Moderato.Modules.Identity.AccountMail.InvitationItem.SentAt.init -> void
@@ -174,7 +174,7 @@ Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.Email.get -> string
 Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.Email.init -> void
 Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.Equals(Moderato.Modules.Identity.AccountMail.OpenInvitationResponse? other) -> bool
 Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.OpenInvitationResponse() -> void
-Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.PasswordRules.get -> Moderato.Modules.Identity.Contracts.OwnPasswordRules?
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.PasswordRules.get -> Moderato.Modules.Identity.Contracts.Responses.OwnPasswordRules?
 Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.PasswordRules.init -> void
 Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.SignInPath.get -> string?
 Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.SignInPath.init -> void

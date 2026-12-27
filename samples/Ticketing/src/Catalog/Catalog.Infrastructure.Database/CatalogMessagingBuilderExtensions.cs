@@ -1,6 +1,7 @@
 using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
-using Moderato.EntityFrameworkCore.Auditing;
+using Catalog.Domain.Shared.Venues;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
 
@@ -12,5 +13,6 @@ public static class CatalogMessagingBuilderExtensions
         .UseEntityFrameworkOutbox<CatalogDbContext>()
         .UseEntityFrameworkAuditing<CatalogDbContext>(audit => audit
             .Entity<Hall>("hall", aggregate => aggregate.Id)
-            .Entity<Performance>("performance", aggregate => aggregate.Id));
+            .Entity<Performance>("performance", aggregate => aggregate.Id)
+            .Entity<Venue>("venue", aggregate => aggregate.Id));
 }

@@ -1,6 +1,7 @@
 using System.Net;
 using Moderato.Testing.Integration;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Events;
+using Reservations.Application.Contracts.Orders.Requests;
 using Reservations.Domain.Shared.Orders;
 using Reservations.IntegrationTests.Fixtures;
 
@@ -35,6 +36,27 @@ public sealed class RequestCheckoutOverHttp(
             row.BodyJson.GetProperty("buyerEmail").GetString(),
             row.BodyJson.GetProperty("buyerName").GetString()));
         Assert.Equal(placed.ExpiresAt, row.BodyJson.GetProperty("expiresAt").GetDateTimeOffset());
+    }
+
+    [Fact]
+    public async Task A_free_order_is_paid_at_checkout_and_its_seats_are_sold_without_asking_Payments()
+    {
+        var performanceId = await api.OnSaleAsync(isFree: true);
+        using var customer = api.Customer();
+        var placed = await customer.PlaceAsync(performanceId, "S1", "S2");
+
+        using var first = await customer.CheckoutAsync(placed.OrderId);
+        using var again = await customer.CheckoutAsync(placed.OrderId);
+
+        await first.AssertStatusAsync(HttpStatusCode.NoContent);
+        await again.AssertStatusAsync(HttpStatusCode.NoContent);
+        var order = await customer.GetOrderAsync(placed.OrderId);
+        Assert.Equal((OrderState.Paid, 0), (order.State, order.TotalInCents));
+        var messages = await ReservationsTables.ReadOutboxAsync(
+            api.Database.ConnectionString,
+            placed.OrderId.ToString());
+        Assert.Single(messages, message => message.Type == OrderPaidIntegrationEvent.MessageType);
+        Assert.DoesNotContain(messages, message => message.Type == OrderCheckoutRequestedIntegrationEvent.MessageType);
     }
 
     [Fact]

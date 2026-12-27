@@ -6,11 +6,12 @@
   <ItemGroup>
     <ProjectReference Include="../Banking.Domain/Banking.Domain.csproj" />
     <ProjectReference Include="../Banking.Application.Contracts/Banking.Application.Contracts.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Authorization/Moderato.Authorization.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Context/Moderato.Context.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Settings.Abstractions/Moderato.Settings.Abstractions.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Audit/Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Messaging/Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Jobs/Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Core/Moderato.Authorization/Moderato.Authorization.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Core/Moderato.Context/Moderato.Context.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Settings/Moderato.Settings.Abstractions/Moderato.Settings.Abstractions.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Units/Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
   </ItemGroup>
 </Project>

@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.ProblemDetails;
@@ -20,7 +19,6 @@ internal sealed class DisableUserEndpoint : IEndpoint
            .WithName("DisableUser")
            .WithSummary("Disables a user: no sign-in, and every session and connected application ends.")
            .RequirePermissionOnAnyLevel(IdentityPermissions.UsersDisable)
-           .Audited("audit.identity.user-disabled")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

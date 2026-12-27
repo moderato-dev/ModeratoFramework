@@ -10,7 +10,7 @@
 
 ## Binding at build time (ADR-0040)
 ```ts
-// src/web/vite.config.ts
+// src/web/app/vite.config.ts
 moderatoUi({
   combine: ['@moderato-dev/ui-tailwind', '@moderato-dev/ui-map-leaflet', './src/ui/index.ts'],   // base, UI modules, own components: one set
   replace: { Button: './src/ui/Button.tsx' },   // swap one on purpose; the file exports `Button`
@@ -59,13 +59,13 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 |`vivid`|Colourful and modern: white panels on a tinted page|
 
 ```ts
-// src/web/src/main.tsx and src/web/account/main.tsx
+// src/web/app/src/main.tsx and src/web/app/account/main.tsx
 import '@moderato-dev/ui-tailwind/styles.css';
 import '@moderato-dev/ui-tailwind/styles/compact.css';   // one style; without this line the neutral look
 import './theme.css';                                    // only to change single tokens; account/main.tsx: '../src/theme.css'
 ```
 ```css
-/* src/web/src/theme.css: tokens on :root, never a class of a component */
+/* src/web/app/src/theme.css: tokens on :root, never a class of a component */
 :root { --color-primary: light-dark(#0b6e4f, #7ee2b8); --radius-control: 0; }
 ```
 - A style is only token values, light and dark; the order of the imports does not matter. A colour you change yourself: check its contrast (Accessibility).
@@ -113,6 +113,6 @@ const move = useMoveStory();   // onSuccess returns invalidateQueries: the promi
 - Base language file `src/locales/en.json` (`"@key"` entries describe messages for translators); `moderato-i18n generate` (or the Vite plugin `moderatoI18n()` from `@moderato-dev/i18n/vite`, in dev and build) writes `messages.gen.ts`: typed keys and ICU parameters, so `t('count', { count })` is checked.
 - `moderato-i18n check` fails when `messages.gen.ts` is stale; `moderato-i18n validate --sources src` checks every language against the base (keys, placeholders, ICU, metadata), checks a message whose key a module's `Domain.Shared/locales` also has for forms the backend formats differently (write `{n, number}`, not `{n}`), and reports unused keys. They run in `build` / `lint`; `pnpm lint` builds first, so an out-of-date generated file fails there. Never format a generated file: run its generator.
 - Keys built at run time: one dotted prefix per enum in a `t()` template literal (``t(`state.${state}`)``); `moderato-i18n validate` counts every key starting with that prefix (`state.`) as used (only inside `t(`, only a prefix ending in `.`). Navigation labels: `labelKey` + `namespace` on the `NavigationItem` (the layout translates them), not a fixed string.
-- Languages: `languages.json` in the app root (base + extra, ADR-0009) is the only list: the web app's `i18n.ts` loads `locales/*.json` by `import.meta.glob`, the generator writes one file per language (a language without starter texts as a copy of the base), `moderato-i18n` takes its base from it. A new language: `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests` writes the files and the feature `i18n.ts` loader lines, then translate.
+- Languages: `languages.json` in the app root (base + extra, ADR-0009) is the only list: the web app's `i18n.ts` loads `locales/*.json` with `localeFiles(import.meta.glob(...))` (the glob stays literal for Vite; a file name that is no language fails loudly), the generator writes one file per language (a language without starter texts as a copy of the base), `moderato-i18n` takes its base from it. A new language: `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests` writes the files and the feature `i18n.ts` loader lines, then translate.
 - Backend problems arrive translated (`detail`); frontend texts never repeat backend messages.
 - Money: `const { money } = useFormat()` (`@moderato-dev/i18n`), `money(cents, currency)` in the current language; the currency comes from the response, or a named constant (`lib/constants.ts`). Never a local `formatMoney`.

@@ -1,12 +1,16 @@
+using Moderato.Auditing.Abstractions;
 using System.Diagnostics.CodeAnalysis;
 using Moderato.AspNetCore.Identity;
 using Moderato.Authorization;
 using Moderato.Context;
+using Moderato.Contracts;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 
 namespace Moderato.Modules.Identity.TwoFactor;
+
+internal sealed record ResetTwoFactorOfUserCommand(AppUserId UserId);
 
 // Who resets it takes a protection away: a person does it, never an AI client.
 [OnlyInApp]
@@ -15,29 +19,34 @@ internal sealed class ResetTwoFactorOfUser(
     SecondSteps steps,
     TwoFactorResets resets,
     UserGuard guard,
-    ICurrentUser currentUser
-)
+    ICurrentUser currentUser,
+    IAuditScopeFactory audits
+) : ICommandHandler<ResetTwoFactorOfUserCommand, Result<ResetTwoFactorError>>
 {
-    public async Task<Result<ResetTwoFactorError>> HandleAsync(AppUserId userId, CancellationToken cancellationToken)
+    public async Task<Result<ResetTwoFactorError>> HandleAsync(
+        ResetTwoFactorOfUserCommand command,
+        CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.two-factor-reset");
+
         var allowed = await guard.CheckAsync(
-            userId.Value,
+            command.UserId.Value,
             IdentityPermissions.UsersResetTwoFactor,
             cancellationToken);
         if (allowed.IsFailure)
-            return (ResetTwoFactorError)allowed.Error;
+            return allowed.Failure;
 
-        if (currentUser.UserId == userId.ToString())
-            return (ResetTwoFactorError)new OwnSecondStepError();
+        if (currentUser.UserId == command.UserId.ToString())
+            return new OwnSecondStepError();
 
-        if (await steps.FindUserAsync(userId.ToString()) is not { } user)
-            return (ResetTwoFactorError)new UserNotFoundError(userId.Value);
+        if (await steps.FindUserAsync(command.UserId.ToString()) is not { } user)
+            return new UserNotFoundError(command.UserId.Value);
 
         if (!user.TwoFactorEnabled)
-            return (ResetTwoFactorError)new TwoFactorOffError();
+            return new TwoFactorOffError();
 
         return await resets.ResetAsync(user, TwoFactorResets.ByAdministrator, currentUser.UserId, cancellationToken)
             ? new Success()
-            : (ResetTwoFactorError)new ConcurrencyConflictError();
+            : new ConcurrencyConflictError();
     }
 }

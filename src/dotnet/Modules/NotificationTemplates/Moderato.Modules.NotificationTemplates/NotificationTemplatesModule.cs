@@ -4,16 +4,17 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Auditing;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Auditing.Primitives;
-using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
-using Moderato.Notifications;
 using Moderato.Modules.NotificationTemplates.Api;
 using Moderato.Modules.NotificationTemplates.Application;
 using Moderato.Modules.NotificationTemplates.Infrastructure;
+using Moderato.Modules.NotificationTemplates.Infrastructure.Database;
+using Moderato.Notifications;
 
 namespace Moderato.Modules.NotificationTemplates;
 

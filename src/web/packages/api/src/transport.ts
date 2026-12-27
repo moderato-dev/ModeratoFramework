@@ -1,6 +1,4 @@
-const httpNoContent = 204;
-const httpResetContent = 205;
-const httpNotModified = 304;
+import { httpStatus } from './http-status.js';
 
 /** A body whose progress is shown. */
 export interface ApiUpload {
@@ -11,7 +9,11 @@ export interface ApiUpload {
 /** How a request is sent: `fetch`, or with progress when `upload` is there. A wrapper passes `upload` on. */
 export type ApiTransport = (request: Request, upload?: ApiUpload) => Promise<Response>;
 
-const withoutBody: readonly number[] = [httpNoContent, httpResetContent, httpNotModified];
+const withoutBody: readonly number[] = [
+  httpStatus.noContent,
+  httpStatus.resetContent,
+  httpStatus.notModified,
+];
 
 function responseOf(xhr: XMLHttpRequest): Response {
   const headers = new Headers();

@@ -1,8 +1,14 @@
 using System.Net;
 using System.Text.Json;
+using Catalog.Application.Contracts.Performances.Requests;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances;
+using Catalog.Domain.Shared.Performances.Errors;
 using Catalog.IntegrationTests.Fixtures;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.Testing;
 using Moderato.Testing.Integration;
 
 namespace Catalog.IntegrationTests.Performances;
@@ -100,6 +106,31 @@ public sealed class SetPriceListOverHttp(
             HttpStatusCode.UnprocessableEntity,
             "performances.zone-unknown");
         Assert.Equal("The hall has no zone named Gallery.", problem.Detail);
+    }
+
+    [Theory]
+    [InlineData("Stalls", -1, PriceProblem.OutOfRange)]
+    [InlineData("", 2500, PriceProblem.NoZone)]
+    public async Task An_invalid_price_from_a_job_or_another_module_is_an_error_not_an_exception(
+        string zone,
+        int cents,
+        PriceProblem expected)
+    {
+        using var manager = api.Manager();
+        var performanceId = await DraftAsync(manager);
+        await using var scope = api.TenantScope(CatalogApi.Acme);
+
+        var result = await scope.ServiceProvider.GetRequiredService<SetPriceListHandler>().HandleAsync(
+            new SetPriceListCommand(
+                performanceId,
+                new SetPriceListRequest
+                {
+                    Prices = [new() { Zone = zone, TicketType = TicketType.Adult, PriceInCents = cents }],
+                },
+                ExpectedVersion: 1),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, result.AssertFailure().Is<PerformanceErrors.InvalidPrice>().Reason);
     }
 
     [Fact]

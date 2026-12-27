@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
@@ -14,18 +15,21 @@ internal sealed class ManageLogins(
     ILoginStore logins,
     IUserSessionReadStore sessions,
     ICurrentUser currentUser,
-    IServiceProvider services
+    IServiceProvider services,
+    IAuditScopeFactory audits
 )
 {
     // A session does not say which login started it, so the other ones end.
     public async Task<Result<RemoveLoginError>> RemoveOwnAsync(string loginId, CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin(IdentityAuditKeys.LoginRemoved);
+
         if (!Guid.TryParse(currentUser.UserId, CultureInfo.InvariantCulture, out var userId))
-            return (RemoveLoginError)new LoginNotFoundError(loginId);
+            return new LoginNotFoundError(loginId);
 
         var removed = await logins.RemoveAsync(userId, loginId, cancellationToken);
         if (removed.IsFailure)
-            return (RemoveLoginError)removed.Error;
+            return removed.Failure;
 
         await sessions.EndAsync(
             new EndedSessions(userId, IdentityAuditKeys.OwnSessionsEnded) { IsCurrentKept = true },
@@ -38,16 +42,18 @@ internal sealed class ManageLogins(
         string loginId,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin(IdentityAuditKeys.LoginRemoved);
+
         var allowed = await Guard.CheckAsync(
             userId.Value,
             IdentityPermissions.UsersRemoveLogin,
             cancellationToken);
         if (allowed.IsFailure)
-            return (RemoveLoginError)allowed.Error;
+            return allowed.Failure;
 
         var removed = await logins.RemoveAsync(userId.Value, loginId, cancellationToken);
         if (removed.IsFailure)
-            return (RemoveLoginError)removed.Error;
+            return removed.Failure;
 
         await sessions.EndAsync(
             new EndedSessions(userId.Value, IdentityAuditKeys.UserSessionsEnded),
@@ -62,21 +68,23 @@ internal sealed class ManageLogins(
         AppUserId mergedId,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin(IdentityAuditKeys.UsersMerged);
+
         if (survivingId == mergedId)
-            return (MergeUsersError)new MergeWithItselfError();
+            return new MergeWithItselfError();
 
         foreach (var user in new[] { survivingId, mergedId })
         {
             var allowed = await Guard.CheckAsync(user.Value, IdentityPermissions.UsersMerge, cancellationToken);
             if (allowed.IsFailure)
-                return (MergeUsersError)allowed.Error;
+                return allowed.Failure;
 
             if (currentUser.UserId == user.ToString())
-                return (MergeUsersError)new MergeOwnAccountError();
+                return new MergeOwnAccountError();
         }
 
         var merged = await logins.MergeAsync(survivingId.Value, mergedId.Value, cancellationToken);
-        return merged.IsFailure ? (MergeUsersError)merged.Error : new Success();
+        return merged.IsFailure ? merged.Failure : new Success();
     }
 
     // Not there in an app with an account page only.

@@ -1,6 +1,6 @@
 using Banking.Domain.Accounts;
 using Banking.Infrastructure.Database;
-using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.Auditing.EntityFrameworkCore;
 using Moderato.Testing.Architecture;
 
 namespace Banking.ConventionTests;

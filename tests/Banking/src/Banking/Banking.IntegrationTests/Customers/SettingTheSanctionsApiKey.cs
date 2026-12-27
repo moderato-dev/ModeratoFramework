@@ -1,5 +1,5 @@
 using System.Net;
-using Banking.Application.Contracts.Customers;
+using Banking.Application.Contracts.Customers.Requests;
 using Banking.Application.Customers;
 using Banking.IntegrationTests.Fixtures;
 using Microsoft.Extensions.Configuration;

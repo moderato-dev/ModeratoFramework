@@ -1,74 +1,79 @@
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Requests;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
+using Moderato.Auditing.Abstractions;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Catalog.Application.Performances;
 
+public sealed record ChangePerformanceCommand(
+    PerformanceId PerformanceId,
+    PerformancePatch Patched,
+    long ReadVersion
+);
+
 public sealed class ChangePerformanceHandler(
     IPerformanceRepository performances,
     IHallRepository halls,
-    TimeProvider time
-)
+    TimeProvider time,
+    IAuditScopeFactory audits
+) : ICommandHandler<ChangePerformanceCommand, Result<PerformanceResponse, ChangePerformanceError>>
 {
-    public async Task<Result<PerformancePatchModel, PerformanceErrors.NotFound>> GetPatchModelAsync(
-        PerformanceId performanceId, CancellationToken cancellationToken)
-    {
-        var performance = await performances.GetAsync(performanceId, cancellationToken);
-        if (performance is null)
-            return new PerformanceErrors.NotFound(performanceId);
-
-        return new PerformancePatchModel(performance.ToPatch(), performance.Version);
-    }
-
     public async Task<Result<PerformanceResponse, ChangePerformanceError>> HandleAsync(
-        PerformanceId performanceId, PerformancePatch patched, long readVersion, CancellationToken cancellationToken)
+        ChangePerformanceCommand command,
+        CancellationToken cancellationToken)
     {
-        var performance = await performances.GetAsync(performanceId, cancellationToken);
+        var performance = await performances.GetAsync(command.PerformanceId, cancellationToken);
         if (performance is null)
-            return (ChangePerformanceError)new PerformanceErrors.NotFound(performanceId);
+            return new PerformanceErrors.NotFound(command.PerformanceId);
 
-        if (performance.Version != readVersion)
-            return (ChangePerformanceError)new ConcurrencyConflictError();
+        if (performance.Version != command.ReadVersion)
+            return new ConcurrencyConflictError();
 
-        var title = PerformanceTitle.Create(patched.Title);
+        var title = PerformanceTitle.Create(command.Patched.Title);
         if (title.IsFailure)
-            return (ChangePerformanceError)title.Error;
+            return title.Failure;
 
         if (title.Value != performance.Title)
         {
             var retitled = performance.Retitle(title.Value);
             if (retitled.IsFailure)
-                return (ChangePerformanceError)retitled.Error;
+                return retitled.Failure;
         }
 
-        var times = PerformanceTimes.Create(patched.StartsAt, patched.EndsAt);
+        var times = PerformanceTimes.Create(command.Patched.StartsAt, command.Patched.EndsAt);
         if (times.IsFailure)
-            return (ChangePerformanceError)times.Error;
+            return times.Failure;
 
-        if (times.Value == performance.Times)
+        if (times.Value != performance.Times)
         {
-            var saved = await performances.SaveAsync(performance, cancellationToken);
-            if (saved.IsFailure)
-                return (ChangePerformanceError)saved.Error;
-
-            return performance.ToResponse();
+            var moved = await RescheduleAsync(performance, times.Value, cancellationToken);
+            if (moved.IsFailure)
+                return moved.Failure;
         }
 
-        // before its schedule: the version of the hall guards the schedule
-        var hall = await halls.GetAsync(performance.HallId, cancellationToken) ?? throw new InvalidOperationException(
-            $"Performance {performanceId} has no hall {performance.HallId}.");
-        var schedule = await performances.GetHallScheduleAsync(hall.Id, times.Value, cancellationToken);
-        var moved = performance.Reschedule(times.Value, schedule, time);
-        if (moved.IsFailure)
-            return (ChangePerformanceError)moved.Error;
+        using var audit = audits.Begin("audit.performances.changed", ("title", performance.Title.Value));
 
-        var rescheduled = await performances.SaveScheduledAsync(performance, hall, cancellationToken);
-        if (rescheduled.IsFailure)
-            return (ChangePerformanceError)rescheduled.Error;
+        var saved = await performances.SaveAsync(performance, cancellationToken);
+        if (saved.IsFailure)
+            return saved.Failure;
 
         return performance.ToResponse();
+    }
+
+    private async Task<Result<ReschedulePerformanceRuleError>> RescheduleAsync(
+        Performance performance,
+        PerformanceTimes times,
+        CancellationToken cancellationToken)
+    {
+        // before its schedule: the version of the hall guards the schedule
+        var hall = await halls.GetAsync(performance.HallId, cancellationToken) ?? throw new InvalidOperationException(
+            $"Performance {performance.Id} has no hall {performance.HallId}.");
+        var schedule = await performances.GetHallScheduleAsync(hall.Id, times, cancellationToken);
+        return performance.Reschedule(times, hall, schedule, time);
     }
 }

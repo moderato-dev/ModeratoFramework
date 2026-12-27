@@ -5,7 +5,7 @@ The central audit module (ADR-0004), reusable as a package: subscribes to `<modu
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Audit" />` in the host.
 2. `builder.AddAuditModule(a => a.AuditedModules("banking", "payments").UseSqlServer(connectionString))`; `app.MapModules()` mounts it under `/api/moderato/audit` (a framework module, `IFrameworkModule`; `Moderato:Modules:audit:RoutePrefix` overrides).
-3. Audited modules: `UseEntityFrameworkAuditing` ([Moderato.EntityFrameworkCore.Auditing](Moderato.EntityFrameworkCore.Auditing.md)); the host needs messaging (relay + transport), multi-tenancy, authentication and `AddPermissions`.
+3. Audited modules: `UseEntityFrameworkAuditing` ([Moderato.Auditing.EntityFrameworkCore](Moderato.Auditing.EntityFrameworkCore.md)); the host needs messaging (relay + transport), multi-tenancy, authentication and `AddPermissions`.
 4. Migration: `.AddAudit()` in the app's Migrator ([Moderato.Modules.Audit.Migrations](Moderato.Modules.Audit.Migrations.md)).
 5. Screen: npm package `@moderato-dev/module-audit` ([below](#screen)).
 
@@ -36,7 +36,7 @@ Content-Type: application/json
 |`AuditModuleBuilder.WithPlatformSecurityEvents()`|Adds `QUERY /api/moderato/audit/security-events/platform`: security events of every tenant and of none (permission `identity.audit.read-platform-security`, users without a tenant only: else 403 `tenancy.platform-user-required`). Off by default|
 |`AuditModuleBuilder.WithOwnSecurityEvents()`|Adds `QUERY /api/moderato/audit/security-events/own`: any signed-in user, only events about the own account. Off by default|
 |`AuditModule.ModuleName`|`audit`: schema, route group, inbox subscriptions `audit.<module>.audit-recorded.v1`|
-|`AuditTables.Schema` · `RecordsTableName` (`Moderato.Modules.Audit.Infrastructure`)|`audit` · `AuditRecords` (the DDL is in `Moderato.Modules.Audit.Migrations`)|
+|`AuditTables.Schema` · `RecordsTableName` (`Moderato.Modules.Audit.Infrastructure.Database`)|`audit` · `AuditRecords` (the DDL is in `Moderato.Modules.Audit.Migrations`)|
 |Request/response/permission|[Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md): `AuditRecordsQuery`, `AuditRecordItem`, `AuditPermissions`|
 
 ## Screen

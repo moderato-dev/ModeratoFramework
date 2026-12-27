@@ -59,11 +59,12 @@ public sealed class Performance : AggregateRoot
     {
         var id = PerformanceId.New(time);
         if (StartsInThePast(times, time))
-            return (SchedulePerformanceRuleError)new PerformanceErrors.StartNotInFuture();
+            return new PerformanceErrors.StartNotInFuture();
 
         if (FirstClash(id, times, hallSchedule) is { } clash)
-            return (SchedulePerformanceRuleError)Overlaps(clash);
+            return Overlaps(clash);
 
+        hall.ScheduleChanged();
         return new Performance(id, hall.Id, title, times, PriceList.Empty, PerformanceState.Draft, version: 0);
     }
 
@@ -81,10 +82,10 @@ public sealed class Performance : AggregateRoot
     {
         EnsureOwnHall(hall);
         if (State != PerformanceState.Draft)
-            return (SetPriceListRuleError)new PerformanceErrors.NotDraft(State);
+            return new PerformanceErrors.NotDraft(State);
 
         if (priceList.FirstUnknownZone(hall.Layout) is { } unknown)
-            return (SetPriceListRuleError)new PerformanceErrors.UnknownZone(unknown);
+            return new PerformanceErrors.UnknownZone(unknown);
 
         Use(priceList);
         return Result.Ok();
@@ -94,14 +95,14 @@ public sealed class Performance : AggregateRoot
     {
         EnsureOwnHall(hall);
         if (State != PerformanceState.Draft)
-            return (PutPerformanceOnSaleRuleError)new PerformanceErrors.NotDraft(State);
+            return new PerformanceErrors.NotDraft(State);
 
         if (Times.Start <= time.GetUtcNow())
-            return (PutPerformanceOnSaleRuleError)new PerformanceErrors.StartNotInFuture();
+            return new PerformanceErrors.StartNotInFuture();
 
         var missing = PriceList.MissingFor(hall.Layout);
         if (missing > 0)
-            return (PutPerformanceOnSaleRuleError)new PerformanceErrors.PriceListIncomplete(
+            return new PerformanceErrors.PriceListIncomplete(
                 missing,
                 PriceList.RequiredFor(hall.Layout));
 
@@ -113,11 +114,11 @@ public sealed class Performance : AggregateRoot
     public Result<CancelPerformanceRuleError> Cancel(TimeProvider time)
     {
         if (IsClosed)
-            return (CancelPerformanceRuleError)new PerformanceErrors.Closed(State);
+            return new PerformanceErrors.Closed(State);
 
         var now = time.GetUtcNow();
         if (Times.Start <= now)
-            return (CancelPerformanceRuleError)new PerformanceErrors.StartNotInFuture();
+            return new PerformanceErrors.StartNotInFuture();
 
         var wasOnSale = State == PerformanceState.OnSale;
         State = PerformanceState.Cancelled;
@@ -128,11 +129,11 @@ public sealed class Performance : AggregateRoot
     public Result<CompletePerformanceRuleError> Complete(TimeProvider time)
     {
         if (State != PerformanceState.OnSale)
-            return (CompletePerformanceRuleError)new PerformanceErrors.NotOnSale(State);
+            return new PerformanceErrors.NotOnSale(State);
 
         var now = time.GetUtcNow();
         if (now < Times.End)
-            return (CompletePerformanceRuleError)new PerformanceErrors.NotEnded();
+            return new PerformanceErrors.NotEnded();
 
         State = PerformanceState.Completed;
         Raise(new PerformanceCompleted(Id, HallId, now));
@@ -150,19 +151,22 @@ public sealed class Performance : AggregateRoot
 
     public Result<ReschedulePerformanceRuleError> Reschedule(
         PerformanceTimes times,
+        Hall hall,
         IReadOnlyCollection<ScheduledSlot> hallSchedule,
         TimeProvider time)
     {
+        EnsureOwnHall(hall);
         if (State != PerformanceState.Draft)
-            return (ReschedulePerformanceRuleError)new PerformanceErrors.NotDraft(State);
+            return new PerformanceErrors.NotDraft(State);
 
         if (StartsInThePast(times, time))
-            return (ReschedulePerformanceRuleError)new PerformanceErrors.StartNotInFuture();
+            return new PerformanceErrors.StartNotInFuture();
 
         if (FirstClash(Id, times, hallSchedule) is { } clash)
-            return (ReschedulePerformanceRuleError)Overlaps(clash);
+            return Overlaps(clash);
 
         Times = times;
+        hall.ScheduleChanged();
         return Result.Ok();
     }
 
@@ -197,7 +201,7 @@ public sealed class Performance : AggregateRoot
         {
             // The same instance is the same row: its ID, audit columns and history stay.
             if (_prices.Find(price.IsForSameTicketAs) is { } current)
-                current.ChangeAmount(price.AmountInCents);
+                current.ChangeAmountTo(price);
             else
                 _prices.Add(price with { });
         }

@@ -24,46 +24,83 @@ builder.AddModeratoUnits(units => units
 - Jobs and messages carry the id of the unit; the units above it are looked up when the work starts.
 
 ## Create, rename, archive, restore
-`IUnits` does the work and saves at once; it checks no permission, the use case does. Creating asks the permission on the parent, the rest on the unit itself; no permission = `UnitNotFoundError`.
-<!-- snippet: create-unit -->
+A unit is an aggregate ([units.md](units.md)): the handler asks the permission and whether the slug is taken, the unit decides, `IUnitRepository<TUnit>` only loads and saves. Creating asks the permission on the parent, the rest on the unit itself; no permission = `UnitNotFoundError`. Audit it like any aggregate: `audit.Entity<Branch>("branch", branch => branch.Id)`; without it the scope records nothing.
+<!-- snippet: unit-type create-unit -->
 ```csharp
+// Banking.Domain.Shared/Branches/Branch.cs
+public sealed class Branch : Unit<Region>
+{
+    private Branch(UnitId id, UnitId parentId, UnitSlug slug, string name)
+        : base(id, parentId, slug, name)
+    {
+    }
+
+    public static Result<Branch, CreateBranchRuleError> Create(
+        Region region,
+        UnitSlug slug,
+        string name,
+        TimeProvider time)
+    {
+        if (region.IsArchived)
+            return new UnitArchivedError(region.Id);
+
+        if (!IsValidName(name))
+            return new InvalidUnitNameError();
+
+        return new Branch(UnitId.New(time), region.Id, slug, name.Trim());
+    }
+}
+
 // Banking.Application/Branches/CreateBranchHandler.cs
+public sealed record CreateBranchCommand(UnitId RegionId, CreateBranchRequest Request);
+
 public sealed class CreateBranchHandler(
     IUnitAccess access,
-    IUnits units,
-    TimeProvider time
-)
+    IUnitRepository<Region> regions,
+    IUnitRepository<Branch> branches,
+    TimeProvider time,
+    IAuditScopeFactory audits
+) : ICommandHandler<CreateBranchCommand, Result<CreateBranchResponse, CreateUnitError>>
 {
     public async Task<Result<CreateBranchResponse, CreateUnitError>> HandleAsync(
-        UnitId regionId,
-        CreateBranchRequest request,
+        CreateBranchCommand command,
         CancellationToken cancellationToken)
     {
-        // IUnits checks no permission: the use case does, on the parent.
+        // The repository checks no permission: the use case does, on the parent.
         var visible = await access.GetAsync(BankingPermissions.BranchesCreate, cancellationToken);
-        if (!visible.Contains(regionId))
-            return (CreateUnitError)new UnitNotFoundError(regionId);
+        if (!visible.Contains(command.RegionId)
+            || await regions.GetAsync(command.RegionId, cancellationToken) is not { } region)
+            return new UnitNotFoundError(command.RegionId);
 
-        var branch = request.ToBranch(UnitId.New(time), regionId);
-        var created = await units.CreateAsync(branch, cancellationToken);
-        if (created.IsFailure)
-            return created.Error;
+        if (await branches.SlugExistsBelowAsync(command.RegionId, command.Request.Slug, cancellationToken))
+            return new UnitSlugTakenError(command.Request.Slug);
 
-        return new CreateBranchResponse { BranchId = branch.Id };
+        var branch = Branch.Create(region, command.Request.Slug, command.Request.Name, time);
+        if (branch.IsFailure)
+            return branch.Failure;
+
+        using var audit = audits.Begin("audit.branches.created", ("branchName", branch.Value.Name));
+
+        var added = await branches.AddAsync(branch.Value, cancellationToken);
+        if (added.IsFailure)
+            return added.Failure;
+
+        return new CreateBranchResponse { BranchId = branch.Value.Id };
     }
 }
 ```
-|Action|Result|
-|-|-|
-|`CreateAsync(unit, ct)`|The slug is unique within the parent; taken: `UnitSlugTakenError` (409). Below an archived unit: `UnitArchivedError` (409)|
-|`RenameAsync(id, slug, name, ct)`|Slug, name or both. An app that does not allow it offers no such use case|
-|`ArchiveAsync(id, ct)`|The unit and every unit below it: read-only, hidden in lists and breadcrumb. Its pages still open, to read|
-|`RestoreAsync(id, ct)`|Brings back what was archived with it; a unit below it that was archived on its own stays archived. Refused while a higher unit is archived|
+|Action|In the handler|Refused|
+|-|-|-|
+|Create|`SlugExistsAsync(slug)`, below a parent `SlugExistsBelowAsync(parentId, slug)` → `<Unit>.Create(...)` → `AddAsync`|Slug taken within the parent: `UnitSlugTakenError` (409, on the `Slug` field). Below an archived unit: `UnitArchivedError` (409). Name: `InvalidUnitNameError` (400)|
+|Rename: slug, name or both|`GetAsync` → `SlugExistsBesideAsync(unit, slug)` → `unit.Rename(slug, name)` → `SaveAsync`|The same. An app that does not allow it offers no such use case|
+|Archive|`GetAsync` → `unit.Archive(time)` → `SaveAsync`|While a higher unit is archived. The unit and every unit below it: read-only, hidden in lists and breadcrumb. Its pages still open, to read|
+|Restore|`GetAsync` → `unit.Restore()` → `SaveAsync`|While a higher unit is archived. Brings back what was archived with it; a unit below it that was archived on its own stays archived|
 
+- Two requests at the same moment: the unique index decides; `AddAsync` and `SaveAsync` return its `UnitSlugTakenError`. `SaveAsync` also returns `ConcurrencyConflictError`.
 - The old slug after a rename is the app's choice, without it a slug cannot change: `AddUnitTree<TDbContext>(units => units.ReserveOldSlugs())` keeps redirecting, `FreeOldSlugsAfter(period)` for a while, `FreeOldSlugsAtOnce()` never.
 - A write in an archived unit is refused when it is saved, also by a job, a message handler, `ExecuteUpdate` and `ExecuteDelete`: `UnitArchivedException`, in a request 409 `units.archived`. Raw SQL is not checked.
 - The screen that restores units: `WhereVisible(visible, hasArchived: true)`.
-- Moving and deleting a unit: not in `IUnits` ([moving](units.md#store-higher-units-too)).
+- Moving and deleting a unit: not in the framework ([moving](units.md#store-higher-units-too)).
 
 ## Web app
 `UnitBreadcrumb` in the header of the layout: [shell.md](../../../../moderato-react/skills/react-frontend/references/shell.md). Its lists hold the unit types of `ListWith<TUnit>(permission)`, only the units where the user has that permission.

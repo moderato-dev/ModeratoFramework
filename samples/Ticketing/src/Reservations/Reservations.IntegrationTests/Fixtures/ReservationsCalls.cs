@@ -1,9 +1,11 @@
 using System.Net;
 using Microsoft.AspNetCore.Http;
 using Moderato.Testing.Integration;
-using Reservations.Application.Contracts.DiscountCodes;
-using Reservations.Application.Contracts.Orders;
-using Reservations.Application.Contracts.Seatings;
+using Reservations.Application.Contracts.DiscountCodes.Requests;
+using Reservations.Application.Contracts.DiscountCodes.Responses;
+using Reservations.Application.Contracts.Orders.Requests;
+using Reservations.Application.Contracts.Orders.Responses;
+using Reservations.Application.Contracts.Seatings.Responses;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 

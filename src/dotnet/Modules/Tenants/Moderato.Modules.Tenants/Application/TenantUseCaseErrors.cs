@@ -6,14 +6,7 @@ namespace Moderato.Modules.Tenants.Application;
 
 internal union SaveTenantError(
     TenantSlugTakenError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator RenameTenantError(SaveTenantError error) => error switch
-    {
-        TenantSlugTakenError e => e,
-        ConcurrencyConflictError e => e,
-    };
-}
+    ConcurrencyConflictError);
 
 internal union CreateTenantWithAdminError(
     InvalidTenantNameError,
@@ -46,15 +39,7 @@ internal union TenantUsersError(
     TenantUsersNotSupportedError,
     UserNotFoundError,
     LastTenantAdminError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator TenantUsersError(SwitchTenantUserError error) => error switch
-    {
-        UserNotFoundError e => e,
-        LastTenantAdminError e => e,
-        ConcurrencyConflictError e => e,
-    };
-}
+    ConcurrencyConflictError);
 
 internal union ReleaseSlugError(
     TenantSlugNotFoundError,
@@ -66,12 +51,4 @@ internal union ChangeTenantProfileError(
     InvalidTenantContactError,
     TenantNotFoundError,
     StaleVersionError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator ChangeTenantProfileError(SaveTenantError error) => error switch
-    {
-        // The slug does not change here, so only a concurrent change can fail the save.
-        TenantSlugTakenError => new ConcurrencyConflictError(),
-        ConcurrencyConflictError e => e,
-    };
-}
+    ConcurrencyConflictError);

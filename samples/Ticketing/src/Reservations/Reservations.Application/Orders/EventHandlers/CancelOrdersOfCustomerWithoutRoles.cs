@@ -1,6 +1,6 @@
 using Moderato.Jobs.Abstractions;
 using Moderato.Messaging.Abstractions;
-using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Contracts.Events;
 using Reservations.Application.Orders.Jobs;
 using Reservations.Domain.Orders;
 using Reservations.Domain.Shared.Orders;

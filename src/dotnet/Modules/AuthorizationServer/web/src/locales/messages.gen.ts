@@ -112,10 +112,6 @@ export interface AuthorizationServerMessages {
   'settings.namedHelp': NoParameters;
   /** A client ID has at most 100 characters and no spaces. */
   'settings.clientId': NoParameters;
-  /** Save */
-  'settings.save': NoParameters;
-  /** Use the default */
-  'settings.useDefault': NoParameters;
   /** New key */
   'keys.new': NoParameters;
   /** Create key */

@@ -1,9 +1,9 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.EntityFrameworkCore.Idempotency;
+using Moderato.EntityFrameworkCore;
+using Moderato.Idempotency.EntityFrameworkCore;
 //#if (!singleTenant)
-using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.MultiTenancy.EntityFrameworkCore;
 //#endif
 using ModeratoModule.Domain.Shared;
 
@@ -15,20 +15,13 @@ public static class ModeratoModuleDatabaseServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        ArgumentNullException.ThrowIfNull(configuration);
-
-        // Read when the first DbContext is built, not now: build-time OpenAPI generation runs Program without
-        // connection strings.
-        services.AddDbContext<ModeratoModuleDbContext>(options => options
-            .UseSqlServer(configuration.GetConnectionString(ModeratoModuleNames.ConnectionStringName)
-                ?? configuration.GetConnectionString(ModeratoModuleNames.DefaultConnectionStringName)
-                ?? throw new InvalidOperationException(
-                    $"Connection string '{ModeratoModuleNames.ConnectionStringName}' (or "
 //#if (singleTenant)
-                    + $"'{ModeratoModuleNames.DefaultConnectionStringName}') is missing.")));
+        services.AddModuleDbContext<ModeratoModuleDbContext>(configuration, ModeratoModuleNames.Module);
 //#else
-                    + $"'{ModeratoModuleNames.DefaultConnectionStringName}') is missing."))
-            .UseTenantIsolation());
+        services.AddModuleDbContext<ModeratoModuleDbContext>(
+            configuration,
+            ModeratoModuleNames.Module,
+            options => options.UseTenantIsolation());
 //#endif
         services.AddEntityFrameworkIdempotency<ModeratoModuleDbContext>(ModeratoModuleNames.Module);
         return services;

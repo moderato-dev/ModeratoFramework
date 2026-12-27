@@ -27,8 +27,8 @@
   "audit.account-limits.changed": "Rekeninglimieten gewijzigd",
   "audit.sanctions.api-key-set": "Sleutel van de sanctiescreening ingesteld",
   "audit.transfers.started": "Overschrijving van {amount, number} EUR gestart",
-  "audit.branches.created": "Opende een kantoor",
-  "audit.branches.renamed": "Hernoemde een kantoor",
-  "audit.branches.archived": "Archiveerde een kantoor",
-  "audit.branches.restored": "Herstelde een kantoor"
+  "audit.branches.created": "Opende kantoor {branchName}",
+  "audit.branches.renamed": "Hernoemde een kantoor naar {branchName}",
+  "audit.branches.archived": "Archiveerde kantoor {branchName}",
+  "audit.branches.restored": "Herstelde kantoor {branchName}"
 }

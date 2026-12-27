@@ -2,7 +2,8 @@ using System.Text.Json;
 using Moderato.Messaging;
 using Payments.Domain.Shared.Payments;
 using Payments.IntegrationTests.Fixtures;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Events;
+using Reservations.Application.Contracts.Orders.Responses;
 using PerformanceId = Reservations.Domain.Shared.Seatings.PerformanceId;
 using ReservationsOrderId = Reservations.Domain.Shared.Orders.OrderId;
 using ReservationsOrderState = Reservations.Domain.Shared.Orders.OrderState;
@@ -91,6 +92,18 @@ public sealed class StartingAPaymentAtCheckout(
 
         Assert.Equal(DeliveryStatus.Rejected, delivered.Status);
         Assert.Contains("payments.order-not-payable", delivered.Reason, StringComparison.Ordinal);
+        Assert.Null(await api.PaymentForOrderAsync(new OrderId(orderId.Value)));
+    }
+
+    [Fact]
+    public async Task A_checkout_without_an_amount_to_pay_is_rejected_with_the_reason()
+    {
+        var (orderId, checkout) = Order(amountInCents: 0);
+
+        var delivered = await api.DeliverAsync(checkout);
+
+        Assert.Equal(DeliveryStatus.Rejected, delivered.Status);
+        Assert.Contains("payments.money-invalid", delivered.Reason, StringComparison.Ordinal);
         Assert.Null(await api.PaymentForOrderAsync(new OrderId(orderId.Value)));
     }
 

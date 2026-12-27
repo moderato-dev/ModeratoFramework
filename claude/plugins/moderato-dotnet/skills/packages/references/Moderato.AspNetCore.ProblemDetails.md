@@ -21,7 +21,7 @@ Every error response as RFC 9457 Problem Details: domain errors via `ToOk`/`ToCr
 // One expression: success → typed result, error → problem by kind; the override names the field (MOD0103 allows this catch-all arm).
 app.MapPost("/customers/{customerId}/accounts", ([FromRoute] CustomerId customerId, [FromBody] OpenAccountRequest request,
     [FromServices] OpenAccountHandler handler, CancellationToken cancellationToken) =>
-        handler.HandleAsync(customerId, request, cancellationToken).ToCreated(
+        handler.HandleAsync(new OpenAccountCommand(customerId, request), cancellationToken).ToCreated(
             "GetAccount",
             ok => new { accountId = ok.AccountId },
             error => error switch

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
-using Payments.Application.Contracts.Payments;
+using Payments.Application.Contracts.Payments.Responses;
 using Payments.Application.Payments;
 using Payments.Domain.Shared.Payments;
 
@@ -17,7 +17,7 @@ public sealed class GetPaymentForOrderEndpoint : IEndpoint
         app.MapGetAndHead("/orders/{orderId}/payment",
             async ([FromRoute] OrderId orderId, [FromServices] GetPaymentForOrderHandler handler,
                    HttpContext context, CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, cancellationToken)
+                await handler.HandleAsync(new GetPaymentForOrderQuery(orderId), cancellationToken)
                     .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetPaymentForOrder")
            .WithSummary(

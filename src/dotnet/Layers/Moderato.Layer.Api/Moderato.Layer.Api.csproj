@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Api project: endpoint conventions and the HTTP concerns (problem details, OpenAPI, ETags, idempotency).</Description>
+    <!-- Meta-package: no code, only dependencies on its parts. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <!-- For <M>.Api: endpoints and their HTTP concerns. Moderato.Modularity arrives through Endpoints. -->
+  <ItemGroup>
+    <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../AspNetCore/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Idempotency/Moderato.Idempotency.AspNetCore/Moderato.Idempotency.AspNetCore.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Modules/Audit/Moderato.Auditing.AspNetCore/Moderato.Auditing.AspNetCore.csproj" PrivateAssets="none" />
+  </ItemGroup>
+</Project>

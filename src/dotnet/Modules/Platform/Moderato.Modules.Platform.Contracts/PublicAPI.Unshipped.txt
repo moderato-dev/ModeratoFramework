@@ -1,39 +1,39 @@
 #nullable enable
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.<Clone>$() -> Moderato.Modules.Platform.Contracts.DeadLetterContentResponse!
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.Body.get -> string!
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.Body.init -> void
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.DeadLetterContentResponse() -> void
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.Equals(Moderato.Modules.Platform.Contracts.DeadLetterContentResponse? other) -> bool
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.Error.get -> string!
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.Error.init -> void
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.Id.get -> string!
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.Id.init -> void
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.Kind.get -> Moderato.Modules.Platform.Contracts.DeadLetterKind
-Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.Kind.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.<Clone>$() -> Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse!
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.Body.get -> string!
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.Body.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.DeadLetterContentResponse() -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.Equals(Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse? other) -> bool
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.Error.get -> string!
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.Error.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.Id.get -> string!
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.Id.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.Kind.get -> Moderato.Modules.Platform.Contracts.DeadLetterKind
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.Kind.init -> void
 Moderato.Modules.Platform.Contracts.DeadLetterKind
 Moderato.Modules.Platform.Contracts.DeadLetterKind.Job = 1 -> Moderato.Modules.Platform.Contracts.DeadLetterKind
 Moderato.Modules.Platform.Contracts.DeadLetterKind.Message = 0 -> Moderato.Modules.Platform.Contracts.DeadLetterKind
-Moderato.Modules.Platform.Contracts.DeadLetterListItem
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.<Clone>$() -> Moderato.Modules.Platform.Contracts.DeadLetterListItem!
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.At.get -> System.DateTimeOffset
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.At.init -> void
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Attempts.get -> int
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Attempts.init -> void
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.DeadLetterListItem() -> void
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Equals(Moderato.Modules.Platform.Contracts.DeadLetterListItem? other) -> bool
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Error.get -> string!
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Error.init -> void
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Id.get -> string!
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Id.init -> void
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Kind.get -> Moderato.Modules.Platform.Contracts.DeadLetterKind
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Kind.init -> void
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Source.get -> string!
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Source.init -> void
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.TenantId.get -> string?
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.TenantId.init -> void
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Type.get -> string!
-Moderato.Modules.Platform.Contracts.DeadLetterListItem.Type.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.<Clone>$() -> Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem!
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.At.get -> System.DateTimeOffset
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.At.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Attempts.get -> int
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Attempts.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.DeadLetterListItem() -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Equals(Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem? other) -> bool
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Error.get -> string!
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Error.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Id.get -> string!
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Id.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Kind.get -> Moderato.Modules.Platform.Contracts.DeadLetterKind
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Kind.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Source.get -> string!
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Source.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.TenantId.get -> string?
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.TenantId.init -> void
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Type.get -> string!
+Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Type.init -> void
 Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError
 Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError.DeadLetterNotFoundError(string! Id) -> void
 Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError.Deconstruct(out string! Id) -> void
@@ -48,24 +48,24 @@ Moderato.Modules.Platform.Contracts.DeadLetterRef.Id.get -> string!
 Moderato.Modules.Platform.Contracts.DeadLetterRef.Id.init -> void
 Moderato.Modules.Platform.Contracts.DeadLetterRef.Kind.get -> Moderato.Modules.Platform.Contracts.DeadLetterKind
 Moderato.Modules.Platform.Contracts.DeadLetterRef.Kind.init -> void
-Moderato.Modules.Platform.Contracts.DeadLettersQuery
-Moderato.Modules.Platform.Contracts.DeadLettersQuery.DeadLettersQuery() -> void
-Moderato.Modules.Platform.Contracts.DeadLettersQuery.Equals(Moderato.Modules.Platform.Contracts.DeadLettersQuery? other) -> bool
-Moderato.Modules.Platform.Contracts.DeadLettersQuery.Kind.get -> Moderato.Modules.Platform.Contracts.DeadLetterKind?
-Moderato.Modules.Platform.Contracts.DeadLettersQuery.Kind.init -> void
-Moderato.Modules.Platform.Contracts.DeadLettersQuery.Search.get -> string?
-Moderato.Modules.Platform.Contracts.DeadLettersQuery.Search.init -> void
+Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery
+Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.DeadLettersQuery() -> void
+Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.Equals(Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery? other) -> bool
+Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.Kind.get -> Moderato.Modules.Platform.Contracts.DeadLetterKind?
+Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.Kind.init -> void
+Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.Search.get -> string?
+Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.Search.init -> void
 Moderato.Modules.Platform.Contracts.PlatformPermissions
 const Moderato.Modules.Platform.Contracts.PlatformPermissions.DeadLettersContent = "platform.dead-letters.content" -> string!
 const Moderato.Modules.Platform.Contracts.PlatformPermissions.DeadLettersDiscard = "platform.dead-letters.discard" -> string!
 const Moderato.Modules.Platform.Contracts.PlatformPermissions.DeadLettersRead = "platform.dead-letters.read" -> string!
 const Moderato.Modules.Platform.Contracts.PlatformPermissions.DeadLettersReplay = "platform.dead-letters.replay" -> string!
-override Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.Equals(object? obj) -> bool
-override Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.GetHashCode() -> int
-override Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.ToString() -> string!
-override Moderato.Modules.Platform.Contracts.DeadLetterListItem.Equals(object? obj) -> bool
-override Moderato.Modules.Platform.Contracts.DeadLetterListItem.GetHashCode() -> int
-override Moderato.Modules.Platform.Contracts.DeadLetterListItem.ToString() -> string!
+override Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.GetHashCode() -> int
+override Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.ToString() -> string!
+override Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.Equals(object? obj) -> bool
+override Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.GetHashCode() -> int
+override Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.ToString() -> string!
 override Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError.<Clone>$() -> Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError!
 override Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError.Equals(object? obj) -> bool
 override Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError.GetHashCode() -> int
@@ -73,20 +73,20 @@ override Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError.ToString() 
 override Moderato.Modules.Platform.Contracts.DeadLetterRef.Equals(object? obj) -> bool
 override Moderato.Modules.Platform.Contracts.DeadLetterRef.GetHashCode() -> int
 override Moderato.Modules.Platform.Contracts.DeadLetterRef.ToString() -> string!
-override Moderato.Modules.Platform.Contracts.DeadLettersQuery.<Clone>$() -> Moderato.Modules.Platform.Contracts.DeadLettersQuery!
-override Moderato.Modules.Platform.Contracts.DeadLettersQuery.Equals(object? obj) -> bool
-override Moderato.Modules.Platform.Contracts.DeadLettersQuery.GetHashCode() -> int
-override Moderato.Modules.Platform.Contracts.DeadLettersQuery.ToString() -> string!
+override Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.<Clone>$() -> Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery!
+override Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.Equals(object? obj) -> bool
+override Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.GetHashCode() -> int
+override Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.ToString() -> string!
 override sealed Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
-override sealed Moderato.Modules.Platform.Contracts.DeadLettersQuery.Equals(Moderato.Contracts.PageRequest? other) -> bool
-static Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.operator !=(Moderato.Modules.Platform.Contracts.DeadLetterContentResponse? left, Moderato.Modules.Platform.Contracts.DeadLetterContentResponse? right) -> bool
-static Moderato.Modules.Platform.Contracts.DeadLetterContentResponse.operator ==(Moderato.Modules.Platform.Contracts.DeadLetterContentResponse? left, Moderato.Modules.Platform.Contracts.DeadLetterContentResponse? right) -> bool
-static Moderato.Modules.Platform.Contracts.DeadLetterListItem.operator !=(Moderato.Modules.Platform.Contracts.DeadLetterListItem? left, Moderato.Modules.Platform.Contracts.DeadLetterListItem? right) -> bool
-static Moderato.Modules.Platform.Contracts.DeadLetterListItem.operator ==(Moderato.Modules.Platform.Contracts.DeadLetterListItem? left, Moderato.Modules.Platform.Contracts.DeadLetterListItem? right) -> bool
+override sealed Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.Equals(Moderato.Contracts.PageRequest? other) -> bool
+static Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.operator !=(Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse? left, Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse? right) -> bool
+static Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse.operator ==(Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse? left, Moderato.Modules.Platform.Contracts.Responses.DeadLetterContentResponse? right) -> bool
+static Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.operator !=(Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem? left, Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem? right) -> bool
+static Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem.operator ==(Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem? left, Moderato.Modules.Platform.Contracts.Responses.DeadLetterListItem? right) -> bool
 static Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError.operator !=(Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError? left, Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError? right) -> bool
 static Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError.operator ==(Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError? left, Moderato.Modules.Platform.Contracts.DeadLetterNotFoundError? right) -> bool
 static Moderato.Modules.Platform.Contracts.DeadLetterRef.operator !=(Moderato.Modules.Platform.Contracts.DeadLetterRef? left, Moderato.Modules.Platform.Contracts.DeadLetterRef? right) -> bool
 static Moderato.Modules.Platform.Contracts.DeadLetterRef.operator ==(Moderato.Modules.Platform.Contracts.DeadLetterRef? left, Moderato.Modules.Platform.Contracts.DeadLetterRef? right) -> bool
-static Moderato.Modules.Platform.Contracts.DeadLettersQuery.operator !=(Moderato.Modules.Platform.Contracts.DeadLettersQuery? left, Moderato.Modules.Platform.Contracts.DeadLettersQuery? right) -> bool
-static Moderato.Modules.Platform.Contracts.DeadLettersQuery.operator ==(Moderato.Modules.Platform.Contracts.DeadLettersQuery? left, Moderato.Modules.Platform.Contracts.DeadLettersQuery? right) -> bool
+static Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.operator !=(Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery? left, Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery? right) -> bool
+static Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery.operator ==(Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery? left, Moderato.Modules.Platform.Contracts.Queries.DeadLettersQuery? right) -> bool
 static Moderato.Modules.Platform.Contracts.PlatformPermissions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!

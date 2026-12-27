@@ -1,10 +1,10 @@
 # Moderato.Hosting
 
-The web host's `Program.cs` in one line per capability: `AddModeratoDefaults`, the capabilities, `UseModerato` builds the pipeline in its order for what was registered (ADR-0051).
+The web host in one line per capability: `AddModeratoDefaults`, the capabilities, `UseModerato` builds the pipeline in its order for what was registered (ADR-0051).
 
 ## Install
 1. `<PackageReference Include="Moderato.Hosting" />` in the web host (the app template has it); the sign-in package next to it: [Moderato.AspNetCore.Bff](Moderato.AspNetCore.Bff.md) for the cookie BFF.
-2. `builder.AddModeratoDefaults(cultures)`, one line per capability, `app.UseModerato()`.
+2. `builder.AddModeratoDefaults(cultures)`, one line per capability, `app.UseModerato()`. An app has the lines per part in `Setup/` ([api.md](../../dotnet-backend/references/api.md#host-pipeline)); in one file they are:
 
 ## Use
 ```csharp
@@ -14,7 +14,7 @@ builder.AddModeratoRateLimits(limits => limits.CountPerServer());   // how calls
 builder.AddModeratoMultiTenancy(tenants => tenants.UsePath("/t/{tenant}"));   // tenants from Moderato:MultiTenancy:Tenants; how a request names its tenant: no default
 builder.AddModeratoBff();                              // or builder.AddModeratoBearer(); without sign-in: builder.Services.AddModeratoNoSignIn()
 builder.AddModeratoFrontend();                         // the built web app, its /config.json and the environment (Moderato:Frontend)
-builder.AddAppModules();
+builder.AddReferencedModules();
 // after the modules: an OpenAPI document per module and a combined one; the XML comment generator intercepts AddOpenApi here
 builder.AddModeratoOpenApiDocuments((name, configure) => builder.Services.AddOpenApi(name, configure));
 
@@ -28,8 +28,8 @@ Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Mode
 |-|-|-|
 |Defaults|`builder.AddModeratoDefaults(cultures)`: service defaults, auditing, localization + request cultures, Problem Details, endpoints (incl. `AddAuthorization`), ETags, idempotency, OpenAPI conventions, current user|`Moderato.Hosting`|
 |Rate limits|`builder.AddModeratoRateLimits(limits => ...)` (below); required|`Moderato.Hosting`|
-|Multi-tenancy|`builder.AddModeratoMultiTenancy(tenants => ...)` with one or more [tenant resolvers](Moderato.AspNetCore.MultiTenancy.md#choose-the-resolvers)|`Moderato.AspNetCore.MultiTenancy`|
-|Units|`builder.AddModeratoUnits(units => ...)`: how a request names its unit|[`Moderato.AspNetCore.Units`](Moderato.AspNetCore.Units.md)|
+|Multi-tenancy|`builder.AddModeratoMultiTenancy(tenants => ...)` with one or more [tenant resolvers](Moderato.MultiTenancy.AspNetCore.md#choose-the-resolvers)|`Moderato.MultiTenancy.AspNetCore`|
+|Units|`builder.AddModeratoUnits(units => ...)`: how a request names its unit|[`Moderato.Units.AspNetCore`](Moderato.Units.AspNetCore.md)|
 |Cookie BFF|`builder.AddModeratoBff()` (+ `AddModeratoBffWindowsSignIn()`, `AddModeratoBffLocalSignIn<TUser>()`, a session store)|`Moderato.AspNetCore.Bff`|
 |Bearer tokens|`builder.AddModeratoBearer()` (`Authentication:Schemes:Bearer`)|`Moderato.Hosting`|
 |No sign-in|`builder.Services.AddModeratoNoSignIn()`|`Moderato.AspNetCore.Endpoints`|
@@ -38,12 +38,12 @@ Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Mode
 ## Frontend (ADR-0028, ADR-0054)
 `AddModeratoFrontend()` binds `ModeratoFrontendOptions` (`Moderato:Frontend`, validated on start); `UseModerato` then calls `UseModeratoFrontend()`:
 - Every response: header `Moderato-Environment: <Environment>` (CORS exposes it), for a web app hosted apart.
-- Build found (`Path`, else `wwwroot`, else `../web/dist`): its files (`/assets` cached for good); `index.html` for every GET/HEAD that matched no endpoint, outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar`, `/.well-known`, `/account`; `GET /config.json` = the built `config.json` + `environment` and, with `UsePath`, `tenantPath` and `unitPaths` (no-cache; also for a signed-in user without a tenant). No build: API only.
+- Build found (`Path`, else `wwwroot`, else `../web/app/dist`): its files (`/assets` cached for good); `index.html` for every GET/HEAD that matched no endpoint, outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar`, `/.well-known`, `/account`; `GET /config.json` (also without a build, for the Vite dev server) = the built `config.json` if any + `environment` and, with `UsePath`, `tenantPath` and `unitPaths` (no-cache; also for a signed-in user without a tenant). No build: API only.
 - Sign-in pages in the build (`account/`, [sign-in-pages.md](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)): `GET /account`, `/account/connect-refused`, `/account/forgot-password`, `/account/reset-password`, `/account/confirm-email`, `/account/accept-invitation` and `/sign-in-refused`, never cached or framed, with a content security policy that runs only the scripts of the build (`account/script-hashes.json`). `/account…` is no route of the app.
 
 |Key|Default|In `config.json` `environment`|
 |-|-|-|
-|`Path`|`wwwroot`, else `../web/dist`|-|
+|`Path`|`wwwroot`, else `../web/app/dist`|-|
 |`Environment`|`IHostEnvironment.EnvironmentName`|`name`|
 |`EnvironmentLabel`|shell's label for the name (`ACC`)|`label`|
 |`EnvironmentTone`|shell's tone (`Info`/`Success`/`Warning`/`Danger`)|`tone`|

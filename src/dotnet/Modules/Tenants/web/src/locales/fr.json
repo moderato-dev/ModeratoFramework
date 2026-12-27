@@ -42,6 +42,5 @@
   "settings.contactName": "Personne de contact",
   "settings.contactEmail": "E-mail du contact",
   "settings.emailInvalid": "Saisissez une adresse e-mail valide.",
-  "settings.save": "Enregistrer",
   "settings.loading": "L'organisation est en cours de chargement"
 }

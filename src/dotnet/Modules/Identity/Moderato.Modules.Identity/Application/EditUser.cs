@@ -1,5 +1,8 @@
 using Moderato.AspNetCore.Identity;
+using Moderato.Auditing.Abstractions;
 using Moderato.Context;
+using Moderato.Modules.Identity.Contracts.Requests;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 
@@ -10,7 +13,8 @@ internal sealed class EditUser(
     IUserStore users,
     UserGuard guard,
     IOneTimePasswords passwords,
-    ICurrentUser currentUser
+    ICurrentUser currentUser,
+    IAuditScopeFactory audits
 )
 {
     public async Task<Result<EditUserError>> EditAsync(
@@ -18,18 +22,20 @@ internal sealed class EditUser(
         EditUserRequest request,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.user-edited");
+
         var allowed = await guard.CheckAsync(userId.Value, IdentityPermissions.UsersEdit, cancellationToken);
         if (allowed.IsFailure)
-            return (EditUserError)allowed.Error;
+            return allowed.Failure;
 
         if (await users.FindAsync(userId.Value, cancellationToken) is not { } user)
-            return (EditUserError)new UserNotFoundError(userId.Value);
+            return new UserNotFoundError(userId.Value);
 
         if (user.IsExternal)
-            return (EditUserError)new ProfileReadOnlyError(userId.Value);
+            return new ProfileReadOnlyError(userId.Value);
 
         var saved = await users.RenameAsync(userId.Value, request.DisplayName.Trim(), cancellationToken);
-        return saved.IsFailure ? (EditUserError)saved.Error : new Success();
+        return saved.IsFailure ? saved.Failure : new Success();
     }
 
     // Who has the password can sign in as the user: the guard refuses a user who may do more than the caller.
@@ -37,25 +43,27 @@ internal sealed class EditUser(
         AppUserId userId,
         CancellationToken cancellationToken)
     {
+        using var audit = audits.Begin("audit.identity.one-time-password-set");
+
         var allowed = await guard.CheckAsync(
             userId.Value,
             IdentityPermissions.UsersSetOneTimePassword,
             cancellationToken);
         if (allowed.IsFailure)
-            return (OneTimePasswordError)allowed.Error;
+            return allowed.Failure;
 
         if (currentUser.UserId == userId.ToString())
-            return (OneTimePasswordError)new OwnPasswordError();
+            return new OwnPasswordError();
 
         if (await users.FindAsync(userId.Value, cancellationToken) is not { } user)
-            return (OneTimePasswordError)new UserNotFoundError(userId.Value);
+            return new UserNotFoundError(userId.Value);
 
         if (user.IsExternal)
-            return (OneTimePasswordError)new NoLocalAccountError(userId.Value);
+            return new NoLocalAccountError(userId.Value);
 
         var set = await passwords.SetAsync(userId.Value, cancellationToken);
         return set.IsFailure
-            ? (OneTimePasswordError)set.Error
+            ? set.Failure
             : new OneTimePasswordResponse { Password = set.Value };
     }
 }

@@ -60,7 +60,7 @@ describe('the consumer of the gate', () => {
 
 describe('the first run of the gate', () => {
   test('answers every question the start CLI has no default for', () => {
-    const { required, properties } = JSON.parse(read('src/dotnet/Moderato.Cli/moderato-app.schema.json'));
+    const { required, properties } = JSON.parse(read('src/dotnet/Tooling/Moderato.Cli/moderato-app.schema.json'));
     const asked = Object.entries(properties).filter(([name, p]) => name !== 'name' && (required.includes(name) || p['x-unless']) && p.default === undefined).map(([name]) => `--${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
     assert.ok(asked.includes('--auth') && asked.includes('--user-scope'));
     assert.deepEqual(asked.filter((flag) => !consumerChoices.includes(flag)), []);

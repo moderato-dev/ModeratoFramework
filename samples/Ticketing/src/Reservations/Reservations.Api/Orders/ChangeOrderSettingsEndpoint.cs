@@ -2,12 +2,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Settings.Abstractions;
+using Reservations.Application.Contracts.Orders.Requests;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders;
 
 namespace Reservations.Api.Orders;
@@ -30,7 +29,6 @@ public sealed class ChangeOrderSettingsEndpoint : IEndpoint
            .WithName("ChangeOrderSettings")
            .WithSummary("Changes the order settings of this tenant.")
            .RequireAuthorization(ReservationsPermissions.SettingsManageTenant)
-           .Audited("audit.order-settings.changed")
            .Produces(StatusCodes.Status204NoContent)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict);

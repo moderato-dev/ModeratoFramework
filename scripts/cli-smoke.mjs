@@ -88,7 +88,7 @@ try {
   const claude = read('CLAUDE.md');
   check(claude.includes('|Hosting|Container Apps; background work in the web host') && claude.includes('|Identity provider · sign-in|Fake OIDC (choose a provider before production) · BFF|')
     && claude.includes('\nSupport tickets for the help desk.\n'), 'CLAUDE.md: choices filled');
-  check(claude.includes('|Tenants|tenant module, in the database') && read('src', 'Ticketing.Host', 'Program.cs').includes('AddTenantsModule('), 'the tenant module, by the answer tenantCatalog');
+  check(claude.includes('|Tenants|tenant module, in the database') && read('src', 'Ticketing.Host', 'Setup', 'SignIn.cs').includes('AddTenantsModule('), 'the tenant module, by the answer tenantCatalog');
   check(claude.includes('|Tickets|<Azure Boards>, key <1234>|'), 'CLAUDE.md: an undecided choice keeps its placeholder');
   check(existsSync(join(app, 'src', 'Catalog', 'Catalog.Module')) && read('Ticketing.slnx').includes('Catalog.Module'), 'the Catalog module is generated and in the solution');
   const moduleLocales = join(app, 'src', 'Catalog', 'Catalog.Domain.Shared', 'locales');
@@ -98,7 +98,7 @@ try {
     { cwd: app, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
   check(conventions.status === 0, `the convention tests pass after the first build (the emulator topology and the locale files are current)${conventions.status === 0 ? '' : `\n${conventions.stdout}${conventions.stderr}`}`);
   check(['Ticketing.Host.json', 'catalog.json'].every((file) => existsSync(join(app, 'src', 'Ticketing.Host', 'openapi', file))), 'first build: the host wrote its OpenAPI documents, combined and per module');
-  check(existsSync(join(app, 'src', 'web', 'dist', 'index.html')), 'first build: the frontend is built');
+  check(existsSync(join(app, 'src', 'web', 'app', 'dist', 'index.html')), 'first build: the frontend is built');
 
   step('a second run refuses the now non-empty folder');
   const again = moderato(['new', '--from', join(work, 'answers.json'), '--no-build']);

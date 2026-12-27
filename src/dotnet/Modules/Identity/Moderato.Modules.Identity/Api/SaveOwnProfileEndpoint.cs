@@ -2,11 +2,12 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Requests;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Api;
@@ -17,7 +18,7 @@ internal sealed class SaveOwnProfileEndpoint : IEndpoint
         app.MapPut("/account/profile",
             ([FromBody] SaveOwnProfileRequest request, IfMatchVersion expected, [FromServices] SaveOwnProfile handler,
              HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(request, expected.Version, cancellationToken).ToResult(
+                handler.HandleAsync(new SaveOwnProfileCommand(request, expected.Version), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
@@ -33,7 +34,6 @@ internal sealed class SaveOwnProfileEndpoint : IEndpoint
            .WithSummary("Changes the profile of the signed-in user (If-Match required).")
            .RequireAuthorization()
            .RequireIfMatch()
-           .Audited("audit.identity.own-profile-changed")
            .Produces<OwnAccountResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

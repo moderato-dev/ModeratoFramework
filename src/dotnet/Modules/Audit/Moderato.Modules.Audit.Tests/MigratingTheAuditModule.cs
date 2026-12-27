@@ -1,4 +1,4 @@
-using Moderato.Modules.Audit.Infrastructure;
+using Moderato.Modules.Audit.Infrastructure.Database;
 using Moderato.Modules.Audit.Migrations;
 using Moderato.Modules.Audit.Tests.Fixtures;
 using Moderato.Testing.Integration.EntityFrameworkCore;

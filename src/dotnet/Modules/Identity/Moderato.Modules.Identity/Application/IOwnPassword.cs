@@ -1,4 +1,4 @@
-using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Results;
 
 namespace Moderato.Modules.Identity.Application;

@@ -1,5 +1,5 @@
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Halls;
 using Catalog.Domain.Shared.Halls;
 using Microsoft.AspNetCore.Builder;
@@ -21,7 +21,7 @@ public sealed class GetHallEndpoint : IEndpoint
                 [FromServices] GetHallHandler handler,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(hallId, cancellationToken).ToResult(
+                handler.HandleAsync(new GetHallQuery(hallId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetHall")
            .WithSummary("Reads a hall with its seating; ETag = version (304 on If-None-Match, headers only on HEAD).")

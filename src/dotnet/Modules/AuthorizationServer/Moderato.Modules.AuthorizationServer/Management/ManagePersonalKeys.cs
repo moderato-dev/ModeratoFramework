@@ -1,3 +1,4 @@
+using Moderato.Auditing.Abstractions;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
 using Moderato.AspNetCore.Identity;
@@ -17,7 +18,8 @@ internal sealed class ManagePersonalKeys(
     UnitsOfKeys units,
     PersonalKeyLimitPolicy limits,
     ConnectedUsers connected,
-    ICurrentUser currentUser
+    ICurrentUser currentUser,
+    IAuditScopeFactory audits
 )
 {
     private const string UnitsRefused = "A key can only be limited to units of this organization that you may see.";
@@ -64,6 +66,8 @@ internal sealed class ManagePersonalKeys(
         CreatePersonalKeyRequest request,
         CancellationToken ct)
     {
+        using var audit = audits.Begin("audit.authorization-server.personal-key-created");
+
         var unitIds = request.UnitIds ?? [];
         await CheckUnitsAsync(session, unitIds, ct);
         return ResponseOf(await keys.CreateAsync(
@@ -84,6 +88,8 @@ internal sealed class ManagePersonalKeys(
         DuplicatePersonalKeyRequest request,
         CancellationToken ct)
     {
+        using var audit = audits.Begin("audit.authorization-server.personal-key-duplicated");
+
         var own = await keys.ListAsync(User, ct);
         if (own.FirstOrDefault(key => key.Id == personalKeyId && key.RevokedAt is null) is not { } source)
             return null;
@@ -129,6 +135,10 @@ internal sealed class ManagePersonalKeys(
     };
 
     // One that was revoked already, or that the caller cannot see, is no error.
-    public Task RevokeAsync(ManagedReach reach, Guid personalKeyId, CancellationToken ct) =>
-        keys.RevokeSelectedAsync(scopes.PersonalKeysOf(reach), [personalKeyId], ct);
+    public async Task RevokeAsync(ManagedReach reach, Guid personalKeyId, CancellationToken ct)
+    {
+        using var audit = audits.Begin("audit.authorization-server.personal-key-revoked");
+
+        await keys.RevokeSelectedAsync(scopes.PersonalKeysOf(reach), [personalKeyId], ct);
+    }
 }

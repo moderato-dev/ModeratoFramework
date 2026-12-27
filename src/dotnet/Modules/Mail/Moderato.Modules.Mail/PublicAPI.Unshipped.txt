@@ -18,7 +18,7 @@ Moderato.Modules.Mail.Application.IFailedMails.SendAgainAsync(System.Guid id, Sy
 Moderato.Modules.Mail.Infrastructure.MailModuleBuilder
 Moderato.Modules.Mail.Infrastructure.MailModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Mail.Infrastructure.MailModuleBuilder!
 Moderato.Modules.Mail.Infrastructure.MailModuleBuilder.UsedBy(params System.Collections.Generic.IEnumerable<string!>! modules) -> Moderato.Modules.Mail.Infrastructure.MailModuleBuilder!
-Moderato.Modules.Mail.Infrastructure.MailTables
+Moderato.Modules.Mail.Infrastructure.Database.MailTables
 Moderato.Modules.Mail.MailModule
 Moderato.Modules.Mail.MailModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
 Moderato.Modules.Mail.MailModule.MailModule() -> void
@@ -26,8 +26,8 @@ Moderato.Modules.Mail.MailModule.MapEndpoints(Microsoft.AspNetCore.Routing.IEndp
 Moderato.Modules.Mail.MailModule.Name.get -> string!
 Moderato.Modules.Mail.MailModuleHostApplicationBuilderExtensions
 Moderato.Modules.Mail.MailPermissions
-const Moderato.Modules.Mail.Infrastructure.MailTables.FailedMailsTableName = "FailedMails" -> string!
-const Moderato.Modules.Mail.Infrastructure.MailTables.Schema = "mail" -> string!
+const Moderato.Modules.Mail.Infrastructure.Database.MailTables.FailedMailsTableName = "FailedMails" -> string!
+const Moderato.Modules.Mail.Infrastructure.Database.MailTables.Schema = "mail" -> string!
 const Moderato.Modules.Mail.MailModule.ModuleName = "mail" -> string!
 const Moderato.Modules.Mail.MailPermissions.ManageFailed = "mail.failed.manage" -> string!
 override Moderato.Modules.Mail.Application.FailedMailItem.Equals(object? obj) -> bool

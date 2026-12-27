@@ -1,5 +1,5 @@
 using Moderato.Context;
-using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Audit.Contracts.Responses;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
 

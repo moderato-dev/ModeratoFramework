@@ -1,9 +1,11 @@
+using Catalog.Application.Contracts.Halls.Requests;
 using Catalog.Application.Contracts.Halls;
-using Catalog.Application.Contracts.Venues;
+using Catalog.Application.Contracts.Performances.Requests;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Halls;
 using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances;
+using Catalog.Domain.Shared.Venues;
 using Moderato.Messaging;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts;
@@ -12,7 +14,7 @@ using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
-using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.DiscountCodes.Requests;
 using Reservations.Application.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes.Errors;
 using Ticketing.Host.SigningUp;
@@ -53,7 +55,7 @@ public static partial class DemoData
         await using var scope = services.CreateAsyncScope();
         foreach (var (id, slug, name, adminEmail) in Tenants)
         {
-            var created = await scope.ServiceProvider.GetRequiredService<ITenants>().CreateAsync<SignUpError>(
+            var created = await scope.ServiceProvider.GetRequiredService<ITenantCreator>().CreateAsync<SignUpError>(
                 new NewTenant(TenantSlug.From(slug), name) { Id = TenantId.From(id) },
                 error => error,
                 async (tenantServices, token) =>
@@ -145,15 +147,21 @@ public static partial class DemoData
 
     private static async Task SeedVenuesAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
-        var units = services.GetRequiredService<IUnits>();
+        var venues = services.GetRequiredService<IUnitRepository<Venue>>();
         var time = services.GetRequiredService<TimeProvider>();
         foreach (var (slug, name) in Venues)
         {
-            var created = await units.CreateAsync(
-                new Venue { Id = UnitId.New(time), Slug = UnitSlug.From(slug), Name = name },
-                cancellationToken);
-            if (created.IsFailure && created.Error is not UnitSlugTakenError)
-                throw Failed(slug, created.Error);
+            var unitSlug = UnitSlug.From(slug);
+            if (await venues.SlugExistsAsync(unitSlug, cancellationToken))
+                continue;
+
+            var venue = Venue.Create(unitSlug, name, time);
+            if (venue.IsFailure)
+                throw Failed(slug, venue.Error);
+
+            var added = await venues.AddAsync(venue.Value, cancellationToken);
+            if (added.IsFailure)
+                throw Failed(slug, added.Error);
         }
     }
 
@@ -178,13 +186,12 @@ public static partial class DemoData
 
         var performanceId = scheduled.Value.PerformanceId;
         var draft = await services.GetRequiredService<GetPerformanceHandler>().HandleAsync(
-            performanceId,
+            new GetPerformanceQuery(performanceId),
             cancellationToken);
         if (draft.IsFailure)
             throw Failed(title, draft.Error);
 
-        var priced = await services.GetRequiredService<SetPriceListHandler>()
-            .HandleAsync(performanceId, new SetPriceListRequest
+        var prices = new SetPriceListRequest
         {
             Prices = [.. Zones.SelectMany(zone => Enum.GetValues<TicketType>().Select(type => new TicketPrice
             {
@@ -192,12 +199,15 @@ public static partial class DemoData
                     ? zone.AdultPriceInCents
                     : zone.AdultPriceInCents * 7 / 10,
             }))],
-        }, draft.Value.Version, cancellationToken);
+        };
+        var priced = await services.GetRequiredService<SetPriceListHandler>().HandleAsync(
+            new SetPriceListCommand(performanceId, prices, draft.Value.Version),
+            cancellationToken);
         if (priced.IsFailure)
             throw Failed(title, priced.Error);
 
         var onSale = await services.GetRequiredService<PutPerformanceOnSaleHandler>().HandleAsync(
-            performanceId,
+            new PutPerformanceOnSaleCommand(performanceId),
             cancellationToken);
         if (onSale.IsFailure)
             throw Failed(title, onSale.Error);

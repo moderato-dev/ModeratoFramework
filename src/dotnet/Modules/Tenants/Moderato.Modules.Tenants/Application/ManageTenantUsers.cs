@@ -1,5 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Auditing.Abstractions;
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts.Queries;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.MultiTenancy.Abstractions;
@@ -11,7 +14,8 @@ namespace Moderato.Modules.Tenants.Application;
 // The users of one tenant for the platform: in a scope of that tenant, also when it is suspended.
 internal sealed class ManageTenantUsers(
     ITenantStore tenants,
-    ITenantScopes scopes
+    ITenantScopes scopes,
+    IAuditScopeFactory audits
 )
 {
     public Task<Result<PagedResult<UserListItem>, TenantUsersError>> SearchAsync(
@@ -23,17 +27,31 @@ internal sealed class ManageTenantUsers(
             async users => await users.SearchAsync(query, cancellationToken).ConfigureAwait(false),
             cancellationToken);
 
-    public Task<Result<TenantUsersError>> DisableAsync(
+    public async Task<Result<TenantUsersError>> DisableAsync(
         TenantId tenantId,
         Guid userId,
-        CancellationToken cancellationToken) =>
-        SwitchAsync(tenantId, users => users.DisableAsync(userId, cancellationToken), cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.tenants.user-disabled");
 
-    public Task<Result<TenantUsersError>> EnableAsync(
+        return await SwitchAsync(
+            tenantId,
+            users => users.DisableAsync(userId, cancellationToken),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<Result<TenantUsersError>> EnableAsync(
         TenantId tenantId,
         Guid userId,
-        CancellationToken cancellationToken) =>
-        SwitchAsync(tenantId, users => users.EnableAsync(userId, cancellationToken), cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        using var audit = audits.Begin("audit.tenants.user-enabled");
+
+        return await SwitchAsync(
+            tenantId,
+            users => users.EnableAsync(userId, cancellationToken),
+            cancellationToken).ConfigureAwait(false);
+    }
 
     private async Task<Result<TenantUsersError>> SwitchAsync(
         TenantId tenantId,
@@ -45,10 +63,10 @@ internal sealed class ManageTenantUsers(
             async users =>
             {
                 var changed = await change(users).ConfigureAwait(false);
-                return changed.IsSuccess ? new Success() : (TenantUsersError)changed.Error;
+                return changed.IsSuccess ? new Success() : changed.Failure;
             },
             cancellationToken).ConfigureAwait(false);
-        return switched.IsSuccess ? new Success() : switched.Error;
+        return switched.IsSuccess ? new Success() : switched.Failure;
     }
 
     private async Task<Result<T, TenantUsersError>> InTenantAsync<T>(
@@ -58,14 +76,14 @@ internal sealed class ManageTenantUsers(
         where T : notnull
     {
         if (await tenants.GetAsync(tenantId, cancellationToken).ConfigureAwait(false) is not { } tenant)
-            return (TenantUsersError)new TenantNotFoundError(tenantId);
+            return new TenantNotFoundError(tenantId);
 
         var scope = scopes.Open(new TenantInfo(tenant.Id, tenant.Slug, tenant.Name) { Status = tenant.Status });
         await using (scope.ConfigureAwait(false))
         {
             return scope.ServiceProvider.GetService<ITenantUsers>() is { } users
                 ? await work(users).ConfigureAwait(false)
-                : (TenantUsersError)new TenantUsersNotSupportedError();
+                : new TenantUsersNotSupportedError();
         }
     }
 }

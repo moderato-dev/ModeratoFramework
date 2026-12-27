@@ -1,13 +1,13 @@
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
@@ -22,7 +22,9 @@ public sealed class RenameAccountEndpoint : IEndpoint
         app.MapPut("/accounts/{accountId}",
             ([FromRoute] AccountId accountId, [FromBody] RenameAccountRequest request, IfMatchVersion expected,
              [FromServices] RenameAccountHandler handler, HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(accountId, request, expected.Version, cancellationToken).ToResult(
+                handler.HandleAsync(
+                    new RenameAccountCommand(accountId, request, expected.Version),
+                    cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
@@ -34,9 +36,6 @@ public sealed class RenameAccountEndpoint : IEndpoint
            .WithSummary("Renames an account (If-Match required).")
            .RequireAuthorization(BankingPermissions.AccountsManage)
            .RequireIfMatch()
-           .Audited(
-               "audit.accounts.renamed",
-               (RenameAccountRequest request) => new() { ["accountName"] = request.Name })
            .Produces<AccountResponse>()
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

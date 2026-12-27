@@ -3,13 +3,7 @@
 A unit = a part of an organisation with its own data, below the tenant or in an app without tenants (ADR-0065). The app names its unit types (workspace and project, region and branch); the framework only knows units. No units in the app → skip this page.
 
 - Opt-in: `<ModeratoUnits>true</ModeratoUnits>` in `Directory.Build.props` (packages, [Moderato.Sdk](../../packages/references/Moderato.Sdk.md)), `builder.AddModeratoUnits(units => ...)` in the web host ([how a request names its unit](units-lifecycle.md)), `services.AddModeratoUnitResolution(...)` in the module fixture (`ConfigureServices`), `services.AddModeratoUnits()` in a worker.
-- Unit types: in the `Application.Contracts` of the module that manages them, so other modules can own data by them:
-<!-- snippet: unit-types -->
-```csharp
-// Banking.Application.Contracts/Branches/BranchUnits.cs
-public sealed class Region : Unit;
-public sealed class Branch : Unit<Region>;
-```
+- Unit types: aggregates in the `Domain.Shared` of the module that manages them, so other modules can own data by them: `Region : Unit`, below it `Branch : Unit<Region>` ([example](units-lifecycle.md#create-rename-archive-restore)).
 - Every entity declares its level in its module's DbContext, once:
 
 |The rows belong to|Declare|
@@ -18,7 +12,7 @@ public sealed class Branch : Unit<Region>;
 |The whole tenant (or app): the same in every unit|`IsSharedAcrossUnits()`|
 |(a unit type itself)|`IsUnit()`|
 
-<!-- snippet: unit-mapping -->
+<!-- snippet: unit-mapping unit-type-mapping unit-owned-mapping -->
 ```csharp
 // Banking.Infrastructure.Database/BankingDbContext.Units.cs
 public sealed partial class BankingDbContext : IUnitIsolatedDbContext
@@ -27,19 +21,32 @@ public sealed partial class BankingDbContext : IUnitIsolatedDbContext
 
     private static void MapUnits(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Region>().ToTable("Regions").IsUnit().IsTenantOwned();
-        modelBuilder.Entity<Branch>().ToTable("Branches").IsUnit().IsTenantOwned();
-        modelBuilder.Entity<SafeDepositBox>(box =>
-        {
-            box.ToTable("SafeDepositBoxes");
-            box.IsTenantOwned();
-            box.IsOwnedBy<Branch>()                 // BranchId column, query filter, save guard
-                .WithHigherUnitsUpTo<Region>();     // optional: RegionId too, for lists over a region
-            box.HasVersion();
-            box.HasAuditColumns();
-        });
+        modelBuilder.ApplyConfiguration(new RegionEntityTypeConfiguration());
+        modelBuilder.ApplyConfiguration(new BranchEntityTypeConfiguration());
+        modelBuilder.ApplyConfiguration(new SafeDepositBoxEntityTypeConfiguration());
         modelBuilder.Entity<Customer>().IsSharedAcrossUnits();   // the same in every branch
         // … Account, Transfer: the same
+    }
+}
+
+// Banking.Infrastructure.Database/Configurations/BranchEntityTypeConfiguration.cs
+internal sealed class BranchEntityTypeConfiguration : IEntityTypeConfiguration<Branch>
+{
+    public void Configure(EntityTypeBuilder<Branch> builder) =>
+        builder.ToTable("Branches").IsUnit().IsTenantOwned();   // a unit type itself
+}
+
+// Banking.Infrastructure.Database/Configurations/SafeDepositBoxEntityTypeConfiguration.cs
+internal sealed class SafeDepositBoxEntityTypeConfiguration : IEntityTypeConfiguration<SafeDepositBox>
+{
+    public void Configure(EntityTypeBuilder<SafeDepositBox> builder)
+    {
+        builder.ToTable("SafeDepositBoxes");
+        builder.IsTenantOwned();
+        builder.IsOwnedBy<Branch>()                 // BranchId column, query filter, save guard
+            .WithHigherUnitsUpTo<Region>();     // optional: RegionId too, for lists over a region
+        builder.HasVersion();
+        builder.HasAuditColumns();
     }
 }
 ```
@@ -57,7 +64,7 @@ public sealed partial class BankingDbContext : IUnitIsolatedDbContext
 With higher units the database refuses a combination that does not exist: a foreign key over the unit and its parent. The migration:
 <!-- snippet: unit-migration -->
 ```csharp
-// Banking.Database.Migrations/CreateSafeDepositBoxesTable.cs
+// Banking.Database.Migrations/Migrations/M_20261224_0001_CreateSafeDepositBoxesTable.cs
 public override void Up()
 {
     Create.Table("Regions").InSchema(SchemaName)

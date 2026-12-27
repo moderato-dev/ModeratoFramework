@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For contracts of apps with units: the unit base the app's unit types inherit, UnitId and UnitSlug.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The repository tells a loaded unit whether a unit above it is archived. -->
+    <InternalsVisibleTo Include="Moderato.Units.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Core/Moderato.Results/Moderato.Results.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <!-- Generates the members and JSON converters of UnitId and UnitSlug and UnitsStronglyTypedValues.Catalog; build time only. -->
+    <ProjectReference Include="../../../Core/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

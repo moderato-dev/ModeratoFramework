@@ -40,7 +40,7 @@ const code: LinkLoginQuestion = {
 };
 const oldSignIn = { ...code, isCodeNeeded: false, oldSignInUrl: '/bff/login/prove' };
 
-const meta: Meta = { title: 'Link a login' };
+const meta: Meta = { title: 'Link a login', parameters: { layout: 'fullscreen' } };
 export default meta;
 
 export const Code: StoryObj = { render: () => page(at('link-login', code)) };

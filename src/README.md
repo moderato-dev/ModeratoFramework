@@ -7,8 +7,8 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 |Path|What|
 |-|-|
 |`Moderato.slnx`|All packages and tests; solution folders follow the package levels (ADR-0042)|
-|`src/dotnet/<Package>/`|One project per package; the csproj holds only its own references|
-|`src/dotnet/Modules/<Module>/`|A framework module: its packages (`Moderato.Modules.<Module>*`) and their tests together (ADR-0012); `*.Tests` there get the settings of `tests/` (`Modules/Directory.Build.*`)|
+|`src/dotnet/<Group>/<Package>/`|One project per package; the csproj holds only its own references. Groups (ADR-0012): `Layers`, `Modules/<Family>`, `AspNetCore`, `EntityFrameworkCore`, `Core`, `Tooling`; table: `scripts/lib/packages.mjs`|
+|`src/dotnet/Modules/<Module>/`|A family: its libraries (`Moderato.Files.*`) and its framework module (`Moderato.Modules.<Module>*`) with the tests of the module beside it (ADR-0012); `Moderato.Modules.*.Tests` get the settings of `tests/` (`Modules/Directory.Build.*`)|
 |`src/dotnet/Modules/<Module>/web/`|The module's frontend, once it has one: npm package `@moderato-dev/module-<module>` (ADR-0012)|
 |`src/web/packages/`|Shared npm packages that belong to no module|
 |`src/dotnet/Modules/<Module>/Moderato.Modules.<Module>/{Domain,Application,Infrastructure,Api}/`|Its layers in one project, only the ones it needs; the root holds the module class and its registration. Direction, provider rule and when to split into projects: ADR-0012; checked by `KeepingModuleLayersApart` (`tests/Moderato.Testing.Architecture.Tests`)|
@@ -18,7 +18,7 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 |`Directory.Packages.props`|Approved third-party versions (ADR-0006); `Moderato.*` versions are in `Sdk.props`|
 
 ## Build settings
-- The repo builds with its own SDK: `src/dotnet/Directory.Build.props` / `.targets` import `Moderato.Sdk/Sdk/Sdk.props` / `.targets` by path; `tests/` imports the same files.
+- The repo builds with its own SDK: `src/dotnet/Directory.Build.props` / `.targets` import `Tooling/Moderato.Sdk/Sdk/Sdk.props` / `.targets` by path; `tests/` imports the same files.
 - `Moderato.Analyzers` is a project reference (analyzer only) here, instead of the package the SDK adds for consumers.
 - Roslyn components (`IsRoslynComponent`): netstandard2.0, packed under `analyzers/dotnet/cs`, development dependency.
 - Output in `artifacts/` (or `$MODERATO_ARTIFACTS_PATH`). No lock files in this repo (reason in `src/dotnet/Directory.Build.props`); `tests/PackSmoke` keeps the consumer default.
@@ -35,7 +35,7 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 ```bash
 node scripts/new-package.mjs Jobs.InMemory --ref Jobs.Abstractions   # --analyzer | --meta, --no-tests
 ```
-Creates the project, public API files, test project and doc (a `Modules.*` package in its module's folder; `scripts/tests/module-folders.test.mjs` checks the place, `module-frontends.test.mjs` that of its npm package), adds it to `Moderato.slnx` and `Sdk.props`. A package needs a level first (ADR-0042): the level table lives only in `scripts/lib/packages.mjs`; `scripts/tests/package-levels.test.mjs` fails on a reference to a higher level or a same-level reference the rule forbids, over every csproj and `package.json`. The same test checks that the `<Description>` starts with the project layer the package is for ("For Domain.Shared, contracts: ..."); the skeleton has a placeholder to replace. Then: row in `overview.md`.
+Creates the project, public API files, test project and doc in the group folder of its family (a new family first gets a level and a group in `scripts/lib/packages.mjs`; `scripts/tests/module-folders.test.mjs` checks the place, `module-frontends.test.mjs` that of its npm package), adds it to `Moderato.slnx` and `Sdk.props`. A package needs a level first (ADR-0042): the level table lives only in `scripts/lib/packages.mjs`; `scripts/tests/package-levels.test.mjs` fails on a reference to a higher level or a same-level reference the rule forbids, over every csproj and `package.json`. The same test checks that the `<Description>` starts with the project layer the package is for ("For Domain.Shared, contracts: ..."); the skeleton has a placeholder to replace. Then: row in `overview.md`.
 
 Does the package open a door (ADR-0063)? Mark it in its csproj with the line that adds it; a host with the package but without that line warns at start (`Moderato.ServiceDefaults`):
 ```xml

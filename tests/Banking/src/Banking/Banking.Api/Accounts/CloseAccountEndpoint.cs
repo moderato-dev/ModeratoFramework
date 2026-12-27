@@ -1,12 +1,11 @@
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
@@ -19,12 +18,11 @@ public sealed class CloseAccountEndpoint : IEndpoint
         app.MapPost("/accounts/{accountId}/close",
             ([FromRoute] AccountId accountId, [FromServices] CloseAccountHandler handler, HttpContext context,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(accountId, cancellationToken).ToResult(
+                handler.HandleAsync(new CloseAccountCommand(accountId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("CloseAccount")
            .WithSummary("Closes an empty account.")
            .RequireAuthorization(BankingPermissions.AccountsManage)
-           .Audited("audit.accounts.closed")
            .Produces<AccountResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

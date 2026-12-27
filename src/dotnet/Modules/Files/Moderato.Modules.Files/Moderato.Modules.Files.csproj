@@ -1,14 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The central files module: only a DbContext, a cleanup job and settings around Moderato.EntityFrameworkCore.Files. -->
+  <!-- The central files module: only a DbContext, a cleanup job and settings around Moderato.Files.EntityFrameworkCore. -->
   <PropertyGroup>
     <Description>For the web host: the central files module, which keeps the file records of other modules in its own schema (ADR-0059).</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
-    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Files/Moderato.EntityFrameworkCore.Files.csproj" />
-    <ProjectReference Include="../../../Moderato.Jobs/Moderato.Jobs.csproj" />
+    <ProjectReference Include="../Moderato.Files.EntityFrameworkCore/Moderato.Files.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../Jobs/Moderato.Jobs/Moderato.Jobs.csproj" />
     <!-- IModule, AddModule<T>(). -->
-    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../../../Core/Moderato.Modularity/Moderato.Modularity.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Moderato.Modules.Files.Tests" />
