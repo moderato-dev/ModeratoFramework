@@ -6,16 +6,19 @@ import {
   Card,
   DateField,
   NumberField,
+  Select,
   Stack,
   TextField,
 } from '@moderato-dev/ui-contracts/components';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { createDiscountCodeMutation, reservationsQueries } from '@ticketing/api/reservations';
+import { performancesOnSale } from '../../queries.js';
 import { createCodeSchema, percentageMax } from './createCodeSchema.js';
-import { PerformanceSelect } from './PerformanceSelect.js';
 
 export function CreateDiscountCodeForm() {
   const { t } = useTranslation('backoffice');
+  const { data: performances } = useQuery({ ...performancesOnSale, throwOnError: false });
   const create = useApiMutation(createDiscountCodeMutation(), {
     invalidates: [reservationsQueries.all()],
   });
@@ -67,7 +70,18 @@ export function CreateDiscountCodeForm() {
           step={1}
           testId="code-percentage"
         />
-        <FormField of={form} as={PerformanceSelect} name="performanceId" />
+        <FormField
+          of={form}
+          as={Select}
+          name="performanceId"
+          label={t('code.performance')}
+          placeholder={t('codes.everyPerformance')}
+          options={(performances?.items ?? []).map((p) => ({
+            value: p.performanceId,
+            label: t('code.performance.option', { title: p.title, when: new Date(p.startsAt) }),
+          }))}
+          testId="code-performance"
+        />
         <FormField
           of={form}
           as={DateField}

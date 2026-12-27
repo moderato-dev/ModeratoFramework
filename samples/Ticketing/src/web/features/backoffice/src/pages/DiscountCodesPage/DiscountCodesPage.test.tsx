@@ -103,6 +103,26 @@ describe('Discount codes', () => {
     ).toMatchObject({ state: 'OnSale' });
   });
 
+  it('still creates a code for every performance when the performances cannot be loaded', async () => {
+    const host = fakeHost();
+    const failing: typeof host = {
+      ...host,
+      fetch: (request) =>
+        request.url.endsWith('/api/catalog/performances')
+          ? Promise.resolve(Response.json({ status: 400 }, { status: 400 }))
+          : host.fetch(request),
+    };
+    await renderAt('/backoffice/discount-codes', failing);
+
+    await fillCode('01202027', '01202027');
+
+    await waitFor(() => {
+      expect(host.calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+        performanceId: null,
+      });
+    });
+  });
+
   it('accepts a code that is valid for one day', async () => {
     const { host } = await renderAt('/backoffice/discount-codes');
 
