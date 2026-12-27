@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,9 +30,10 @@ internal sealed partial class ModuleTablesCleanup<TDbContext>(
                     await TryCleanAsync(table, stoppingToken).ConfigureAwait(false);
             }
         }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        catch (Exception exception) when (stoppingToken.IsCancellationRequested
+            && exception is OperationCanceledException or DbException)
         {
-            // The host stops.
+            // The host stops; SqlClient can answer a cancelled command with a SqlException.
         }
     }
 

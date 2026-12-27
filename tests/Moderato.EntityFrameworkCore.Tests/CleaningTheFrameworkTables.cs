@@ -1,3 +1,5 @@
+using System.Data.Common;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Channels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -49,6 +51,24 @@ public sealed class CleaningTheFrameworkTables
 
         Assert.Equal(Now.AddHours(1), (await NextRunAsync(TimeSpan.FromHours(1))).At);
         Assert.Equal(Now.AddHours(2), (await NextRunAsync(TimeSpan.FromHours(1))).At);
+    }
+
+    [Fact]
+    public async Task A_host_that_stops_during_a_clean_up_stops_without_an_error()
+    {
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var host = await StartAsync(
+            [],
+            services => services.AddModuleTableCleanup<NotesDbContext>(async (_, _, _, ct) =>
+            {
+                started.SetResult();
+                await Task.Delay(Timeout.Infinite, ct).ContinueWith(_ => { }, TaskScheduler.Default);
+                throw new CancelledCommandException();
+            }));
+        _time.Advance(TimeSpan.FromHours(1));
+        await started.Task.WaitAsync(Token);
+
+        Assert.Null(await Record.ExceptionAsync(() => host.StopAsync(Token)));
     }
 
     [Theory]
@@ -107,6 +127,10 @@ public sealed class CleaningTheFrameworkTables
             return timer;
         }
     }
+
+    // What SqlClient can throw for a cancelled command.
+    [SuppressMessage("Design", "CA1032", Justification = "Only thrown by this test.")]
+    private sealed class CancelledCommandException() : DbException("Operation cancelled by user.");
 
     private sealed class NotesDbContext(
         DbContextOptions<NotesDbContext> options

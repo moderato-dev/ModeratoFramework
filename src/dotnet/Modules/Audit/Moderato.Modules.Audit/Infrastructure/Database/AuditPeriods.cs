@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -37,9 +38,10 @@ internal sealed partial class AuditPeriods(
             while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
                 await TryAddAsync(stoppingToken).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        catch (Exception exception) when (stoppingToken.IsCancellationRequested
+            && exception is OperationCanceledException or DbException)
         {
-            // The host stops.
+            // The host stops; SqlClient can answer a cancelled command with a SqlException.
         }
     }
 

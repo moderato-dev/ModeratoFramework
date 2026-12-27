@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Microsoft.Extensions.Hosting;
@@ -39,7 +40,8 @@ internal sealed partial class FileScanService(
                 await signal.WaitAsync(PollInterval, time, stoppingToken).ConfigureAwait(false);
             }
         }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        catch (Exception exception) when (stoppingToken.IsCancellationRequested
+            && exception is OperationCanceledException or DbException)
         {
             await Task.WhenAll(running).ConfigureAwait(false);
         }
