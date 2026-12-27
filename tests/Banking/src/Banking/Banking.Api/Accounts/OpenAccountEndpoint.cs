@@ -1,6 +1,6 @@
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
 using Banking.Domain.Shared.Customers;
 using Microsoft.AspNetCore.Builder;
@@ -24,7 +24,7 @@ public sealed class OpenAccountEndpoint : IEndpoint
                 [FromBody] OpenAccountRequest request,
                 [FromServices] OpenAccountHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(customerId, request, cancellationToken).ToCreated(
+                handler.HandleAsync(new OpenAccountCommand(customerId, request), cancellationToken).ToCreated(
                     "GetAccount",
                     ok => new { accountId = ok.AccountId },
                     error => error switch

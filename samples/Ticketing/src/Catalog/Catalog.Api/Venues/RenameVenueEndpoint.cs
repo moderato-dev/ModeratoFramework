@@ -1,4 +1,4 @@
-using Catalog.Application.Contracts.Venues;
+using Catalog.Application.Contracts.Venues.Requests;
 using Catalog.Application.Venues;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -18,7 +18,7 @@ public sealed class RenameVenueEndpoint : IEndpoint
         app.MapPut("/venues/{venueId}",
             ([FromRoute] UnitId venueId, [FromBody] RenameVenueRequest request,
              [FromServices] RenameVenueHandler handler, CancellationToken cancellationToken) =>
-                handler.HandleAsync(venueId, request, cancellationToken).ToNoContent(
+                handler.HandleAsync(new RenameVenueCommand(venueId, request), cancellationToken).ToNoContent(
                     error => error switch
                     {
                         InvalidUnitNameError e => Problems.Validation(e, nameof(RenameVenueRequest.Name)),

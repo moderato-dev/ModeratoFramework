@@ -1,5 +1,5 @@
+using Banking.Application.Contracts.Customers.Requests;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Customers;
 using Banking.Application.Customers;
 using Banking.Domain.Shared.Customers.Errors;
 using Microsoft.AspNetCore.Builder;

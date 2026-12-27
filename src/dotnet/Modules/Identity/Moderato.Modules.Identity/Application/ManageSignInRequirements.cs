@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Bff;
+using Moderato.Modules.Identity.Contracts.Requests;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;

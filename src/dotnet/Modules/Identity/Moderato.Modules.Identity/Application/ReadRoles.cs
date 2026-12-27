@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 

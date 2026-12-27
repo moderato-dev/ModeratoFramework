@@ -1,7 +1,11 @@
 using System.Collections.Concurrent;
+using Catalog.Application.Contracts.Performances.Queries;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Results;
 
@@ -34,25 +38,41 @@ public sealed record ScriptedPerformance(
     IReadOnlyList<PerformancePrice> Prices
 );
 
-public sealed class ScriptedCatalogPerformances(
+public sealed class ScriptedPriceLists(
     ScriptedCatalog catalog,
     ITenantContext tenant
-) : ICatalogPerformances
+) : IQueryHandler<GetPriceListQuery, Result<PerformancePriceList, PerformanceErrors.NotFound>>
 {
-    public Task<Result<PerformancePriceList, PerformanceErrors.NotFound>> GetPriceListAsync(
-        PerformanceId performanceId,
+    public Task<Result<PerformancePriceList, PerformanceErrors.NotFound>> HandleAsync(
+        GetPriceListQuery query,
         CancellationToken cancellationToken) =>
         Task.FromResult<Result<PerformancePriceList, PerformanceErrors.NotFound>>(
-            Find(performanceId) is { } performance
-                ? new PerformancePriceList(performanceId, performance.State, performance.Prices)
-                : new PerformanceErrors.NotFound(performanceId));
+            catalog.Find(query.PerformanceId, tenant.TenantId?.ToString()) is { } performance
+                ? new PerformancePriceList(query.PerformanceId, performance.State, performance.Prices)
+                : new PerformanceErrors.NotFound(query.PerformanceId));
+}
 
-    public Task<IReadOnlyDictionary<PerformanceId, string>> GetTitlesAsync(
-        IReadOnlyCollection<PerformanceId> performanceIds,
+public sealed class ScriptedTitles(
+    ScriptedCatalog catalog,
+    ITenantContext tenant
+) : IQueryHandler<GetTitlesQuery, IReadOnlyDictionary<PerformanceId, string>>
+{
+    public Task<IReadOnlyDictionary<PerformanceId, string>> HandleAsync(
+        GetTitlesQuery query,
         CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyDictionary<PerformanceId, string>>(
-            performanceIds.Select(Find).OfType<ScriptedPerformance>().ToDictionary(p => p.PerformanceId, p => p.Title));
+        Task.FromResult<IReadOnlyDictionary<PerformanceId, string>>(query.PerformanceIds
+            .Select(id => catalog.Find(id, tenant.TenantId?.ToString()))
+            .OfType<ScriptedPerformance>()
+            .ToDictionary(performance => performance.PerformanceId, performance => performance.Title));
+}
 
-    private ScriptedPerformance? Find(PerformanceId performanceId) =>
-        catalog.Find(performanceId, tenant.TenantId?.ToString());
+public static class ScriptedCatalogRegistration
+{
+    public static IServiceCollection AddScriptedCatalog(this IServiceCollection services, ScriptedCatalog catalog) =>
+        services
+            .AddSingleton(catalog)
+            .AddScoped<
+                IQueryHandler<GetPriceListQuery, Result<PerformancePriceList, PerformanceErrors.NotFound>>,
+                ScriptedPriceLists>()
+            .AddScoped<IQueryHandler<GetTitlesQuery, IReadOnlyDictionary<PerformanceId, string>>, ScriptedTitles>();
 }

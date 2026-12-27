@@ -1,4 +1,6 @@
 using System.Net;
+using Catalog.Application.Contracts.Halls.Queries;
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Halls;
 using Catalog.Domain.Shared;

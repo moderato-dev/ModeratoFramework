@@ -1,5 +1,5 @@
 using Moderato.Messaging.Abstractions;
-using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.DiscountCodes.Events;
 using Reservations.Domain.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes.Errors;
 

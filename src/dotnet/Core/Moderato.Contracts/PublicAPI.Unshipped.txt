@@ -65,3 +65,8 @@ override Moderato.Contracts.SettingOrigin.GetHashCode() -> int
 override Moderato.Contracts.SettingOrigin.ToString() -> string!
 static Moderato.Contracts.SettingOrigin.operator !=(Moderato.Contracts.SettingOrigin? left, Moderato.Contracts.SettingOrigin? right) -> bool
 static Moderato.Contracts.SettingOrigin.operator ==(Moderato.Contracts.SettingOrigin? left, Moderato.Contracts.SettingOrigin? right) -> bool
+Moderato.Contracts.ICommandHandler<TCommand, TResult>
+Moderato.Contracts.ICommandHandler<TCommand, TResult>.HandleAsync(TCommand command, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
+Moderato.Contracts.IQuery<TResult>
+Moderato.Contracts.IQueryHandler<TQuery, TResult>
+Moderato.Contracts.IQueryHandler<TQuery, TResult>.HandleAsync(TQuery query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!

@@ -1,4 +1,4 @@
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Requests;
 
 namespace Catalog.Application.Performances;
 

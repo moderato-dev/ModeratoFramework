@@ -1,9 +1,10 @@
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Domain.Shared.Performances;
 
 namespace Catalog.Application.Contracts.Performances;
 
 /// <summary>
-/// The price of one ticket type in one zone, in euro cents (in events and <see cref="ICatalogPerformances"/>).
+/// The price of one ticket type in one zone, in euro cents (in events and <see cref="PerformancePriceList"/>).
 /// </summary>
 /// <param name="Zone">The zone.</param>
 /// <param name="TicketType">The ticket type (serialised as its name, <c>"Adult"</c>).</param>

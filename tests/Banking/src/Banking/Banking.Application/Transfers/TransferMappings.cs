@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.Transfers;
+using Banking.Application.Contracts.Transfers.Responses;
 using Banking.Domain.Transfers;
 
 namespace Banking.Application.Transfers;

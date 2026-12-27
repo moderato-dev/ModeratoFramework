@@ -7,7 +7,7 @@ using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.AspNetCore;
 using Moderato.Files.AspNetCore;
 using Moderato.Modules.Identity.Application;
-using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Contracts.Requests;
 
 namespace Moderato.Modules.Identity.Api;
 

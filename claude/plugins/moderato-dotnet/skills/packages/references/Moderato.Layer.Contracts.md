@@ -7,7 +7,7 @@ Everything a module's `<M>.Application.Contracts` project needs: results, IDs, p
 
 ## Use
 ```xml
-<!-- Banking.Application.Contracts.csproj: requests, responses, integration events -->
+<!-- Banking.Application.Contracts.csproj: requests, responses, integration events, per aggregate in Requests/, Responses/, Queries/, Events/ -->
 <PackageReference Include="Moderato.Layer.Contracts" />
 <ProjectReference Include="../Banking.Domain.Shared/Banking.Domain.Shared.csproj" />
 ```

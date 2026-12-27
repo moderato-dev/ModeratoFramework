@@ -1,3 +1,4 @@
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Results;
 

@@ -1,9 +1,9 @@
 using System.Net;
-using Catalog.Application.Contracts.Performances;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Contracts;
 using Moderato.Testing.Integration;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Queries;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.Orders;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.Orders;
@@ -78,9 +78,7 @@ public sealed class FindOrdersOverHttp(
         await using var failing = await ModuleHostBuilder.For<ReservationsModule>()
             .WithConnectionString(ReservationsNames.Module, api.Database.ConnectionString)
             .WithTenants(ReservationsApi.Acme)
-            .ConfigureServices(services => services
-                .AddSingleton(api.Catalog)
-                .AddScoped<ICatalogPerformances, ScriptedCatalogPerformances>())
+            .ConfigureServices(services => services.AddScriptedCatalog(api.Catalog))
             .ReplaceService<IOrderReadStore>(new FailingOrderReadStore())
             .StartAsync(TestContext.Current.CancellationToken);
         using var reader = failing.CreateClientAs(

@@ -1,6 +1,7 @@
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
 using Microsoft.AspNetCore.Builder;
@@ -21,7 +22,9 @@ public sealed class WithdrawEndpoint : IEndpoint
             ([FromRoute] AccountId accountId, [FromBody] MoneyRequest request, [FromServices] WithdrawHandler handler,
              CancellationToken cancellationToken) =>
                 // <snippet:withdraw-errors>
-                handler.HandleAsync(accountId, request, cancellationToken).ToOk(error => error switch
+                handler.HandleAsync(
+                    new WithdrawCommand(accountId, request),
+                    cancellationToken).ToOk(error => error switch
                 {
                     AccountErrors.InvalidAmount e => Problems.Validation(e, nameof(MoneyRequest.Amount)),
                     AccountErrors.WithdrawalLimitExceeded e => Problems.From(e, nameof(MoneyRequest.Amount)),

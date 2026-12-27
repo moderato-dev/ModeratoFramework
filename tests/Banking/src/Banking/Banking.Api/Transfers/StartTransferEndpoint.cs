@@ -1,5 +1,5 @@
+using Banking.Application.Contracts.Transfers.Requests;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Transfers;
 using Banking.Application.Transfers;
 using Banking.Domain.Shared.Accounts.Errors;
 using Banking.Domain.Shared.Transfers.Errors;

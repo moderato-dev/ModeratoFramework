@@ -1,6 +1,8 @@
-using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Halls.Requests;
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Domain.Halls;
 using Catalog.Domain.Shared.Halls.Errors;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Catalog.Application.Halls;
@@ -8,17 +10,17 @@ namespace Catalog.Application.Halls;
 public sealed class CreateHallHandler(
     IHallRepository halls,
     TimeProvider time
-)
+) : ICommandHandler<CreateHallRequest, Result<CreateHallResponse, CreateHallError>>
 {
     public async Task<Result<CreateHallResponse, CreateHallError>> HandleAsync(
-        CreateHallRequest request,
+        CreateHallRequest command,
         CancellationToken cancellationToken)
     {
-        var name = HallName.Create(request.Name);
+        var name = HallName.Create(command.Name);
         if (name.IsFailure)
             return name.Failure;
 
-        var layout = HallLayout.Create(request.Zones.ToZones());
+        var layout = HallLayout.Create(command.Zones.ToZones());
         if (layout.IsFailure)
             return layout.Failure;
 

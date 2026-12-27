@@ -1,5 +1,6 @@
 using System.Net;
-using Catalog.Application.Contracts.Venues;
+using Catalog.Application.Contracts.Venues.Requests;
+using Catalog.Application.Contracts.Venues.Responses;
 using Catalog.Application.Venues;
 using Catalog.Domain.Shared.Venues;
 using Catalog.IntegrationTests.Fixtures;
@@ -40,7 +41,7 @@ public sealed class ManagingVenues(
             new FixedAccess(VisibleUnits.Of(tree, [managed])),
             services.GetRequiredService<IUnitRepository<Venue>>());
         var request = new RenameVenueRequest { Slug = UnitSlug.Parse(NewSlug(), null), Name = "Mine" };
-        return await handler.HandleAsync(venueId, request, Cancellation);
+        return await handler.HandleAsync(new RenameVenueCommand(venueId, request), Cancellation);
     }
 
     [Fact]

@@ -6,6 +6,7 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Modules.Tenants.Application;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.MultiTenancy.Primitives;
 
@@ -17,7 +18,7 @@ internal sealed class GetTenantEndpoint : IEndpoint
         app.MapGetAndHead("/{tenantId}",
             ([FromRoute] TenantId tenantId, [FromServices] GetTenant handler, HttpContext context,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(tenantId, cancellationToken).ToResult(
+                handler.HandleAsync(new GetTenantQuery(tenantId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetTenant")
            .WithSummary("Reads a tenant and its former slugs.")

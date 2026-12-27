@@ -1,6 +1,6 @@
 using System.Net;
 using Moderato.Testing.Integration;
-using Payments.Application.Contracts.Payments;
+using Payments.Application.Contracts.Payments.Responses;
 using Payments.Domain.Shared.Payments;
 using Payments.IntegrationTests.Fixtures;
 

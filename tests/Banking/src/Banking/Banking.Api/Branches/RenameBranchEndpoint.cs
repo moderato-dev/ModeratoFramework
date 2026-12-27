@@ -1,5 +1,5 @@
 using Banking.Application.Branches;
-using Banking.Application.Contracts.Branches;
+using Banking.Application.Contracts.Branches.Requests;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -18,7 +18,7 @@ public sealed class RenameBranchEndpoint : IEndpoint
         app.MapPut("/branches/{branchId}",
             ([FromRoute] UnitId branchId, [FromBody] RenameBranchRequest request,
              [FromServices] RenameBranchHandler handler, CancellationToken cancellationToken) =>
-                handler.HandleAsync(branchId, request, cancellationToken).ToNoContent(
+                handler.HandleAsync(new RenameBranchCommand(branchId, request), cancellationToken).ToNoContent(
                     error => error switch
                     {
                         InvalidUnitNameError e => Problems.Validation(e, nameof(RenameBranchRequest.Name)),

@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Moderato.Authorization;
 using Moderato.Context;
+using Moderato.Contracts;
 using Moderato.Results;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Requests;
 using Reservations.Domain.DiscountCodes;
 using Reservations.Domain.Orders;
 using Reservations.Domain.Shared.DiscountCodes.Errors;
@@ -11,28 +12,29 @@ using Reservations.Domain.Shared.Orders.Errors;
 
 namespace Reservations.Application.Orders;
 
+public sealed record ApplyDiscountCodeCommand(OrderId OrderId, ApplyDiscountCodeRequest Request);
+
 public sealed class ApplyDiscountCodeHandler(
     IOrderRepository orders,
     IDiscountCodeRepository discountCodes,
     TimeProvider time,
     ICurrentUser user,
     IAuthorizationService authorization
-)
+) : ICommandHandler<ApplyDiscountCodeCommand, Result<ApplyDiscountCodeError>>
 {
     public async Task<Result<ApplyDiscountCodeError>> HandleAsync(
-        OrderId orderId,
-        ApplyDiscountCodeRequest request,
+        ApplyDiscountCodeCommand command,
         CancellationToken cancellationToken)
     {
-        var order = await orders.GetAsync(orderId, cancellationToken);
+        var order = await orders.GetAsync(command.OrderId, cancellationToken);
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Change))
-            return new OrderErrors.NotFound(orderId);
+            return new OrderErrors.NotFound(command.OrderId);
 
         var discountCode = await discountCodes.FindByCodeAsync(
-            request.Code.Trim().ToUpperInvariant(),
+            command.Request.Code.Trim().ToUpperInvariant(),
             cancellationToken);
         if (discountCode is null)
-            return new DiscountCodeErrors.Unknown(request.Code);
+            return new DiscountCodeErrors.Unknown(command.Request.Code);
 
         var applied = order.ApplyDiscountCode(discountCode, time);
         if (applied.IsFailure)

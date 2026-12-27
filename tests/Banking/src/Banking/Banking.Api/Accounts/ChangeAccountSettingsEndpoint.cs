@@ -1,6 +1,7 @@
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
 using Microsoft.AspNetCore.Builder;
@@ -25,11 +26,12 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
             async (
                 [FromRoute] AccountId accountId,
                 [FromBody] JsonPatchDocument<AccountPatch> patch,
+                [FromServices] GetAccountPatchHandler reader,
                 [FromServices] ChangeAccountSettingsHandler handler,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
             {
-                var current = await handler.GetPatchModelAsync(accountId, cancellationToken);
+                var current = await reader.HandleAsync(new GetAccountPatchQuery(accountId), cancellationToken);
                 if (current.IsFailure)
                     return Problems.From(current.Error);
 
@@ -38,18 +40,15 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
                     return Problems.From(patched.Error);
 
                 return await handler.HandleAsync(
-                    accountId,
-                    patched.Value,
-                    current.Value.Version,
+                    new ChangeAccountSettingsCommand(accountId, patched.Value, current.Value.Version),
                     cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
                         // Override: a patched value the domain refuses is 422 (the patch document itself was valid).
                         AccountErrors.InvalidName e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                        AccountErrors.InvalidWithdrawalLimit e => Problems.Create(
-                            e,
-                            StatusCodes.Status422UnprocessableEntity),
+                        AccountErrors.InvalidWithdrawalLimit e =>
+                            Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
                         _ => Problems.From(error),
                     });
             })

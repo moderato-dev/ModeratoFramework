@@ -2,11 +2,14 @@ using System.Diagnostics.CodeAnalysis;
 using Moderato.AspNetCore.Identity;
 using Moderato.Authorization;
 using Moderato.Context;
+using Moderato.Contracts;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 
 namespace Moderato.Modules.Identity.TwoFactor;
+
+internal sealed record ResetTwoFactorOfUserCommand(AppUserId UserId);
 
 // Who resets it takes a protection away: a person does it, never an AI client.
 [OnlyInApp]
@@ -16,22 +19,24 @@ internal sealed class ResetTwoFactorOfUser(
     TwoFactorResets resets,
     UserGuard guard,
     ICurrentUser currentUser
-)
+) : ICommandHandler<ResetTwoFactorOfUserCommand, Result<ResetTwoFactorError>>
 {
-    public async Task<Result<ResetTwoFactorError>> HandleAsync(AppUserId userId, CancellationToken cancellationToken)
+    public async Task<Result<ResetTwoFactorError>> HandleAsync(
+        ResetTwoFactorOfUserCommand command,
+        CancellationToken cancellationToken)
     {
         var allowed = await guard.CheckAsync(
-            userId.Value,
+            command.UserId.Value,
             IdentityPermissions.UsersResetTwoFactor,
             cancellationToken);
         if (allowed.IsFailure)
             return allowed.Failure;
 
-        if (currentUser.UserId == userId.ToString())
+        if (currentUser.UserId == command.UserId.ToString())
             return new OwnSecondStepError();
 
-        if (await steps.FindUserAsync(userId.ToString()) is not { } user)
-            return new UserNotFoundError(userId.Value);
+        if (await steps.FindUserAsync(command.UserId.ToString()) is not { } user)
+            return new UserNotFoundError(command.UserId.Value);
 
         if (!user.TwoFactorEnabled)
             return new TwoFactorOffError();

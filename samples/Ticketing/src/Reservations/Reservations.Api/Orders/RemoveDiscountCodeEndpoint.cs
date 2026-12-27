@@ -19,7 +19,7 @@ public sealed class RemoveDiscountCodeEndpoint : IEndpoint
                 [FromRoute] OrderId orderId,
                 [FromServices] RemoveDiscountCodeHandler handler,
                 CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, cancellationToken).ToNoContent())
+                await handler.HandleAsync(new RemoveDiscountCodeCommand(orderId), cancellationToken).ToNoContent())
            .WithName("RemoveDiscountCode")
            .WithSummary("Removes the discount code from a pending order; the group discount stays automatic.")
            .RequireAnyPermission(ReservationsPermissions.OrdersPlace, ReservationsPermissions.OrdersManage)

@@ -8,6 +8,8 @@ using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Requests;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Problems = Moderato.AspNetCore.ProblemDetails.Problems;
 

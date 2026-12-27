@@ -1,5 +1,6 @@
+using Catalog.Application.Contracts.Halls.Requests;
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Halls;
 using Catalog.Domain.Shared.Halls;
 using Microsoft.AspNetCore.Builder;
@@ -24,7 +25,9 @@ public sealed class ChangeHallLayoutEndpoint : IEndpoint
                 [FromServices] ChangeHallLayoutHandler handler,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(hallId, request, expected.Version, cancellationToken).ToResult(
+                handler.HandleAsync(
+                    new ChangeHallLayoutCommand(hallId, request, expected.Version),
+                    cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("ChangeHallLayout")
            .WithSummary("Replaces a hall's seating; not while performances are still to come in the hall.")

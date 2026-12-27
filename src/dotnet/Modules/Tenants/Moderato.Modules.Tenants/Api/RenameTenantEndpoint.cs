@@ -7,6 +7,8 @@ using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.AspNetCore;
 using Moderato.Modules.Tenants.Application;
+using Moderato.Modules.Tenants.Contracts.Requests;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.MultiTenancy.Primitives;
 
@@ -18,7 +20,9 @@ internal sealed class RenameTenantEndpoint : IEndpoint
         app.MapPut("/{tenantId}",
             ([FromRoute] TenantId tenantId, [FromBody] RenameTenantRequest request, IfMatchVersion expected,
              [FromServices] RenameTenant handler, HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(tenantId, request, expected.Version, cancellationToken).ToResult(
+                handler.HandleAsync(
+                    new RenameTenantCommand(tenantId, request, expected.Version),
+                    cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {

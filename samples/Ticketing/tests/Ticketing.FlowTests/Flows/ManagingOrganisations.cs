@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Moderato.Modules.AuthorizationServer;
 using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Tenants.Contracts.Queries;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Testing.Integration;
 using Reservations.Application.Contracts;

@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Catalog.Application.Contracts.Halls.Responses;
 using Catalog.Application.Contracts.Halls;
 using Catalog.Domain.Halls;
 

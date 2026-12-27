@@ -1,7 +1,8 @@
 using System.Net;
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;

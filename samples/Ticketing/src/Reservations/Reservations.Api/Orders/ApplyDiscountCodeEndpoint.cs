@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.AspNetCore;
+using Reservations.Application.Contracts.Orders.Requests;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders;
 using Reservations.Domain.Shared.Orders;
 
@@ -21,7 +21,9 @@ public sealed class ApplyDiscountCodeEndpoint : IEndpoint
                 [FromBody] ApplyDiscountCodeRequest request,
                 [FromServices] ApplyDiscountCodeHandler handler,
                 CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, request, cancellationToken).ToNoContent())
+                await handler.HandleAsync(
+                    new ApplyDiscountCodeCommand(orderId, request),
+                    cancellationToken).ToNoContent())
            .WithName("ApplyDiscountCode")
            .WithSummary(
                "Applies a discount code to a pending order; it replaces another code, and counts only when it beats "

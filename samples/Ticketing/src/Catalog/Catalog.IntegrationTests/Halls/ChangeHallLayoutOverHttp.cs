@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
-using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Halls.Requests;
 using Catalog.IntegrationTests.Fixtures;
 using Moderato.Testing.Integration;
 

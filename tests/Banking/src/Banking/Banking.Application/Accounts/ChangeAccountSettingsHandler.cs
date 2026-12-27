@@ -1,39 +1,36 @@
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Banking.Application.Accounts;
 
+public sealed record ChangeAccountSettingsCommand(AccountId AccountId, AccountPatch Patched, long ReadVersion);
+
 public sealed class ChangeAccountSettingsHandler(
     IAccountRepository accounts
-)
+) : ICommandHandler<ChangeAccountSettingsCommand, Result<AccountResponse, ChangeAccountSettingsError>>
 {
-    public async Task<Result<(AccountPatch Model, long Version), AccountErrors.NotFound>> GetPatchModelAsync(
-        AccountId accountId, CancellationToken cancellationToken) =>
-        await accounts.GetAsync(accountId, cancellationToken) is { } account
-            ? (
-                new AccountPatch { Name = account.Name.Value, WithdrawalLimit = account.WithdrawalLimit.Value },
-                account.Version)
-            : new AccountErrors.NotFound(accountId);
-
     public async Task<Result<AccountResponse, ChangeAccountSettingsError>> HandleAsync(
-        AccountId accountId, AccountPatch patched, long readVersion, CancellationToken cancellationToken)
+        ChangeAccountSettingsCommand command,
+        CancellationToken cancellationToken)
     {
-        var name = AccountName.Create(patched.Name);
+        var name = AccountName.Create(command.Patched.Name);
         if (name.IsFailure)
             return name.Failure;
 
-        var limit = WithdrawalLimit.Create(patched.WithdrawalLimit);
+        var limit = WithdrawalLimit.Create(command.Patched.WithdrawalLimit);
         if (limit.IsFailure)
             return limit.Failure;
 
-        var account = await accounts.GetAsync(accountId, cancellationToken);
+        var account = await accounts.GetAsync(command.AccountId, cancellationToken);
         if (account is null)
-            return new AccountErrors.NotFound(accountId);
+            return new AccountErrors.NotFound(command.AccountId);
 
-        if (account.Version != readVersion)
+        if (account.Version != command.ReadVersion)
             return new ConcurrencyConflictError();
 
         var renamed = account.Rename(name.Value);

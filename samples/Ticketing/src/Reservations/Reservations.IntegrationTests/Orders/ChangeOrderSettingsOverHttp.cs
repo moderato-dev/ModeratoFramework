@@ -1,8 +1,9 @@
 using System.Net;
 using Moderato.Contracts;
 using Moderato.Testing.Integration;
+using Reservations.Application.Contracts.Orders.Requests;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.IntegrationTests.Fixtures;
 

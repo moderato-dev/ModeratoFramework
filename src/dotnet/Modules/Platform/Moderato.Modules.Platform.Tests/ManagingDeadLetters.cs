@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Moderato.Modules.Platform.Contracts.Responses;
 using Moderato.Modules.Platform.Contracts;
 using Moderato.Modules.Platform.Tests.Fixtures;
 

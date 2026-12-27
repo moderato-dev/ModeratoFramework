@@ -1,4 +1,6 @@
+using Catalog.Application.Contracts.Halls.Requests;
 using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Performances.Requests;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Halls;
 using Catalog.Application.Performances;
@@ -12,7 +14,7 @@ using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
-using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.DiscountCodes.Requests;
 using Reservations.Application.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes.Errors;
 using Ticketing.Host.SigningUp;
@@ -184,13 +186,12 @@ public static partial class DemoData
 
         var performanceId = scheduled.Value.PerformanceId;
         var draft = await services.GetRequiredService<GetPerformanceHandler>().HandleAsync(
-            performanceId,
+            new GetPerformanceQuery(performanceId),
             cancellationToken);
         if (draft.IsFailure)
             throw Failed(title, draft.Error);
 
-        var priced = await services.GetRequiredService<SetPriceListHandler>()
-            .HandleAsync(performanceId, new SetPriceListRequest
+        var prices = new SetPriceListRequest
         {
             Prices = [.. Zones.SelectMany(zone => Enum.GetValues<TicketType>().Select(type => new TicketPrice
             {
@@ -198,12 +199,15 @@ public static partial class DemoData
                     ? zone.AdultPriceInCents
                     : zone.AdultPriceInCents * 7 / 10,
             }))],
-        }, draft.Value.Version, cancellationToken);
+        };
+        var priced = await services.GetRequiredService<SetPriceListHandler>().HandleAsync(
+            new SetPriceListCommand(performanceId, prices, draft.Value.Version),
+            cancellationToken);
         if (priced.IsFailure)
             throw Failed(title, priced.Error);
 
         var onSale = await services.GetRequiredService<PutPerformanceOnSaleHandler>().HandleAsync(
-            performanceId,
+            new PutPerformanceOnSaleCommand(performanceId),
             cancellationToken);
         if (onSale.IsFailure)
             throw Failed(title, onSale.Error);

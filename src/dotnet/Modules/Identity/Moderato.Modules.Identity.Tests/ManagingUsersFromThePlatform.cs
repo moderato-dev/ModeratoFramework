@@ -9,7 +9,9 @@ using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Identity.Tests;
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants;
 using Moderato.Modules.Tenants.Contracts;
 

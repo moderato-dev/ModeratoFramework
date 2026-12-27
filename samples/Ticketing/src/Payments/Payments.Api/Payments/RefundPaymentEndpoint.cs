@@ -6,8 +6,9 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.AspNetCore;
 using Moderato.Idempotency.AspNetCore;
+using Payments.Application.Contracts.Payments.Requests;
+using Payments.Application.Contracts.Payments.Responses;
 using Payments.Application.Contracts;
-using Payments.Application.Contracts.Payments;
 using Payments.Application.Payments;
 using Payments.Domain.Shared.Payments;
 
@@ -22,7 +23,7 @@ public sealed class RefundPaymentEndpoint : IEndpoint
                 [FromBody] RefundPaymentRequest request,
                 [FromServices] RefundPaymentHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(paymentId, request, cancellationToken)
+                handler.HandleAsync(new RefundPaymentCommand(paymentId, request), cancellationToken)
                     .ToResult(
                         ok => TypedResults.AcceptedAtRoute(ok, "GetPaymentForOrder", new { orderId = ok.OrderId })))
            .WithName("RefundPayment")

@@ -37,14 +37,14 @@ services.AddSettings<SanctionsSettings>(SanctionsSettings.Section, settings => s
 // Banking.Application/Customers/SetSanctionsApiKeyHandler.cs
 public sealed class SetSanctionsApiKeyHandler(
     ISettingsWriter settings
-)
+) : ICommandHandler<SetSanctionsApiKeyRequest, Result<ChangeSettingsError>>
 {
     public Task<Result<ChangeSettingsError>> HandleAsync(
-        SetSanctionsApiKeyRequest request,
+        SetSanctionsApiKeyRequest command,
         CancellationToken cancellationToken) =>
         settings.ChangeAsync<SanctionsSettings>(
             SettingLayer.Tenant,
-            change => change.SetSecret(s => s.ApiKey, request.ApiKey),   // sets or replaces it
+            change => change.SetSecret(s => s.ApiKey, command.ApiKey),   // sets or replaces it
             cancellationToken);
 }
 ```

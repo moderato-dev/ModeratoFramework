@@ -17,6 +17,7 @@ using Moderato.AspNetCore.Identity.Tests;
 using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy;

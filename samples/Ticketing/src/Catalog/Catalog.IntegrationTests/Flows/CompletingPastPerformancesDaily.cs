@@ -1,4 +1,4 @@
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Events;
 using Catalog.Application.Performances.Jobs;
 using Catalog.Domain.Shared.Performances;
 using Catalog.IntegrationTests.Fixtures;

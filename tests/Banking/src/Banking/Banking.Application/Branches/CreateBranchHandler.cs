@@ -1,6 +1,8 @@
+using Banking.Application.Contracts.Branches.Requests;
+using Banking.Application.Contracts.Branches.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Branches;
 using Banking.Domain.Shared.Branches;
+using Moderato.Contracts;
 using Moderato.Results;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
@@ -8,27 +10,29 @@ using Moderato.Units.Primitives;
 namespace Banking.Application.Branches;
 
 // <snippet:create-unit>
+public sealed record CreateBranchCommand(UnitId RegionId, CreateBranchRequest Request);
+
 public sealed class CreateBranchHandler(
     IUnitAccess access,
     IUnitRepository<Region> regions,
     IUnitRepository<Branch> branches,
     TimeProvider time
-)
+) : ICommandHandler<CreateBranchCommand, Result<CreateBranchResponse, CreateUnitError>>
 {
     public async Task<Result<CreateBranchResponse, CreateUnitError>> HandleAsync(
-        UnitId regionId,
-        CreateBranchRequest request,
+        CreateBranchCommand command,
         CancellationToken cancellationToken)
     {
         // The repository checks no permission: the use case does, on the parent.
         var visible = await access.GetAsync(BankingPermissions.BranchesCreate, cancellationToken);
-        if (!visible.Contains(regionId) || await regions.GetAsync(regionId, cancellationToken) is not { } region)
-            return new UnitNotFoundError(regionId);
+        if (!visible.Contains(command.RegionId)
+            || await regions.GetAsync(command.RegionId, cancellationToken) is not { } region)
+            return new UnitNotFoundError(command.RegionId);
 
-        if (await branches.SlugExistsBelowAsync(regionId, request.Slug, cancellationToken))
-            return new UnitSlugTakenError(request.Slug);
+        if (await branches.SlugExistsBelowAsync(command.RegionId, command.Request.Slug, cancellationToken))
+            return new UnitSlugTakenError(command.Request.Slug);
 
-        var branch = Branch.Create(region, request.Slug, request.Name, time);
+        var branch = Branch.Create(region, command.Request.Slug, command.Request.Name, time);
         if (branch.IsFailure)
             return branch.Failure;
 

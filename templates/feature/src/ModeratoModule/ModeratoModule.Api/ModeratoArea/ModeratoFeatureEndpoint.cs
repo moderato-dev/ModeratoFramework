@@ -34,7 +34,16 @@ using Moderato.AspNetCore.ETags;
 //#if (isCommand || isGet)
 using Moderato.AspNetCore.ProblemDetails;
 //#endif
+//#if (requiresPermission)
 using ModeratoModule.Application.Contracts.ModeratoArea;
+//#endif
+//#if (isPage)
+using ModeratoModule.Application.Contracts.ModeratoArea.Queries;
+//#endif
+//#if (isCommand)
+using ModeratoModule.Application.Contracts.ModeratoArea.Requests;
+//#endif
+using ModeratoModule.Application.Contracts.ModeratoArea.Responses;
 using ModeratoModule.Application.ModeratoArea;
 //#if (isGet)
 using ModeratoModule.Domain.Shared;
@@ -78,7 +87,7 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
                 [FromServices] ModeratoFeatureHandler handler,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(moderatoAggregateId, cancellationToken).ToResult(
+                handler.HandleAsync(new ModeratoFeatureQuery(moderatoAggregateId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("ModeratoFeature")
            .WithSummary("ModeratoFeature.")

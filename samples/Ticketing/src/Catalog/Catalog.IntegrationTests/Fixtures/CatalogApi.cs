@@ -1,5 +1,5 @@
+using Catalog.Application.Contracts.Performances.Events;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Venues;
 using Catalog.Database.Migrations;
 using Catalog.Domain.Performances;

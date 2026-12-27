@@ -1,6 +1,6 @@
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +20,9 @@ public sealed class ChangeAccountLimitsEndpoint : IEndpoint
                 [FromBody] ChangeAccountLimitsRequest request,
                 [FromServices] ChangeAccountLimitsHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(SettingLayer.Tenant, request, cancellationToken).ToNoContent(
+                handler.HandleAsync(
+                    new ChangeAccountLimitsCommand(SettingLayer.Tenant, request),
+                    cancellationToken).ToNoContent(
                     error => error switch
                     {
                         SettingsErrors.Invalid e => Problems.Validation(e, nameof(request.MaxAccountsPerCustomer)),

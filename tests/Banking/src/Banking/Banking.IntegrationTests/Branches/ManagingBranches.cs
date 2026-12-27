@@ -1,6 +1,6 @@
 using System.Net;
+using Banking.Application.Contracts.Branches.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Branches;
 using Banking.Domain.Customers;
 using Banking.Domain.SafeDepositBoxes;
 using Banking.Domain.Shared.Branches;

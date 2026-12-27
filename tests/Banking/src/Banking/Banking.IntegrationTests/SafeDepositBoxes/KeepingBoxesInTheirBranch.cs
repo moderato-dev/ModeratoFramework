@@ -1,4 +1,4 @@
-using Banking.Application.Contracts.SafeDepositBoxes;
+using Banking.Application.Contracts.SafeDepositBoxes.Responses;
 using Banking.Application.SafeDepositBoxes;
 using Banking.Domain.Customers;
 using Banking.Domain.SafeDepositBoxes;
@@ -65,7 +65,7 @@ public sealed class KeepingBoxesInTheirBranch(
             return await new BoxesInRegionHandler(
                     new FixedAccess(access(tree)),
                     services.GetRequiredService<IBoxesInRegionReadStore>())
-                .HandleAsync(new PageRequest(), Cancellation);
+                .HandleAsync(new BoxesInRegionQuery(new PageRequest()), Cancellation);
         });
 
     private Task<bool> IsVisibleAsync(UnitId region, UnitId branch, SafeDepositBoxId box) =>

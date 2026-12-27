@@ -99,7 +99,7 @@ internal static class TwoFactorEndpoints
         app.MapPost("/users/{userId}/two-factor/reset",
             ([FromRoute] AppUserId userId, [FromServices] ResetTwoFactorOfUser handler,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(userId, cancellationToken).ToNoContent())
+                handler.HandleAsync(new ResetTwoFactorOfUserCommand(userId), cancellationToken).ToNoContent())
            .WithName("ResetTwoFactor")
            .WithSummary("Takes the second step of a local account away: the user is signed out everywhere, gets a mail "
                + "and sets up a new one at the next sign-in.")

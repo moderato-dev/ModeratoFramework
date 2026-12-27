@@ -1,5 +1,6 @@
 using Moderato.Contracts;
-using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Audit.Contracts.Queries;
+using Moderato.Modules.Audit.Contracts.Responses;
 
 namespace Moderato.Modules.Audit.Application;
 

@@ -1,5 +1,5 @@
+using Catalog.Application.Contracts.Venues.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Venues;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

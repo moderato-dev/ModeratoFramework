@@ -1,8 +1,9 @@
 using System.Linq.Expressions;
 using Moderato.Contracts;
 using Moderato.Settings.Abstractions;
-using Reservations.Application.Contracts.DiscountCodes;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.DiscountCodes.Responses;
+using Reservations.Application.Contracts.Orders.Requests;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Domain.Orders;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;

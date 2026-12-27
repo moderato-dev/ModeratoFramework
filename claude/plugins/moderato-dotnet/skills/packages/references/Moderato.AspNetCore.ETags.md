@@ -11,7 +11,7 @@ Optimistic concurrency over HTTP: the aggregate version as a strong `ETag`, `HEA
 // GET + HEAD in one endpoint (ASP.NET Core answers HEAD on a MapGet route with 405)
 app.MapGetAndHead("/accounts/{accountId}", ([FromRoute] AccountId accountId, [FromServices] GetAccountHandler handler, HttpContext context,
     CancellationToken cancellationToken) =>
-        handler.HandleAsync(accountId, cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
+        handler.HandleAsync(new GetAccountQuery(accountId), cancellationToken).ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
    .RequireAuthorization(BankingPermissions.AccountsRead)
    .Produces<AccountResponse>().ProducesETag().ProducesProblem(404);
 
@@ -20,18 +20,18 @@ app.MapGetAndHead("/accounts/{accountId}", ([FromRoute] AccountId accountId, [Fr
 // PUT: If-Match required; the expected version is a typed parameter (binds itself), the handler compares it
 app.MapPut("/accounts/{accountId}", ([FromRoute] AccountId accountId, [FromBody] RenameAccountRequest request, IfMatchVersion expected,
     [FromServices] RenameAccountHandler handler, HttpContext context, CancellationToken cancellationToken) =>
-        handler.HandleAsync(accountId, request, expected.Version, cancellationToken)
+        handler.HandleAsync(new RenameAccountCommand(accountId, request, expected.Version), cancellationToken)
             .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))   // StaleVersionError 412, ConcurrencyConflictError 409
    .RequireIfMatch();
 
 // PATCH: current values → patch model → ApplyWithTests → handler (rules → 422)
 app.MapPatch("/accounts/{accountId}", async ([FromRoute] AccountId accountId, [FromBody] JsonPatchDocument<AccountPatch> patch, ...) =>
 {
-    var current = await reader.GetPatchModelAsync(accountId, cancellationToken);   // AccountPatch + version
+    var current = await reader.HandleAsync(new GetAccountPatchQuery(accountId), cancellationToken);   // AccountPatch + version
     var patched = patch.ApplyWithTests(current.Model);
     if (patched.IsFailure)
         return Problems.From(patched.Error);   // PatchConflictError 409 (fields: ["/name"]), InvalidPatchError 400 (path, reason)
-    return await handler.HandleAsync(accountId, patched.Value, current.Version, cancellationToken).ToResult(...);
+    return await handler.HandleAsync(new ChangeAccountSettingsCommand(accountId, patched.Value, current.Version), cancellationToken).ToResult(...);
 });
 ```
 

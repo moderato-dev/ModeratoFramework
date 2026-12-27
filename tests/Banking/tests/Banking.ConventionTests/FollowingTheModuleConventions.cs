@@ -29,7 +29,7 @@ public sealed class FollowingTheModuleConventions
     public void Other_modules_are_reached_only_through_their_contracts() => Banking.ModulesReferenceOnlyContracts();
 
     [Fact]
-    public void Every_handler_takes_a_CancellationToken() => Banking.HandlersTakeCancellationToken();
+    public void Every_handler_implements_the_contract() => Banking.HandlersImplementTheContract();
 
     [Fact]
     public void Every_use_case_saves_through_one_repository() => Banking.HandlersWriteThroughOneRepository();

@@ -26,7 +26,7 @@ public sealed class AccountTools(
         CustomerId customerId,
         CustomerAccountsQuery query,
         CancellationToken cancellationToken) =>
-        customerAccounts.HandleAsync(customerId, query, cancellationToken);
+        customerAccounts.HandleAsync(new ListCustomerAccountsQuery(customerId, query), cancellationToken);
 
     [McpServerTool]
     [Description("Opens an account for a customer. A customer has a maximum number of open accounts.")]
@@ -35,7 +35,7 @@ public sealed class AccountTools(
         CustomerId customerId,
         OpenAccountRequest request,
         CancellationToken cancellationToken) =>
-        openAccount.HandleAsync(customerId, request, cancellationToken)
+        openAccount.HandleAsync(new OpenAccountCommand(customerId, request), cancellationToken)
             .WithArgument(error => error is AccountErrors.InvalidName ? "request.name" : null);
 }
 ```
@@ -121,7 +121,7 @@ A critical action (a refund) has no tool. A tool can send the user to the page: 
 [McpServerResource(UriTemplate = "accounts://{accountId}/statement", MimeType = "text/markdown")]
 [Authorize(Policy = BankingPermissions.AccountsRead)]
 public Task<string> Statement(AccountId accountId, CancellationToken cancellationToken) =>
-    getStatement.HandleAsync(accountId, cancellationToken).ToResource();   // an error of the use case → MCP error
+    getStatement.HandleAsync(new GetStatementQuery(accountId), cancellationToken).ToResource();   // an error of the use case → MCP error
 ```
 - Not every client reads resources: give the same data in a tool too.
 - Progress: a parameter `IProgress<ProgressNotificationValue>`; it reaches clients that ask for it, during the call.

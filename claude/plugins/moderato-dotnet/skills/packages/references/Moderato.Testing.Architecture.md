@@ -29,7 +29,7 @@ public sealed class FollowingTheModuleConventions
     public void Other_modules_are_reached_only_through_their_contracts() => Banking.ModulesReferenceOnlyContracts();
 
     [Fact]
-    public void Every_handler_takes_a_CancellationToken() => Banking.HandlersTakeCancellationToken();
+    public void Every_handler_implements_the_contract() => Banking.HandlersImplementTheContract();
 
     [Fact]
     public void Every_use_case_saves_through_one_repository() => Banking.HandlersWriteThroughOneRepository();
@@ -62,9 +62,9 @@ public sealed class FollowingTheModuleConventions
 
 A failure reads:
 ```
-Convention violated: Handlers take a CancellationToken.
-  - Banking.Application.Accounts.CloseAccountHandler.HandleAsync
-  - Banking.Application.Accounts.CloseAccountHandler.ReopenAsync
+Convention violated: A use-case handler implements IQueryHandler<TQuery, TResult> or ICommandHandler<TCommand, TResult> and has no other public method (ADR-0072).
+  - Banking.Application.Accounts.OpenAccountHandler implements neither
+  - Banking.Application.Accounts.CloseAccountHandler.ReopenAsync is beside the contract
 2 violation(s).
 ```
 
@@ -75,8 +75,8 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |-|-|-|
 |Modules reference only other modules' `Application.Contracts`, a framework module's `.Contracts`, nothing of the audit module|`ModulesReferenceOnlyContracts()`|Assemblies. Also analyzer MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|Assemblies; `AllowDomainReferences("Acme.*")` for more BCL-only packages. Also MOD0503/0504|
-|Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes; not an `AuthorizationHandler<,>`)|
-|A use-case handler writes through one repository (ADR-0021)|`HandlersWriteThroughOneRepository(params exceptions)`|Application assembly: `*Handler` classes and `IIntegrationEventHandler<T>`; calls of `Save…Async`, `Add…Async`, `Update…Async`, `Delete…Async`, `Remove…Async` on a `*Repository`, in private methods and lambdas too. Two saves on one path: MOD0405|
+|A use-case handler implements `IQueryHandler` or `ICommandHandler`, nothing else public (ADR-0072)|`HandlersImplementTheContract(params exceptions)`|Application assembly: `*Handler` classes, not an `AuthorizationHandler<,>`|
+|A use-case handler writes through one repository (ADR-0021)|`HandlersWriteThroughOneRepository(params exceptions)`|Application assembly: `IQueryHandler`, `ICommandHandler` and `IIntegrationEventHandler<T>`; calls of `Save…Async`, `Add…Async`, `Update…Async`, `Delete…Async`, `Remove…Async` on a `*Repository`, in private methods and lambdas too. Two saves on one path: MOD0405|
 |Endpoints leave resource checks to the handler (ADR-0049)|`EndpointsLeaveResourceChecksToHandlers()`|Api assembly: no method, lambda, constructor, field or property takes `IAuthorizationService` or `ICurrentUser`|
 |A use case with `[OnlyInApp]` stays in the app (ADR-0067)|`OnlyInAppUseCasesStayInTheApp()`|Api assembly: a class with `[McpServerTool]` or `[McpServerResource]` methods, or an endpoint with `AcceptAccessToken()`/`RequireAccessToken()`, uses no marked handler, also not through another class of the assembly|
 |A tool for AI clients is a thin adapter (ADR-0067)|`ToolsAreThinAdapters()`|Api assembly: each `[McpServerTool]` method names a permission (`[Authorize(Policy = …)]` or `[AllowAnonymous]`), calls one `*Handler` of the Application assembly (none for a tool that answers `InAppAction`) and no port or domain type, and answers a list as `PagedResult<T>` with a `PageRequest`|

@@ -1,5 +1,5 @@
 using Moderato.Messaging.Abstractions;
-using Payments.Application.Contracts.Payments;
+using Payments.Application.Contracts.Payments.Events;
 using Payments.Domain.Payments;
 using Payments.Domain.Shared.Payments;
 using Payments.Domain.Shared.Payments.Errors;

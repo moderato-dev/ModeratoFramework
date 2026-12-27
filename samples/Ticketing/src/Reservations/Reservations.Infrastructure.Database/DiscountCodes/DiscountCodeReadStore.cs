@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
-using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.DiscountCodes.Queries;
+using Reservations.Application.Contracts.DiscountCodes.Responses;
 using Reservations.Application.DiscountCodes;
 
 namespace Reservations.Infrastructure.Database.DiscountCodes;

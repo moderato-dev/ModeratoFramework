@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Modules.Platform.Application;
+using Moderato.Modules.Platform.Contracts.Queries;
+using Moderato.Modules.Platform.Contracts.Responses;
 using Moderato.Modules.Platform.Contracts;
 
 namespace Moderato.Modules.Platform.Api;
@@ -27,7 +29,7 @@ internal sealed class ViewDeadLetterContentEndpoint : IEndpoint
         app.MapQuery("/dead-letters/content",
             ([FromBody] DeadLetterRef reference, [FromServices] ViewDeadLetterContent handler,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(reference, cancellationToken).ToOk())
+                handler.HandleAsync(new ViewDeadLetterContentQuery(reference), cancellationToken).ToOk())
            .WithName("ViewDeadLetterContent")
            .WithSummary("Shows the content of one dead letter. Needs its own permission; every view is audited.")
            .RequireAuthorization(PlatformPermissions.DeadLettersContent)
@@ -41,7 +43,7 @@ internal sealed class ReplayDeadLetterEndpoint : IEndpoint
         app.MapPost("/dead-letters/replay",
             ([FromBody] DeadLetterRef reference, [FromServices] ReplayDeadLetter handler,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(reference, cancellationToken).ToNoContent())
+                handler.HandleAsync(new ReplayDeadLetterCommand(reference), cancellationToken).ToNoContent())
            .WithName("ReplayDeadLetter")
            .WithSummary("Delivers a dead message or runs a dead job again, in its own tenant. Only in the app.")
            .RequireAuthorization(PlatformPermissions.DeadLettersReplay)
@@ -54,7 +56,7 @@ internal sealed class DiscardDeadLetterEndpoint : IEndpoint
         app.MapPost("/dead-letters/discard",
             ([FromBody] DeadLetterRef reference, [FromServices] DiscardDeadLetter handler,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(reference, cancellationToken).ToNoContent())
+                handler.HandleAsync(new DiscardDeadLetterCommand(reference), cancellationToken).ToNoContent())
            .WithName("DiscardDeadLetter")
            .WithSummary("Removes a dead message or job for good. Only in the app.")
            .RequireAuthorization(PlatformPermissions.DeadLettersDiscard)

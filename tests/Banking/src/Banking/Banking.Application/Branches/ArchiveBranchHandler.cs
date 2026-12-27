@@ -1,22 +1,28 @@
 using Banking.Application.Contracts;
 using Banking.Domain.Shared.Branches;
+using Moderato.Contracts;
 using Moderato.Results;
 using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
 
 namespace Banking.Application.Branches;
 
+public sealed record ArchiveBranchCommand(UnitId BranchId);
+
 public sealed class ArchiveBranchHandler(
     IUnitAccess access,
     IUnitRepository<Branch> branches,
     TimeProvider time
-)
+) : ICommandHandler<ArchiveBranchCommand, Result<ChangeUnitStatusError>>
 {
-    public async Task<Result<ChangeUnitStatusError>> HandleAsync(UnitId branchId, CancellationToken cancellationToken)
+    public async Task<Result<ChangeUnitStatusError>> HandleAsync(
+        ArchiveBranchCommand command,
+        CancellationToken cancellationToken)
     {
         var visible = await access.GetAsync(BankingPermissions.BranchesManage, cancellationToken);
-        if (!visible.Contains(branchId) || await branches.GetAsync(branchId, cancellationToken) is not { } branch)
-            return new UnitNotFoundError(branchId);
+        if (!visible.Contains(command.BranchId)
+            || await branches.GetAsync(command.BranchId, cancellationToken) is not { } branch)
+            return new UnitNotFoundError(command.BranchId);
 
         var archived = branch.Archive(time);
         if (archived.IsFailure)

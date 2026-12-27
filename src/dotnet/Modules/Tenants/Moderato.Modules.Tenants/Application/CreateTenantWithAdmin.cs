@@ -1,5 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Contracts;
 using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Tenants.Contracts.Requests;
+using Moderato.Modules.Tenants.Contracts.Responses;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Results;
 
@@ -7,14 +10,14 @@ namespace Moderato.Modules.Tenants.Application;
 
 internal sealed class CreateTenantWithAdmin(
     ITenantCreator tenantCreator
-)
+) : ICommandHandler<CreateTenantRequest, Result<TenantResponse, CreateTenantWithAdminError>>
 {
     public async Task<Result<TenantResponse, CreateTenantWithAdminError>> HandleAsync(
-        CreateTenantRequest request,
+        CreateTenantRequest command,
         CancellationToken cancellationToken)
     {
-        var tenant = new NewTenant(request.Slug, request.Name);
-        if (string.IsNullOrWhiteSpace(request.FirstAdminEmail))
+        var tenant = new NewTenant(command.Slug, command.Name);
+        if (string.IsNullOrWhiteSpace(command.FirstAdminEmail))
         {
             var created = await tenantCreator.CreateAsync(tenant, cancellationToken).ConfigureAwait(false);
             return created.MapError(error => (CreateTenantWithAdminError)error);
@@ -28,7 +31,7 @@ internal sealed class CreateTenantWithAdmin(
                 if (services.GetService<ITenantAdmins>() is not { } admins)
                     return new FirstAdminNotSupportedError();
 
-                var named = await admins.NameFirstAsync(request.FirstAdminEmail, token).ConfigureAwait(false);
+                var named = await admins.NameFirstAsync(command.FirstAdminEmail, token).ConfigureAwait(false);
                 return named.MapError(error => (CreateTenantWithAdminError)error);
             },
             cancellationToken).ConfigureAwait(false);

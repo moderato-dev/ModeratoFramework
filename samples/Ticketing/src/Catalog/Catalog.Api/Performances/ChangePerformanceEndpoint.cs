@@ -1,5 +1,6 @@
+using Catalog.Application.Contracts.Performances.Requests;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
@@ -22,11 +23,14 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
             async (
                 [FromRoute] PerformanceId performanceId,
                 [FromBody] JsonPatchDocument<PerformancePatch> patch,
+                [FromServices] GetPerformancePatchHandler reader,
                 [FromServices] ChangePerformanceHandler handler,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
             {
-                var current = await handler.GetPatchModelAsync(performanceId, cancellationToken);
+                var current = await reader.HandleAsync(
+                    new GetPerformancePatchQuery(performanceId),
+                    cancellationToken);
                 if (current.IsFailure)
                     return Problems.From(current.Error);
 
@@ -35,9 +39,7 @@ public sealed class ChangePerformanceEndpoint : IEndpoint
                     return Problems.From(patched.Error);
 
                 return await handler.HandleAsync(
-                    performanceId,
-                    patched.Value,
-                    current.Value.Version,
+                    new ChangePerformanceCommand(performanceId, patched.Value, current.Value.Version),
                     cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch

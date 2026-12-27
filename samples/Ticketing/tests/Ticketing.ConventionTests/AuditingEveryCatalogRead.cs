@@ -1,4 +1,4 @@
-using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Halls.Responses;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing;

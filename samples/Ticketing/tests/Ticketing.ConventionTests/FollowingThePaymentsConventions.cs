@@ -25,7 +25,7 @@ public sealed class FollowingThePaymentsConventions
     public void Other_modules_are_reached_only_through_their_contracts() => Conventions.ModulesReferenceOnlyContracts();
 
     [Fact]
-    public void Every_handler_takes_a_CancellationToken() => Conventions.HandlersTakeCancellationToken();
+    public void Every_handler_implements_the_contract() => Conventions.HandlersImplementTheContract();
 
     [Fact]
     public void Every_use_case_saves_through_one_repository() => Conventions.HandlersWriteThroughOneRepository();

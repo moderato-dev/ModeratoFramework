@@ -1,7 +1,7 @@
 using System.Net;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity.Tests;
-using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Contracts.Responses;
 
 namespace Moderato.Modules.Identity.Tests;
 

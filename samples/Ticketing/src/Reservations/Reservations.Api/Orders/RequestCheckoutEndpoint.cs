@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.AspNetCore;
+using Reservations.Application.Contracts.Orders.Requests;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Orders.Errors;
@@ -22,7 +22,9 @@ public sealed class RequestCheckoutEndpoint : IEndpoint
                 [FromBody] RequestCheckoutRequest request,
                 [FromServices] RequestCheckoutHandler handler,
                 CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, request, cancellationToken).ToNoContent(error => error switch
+                await handler.HandleAsync(
+                    new RequestCheckoutCommand(orderId, request),
+                    cancellationToken).ToNoContent(error => error switch
                 {
                     OrderErrors.InvalidBuyer e => Problems.Validation(e, e.Reason == BuyerProblem.EmailInvalid
                         ? nameof(RequestCheckoutRequest.BuyerEmail) : nameof(RequestCheckoutRequest.BuyerName)),

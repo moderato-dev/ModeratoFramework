@@ -1,5 +1,6 @@
 using Banking.Application.Branches;
-using Banking.Application.Contracts.Branches;
+using Banking.Application.Contracts.Branches.Requests;
+using Banking.Application.Contracts.Branches.Responses;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -19,7 +20,7 @@ public sealed class CreateBranchEndpoint : IEndpoint
         app.MapPost("/regions/{regionId}/branches",
             ([FromRoute] UnitId regionId, [FromBody] CreateBranchRequest request,
              [FromServices] CreateBranchHandler handler, CancellationToken cancellationToken) =>
-                handler.HandleAsync(regionId, request, cancellationToken).ToResult(
+                handler.HandleAsync(new CreateBranchCommand(regionId, request), cancellationToken).ToResult(
                     ok => TypedResults.Created((string?)null, ok),
                     error => error switch
                     {

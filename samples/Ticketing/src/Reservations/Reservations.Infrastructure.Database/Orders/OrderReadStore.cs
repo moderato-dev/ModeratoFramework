@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Queries;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.Orders;
 
 namespace Reservations.Infrastructure.Database.Orders;

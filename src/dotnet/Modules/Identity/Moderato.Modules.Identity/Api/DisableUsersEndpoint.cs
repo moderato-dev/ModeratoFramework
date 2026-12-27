@@ -6,6 +6,7 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.Auditing.AspNetCore;
 using Moderato.Localization;
 using Moderato.Modules.Identity.Application;
+using Moderato.Modules.Identity.Contracts.Requests;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Api;

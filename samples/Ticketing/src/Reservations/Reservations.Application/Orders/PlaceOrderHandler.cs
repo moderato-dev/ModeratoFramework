@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Options;
 using Moderato.Context;
+using Moderato.Contracts;
 using Moderato.Results;
-using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Contracts.Orders.Requests;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.Seatings;
 using Reservations.Domain.Orders;
 using Reservations.Domain.Seatings;
@@ -18,31 +20,31 @@ public sealed class PlaceOrderHandler(
     IOptionsSnapshot<OrderSettings> settings,
     ICurrentUser user,
     TimeProvider time
-)
+) : ICommandHandler<PlaceOrderRequest, Result<PlaceOrderResponse, PlaceOrderError>>
 {
     public async Task<Result<PlaceOrderResponse, PlaceOrderError>> HandleAsync(
-        PlaceOrderRequest request,
+        PlaceOrderRequest command,
         CancellationToken cancellationToken)
     {
         var customerId = user.UserId ?? throw new InvalidOperationException("Placing an order needs a signed-in user.");
-        var seating = await seatings.GetAsync(request.PerformanceId, cancellationToken);
+        var seating = await seatings.GetAsync(command.PerformanceId, cancellationToken);
         if (seating is null)
-            return new SeatingErrors.Unknown(request.PerformanceId);
+            return new SeatingErrors.Unknown(command.PerformanceId);
 
-        var priceList = await priceLists.GetAsync(request.PerformanceId, cancellationToken);
+        var priceList = await priceLists.GetAsync(command.PerformanceId, cancellationToken);
         if (priceList is null)
-            return new SeatingErrors.Unknown(request.PerformanceId);
+            return new SeatingErrors.Unknown(command.PerformanceId);
 
         if (priceList.ClosedReason is { } reason)
             return new SeatingErrors.SalesClosed(reason);
 
         if (!priceList.IsOnSale)
-            return new SeatingErrors.Unknown(request.PerformanceId);
+            return new SeatingErrors.Unknown(command.PerformanceId);
 
         var orderId = OrderId.New(time);
         var held = seating.Hold(
             orderId,
-            [.. request.Seats.Select(seat => new SeatRequest(seat.Seat, seat.TicketType))],
+            [.. command.Seats.Select(seat => new SeatRequest(seat.Seat, seat.TicketType))],
             priceList.Prices,
             settings.Value.MaxSeatsPerOrder,
             time);

@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
+using Reservations.Application.Contracts.DiscountCodes.Queries;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.DiscountCodes;
 
 namespace Reservations.Api.DiscountCodes;

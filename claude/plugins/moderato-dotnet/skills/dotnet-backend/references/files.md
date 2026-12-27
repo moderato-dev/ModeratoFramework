@@ -60,29 +60,31 @@ builder.AddModeratoFiles(files =>
 
 ## 3. Use the file in the action
 ```csharp
+public sealed record SetFloorplanCommand(EventId Id, SetFloorplanRequest Request);
+
 public sealed class SetFloorplanHandler(
     IEventRepository events,
     [FromKeyedServices(EventsNames.Module)] IFiles files
-)
+) : ICommandHandler<SetFloorplanCommand, Result<SetFloorplanError>>
 {
     public async Task<Result<SetFloorplanError>> HandleAsync(
-        EventId id,
-        SetFloorplanRequest request,
+        SetFloorplanCommand command,
         CancellationToken cancellationToken)
     {
-        var @event = await events.GetAsync(id, cancellationToken);
+        var @event = await events.GetAsync(command.Id, cancellationToken);
         if (@event is null)
-            return new EventErrors.NotFound(id);
+            return new EventErrors.NotFound(command.Id);
 
-        var owner = EventFiles.OwnerOf(id);
-        var pickedUp = await files.PickUpAsync(EventFiles.Floorplan, request.FileId, owner, cancellationToken);
+        var fileId = command.Request.FileId;
+        var owner = EventFiles.OwnerOf(command.Id);
+        var pickedUp = await files.PickUpAsync(EventFiles.Floorplan, fileId, owner, cancellationToken);
         if (pickedUp.IsFailure)
             return pickedUp.Failure;
 
-        if (@event.FloorplanId is { } replaced && replaced != request.FileId)
+        if (@event.FloorplanId is { } replaced && replaced != fileId)
             files.Remove(owner, replaced);
 
-        @event.SetFloorplan(request.FileId);
+        @event.SetFloorplan(fileId);
         return await events.SaveAsync(@event, cancellationToken);   // saves the pick-up too
     }
 }
@@ -94,7 +96,7 @@ The aggregate keeps the file ID only; name, size and type come from `files.FindA
 app.MapFileUpload("/{id}/floorplan/upload", EventFiles.Floorplan).RequireAuthorization(EventPermissions.Edit);
 
 app.MapGet("/{id}/floorplan", async (EventId id, DownloadFloorplanHandler handler, CancellationToken cancellationToken) =>
-        await handler.HandleAsync(id, cancellationToken).ToFileResult())   // null = 404
+        await handler.HandleAsync(new DownloadFloorplanQuery(id), cancellationToken).ToFileResult())   // null = 404
     .WithName("DownloadFloorplan")
     .RequireAuthorization(EventPermissions.Read);
 ```

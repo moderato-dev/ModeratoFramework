@@ -1,4 +1,5 @@
-using Catalog.Application.Contracts.SigningUp;
+using Catalog.Application.Contracts.SigningUp.Requests;
+using Catalog.Application.Contracts.SigningUp.Responses;
 using Catalog.Domain.Shared.Halls.Errors;
 using Microsoft.AspNetCore.Mvc;
 using Moderato.AspNetCore.Endpoints;

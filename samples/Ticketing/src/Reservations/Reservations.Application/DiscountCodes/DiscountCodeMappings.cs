@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using Moderato.Contracts;
-using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.DiscountCodes.Responses;
 using Reservations.Domain.DiscountCodes;
 using Reservations.Domain.Shared.Seatings;
 

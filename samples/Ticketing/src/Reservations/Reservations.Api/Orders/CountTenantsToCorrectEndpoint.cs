@@ -7,8 +7,8 @@ using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.MultiTenancy.AspNetCore;
 using Moderato.Settings.Abstractions;
+using Reservations.Application.Contracts.Orders.Responses;
 using Reservations.Application.Contracts;
-using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders;
 
 namespace Reservations.Api.Orders;
@@ -23,11 +23,11 @@ public sealed class CountTenantsToCorrectEndpoint : IEndpoint
                 [FromServices] CountTenantsToCorrectHandler handler,
                 CancellationToken cancellationToken) =>
                 handler.HandleAsync(
-                    new()
+                    new CountTenantsToCorrectQuery(new()
                     {
                         MaxSeatsPerOrder = maxSeatsPerOrder,
                         HighestMaxSeatsPerOrder = highestMaxSeatsPerOrder,
-                    },
+                    }),
                     cancellationToken).ToOk(
                     error => error switch
                     {

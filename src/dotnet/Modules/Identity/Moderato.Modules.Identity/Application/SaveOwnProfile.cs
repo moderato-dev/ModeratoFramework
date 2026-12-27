@@ -1,35 +1,38 @@
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts.Requests;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 
 namespace Moderato.Modules.Identity.Application;
 
+internal sealed record SaveOwnProfileCommand(SaveOwnProfileRequest Request, long ExpectedVersion);
+
 internal sealed class SaveOwnProfile(
     IOwnAccountStore accounts,
     ReadOwnAccount reader,
     AccountPage page
-)
+) : ICommandHandler<SaveOwnProfileCommand, Result<OwnAccountResponse, SaveOwnProfileError>>
 {
     public async Task<Result<OwnAccountResponse, SaveOwnProfileError>> HandleAsync(
-        SaveOwnProfileRequest request,
-        long expectedVersion,
+        SaveOwnProfileCommand command,
         CancellationToken cancellationToken)
     {
         if (await accounts.FindAsync(reader.UserId, cancellationToken) is not { } account)
             return new UserNotFoundError(reader.UserId);
 
-        if (account.Profile.Version != expectedVersion)
-            return new StaleVersionError(expectedVersion, account.Profile.Version);
+        if (account.Profile.Version != command.ExpectedVersion)
+            return new StaleVersionError(command.ExpectedVersion, account.Profile.Version);
 
-        var name = request.Name.Trim();
+        var name = command.Request.Name.Trim();
         var fields = page.Fields.ToDictionary(
             field => field.Key,
-            field => Normalized(request.Fields.GetValueOrDefault(field.Key)),
+            field => Normalized(command.Request.Fields.GetValueOrDefault(field.Key)),
             StringComparer.Ordinal);
-        if (RefusalOf(request, account, name, fields) is { } refusal)
+        if (RefusalOf(command.Request, account, name, fields) is { } refusal)
             return refusal;
 
-        account.Profile.Edit(Normalized(request.Language), Normalized(request.TimeZone), fields);
+        account.Profile.Edit(Normalized(command.Request.Language), Normalized(command.Request.TimeZone), fields);
         var saved = await accounts.SaveAsync(account, name, cancellationToken);
         if (saved.IsFailure)
             return saved.Failure;

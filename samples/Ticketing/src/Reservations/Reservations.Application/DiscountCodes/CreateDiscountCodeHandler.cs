@@ -1,5 +1,7 @@
+using Moderato.Contracts;
 using Moderato.Results;
-using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.DiscountCodes.Requests;
+using Reservations.Application.Contracts.DiscountCodes.Responses;
 using Reservations.Domain.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes.Errors;
 
@@ -8,19 +10,19 @@ namespace Reservations.Application.DiscountCodes;
 public sealed class CreateDiscountCodeHandler(
     IDiscountCodeRepository discountCodes,
     TimeProvider time
-)
+) : ICommandHandler<CreateDiscountCodeRequest, Result<CreateDiscountCodeResponse, CreateDiscountCodeError>>
 {
     public async Task<Result<CreateDiscountCodeResponse, CreateDiscountCodeError>> HandleAsync(
-        CreateDiscountCodeRequest request,
+        CreateDiscountCodeRequest command,
         CancellationToken cancellationToken)
     {
         var created = DiscountCode.Create(
-            request.Code,
-            request.Percentage,
-            request.ValidFrom,
-            request.ValidUntil,
-            request.MaxRedemptions,
-            request.PerformanceId,
+            command.Code,
+            command.Percentage,
+            command.ValidFrom,
+            command.ValidUntil,
+            command.MaxRedemptions,
+            command.PerformanceId,
             time);
         if (created.IsFailure)
             return created.Failure;

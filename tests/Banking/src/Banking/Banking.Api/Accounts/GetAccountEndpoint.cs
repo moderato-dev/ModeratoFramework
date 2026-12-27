@@ -1,5 +1,5 @@
 using Banking.Application.Accounts;
-using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Domain.Shared.Accounts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -21,7 +21,7 @@ public sealed class GetAccountEndpoint : IEndpoint
         app.MapGetAndHead("/accounts/{accountId}",
             async ([FromRoute] AccountId accountId, [FromServices] GetAccountHandler handler, HttpContext context,
                    CancellationToken cancellationToken) =>
-                await handler.HandleAsync(accountId, cancellationToken)
+                await handler.HandleAsync(new GetAccountQuery(accountId), cancellationToken)
                     .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetAccount")
            .WithSummary("Reads an account.")

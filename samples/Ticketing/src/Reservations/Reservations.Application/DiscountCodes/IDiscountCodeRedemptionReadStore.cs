@@ -1,4 +1,4 @@
-using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.DiscountCodes.Responses;
 using Reservations.Domain.Shared.Orders;
 
 namespace Reservations.Application.DiscountCodes;

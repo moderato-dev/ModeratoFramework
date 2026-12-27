@@ -2,8 +2,8 @@
 
 ## Modules
 - Split by business domain; the module owns its schema (camelCase, e.g. `banking`), migrations, DbContext, outbox and idempotency store.
-- Need data from another module → call its contract. Something happened others react to → integration event ([messaging.md](messaging.md)).
-- A module can later become a service: contracts → HTTP, events → broker.
+- Need data from another module → ask its query ([Reading another module](#reading-another-module)). Something happened others react to → integration event ([messaging.md](messaging.md)).
+- A module can later become a service: queries → an `IQueryHandler` over HTTP, events → broker.
 - Module names: one constant per module in `Domain.Shared` (`BankingNames.Module` = `"banking"`). The name is the schema and the connection string name, and keys the outbox, idempotency store, jobs, audit policy and message types: camelCase (`customerCare`); routes and permissions use its kebab-case (`customer-care`).
 
 ## Projects per module (`dotnet new moderato-module` creates them)
@@ -13,7 +13,7 @@ Everything of a module lies in `src/<M>/`, its tests included; `tests/` holds on
 |-|-|-|
 |`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors (`<Aggregate>Errors`) + unions (`<Area>/Errors/`), `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Layer.Domain.Shared`|
 |`<M>.Domain`|Aggregates, value objects, ports (repository, integration); domain events in `<Area>/Events/`|`Layer.Domain`|
-|`<M>.Application.Contracts`|Requests, responses, queries, integration events, permissions, message types|`Layer.Contracts`|
+|`<M>.Application.Contracts`|Requests, responses, queries, integration events: `<Area>/Events/`, `Queries/`, `Requests/`, `Responses/`; permissions|`Layer.Contracts`|
 |`<M>.Application`|Handlers, read-store ports, `<Aggregate>Mappings`: `<Area>/`; event handlers and subscribers `<Area>/EventHandlers/`; jobs + args `<Area>/Jobs/`|`Layer.Application`|
 |`<M>.Infrastructure.Database`|Rows, DbContext, repositories, read stores (ports in `Application`)|`Layer.Infrastructure.EfCore`|
 |`<M>.Database.Migrations`|FluentMigrator migrations of the schema; referenced only by the app's Migrator and tests|`Migrations`|
@@ -27,9 +27,10 @@ One folder per aggregate (`<Area>` = the aggregate's plural, `Orders`), never on
 ```
 Domain/Orders/                  Order.cs  OrderLine.cs  IOrderRepository.cs  ...
 Domain/Orders/Events/           OrderPlaced.cs  OrderPaid.cs  ...
+Application.Contracts/Orders/   Events/  Queries/  Requests/  Responses/   (loose: only what two of them use, and permissions)
 Domain.Shared/Orders/           OrderId.cs  OrderState.cs  OrderConstants.cs  ...
 Domain.Shared/Orders/Errors/    OrderErrors.cs (static class, a nested record per error)  PlaceOrderError.cs (union)  ...
-Application/Orders/             PlaceOrderHandler.cs  FindOrdersHandler.cs  IOrderReadStore.cs  OrderMappings.cs  ...
+Application/Orders/             PlaceOrderHandler.cs  GetOrderHandler.cs (+ its GetOrderQuery)  IOrderReadStore.cs  OrderMappings.cs  ...
 Application/Orders/EventHandlers/  PublishOrderPlaced.cs  MarkOrderPaid.cs  ...
 Application/Orders/Jobs/        ExpireHoldJob.cs  ExpireHoldArgs.cs
 Api/Orders/                     PlaceOrderEndpoint.cs  FindOrdersEndpoint.cs  ...
@@ -79,7 +80,43 @@ Keep projects small (cacheable builds); a change should touch few projects. Laye
 
 ## Handlers
 - One per use case; only coordinates: convert input, load, call domain, save. Returns `Result<TResponse, TError>`.
+- Fixed contract (`Moderato.Contracts`, ADR-0072): a read is `IQueryHandler<TQuery, TResult>`, a write `ICommandHandler<TCommand, TResult>`; one `HandleAsync(query|command, cancellationToken)`, no other public method (`HandlersImplementTheContract()`).
+  - Command = the request itself, or `<UseCase>Command(Id, Request, ExpectedVersion)` when the route or `If-Match` adds something. Query = a record : `IQuery<TResult>`.
+  - The record stands above its handler; a query from HTTP (filters, paging) or for other modules is in `Application.Contracts`.
+  - PATCH = two handlers: a query for the patch model, a command that saves it.
+  - No mediator: inject the handler class, register it with `AddScoped<XHandler>()`.
 - No business logic, no generic services/managers. Reuse via value objects or small classes named after the rule.
+
+## Reading another module
+- No interface per caller (ADR-0072). The owner puts the query and its answer in `Application.Contracts` and registers its handler as `IQueryHandler<TQuery, TResult>`; read-only, in the caller's scope, so tenant and unit filters hold.
+<!-- snippet: get-customer-query get-customer-handler query-for-other-modules -->
+```csharp
+// Banking.Application.Contracts/Customers/Queries/GetCustomerQuery.cs
+public sealed record GetCustomerQuery(
+    CustomerId CustomerId
+) : IQuery<Result<CustomerResponse, CustomerErrors.NotFound>>;
+
+// Banking.Application/Customers/GetCustomerHandler.cs
+public sealed class GetCustomerHandler(
+    ICustomerRepository customers
+) : IQueryHandler<GetCustomerQuery, Result<CustomerResponse, CustomerErrors.NotFound>>
+{
+    public async Task<Result<CustomerResponse, CustomerErrors.NotFound>> HandleAsync(
+        GetCustomerQuery query,
+        CancellationToken cancellationToken) =>
+        await customers.GetAsync(query.CustomerId, cancellationToken) is { } customer
+            ? customer.ToResponse()
+            : new CustomerErrors.NotFound(query.CustomerId);
+}
+
+// Banking.Module/BankingModule.cs
+.AddScoped<
+    IQueryHandler<GetCustomerQuery, Result<CustomerResponse, CustomerErrors.NotFound>>,
+    GetCustomerHandler>()
+```
+- The caller injects `IQueryHandler<GetCustomerQuery, Result<CustomerResponse, CustomerErrors.NotFound>>`, never the handler class, and converts the answer to its own types in one small class (`CatalogPriceLists` in Ticketing).
+- The owner becomes its own service → register an `IQueryHandler<…>` that calls it over HTTP; the caller does not change.
+- Several rows at once: a query with the IDs (`GetTitlesQuery(PerformanceIds)`), never one call per row.
 
 ## Events
 - Event = past tense (`AccountOpened`); command = imperative. Domain events stay in the module ([messaging.md](messaging.md)); integration events leave it.

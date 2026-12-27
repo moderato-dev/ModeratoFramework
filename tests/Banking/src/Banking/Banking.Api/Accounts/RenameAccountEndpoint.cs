@@ -1,6 +1,7 @@
 using Banking.Application.Accounts;
+using Banking.Application.Contracts.Accounts.Requests;
+using Banking.Application.Contracts.Accounts.Responses;
 using Banking.Application.Contracts;
-using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
 using Microsoft.AspNetCore.Builder;
@@ -22,7 +23,9 @@ public sealed class RenameAccountEndpoint : IEndpoint
         app.MapPut("/accounts/{accountId}",
             ([FromRoute] AccountId accountId, [FromBody] RenameAccountRequest request, IfMatchVersion expected,
              [FromServices] RenameAccountHandler handler, HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(accountId, request, expected.Version, cancellationToken).ToResult(
+                handler.HandleAsync(
+                    new RenameAccountCommand(accountId, request, expected.Version),
+                    cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {

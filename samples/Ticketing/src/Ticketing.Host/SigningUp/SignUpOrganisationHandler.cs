@@ -1,7 +1,10 @@
+using Catalog.Application.Contracts.Halls.Requests;
 using Catalog.Application.Contracts.Halls;
-using Catalog.Application.Contracts.SigningUp;
+using Catalog.Application.Contracts.SigningUp.Requests;
+using Catalog.Application.Contracts.SigningUp.Responses;
 using Catalog.Application.Halls;
 using Moderato.AspNetCore.Bff;
+using Moderato.Contracts;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Results;
@@ -10,7 +13,7 @@ namespace Ticketing.Host.SigningUp;
 
 public sealed class SignUpOrganisationHandler(
     ITenantCreator tenantCreator
-)
+) : ICommandHandler<SignUpRequest, Result<SignUpResponse, SignUpError>>
 {
     private static readonly ZoneLayout FirstZone = new()
     {
@@ -19,13 +22,13 @@ public sealed class SignUpOrganisationHandler(
     };
 
     public async Task<Result<SignUpResponse, SignUpError>> HandleAsync(
-        SignUpRequest request,
+        SignUpRequest command,
         CancellationToken cancellationToken)
     {
         var organisation = await tenantCreator.CreateAsync<SignUpError>(
-            new NewTenant(request.Slug, request.OrganisationName),
+            new NewTenant(command.Slug, command.OrganisationName),
             toError: error => error,
-            setUp: (services, token) => AddHallAndAdminAsync(services, request, token),
+            setUp: (services, token) => AddHallAndAdminAsync(services, command, token),
             cancellationToken);
         if (organisation.IsFailure)
             return organisation.Failure;

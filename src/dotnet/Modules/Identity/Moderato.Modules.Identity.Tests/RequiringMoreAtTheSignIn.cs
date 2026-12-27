@@ -5,7 +5,7 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.Jobs;
 using Moderato.Jobs.InMemory;
-using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Contracts.Responses;
 using Moderato.Modules.Settings;
 using Moderato.Modules.Settings.Migrations;
 

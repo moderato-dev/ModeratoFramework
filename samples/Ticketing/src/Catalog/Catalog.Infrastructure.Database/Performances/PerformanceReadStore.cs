@@ -1,4 +1,5 @@
-using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Queries;
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances;
 using Microsoft.EntityFrameworkCore;

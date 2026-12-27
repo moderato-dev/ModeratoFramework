@@ -1,5 +1,5 @@
+using Catalog.Application.Contracts.Performances.Responses;
 using Catalog.Application.Contracts;
-using Catalog.Application.Contracts.Performances;
 using Catalog.IntegrationTests.Fixtures;
 using ModelContextProtocol.Client;
 using Moderato.Contracts;

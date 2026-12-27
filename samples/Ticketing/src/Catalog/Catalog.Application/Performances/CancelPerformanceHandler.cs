@@ -1,22 +1,25 @@
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Catalog.Application.Performances;
 
+public sealed record CancelPerformanceCommand(PerformanceId PerformanceId);
+
 public sealed class CancelPerformanceHandler(
     IPerformanceRepository performances,
     TimeProvider time
-)
+) : ICommandHandler<CancelPerformanceCommand, Result<CancelPerformanceError>>
 {
     public async Task<Result<CancelPerformanceError>> HandleAsync(
-        PerformanceId performanceId,
+        CancelPerformanceCommand command,
         CancellationToken cancellationToken)
     {
-        var performance = await performances.GetAsync(performanceId, cancellationToken);
+        var performance = await performances.GetAsync(command.PerformanceId, cancellationToken);
         if (performance is null)
-            return new PerformanceErrors.NotFound(performanceId);
+            return new PerformanceErrors.NotFound(command.PerformanceId);
 
         var cancelled = performance.Cancel(time);
         if (cancelled.IsFailure)
