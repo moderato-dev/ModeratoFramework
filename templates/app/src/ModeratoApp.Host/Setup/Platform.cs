@@ -1,6 +1,9 @@
 #if (authLocal)
 using Azure.Identity;
 #endif
+#if (bySession && bff)
+using Moderato.AspNetCore.Bff;
+#endif
 #if (hangfire || serviceBus)
 using Moderato.AspNetCore.OpenApi;
 #endif
