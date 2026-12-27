@@ -25,6 +25,7 @@ public sealed class Account : AggregateRoot
 |`Events`|Events raised since load / last dequeue|
 |`DequeueEvents()`|Returns the events and clears them (repository, same transaction as the outbox)|
 |`Raise(IDomainEvent)`|`protected`; the only way an event is added|
+|`MarkChanged()`|`protected`; none of its own data changed, but the save of another aggregate raises its version too (a rule it guards over others); cleared by the save|
 
 ## After a save
 - The version is read-only to domain code. The repository passes `Version` as the EF original value.

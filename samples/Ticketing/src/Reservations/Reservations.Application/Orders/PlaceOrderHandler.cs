@@ -13,6 +13,7 @@ namespace Reservations.Application.Orders;
 
 public sealed class PlaceOrderHandler(
     ISeatingRepository seatings,
+    IOrderRepository orders,
     CatalogPriceLists priceLists,
     IOptionsSnapshot<OrderSettings> settings,
     ICurrentUser user,
@@ -49,7 +50,8 @@ public sealed class PlaceOrderHandler(
             return held.Failure;
 
         var order = Order.Place(orderId, seating.Id, customerId, held.Value, time);
-        var saved = await seatings.SaveWithOrderAsync(seating, order, cancellationToken);
+        orders.Add(order);
+        var saved = await seatings.SaveAsync(seating, cancellationToken);
         if (saved.IsFailure)
             return saved.Failure;
 

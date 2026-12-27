@@ -64,6 +64,7 @@ public sealed class Performance : AggregateRoot
         if (FirstClash(id, times, hallSchedule) is { } clash)
             return Overlaps(clash);
 
+        hall.ScheduleChanged();
         return new Performance(id, hall.Id, title, times, PriceList.Empty, PerformanceState.Draft, version: 0);
     }
 
@@ -150,9 +151,11 @@ public sealed class Performance : AggregateRoot
 
     public Result<ReschedulePerformanceRuleError> Reschedule(
         PerformanceTimes times,
+        Hall hall,
         IReadOnlyCollection<ScheduledSlot> hallSchedule,
         TimeProvider time)
     {
+        EnsureOwnHall(hall);
         if (State != PerformanceState.Draft)
             return new PerformanceErrors.NotDraft(State);
 
@@ -163,6 +166,7 @@ public sealed class Performance : AggregateRoot
             return Overlaps(clash);
 
         Times = times;
+        hall.ScheduleChanged();
         return Result.Ok();
     }
 

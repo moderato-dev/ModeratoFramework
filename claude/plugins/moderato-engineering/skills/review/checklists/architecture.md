@@ -23,6 +23,7 @@
 - [ ] Tenant, trace context, audit scope handled by infrastructure; a suppressed MOD0803 (`.Audited`) or MOD0804 (`.RequireIdempotencyKey`) has a true reason.
 - [ ] App with units: every entity `IsOwnedBy<TUnit>()` or `IsSharedAcrossUnits()` with a reason; higher units stored only when lists need them. Links, messages and rows hold the `UnitId`, never the slug; units change only through `IUnits`.
 - [ ] Events past tense; integration events versioned (`<module>.<kebab>.v<n>`) and registered in `AddMessaging`; commands imperative.
+- [ ] One `SaveAsync` per repository, none for a special case: a guard marks itself in the domain (`MarkChanged()`), a created aggregate joins with `Add`, events of all via `db.DequeueEvents(aggregate)`.
 - [ ] One `SaveChanges` per use case (MOD0405, `HandlersWriteThroughOneRepository`); a call to an external service passes an idempotency key where the provider supports it (`MessageId`, or a key of the aggregate; a new key per run: MOD0602); subscribers and jobs idempotent; jobs scheduled from a subscriber, not from the use case.
 - [ ] Files: the aggregate keeps the file ID, `PickUpAsync` in the same save; replaced files `Remove`d; each owner registered with `Owner<T>`; own-hosted records have the table and a daily `IFileCleanup` job.
 - [ ] Long-running process: the option fits the decision guide (`long-running-processes.md`, ADR-0041); every wait on something outside the app has a deadline; a refusal is answered with an event, not dead-lettered; a repeated or late answer changes nothing or is compensated.

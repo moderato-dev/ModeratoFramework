@@ -6,7 +6,11 @@ namespace Moderato.Domain;
 /// </summary>
 public interface IVersionedAggregate
 {
-    /// <summary>Sets the version the store assigned when the aggregate was saved.</summary>
+    /// <summary>The domain marked the aggregate as changed (<c>MarkChanged</c>) since it was loaded or last saved.
+    /// </summary>
+    bool IsMarkedChanged { get; }
+
+    /// <summary>Sets the version the store assigned when the aggregate was saved, and clears the mark.</summary>
     /// <param name="version">The new stored version.</param>
     void AcceptStoredVersion(long version);
 }

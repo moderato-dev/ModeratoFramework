@@ -22,6 +22,8 @@ public sealed class AnAggregate
 
         public void Close() => Raise(new Closed());
 
+        public void GuardOthers() => MarkChanged();
+
         public void RaiseNothing() => Raise(null!);
     }
 
@@ -82,5 +84,19 @@ public sealed class AnAggregate
         ((IVersionedAggregate)account).AcceptStoredVersion(4);
 
         Assert.Equal(4, account.Version);
+    }
+
+    [Fact]
+    public void Stays_marked_as_changed_until_it_is_saved()
+    {
+        var account = new Account(3);
+        var stored = (IVersionedAggregate)account;
+        Assert.False(stored.IsMarkedChanged);
+
+        account.GuardOthers();
+        Assert.True(stored.IsMarkedChanged);
+
+        stored.AcceptStoredVersion(4);
+        Assert.False(stored.IsMarkedChanged);
     }
 }

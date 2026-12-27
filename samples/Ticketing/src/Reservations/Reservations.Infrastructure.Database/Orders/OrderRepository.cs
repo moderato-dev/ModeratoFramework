@@ -20,6 +20,9 @@ public sealed class OrderRepository(
         // tracked: SaveAsync saves what changed
         db.Orders.SingleOrDefaultAsync(o => o.Id == orderId, cancellationToken);
 
+    // Stored, events included, by the save of the seating it was placed on.
+    public void Add(Order placed) => db.AddAggregate(placed);
+
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Order order, CancellationToken cancellationToken)
     {
         await dispatcher.DispatchAsync(order.DequeueEvents(), outbox, cancellationToken);

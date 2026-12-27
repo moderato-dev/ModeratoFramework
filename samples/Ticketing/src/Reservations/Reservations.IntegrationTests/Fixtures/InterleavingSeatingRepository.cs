@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Results;
-using Reservations.Domain.Orders;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
@@ -25,15 +24,6 @@ public sealed class InterleavingSeatingRepository(
     {
         await HoldPendingSeatAsync(seating, cancellationToken);
         return await inner.SaveAsync(seating, cancellationToken);
-    }
-
-    public async Task<Result<ConcurrencyConflictError>> SaveWithOrderAsync(
-        Seating seating,
-        Order placed,
-        CancellationToken cancellationToken)
-    {
-        await HoldPendingSeatAsync(seating, cancellationToken);
-        return await inner.SaveWithOrderAsync(seating, placed, cancellationToken);
     }
 
     public Task<IReadOnlyList<PerformanceId>> ListSellingAsync(
