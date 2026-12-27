@@ -2,7 +2,7 @@
 
 ## Aggregates
 - Always valid; small; derive from `AggregateRoot` (`Version`, `Raise`, `DequeueEvents`). Banking has two: `Customer` and `Account` (each its own repository and version).
-- One action changes one aggregate. A rule that needs another aggregate reads it and gets it passed in (`Account.Open(customer, openAccounts, name, time)`). Creating one along with the change: one save ([reliability.md](reliability.md#transaction-boundary)).
+- One action changes one aggregate. A rule that needs another aggregate reads it and gets it passed in (`Account.Open(customer, openAccounts, name, time)`). A rule the other aggregate guards: it marks itself with `MarkChanged()`. Creating one along with the change: one save ([reliability.md](reliability.md#transaction-boundary)).
 - Static factories: `Open`/`Register` create (version 0, raise events); `FromStorage(...)` rebuilds without checks (tests build on it; EF Core loads through the private constructor, ADR-0050). No public constructors.
 - Domain methods as pure as possible: data and `TimeProvider` passed in.
 - A rule that can fail returns `Result<TError>` / `Result<T, TRuleError>`; a command that cannot fail returns `void`.
@@ -11,7 +11,40 @@
 ## Guards
 - At the edge (raw → typed value object): `Create` returns `Result<T, <Aggregate>Errors.Invalid<X>>`; `From` (generated value objects) or `FromStorage` (hand-written records, aggregates) skips the check.
 - Null guards only at the edge: endpoints, message and job input, external clients (their responses). Application and domain trust nullable reference types (CA1062 off): no `ThrowIfNull` (MOD0505). Unsure whether a value can be null → declare it nullable (`T?`) → the compiler makes the caller check.
+- A value from outside the aggregate (request, message, job, another module) → `Create` returns a `Result`, whoever calls: endpoint attributes only run over HTTP. No throwing public constructor for such a value. The caller decides: endpoint → 400, event handler → `MessageOutcome.From(error)`.
 - Inside the domain: values are valid; a broken invariant is a bug → throw.
+
+<!-- snippet: amount invalid-value-in-a-message -->
+```csharp
+// Banking.Domain/Accounts/Amount.cs — hand-written value object: Create for every value from outside, FromStorage does not check again.
+public readonly record struct Amount
+{
+    private Amount(decimal value) => Value = value;
+
+    public decimal Value { get; }
+
+    public static Result<Amount, AccountErrors.InvalidAmount> Create(decimal value)
+    {
+        if (value <= 0)
+            return new AccountErrors.InvalidAmount(AmountProblem.NotPositive);
+
+        if (value > (decimal)AccountConstants.MaxAmount)
+            return new AccountErrors.InvalidAmount(AmountProblem.TooLarge);
+
+        if (decimal.Round(value, 2) != value)
+            return new AccountErrors.InvalidAmount(AmountProblem.TooManyDecimals);
+
+        return new Amount(value);
+    }
+
+    public static Amount FromStorage(decimal value) => new(value);
+}
+
+// Banking.Application/Accounts/EventHandlers/BookTransferEntry.cs — an event handler: no endpoint checked this value; an invalid one is dead-lettered with its reason
+var amount = Amount.Create(integrationEvent.Amount);
+if (amount.IsFailure)
+    return MessageOutcome.From(amount.Error);
+```
 
 ## Errors
 - One `static partial` class per aggregate in `Domain.Shared/<Aggregate>/Errors/` (`AccountErrors`), a nested sealed record per error (`AccountErrors.NotFound(id)`), derived from its error kind: `RuleViolationError("<area>.<kebab-code>")` (MOD0107); parameters are typed properties, domain identity only, never request field names. A reason is an enum (`AccountNameProblem`), not a string: the translation `select`s on its kebab-case name. Details: [results-and-errors.md](results-and-errors.md).

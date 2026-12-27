@@ -193,7 +193,7 @@ public sealed class Order : AggregateRoot
 
     public Result<CheckoutRuleError> RequestCheckout(Buyer buyer, TimeProvider time)
     {
-        if (State == OrderState.AwaitingPayment && buyer == Buyer)
+        if (buyer == Buyer && (State == OrderState.AwaitingPayment || IsPaidWithoutPayment))
             return Result.Ok();
 
         if (State != OrderState.Pending)
@@ -202,8 +202,14 @@ public sealed class Order : AggregateRoot
         if (time.GetUtcNow() >= ExpiresAt)
             return new OrderErrors.HoldExpired(ExpiresAt);
 
-        State = OrderState.AwaitingPayment;
         Buyer = buyer;
+        if (TotalInCents == 0)
+        {
+            Pay(paymentId: null, time.GetUtcNow());
+            return Result.Ok();
+        }
+
+        State = OrderState.AwaitingPayment;
         Raise(new OrderCheckoutRequested(Id, PerformanceId, TotalInCents, OrderConstants.Currency, buyer, ExpiresAt));
         return Result.Ok();
     }
@@ -266,6 +272,23 @@ public sealed class Order : AggregateRoot
             return PaymentOutcome.Rejected;
         }
 
+        Pay(paymentId, now);
+        return PaymentOutcome.Paid;
+    }
+
+    public bool RecordPaymentFailure(TimeProvider time)
+    {
+        if (State != OrderState.AwaitingPayment)
+            return false;
+
+        if (Expire(time))
+            return true;
+
+        return Cancel(Shared.Orders.CancellationReason.PaymentFailed, time).IsSuccess;
+    }
+
+    private void Pay(Guid? paymentId, DateTimeOffset now)
+    {
         State = OrderState.Paid;
         PaymentId = paymentId;
         PaidAt = now;
@@ -280,19 +303,9 @@ public sealed class Order : AggregateRoot
                 now));
         if (Discount is { Kind: DiscountKind.Code, DiscountCodeId: { } discountCodeId })
             Raise(new DiscountCodeUsed(discountCodeId, Id));
-        return PaymentOutcome.Paid;
     }
 
-    public bool RecordPaymentFailure(TimeProvider time)
-    {
-        if (State != OrderState.AwaitingPayment)
-            return false;
-
-        if (Expire(time))
-            return true;
-
-        return Cancel(Shared.Orders.CancellationReason.PaymentFailed, time).IsSuccess;
-    }
+    private bool IsPaidWithoutPayment => State == OrderState.Paid && PaymentId is null;
 
     private int CalculateTotal() => SubtotalInCents - (Discount?.AmountInCents ?? 0);
 }

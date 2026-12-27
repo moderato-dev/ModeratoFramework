@@ -25,8 +25,17 @@ public sealed class SetPriceListHandler(
         if (performance.Version != expectedVersion)
             return new StaleVersionError(expectedVersion, performance.Version);
 
-        var priceList = PriceList.Create(
-            request.Prices.Select(price => new Price(price.Zone, price.TicketType, price.PriceInCents)));
+        var prices = new List<Price>();
+        foreach (var requested in request.Prices)
+        {
+            var price = Price.Create(requested.Zone, requested.TicketType, requested.PriceInCents);
+            if (price.IsFailure)
+                return price.Failure;
+
+            prices.Add(price.Value);
+        }
+
+        var priceList = PriceList.Create(prices);
         if (priceList.IsFailure)
             return priceList.Failure;
 

@@ -1,15 +1,16 @@
 using Catalog.Domain.Shared.Performances;
+using Catalog.Domain.Shared.Performances.Errors;
+using Moderato.Results;
 
 namespace Catalog.Domain.Performances;
 
 public sealed record Price
 {
-    public Price(string zoneName, TicketType ticketType, int amountInCents)
+    private Price(string zoneName, TicketType ticketType, int amountInCents)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(zoneName);
         ZoneName = zoneName;
         TicketType = ticketType;
-        ChangeAmount(amountInCents);
+        AmountInCents = amountInCents;
     }
 
     public string ZoneName { get; }
@@ -18,12 +19,24 @@ public sealed record Price
 
     public int AmountInCents { get; private set; }
 
+    public static Result<Price, PerformanceErrors.InvalidPrice> Create(
+        string zoneName,
+        TicketType ticketType,
+        int amountInCents)
+    {
+        if (string.IsNullOrWhiteSpace(zoneName))
+            return new PerformanceErrors.InvalidPrice(PriceProblem.NoZone);
+
+        if (amountInCents is < 0 or > PerformanceConstants.MaxPriceInCents)
+            return new PerformanceErrors.InvalidPrice(PriceProblem.OutOfRange);
+
+        return new Price(zoneName, ticketType, amountInCents);
+    }
+
+    public static Price FromStorage(string zoneName, TicketType ticketType, int amountInCents) =>
+        new(zoneName, ticketType, amountInCents);
+
     internal bool IsForSameTicketAs(Price other) => ZoneName == other.ZoneName && TicketType == other.TicketType;
 
-    internal void ChangeAmount(int amountInCents)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(amountInCents);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(amountInCents, PerformanceConstants.MaxPriceInCents);
-        AmountInCents = amountInCents;
-    }
+    internal void ChangeAmountTo(Price other) => AmountInCents = other.AmountInCents;
 }

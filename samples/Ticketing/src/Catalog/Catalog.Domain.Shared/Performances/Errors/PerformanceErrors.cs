@@ -7,6 +7,7 @@ public static partial class PerformanceErrors
     public sealed record DuplicatePrice(string ZoneName, TicketType TicketType) : InvalidError(
         "performances.price-duplicate");
 
+    public sealed record InvalidPrice(PriceProblem Reason) : InvalidError("performances.price-invalid");
     public sealed record InvalidTimes() : InvalidError("performances.times-invalid");
     public sealed record InvalidTitle(PerformanceTitleProblem Reason) : InvalidError("performances.title-invalid");
     public sealed record Closed(PerformanceState State) : StateConflictError("performances.closed");

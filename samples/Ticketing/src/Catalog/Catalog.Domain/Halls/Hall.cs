@@ -47,6 +47,9 @@ public sealed class Hall : AggregateRoot
         return Result.Ok();
     }
 
+    // Two performances planned in this hall at once: the second save conflicts.
+    internal void ScheduleChanged() => MarkChanged();
+
     private void Use(HallLayout layout)
     {
         _layout = layout;

@@ -24,10 +24,10 @@ internal static class StoredPerformances
     public static PriceList CompletePrices() => PriceList.FromStorage(
         [.. from zone in StoredHalls.SmallLayout().ZoneNames
             from type in Enum.GetValues<TicketType>()
-            select new Price(zone, type, BasePrice(type) - (zone == "Balcony" ? 500 : 0))]);
+            select Price.FromStorage(zone, type, BasePrice(type) - (zone == "Balcony" ? 500 : 0))]);
 
     public static PriceList PricesFor(params (string Zone, TicketType Type, int Cents)[] prices) =>
-        PriceList.FromStorage([.. prices.Select(p => new Price(p.Zone, p.Type, p.Cents))]);
+        PriceList.FromStorage([.. prices.Select(p => Price.FromStorage(p.Zone, p.Type, p.Cents))]);
 
     private static int BasePrice(TicketType type) => type switch
     {
