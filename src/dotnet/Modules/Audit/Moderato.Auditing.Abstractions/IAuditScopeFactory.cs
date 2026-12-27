@@ -19,10 +19,10 @@ public interface IAuditScopeFactory
         IReadOnlyDictionary<string, AuditValue>? parameters = null,
         AuditCategory category = AuditCategory.Change);
 
-    /// <summary>The same, for a change: <c>using var audit = audits.Begin("audit.halls.created", ("hallName",
-    /// hall.Name.Value));</c>. What is not saved is not recorded.</summary>
-    /// <param name="values">What the text of the action uses, from objects that are loaded and checked. Never personal
-    /// data.</param>
+    /// <summary>The same, for a change: <c>audits.Begin("audit.halls.created", ("hallName", hall.Name.Value))</c>.
+    /// </summary>
+    /// <param name="key">The business action (<c>audit.&lt;area&gt;.&lt;action&gt;</c>).</param>
+    /// <param name="values">What its text uses, from loaded and checked objects. Never personal data.</param>
     IAuditScope Begin(string key, params ReadOnlySpan<(string Name, AuditValue Value)> values)
     {
         var parameters = new Dictionary<string, AuditValue>(StringComparer.Ordinal);

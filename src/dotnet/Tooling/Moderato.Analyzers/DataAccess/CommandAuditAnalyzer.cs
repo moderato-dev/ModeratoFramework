@@ -73,11 +73,11 @@ public sealed class CommandAuditAnalyzer : DiagnosticAnalyzer
 
     private static bool IsAudited(
         (ISymbol Method, IInvocationOperation Operation) save,
-        IReadOnlyCollection<(ISymbol Method, IInvocationOperation Operation)> begun)
+        ConcurrentBag<(ISymbol Method, IInvocationOperation Operation)> begun)
     {
         var inMethod = begun.Where(call => SymbolEqualityComparer.Default.Equals(call.Method, save.Method)).ToList();
         return inMethod.Count == 0
-            ? begun.Count > 0
+            ? !begun.IsEmpty
             : inMethod.Any(call => call.Operation.Syntax.SpanStart < save.Operation.Syntax.SpanStart);
     }
 
