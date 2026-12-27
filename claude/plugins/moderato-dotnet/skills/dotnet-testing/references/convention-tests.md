@@ -32,7 +32,7 @@ public sealed class BoundingEveryStringColumn(
         SchemaAssert.EveryStringColumnHasALength<BankingDbContext>(host.Services);
 }
 ```
-- Every aggregate is audited: one test per module (generated as `AuditingEvery<Module>Aggregate`); a new aggregate without `audit.Entity<T>(...)` fails:
+- Every aggregate is audited: one test per module (generated as `AuditingEvery<Module>Aggregate`); a new aggregate or unit type (`Domain`, `Domain.Shared`) without `audit.Entity<T>(...)` fails:
 <!-- snippet: audited-aggregates -->
 ```csharp
 // Banking.ConventionTests/AuditingEveryAggregate.cs

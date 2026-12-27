@@ -14,6 +14,7 @@
   "audit.field.payment.amountInCents": "Amount in cents",
   "audit.field.payment.isRefundRequested": "Refund requested",
   "audit.field.payment.refundReason": "Reason of the refund",
+  "audit.field.payment.refundReference": "Reference of the refund",
   "audit.field.payment.refundedAt": "Refunded at",
   "audit.field.payment.completedAt": "Completed at"
 }

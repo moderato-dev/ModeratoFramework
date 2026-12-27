@@ -66,6 +66,48 @@ public sealed class ManagingBranches(
     }
 
     [Fact]
+    public async Task Opening_a_branch_is_audited()
+    {
+        using var teller = api.Teller();
+        var region = await RegionAsync();
+
+        var branchId = await OpenAsync(teller, region, "ghent");
+
+        var record = Assert.Single(
+            await BankingDatabase.ReadAuditTrailAsync(api.Database, branchId.Value.ToString()));
+        Assert.Equal(("branch", "audit.branches.created"), (record.EntityType, record.ScopeKey));
+    }
+
+    [Fact]
+    public async Task Renaming_archiving_and_restoring_a_branch_are_audited_with_the_changed_fields()
+    {
+        using var teller = api.Teller();
+        var branch = await OpenAsync(teller, await RegionAsync(), "ghent");
+
+        using var renamed = await teller.SendAsync(
+            HttpMethod.Put,
+            $"/api/banking/branches/{branch}",
+            new { slug = "ghent-centre", name = "Ghent Centre" });
+        using var archived = await teller.PostAsync($"/api/banking/branches/{branch}/archive", new { });
+        using var restored = await teller.PostAsync($"/api/banking/branches/{branch}/restore", new { });
+
+        var records = await BankingDatabase.ReadAuditTrailAsync(api.Database, branch.Value.ToString());
+        Assert.Equal(
+            [
+                "audit.branches.archived: archivedAt",
+                "audit.branches.renamed: name, slug",
+                "audit.branches.restored: archivedAt",
+            ],
+            records
+                .Where(record => record.Action == "changed")
+                .Select(record => $"{record.ScopeKey}: {string.Join(", ", FieldsOf(record).Order())}")
+                .Order());
+
+        static IEnumerable<string?> FieldsOf(BankingDatabase.AuditRow record) =>
+            record.Changes.EnumerateArray().Select(change => change.GetProperty("field").GetString());
+    }
+
+    [Fact]
     public async Task A_slug_is_used_once_in_a_region()
     {
         using var teller = api.Teller();

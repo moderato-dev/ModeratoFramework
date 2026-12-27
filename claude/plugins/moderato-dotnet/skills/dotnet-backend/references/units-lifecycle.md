@@ -24,7 +24,7 @@ builder.AddModeratoUnits(units => units
 - Jobs and messages carry the id of the unit; the units above it are looked up when the work starts.
 
 ## Create, rename, archive, restore
-A unit is an aggregate ([units.md](units.md)): the handler asks the permission and whether the slug is taken, the unit decides, `IUnitRepository<TUnit>` only loads and saves. Creating asks the permission on the parent, the rest on the unit itself; no permission = `UnitNotFoundError`.
+A unit is an aggregate ([units.md](units.md)): the handler asks the permission and whether the slug is taken, the unit decides, `IUnitRepository<TUnit>` only loads and saves. Creating asks the permission on the parent, the rest on the unit itself; no permission = `UnitNotFoundError`. Audit it like any aggregate: `audit.Entity<Branch>("branch", branch => branch.Id)`; without it the scope records nothing.
 <!-- snippet: unit-type create-unit -->
 ```csharp
 // Banking.Domain.Shared/Branches/Branch.cs

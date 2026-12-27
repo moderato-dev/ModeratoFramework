@@ -19,6 +19,10 @@ public static class UnitOwnership
     internal const string HighestStoredAnnotation = "Moderato:HighestStoredUnit";
     internal const string SharedAnnotation = "Moderato:SharedAcrossUnits";
     internal const string UnitAnnotation = "Moderato:Unit";
+
+    // Read by Moderato.Auditing.EntityFrameworkCore: the column is never a field in the audit log.
+    internal const string NotAuditedAnnotation = "Moderato:NotAudited";
+
     internal const string ParentIdProperty = "ParentId";
     internal const string FormerSlugsProperty = "FormerSlugs";
 
@@ -77,7 +81,8 @@ public static class UnitOwnership
             .IsUnicode(false).IsConcurrencyToken();
         builder.Property(unit => unit.Name).HasMaxLength(Unit.NameMaxLength);
         builder.Property(unit => unit.ArchivedAt).IsConcurrencyToken();
-        builder.Property<string?>(FormerSlugsProperty).HasColumnType("varchar(max)").IsUnicode(false);
+        builder.Property<string?>(FormerSlugsProperty).HasColumnType("varchar(max)").IsUnicode(false)
+            .HasAnnotation(NotAuditedAnnotation, true);
         builder.HasAnnotation(UnitAnnotation, true);
         if (UnitTypes.ParentOf(typeof(TUnit)) is { } parent)
         {

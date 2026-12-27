@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.Loader;
 using Moderato.Contracts;
 using Moderato.Domain;
 using Moderato.Results;
@@ -11,6 +12,7 @@ public sealed partial class ModuleConventions
     private const string ErrorsDocumentedRule = "Every DomainError is documented.";
     private const string ErrorsTranslatedRule = "Every DomainError is translated in every locale.";
     private const string AuditRule = "Every aggregate has an audit configuration.";
+    private const string UnitTypeName = "Moderato.Units.Primitives.Unit";
 
     /// <summary>Rule: every integration event of the Application.Contracts assembly (a non-abstract type implementing
     /// <see cref="IIntegrationEvent"/>, or named <c>*IntegrationEvent</c>) is in the AsyncAPI document. Feed it the
@@ -78,21 +80,54 @@ public sealed partial class ModuleConventions
         return this;
     }
 
-    /// <summary>Rule: every aggregate (a non-abstract <see cref="AggregateRoot"/> of the Domain assembly) has an audit
-    /// configuration.</summary>
+    /// <summary>Rule: every aggregate (a non-abstract <see cref="AggregateRoot"/> or unit type) of the Domain assembly
+    /// and its Domain.Shared assembly, which is found by its name, has an audit configuration.</summary>
     /// <param name="auditedAggregates">The aggregate types that have an audit configuration.</param>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions EveryAggregateHasAuditConfiguration(IEnumerable<Type> auditedAggregates)
     {
         ArgumentNullException.ThrowIfNull(auditedAggregates);
         var audited = auditedAggregates.ToHashSet();
-        var offenders = TypesOf(Need(_assemblies.DomainAssemblies, "Domain", AuditRule))
-            .Where(type => type is { IsClass: true, IsAbstract: false } && typeof(AggregateRoot).IsAssignableFrom(type))
+        var domain = Need(_assemblies.DomainAssemblies, "Domain", AuditRule);
+        var shared = domain.Select(DomainSharedOf).OfType<Assembly>();
+        var offenders = TypesOf(domain.Concat(_assemblies.DomainSharedAssemblies).Concat(shared).Distinct())
+            .Where(type => type is { IsClass: true, IsAbstract: false } && IsAggregate(type))
             .Where(type => !audited.Contains(type))
             .Select(type => $"{Describe(type)} has no audit configuration");
 
         Convention.Require(AuditRule, offenders);
         return this;
+    }
+
+    // A unit type lives in Domain.Shared and does not inherit AggregateRoot.
+    private static bool IsAggregate(Type type)
+    {
+        if (typeof(AggregateRoot).IsAssignableFrom(type))
+            return true;
+
+        for (var parent = type.BaseType; parent is not null; parent = parent.BaseType)
+        {
+            if (parent.FullName == UnitTypeName)
+                return true;
+        }
+
+        return false;
+    }
+
+    private static Assembly? DomainSharedOf(Assembly domain)
+    {
+        if (ModuleAssemblyName.TryParse(domain.GetName().Name) is not { Layer: ModuleLayer.Domain } name)
+            return null;
+
+        var context = AssemblyLoadContext.GetLoadContext(domain) ?? AssemblyLoadContext.Default;
+        try
+        {
+            return context.LoadFromAssemblyName(new AssemblyName($"{name.Module}.Domain.Shared"));
+        }
+        catch (FileNotFoundException)
+        {
+            return null; // a module without a Domain.Shared project
+        }
     }
 
     private List<(Type Type, string? Code, string Problem)> ReadErrors(string rule)

@@ -63,6 +63,28 @@ public sealed class ManagingVenues(
     }
 
     [Fact]
+    public async Task Opening_and_renaming_a_venue_is_audited()
+    {
+        using var manager = api.Manager();
+        var venueId = await OpenAsync(manager, NewSlug());
+
+        using var response = await manager.SendAsync(
+            HttpMethod.Put, $"{Route}/{venueId}", new { slug = NewSlug(), name = "Grand Theatre" });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var records = (await CatalogTables.ReadOutboxAsync(api.Database.ConnectionString, $"venue:{venueId.Value}"))
+            .Where(row => row.Type == "catalog.audit-recorded.v1")
+            .Select(row => $"{row.BodyJson.GetProperty("scopeKey").GetString()}: {FieldsOf(row)}");
+        Assert.Equal(["audit.venues.created: name, slug", "audit.venues.renamed: name, slug"], records.Order());
+
+        static string FieldsOf(OutboxRow row) => string.Join(
+            ", ",
+            row.BodyJson.GetProperty("changes").EnumerateArray()
+                .Select(change => change.GetProperty("field").GetString())
+                .Order());
+    }
+
+    [Fact]
     public async Task A_slug_is_used_once_in_an_organisation()
     {
         using var manager = api.Manager();

@@ -130,6 +130,9 @@ public sealed class ChangingAnAccount(
         var change = Assert.Single(rename.Changes.EnumerateArray(), c => c.GetProperty("field").GetString() == "name");
         Assert.Contains("Savings", change.GetRawText(), StringComparison.Ordinal);
         Assert.Contains("Moon fund", change.GetRawText(), StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            rename.Changes.EnumerateArray(),
+            c => c.GetProperty("field").GetString() == "version");
         Assert.Single(trail, r => r.ScopeKey == "audit.accounts.opened" && r.Action == "created");
     }
 
