@@ -8,8 +8,8 @@ using Moderato.Results;
 
 namespace Ticketing.Host.SigningUp;
 
-public sealed class SignUpHandler(
-    ITenantCreator tenants
+public sealed class SignUpOrganisationHandler(
+    ITenantCreator tenantCreator
 )
 {
     private static readonly ZoneLayout FirstZone = new()
@@ -22,23 +22,35 @@ public sealed class SignUpHandler(
         SignUpRequest request,
         CancellationToken cancellationToken)
     {
-        var created = await tenants.CreateAsync<SignUpError>(
+        var organisation = await tenantCreator.CreateAsync<SignUpError>(
             new NewTenant(request.Slug, request.OrganisationName),
-            error => error,
-            (services, token) => SetUpAsync(services, request, token),
+            toError: error => error,
+            setUp: (services, token) => AddHallAndAdminAsync(services, request, token),
             cancellationToken);
-        if (created.IsFailure)
-            return created.Error;
+        if (organisation.IsFailure)
+            return organisation.Error;
 
         return new SignUpResponse
         {
-            TenantId = created.Value.TenantId,
-            SignInPath = $"{BffDefaults.LoginPath}?tenant={created.Value.TenantId}",
+            TenantId = organisation.Value.TenantId,
+            SignInPath = $"{BffDefaults.LoginPath}?tenant={organisation.Value.TenantId}",
         };
     }
 
     // In the new tenant and its transaction: an error here leaves nothing behind.
-    private static async Task<Result<SignUpError>> SetUpAsync(
+    private static async Task<Result<SignUpError>> AddHallAndAdminAsync(
+        IServiceProvider services,
+        SignUpRequest request,
+        CancellationToken cancellationToken)
+    {
+        var hall = await AddFirstHallAsync(services, request, cancellationToken);
+        if (hall.IsFailure)
+            return hall;
+
+        return await NameFirstAdminAsync(services, request, cancellationToken);
+    }
+
+    private static async Task<Result<SignUpError>> AddFirstHallAsync(
         IServiceProvider services,
         SignUpRequest request,
         CancellationToken cancellationToken)
@@ -49,6 +61,14 @@ public sealed class SignUpHandler(
         if (hall.IsFailure)
             return (SignUpError)hall.Error;
 
+        return Result.Ok();
+    }
+
+    private static async Task<Result<SignUpError>> NameFirstAdminAsync(
+        IServiceProvider services,
+        SignUpRequest request,
+        CancellationToken cancellationToken)
+    {
         var named = await services.GetRequiredService<ITenantAdmins>().NameFirstAsync(
             request.AdminEmail,
             cancellationToken);

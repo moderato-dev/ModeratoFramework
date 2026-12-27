@@ -13,11 +13,11 @@ var created = await tenantCreator.CreateAsync(
     new NewTenant(TenantSlug.From("acme"), "Acme"),
     cancellationToken);   // Result<TenantResponse, CreateTenantError>
 
-// With what belongs to it, all or nothing (samples/Ticketing/src/Ticketing.Host/SigningUp/SignUpHandler.cs)
+// With what belongs to it, all or nothing (samples/Ticketing/src/Ticketing.Host/SigningUp/SignUpOrganisationHandler.cs)
 var signedUp = await tenantCreator.CreateAsync<SignUpError>(
     new NewTenant(request.Slug, request.OrganisationName),
-    error => error,                                                        // CreateTenantError → the app's union
-    (services, token) => SetUpAsync(services, request, token),             // Result<SignUpError>; in the new tenant
+    toError: error => error,                                                      // CreateTenantError → the app's union
+    setUp: (services, token) => AddHallAndAdminAsync(services, request, token),   // Result<SignUpError>; in the new tenant
     cancellationToken);
 ```
 

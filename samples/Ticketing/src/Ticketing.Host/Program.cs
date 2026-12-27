@@ -66,7 +66,7 @@ builder.AddModeratoFrontend();
 // Shared with tools/FakePsp, which signs the webhooks with it: generated in Development (user secrets).
 builder.AddModeratoSharedSecret(HostSettings.FakePspWebhookSecretKey);
 
-builder.Services.AddScoped<SignUpHandler>();
+builder.Services.AddScoped<SignUpOrganisationHandler>();
 builder.AddAppModules();
 // One OpenAPI document per module and a combined one (ADR-0031). AddOpenApi is called here, in the host project: the
 // native XML comment generator intercepts it.
