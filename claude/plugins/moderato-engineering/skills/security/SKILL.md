@@ -23,7 +23,7 @@ Security by design, not by obscurity.
 ## Features that open a door (ADR-0063)
 A feature opens a door when it adds a way in, gives extra rights or shows data to someone new: passkeys, two-factor, self-registration, forgot password, invitations, support access, personal keys, API or MCP access, file share links.
 - Framework: its own package plus one `Add…()` line in code. Leaving it out = no line, no package; settings only tune what the line added. Package without its line: the feature is off and the host logs a warning at start → add the line or remove the package.
-- Client app: no own package needed, but one visible line in the module or `Program.cs`. Never only a configuration switch.
+- Client app: no own package needed, but one visible line in the module or the host's `Setup/`. Never only a configuration switch.
 
 ## Errors and logs
 - 500 = generic + `traceId`; developer page only locally; never echo raw input.

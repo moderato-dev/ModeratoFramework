@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Modularity;
+using Moderato.Modules.Audit.Infrastructure.Database;
 
 namespace Moderato.Modules.Audit.Infrastructure;
 

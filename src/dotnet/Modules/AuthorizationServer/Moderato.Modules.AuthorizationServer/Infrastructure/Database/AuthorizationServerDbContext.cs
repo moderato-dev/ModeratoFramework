@@ -1,0 +1,22 @@
+using Microsoft.EntityFrameworkCore;
+using Moderato.EntityFrameworkCore.Outbox;
+
+namespace Moderato.Modules.AuthorizationServer;
+
+// OpenIddict's own tables: applications, authorizations, scopes and tokens (read them through OpenIddict's managers),
+// the personal keys, and the outbox for the notifications.
+internal sealed class AuthorizationServerDbContext(
+    DbContextOptions<AuthorizationServerDbContext> options
+) : DbContext(options)
+{
+    public DbSet<PersonalKeyRow> PersonalKeys => Set<PersonalKeyRow>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema(AuthorizationServerDefaults.Schema);
+        modelBuilder.ApplyModeratoOutbox();
+        modelBuilder.UseOpenIddict<Guid>();
+        modelBuilder.ApplyConfiguration(new PersonalKeyEntityTypeConfiguration());
+    }
+}

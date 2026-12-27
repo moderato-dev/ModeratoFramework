@@ -8,6 +8,7 @@ using Moderato.Messaging.AzureServiceBus;
 #endif
 using Moderato.Testing.Architecture;
 using ModeratoApp.Host;
+using ModeratoApp.Host.Setup;
 
 namespace ModeratoApp.ConventionTests;
 
@@ -163,7 +164,7 @@ public sealed class PlacingTheBackgroundWork
         return settings;
     }
 
-    // The web host's modules and adapters, as its Program.cs adds them (AppModules.cs), on an empty builder.
+    // The web host's modules and adapters, as its Program.cs adds them (Setup/), on an empty builder.
     private static IHost Web(string environment, Dictionary<string, string?> settings)
     {
         var builder = Microsoft.Extensions.Hosting.Host.CreateEmptyApplicationBuilder(
@@ -173,7 +174,9 @@ public sealed class PlacingTheBackgroundWork
         {
             [ConnectionString(HostSettings.DefaultConnectionStringName)] = Unused,
         });
-        builder.AddAppModules();
+        builder.AddMessagingAndJobs();
+        builder.AddModeratoAppModules();
+        builder.AddModeratoModules();
         return builder.Build();
     }
 

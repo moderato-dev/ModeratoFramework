@@ -35,7 +35,7 @@ Execute.Sql(IdempotencyTableScripts.CreateV2(SchemaName));
 
 // Only a module that ever stored text tenant ids: varchar "acme" → the GUID of tenant "acme" (ADR-0064)
 [Migration(2026_12_23_0001, "banking: tenant ids become GUIDs")]
-public sealed class ConvertTenantIds() : TenantIdMigration(BankingNames.Schema);
+public sealed class M_20261223_0001_ConvertTenantIds() : TenantIdMigration(BankingNames.Schema);
 ```
 Full migration: [example-infrastructure.md](../../dotnet-backend/references/example-infrastructure.md).
 

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
 using Moderato.Modules.Settings.Application;
+using Moderato.Modules.Settings.Infrastructure.Database;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 

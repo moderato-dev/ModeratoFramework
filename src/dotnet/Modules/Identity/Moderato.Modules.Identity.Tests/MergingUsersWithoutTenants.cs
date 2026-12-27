@@ -6,7 +6,7 @@ using Moderato.AspNetCore.Identity.Tests;
 using Moderato.Mail;
 using Moderato.Mail.Abstractions;
 using Moderato.Modules.Identity.AccountMail;
-using Moderato.Modules.Identity.Infrastructure;
+using Moderato.Modules.Identity.Infrastructure.Database;
 
 namespace Moderato.Modules.Identity.Tests;
 

@@ -5,6 +5,7 @@ using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
 using Moderato.Auditing.Primitives;
 using Moderato.Context;
+using Moderato.Modules.Identity.Infrastructure.Database;
 
 namespace Moderato.Modules.Identity.Infrastructure;
 

@@ -14,6 +14,7 @@ using Moderato.Modules.Audit.Api;
 using Moderato.Modules.Audit.Application;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.Modules.Audit.Infrastructure;
+using Moderato.Modules.Audit.Infrastructure.Database;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Units.Abstractions;
 

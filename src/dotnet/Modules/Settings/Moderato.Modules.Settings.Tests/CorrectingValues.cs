@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing.Primitives;
 using Moderato.Modules.Settings.Application;
-using Moderato.Modules.Settings.Infrastructure;
+using Moderato.Modules.Settings.Infrastructure.Database;
 using Moderato.Modules.Settings.Migrations;
 using Moderato.Modules.Settings.Tests.Fixtures;
 using Moderato.Settings.Abstractions;

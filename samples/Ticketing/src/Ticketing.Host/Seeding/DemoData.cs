@@ -53,7 +53,7 @@ public static partial class DemoData
         await using var scope = services.CreateAsyncScope();
         foreach (var (id, slug, name, adminEmail) in Tenants)
         {
-            var created = await scope.ServiceProvider.GetRequiredService<ITenants>().CreateAsync<SignUpError>(
+            var created = await scope.ServiceProvider.GetRequiredService<ITenantCreator>().CreateAsync<SignUpError>(
                 new NewTenant(TenantSlug.From(slug), name) { Id = TenantId.From(id) },
                 error => error,
                 async (tenantServices, token) =>

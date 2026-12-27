@@ -59,6 +59,9 @@ public sealed class FollowingTheModuleConventions
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
 
     [Fact]
+    public void The_migrations_are_numbered_in_their_names() => Banking.MigrationsAreNumbered();
+
+    [Fact]
     public void Folders_follow_the_aggregate_with_its_subfolders() => Banking.FoldersFollowTheAggregate();
 
     [Fact]

@@ -21,7 +21,7 @@ public sealed class TenantsModuleBuilder
     internal OldSlugPolicy? OldSlugs { get; private set; }
 
     /// <summary>Only platform administrators create tenants (permission <c>tenants.create</c>); the app's own code can
-    /// always create one through <c>ITenants</c>.</summary>
+    /// always create one through <c>ITenantCreator</c>.</summary>
     public TenantsModuleBuilder CreatedByPlatformAdmins()
     {
         _isCreatorChosen = true;

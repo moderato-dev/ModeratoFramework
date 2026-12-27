@@ -41,5 +41,7 @@ public sealed class ModeratoModuleDbContext(
         modelBuilder.HasDefaultSchema(ModeratoModuleNames.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
+        // Per entity a Configurations/<Entity>EntityTypeConfiguration, registered one by one:
+        // modelBuilder.ApplyConfiguration(new <Entity>EntityTypeConfiguration());
     }
 }

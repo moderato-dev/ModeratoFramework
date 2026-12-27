@@ -3,7 +3,7 @@ using FluentMigrator.Runner.VersionTableInfo;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Migrations;
 using Moderato.Modules.Audit.Contracts;
-using Moderato.Modules.Audit.Infrastructure;
+using Moderato.Modules.Audit.Infrastructure.Database;
 using Moderato.Modules.Audit.Migrations;
 using Moderato.Modules.Audit.Tests.Fixtures;
 using Moderato.Testing.Integration;

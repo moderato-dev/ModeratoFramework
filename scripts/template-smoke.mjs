@@ -126,7 +126,7 @@ try {
   if (existsSync(join(work, 'NoAuth', 'NoAuth.slnx'))) throw new Error('moderato-app without --auth generated an app');
   dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none', '--tenant-resolvers', 'header', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const noSignIn = (...path) => join(work, 'NoSignIn', ...path);
-  const noSignInHost = readFileSync(noSignIn('src', 'NoSignIn.Host', 'Program.cs'), 'utf8') + readFileSync(noSignIn('src', 'NoSignIn.Host', 'appsettings.json'), 'utf8');
+  const noSignInHost = readFileSync(noSignIn('src', 'NoSignIn.Host', 'Setup', 'SignIn.cs'), 'utf8') + readFileSync(noSignIn('src', 'NoSignIn.Host', 'appsettings.json'), 'utf8');
   if (/Bff|Bearer|"Authentication"|AddAuthentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
   // Default adapters (--jobs inmemory, --messaging inprocess): only the in-process ones, no Hangfire or Service Bus package (#210).
   const noSignInPackages = ['Host', 'Migrator'].map((p) => readFileSync(noSignIn('src', `NoSignIn.${p}`, `NoSignIn.${p}.csproj`), 'utf8')).join('');
@@ -134,25 +134,25 @@ try {
   if (existsSync(noSignIn('tools', 'E2eHost'))) throw new Error('the default adapters still generate tools/E2eHost (E2E-full on the production adapters)');
   if (/framework #210|not available/.test(readFileSync(noSignIn('scripts', 'e2e', 'run.mjs'), 'utf8'))) throw new Error('scripts/e2e/run.mjs still disables --full');
   dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows', '--tenant-resolvers', 'subdomain', '--tenant-catalog', 'database', '--user-scope', 'provider', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
-  if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'Program.cs'), 'utf8').includes('AddModeratoBffWindowsSignIn()')) throw new Error('--auth windows does not add the windows sign-in scheme');
+  if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'Setup', 'SignIn.cs'), 'utf8').includes('AddModeratoBffWindowsSignIn()')) throw new Error('--auth windows does not add the windows sign-in scheme');
   if (existsSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth windows still generates the start-up guard');
   if (existsSync(join(work, 'NoSignIn', 'src', 'NoSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth none generates the start-up guard');
   dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--tenant-resolvers', 'session', '--tenant-catalog', 'configuration', '--user-scope', 'per-tenant', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
-  const localHost = readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'Program.cs'), 'utf8');
+  const localHost = readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'Setup', 'SignIn.cs'), 'utf8');
   if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityModuleUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
   if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('.AddIdentity(hasUsersPerTenant: true)')) throw new Error('--auth local does not migrate the identity module');
   const localTopics = JSON.parse(readFileSync(join(work, 'LocalSignIn', 'compose', 'servicebus-emulator.json'), 'utf8')).UserConfig.Namespaces[0].Topics;
   if (localTopics.map((topic) => topic.Name).join() !== 'identity') throw new Error('--auth local: the emulator config lacks the topic of the identity module');
   if (existsSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth local still generates the start-up guard');
-  // --api-auth bearer (#207): one line in Program.cs, no BFF package.
+  // --api-auth bearer (#207): one line in Setup/SignIn.cs, no BFF package.
   dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--tenant-resolvers', 'claim', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
-  const bearerHost = readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'Program.cs'), 'utf8') + readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'BearerApi.Host.csproj'), 'utf8');
-  if (!/^builder\.AddModeratoBearer\(\);/m.test(bearerHost) || /^builder\.AddModeratoBff|Include="Moderato\.AspNetCore\.Bff/m.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
+  const bearerHost = readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'Setup', 'SignIn.cs'), 'utf8') + readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'BearerApi.Host.csproj'), 'utf8');
+  if (!/^\s+builder\.AddModeratoBearer\(\);/m.test(bearerHost) || /^\s+builder\.AddModeratoBff|Include="Moderato\.AspNetCore\.Bff/m.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
   // --tenant-catalog database --user-scope per-tenant (#273): the tenant and identity modules, the platform admin and its screens; --mcp (#310).
   dotnetNew(['moderato-app', '-n', 'TenantModule', '--auth', 'oidc', '--tenant-resolvers', 'session', '--tenant-catalog', 'database', '--user-scope', 'per-tenant', '--mcp', '--worker', '--tenants', 'contoso,fabrikam', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const tenantModule = (...path) => readFileSync(join(work, 'TenantModule', ...path), 'utf8');
   for (const [file, text] of [
-    ['src/TenantModule.Host/Program.cs', 'AddTenantsModule('], ['src/TenantModule.Host/Program.cs', '.UseUsersPerTenant()'], ['src/TenantModule.Worker/AppModules.cs', 'AddTenantsModule('],
+    ['src/TenantModule.Host/Setup/SignIn.cs', 'AddTenantsModule('], ['src/TenantModule.Host/Setup/SignIn.cs', '.UseUsersPerTenant()'], ['src/TenantModule.Worker/AppModules.cs', 'AddTenantsModule('],
     ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddTenants()'], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddIdentity(hasUsersPerTenant: true)'],
     ['src/TenantModule.Host/Program.cs', 'app.MapModeratoMcp('], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddAuthorizationServer()'], ['src/web/app/account/main.tsx', 'steps: connectSteps'],
     ['src/TenantModule.Host/Seeding/DemoData.cs', '"fabrikam")'], ['src/web/app/src/home.tsx', '<TenantChooser>'], ['src/web/app/src/Layout.tsx', '<TenantSwitcher />'], ['src/web/app/src/features.ts', 'tenantsFeature,'], ['src/web/app/src/features.ts', 'identityFeature,'],

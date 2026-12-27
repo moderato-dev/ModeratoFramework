@@ -1,33 +1,33 @@
 #nullable enable
 const Moderato.Modules.Audit.Migrations.AuditMigrations.Schema = "audit" -> string!
 Moderato.Modules.Audit.Migrations.AuditMigrations
-Moderato.Modules.Audit.Migrations.ConvertAuditTenantIds
-Moderato.Modules.Audit.Migrations.ConvertAuditTenantIds.ConvertAuditTenantIds() -> void
-Moderato.Modules.Audit.Migrations.CreateAuditRecords
-Moderato.Modules.Audit.Migrations.CreateAuditRecords.CreateAuditRecords() -> void
-override Moderato.Modules.Audit.Migrations.CreateAuditRecords.Down() -> void
-override Moderato.Modules.Audit.Migrations.CreateAuditRecords.Up() -> void
+Moderato.Modules.Audit.Migrations.Migrations.M_20261223_0001_ConvertAuditTenantIds
+Moderato.Modules.Audit.Migrations.Migrations.M_20261223_0001_ConvertAuditTenantIds.M_20261223_0001_ConvertAuditTenantIds() -> void
+Moderato.Modules.Audit.Migrations.Migrations.M_20260301_0001_CreateAuditRecords
+Moderato.Modules.Audit.Migrations.Migrations.M_20260301_0001_CreateAuditRecords.M_20260301_0001_CreateAuditRecords() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20260301_0001_CreateAuditRecords.Down() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20260301_0001_CreateAuditRecords.Up() -> void
 static Moderato.Modules.Audit.Migrations.AuditMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void
 const Moderato.Migrations.AuditMigratorBuilderExtensions.ConnectionStringName = "Audit" -> string!
 Moderato.Migrations.AuditMigratorBuilderExtensions
 static Moderato.Migrations.AuditMigratorBuilderExtensions.AddAudit(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Audit") -> Moderato.Migrations.MigratorBuilder!
-Moderato.Modules.Audit.Migrations.AddAuditRecordCategory
-Moderato.Modules.Audit.Migrations.AddAuditRecordCategory.AddAuditRecordCategory() -> void
-Moderato.Modules.Audit.Migrations.AddAuditRecordOrigin
-Moderato.Modules.Audit.Migrations.AddAuditRecordOrigin.AddAuditRecordOrigin() -> void
-override Moderato.Modules.Audit.Migrations.AddAuditRecordCategory.Down() -> void
-override Moderato.Modules.Audit.Migrations.AddAuditRecordCategory.Up() -> void
-override Moderato.Modules.Audit.Migrations.AddAuditRecordOrigin.Down() -> void
-override Moderato.Modules.Audit.Migrations.AddAuditRecordOrigin.Up() -> void
-Moderato.Modules.Audit.Migrations.AddAuditRecordParentScopeIndex
-Moderato.Modules.Audit.Migrations.AddAuditRecordParentScopeIndex.AddAuditRecordParentScopeIndex() -> void
-override Moderato.Modules.Audit.Migrations.AddAuditRecordParentScopeIndex.Down() -> void
-override Moderato.Modules.Audit.Migrations.AddAuditRecordParentScopeIndex.Up() -> void
-Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor
-Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.AddAuditRecordSystemActor() -> void
-override Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.Down() -> void
-override Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.Up() -> void
-Moderato.Modules.Audit.Migrations.SplitAuditRecordsByMonth
-Moderato.Modules.Audit.Migrations.SplitAuditRecordsByMonth.SplitAuditRecordsByMonth() -> void
-override Moderato.Modules.Audit.Migrations.SplitAuditRecordsByMonth.Down() -> void
-override Moderato.Modules.Audit.Migrations.SplitAuditRecordsByMonth.Up() -> void
+Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0002_AddAuditRecordCategory
+Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0002_AddAuditRecordCategory.M_20261224_0002_AddAuditRecordCategory() -> void
+Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0001_AddAuditRecordOrigin
+Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0001_AddAuditRecordOrigin.M_20261224_0001_AddAuditRecordOrigin() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0002_AddAuditRecordCategory.Down() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0002_AddAuditRecordCategory.Up() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0001_AddAuditRecordOrigin.Down() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0001_AddAuditRecordOrigin.Up() -> void
+Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0004_AddAuditRecordParentScopeIndex
+Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0004_AddAuditRecordParentScopeIndex.M_20261224_0004_AddAuditRecordParentScopeIndex() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0004_AddAuditRecordParentScopeIndex.Down() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0004_AddAuditRecordParentScopeIndex.Up() -> void
+Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0003_AddAuditRecordSystemActor
+Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0003_AddAuditRecordSystemActor.M_20261224_0003_AddAuditRecordSystemActor() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0003_AddAuditRecordSystemActor.Down() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20261224_0003_AddAuditRecordSystemActor.Up() -> void
+Moderato.Modules.Audit.Migrations.Migrations.M_20261226_0001_SplitAuditRecordsByMonth
+Moderato.Modules.Audit.Migrations.Migrations.M_20261226_0001_SplitAuditRecordsByMonth.M_20261226_0001_SplitAuditRecordsByMonth() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20261226_0001_SplitAuditRecordsByMonth.Down() -> void
+override Moderato.Modules.Audit.Migrations.Migrations.M_20261226_0001_SplitAuditRecordsByMonth.Up() -> void

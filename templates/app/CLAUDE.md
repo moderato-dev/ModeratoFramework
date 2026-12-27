@@ -14,7 +14,7 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 |Multitenancy|none: one organisation (`--single-tenant`)|
 <!--#else -->
 <!--#if (tenantDb) -->
-|Tenants|tenant module, in the database (id = GUID key, slug = readable name): `ITenants`, screens and API for the platform admin; `seed` creates the first ones|
+|Tenants|tenant module, in the database (id = GUID key, slug = readable name): `ITenantCreator`, screens and API for the platform admin; `seed` creates the first ones|
 <!--#else -->
 |Tenants|`Moderato:MultiTenancy:Tenants` (id = GUID key, slug = readable name)|
 <!--#endif -->
@@ -23,11 +23,11 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 <!--#else -->
 |User scope|the identity provider's users: the app stores none|
 <!--#endif -->
-|Multitenancy|tenant column; a request names its tenant by: TENANT_RESOLVERS (`Program.cs`)|
+|Multitenancy|tenant column; a request names its tenant by: TENANT_RESOLVERS (`Setup/Platform.cs`)|
 <!--#endif -->
 |Identity provider · sign-in|<Entra ID> · <BFF>|
 <!--#if (aiClients) -->
-|AI clients (MCP)|`/mcp`, tools of the modules (`IModuleWithMcp`); own authorization server, clients and consent in `Program.cs`; tool list `src/ModeratoApp.Host/mcp/tools.json` (write: `MODERATO_WRITE_MCP_TOOLS=1 dotnet test --project tests/ModeratoApp.ConventionTests`)|
+|AI clients (MCP)|`/mcp`, tools of the modules (`IModuleWithMcp`); own authorization server, clients and consent in `src/ModeratoApp.Host/Setup/SignIn.cs`; tool list `src/ModeratoApp.Host/mcp/tools.json` (write: `MODERATO_WRITE_MCP_TOOLS=1 dotnet test --project tests/ModeratoApp.ConventionTests`)|
 <!--#endif -->
 |Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature (add a language: edit it, run `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/ModeratoApp.ConventionTests`, translate)|
 |Default time zone|<Europe/Brussels>|

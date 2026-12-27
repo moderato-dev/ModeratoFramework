@@ -16,6 +16,7 @@ using Moderato.Modules.Tenants.Application;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Domain;
 using Moderato.Modules.Tenants.Infrastructure;
+using Moderato.Modules.Tenants.Infrastructure.Database;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.AspNetCore;
@@ -55,7 +56,7 @@ public sealed class TenantsModule : IFrameworkModule, IModuleWithEndpoints
         services.AddSingleton(settings.OldSlugs!);
         services.AddScoped<ITenantStore, TenantStore>();
         services.AddScoped<ITenantScopes, TenantScopes>();
-        services.AddScoped<ITenants, CreateTenant>();
+        services.AddScoped<ITenantCreator, TenantCreator>();
         services.AddScoped<CreateTenantWithAdmin>();
         services.AddScoped<GetTenant>();
         services.AddScoped<RenameTenant>();

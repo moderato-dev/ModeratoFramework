@@ -1,3 +1,4 @@
+using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Migrations;
 using Moderato.Modularity;
-using Moderato.Modules.Tenants.Infrastructure;
+using Moderato.Modules.Tenants.Infrastructure.Database;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.AspNetCore;
 

@@ -30,7 +30,7 @@ public sealed class KeepingModuleLayersApart : IDisposable
         var layers = Assembly.Load(audit).GetTypes()
             .Select(type => type.Namespace)
             .Where(name => name?.StartsWith($"{audit}.", StringComparison.Ordinal) == true)
-            .Select(name => name![(audit.Length + 1)..])
+            .Select(name => name![(audit.Length + 1)..].Split('.')[0])
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal);
 

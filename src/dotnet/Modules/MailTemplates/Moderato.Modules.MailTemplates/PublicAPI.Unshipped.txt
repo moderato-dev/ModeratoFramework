@@ -9,7 +9,7 @@ Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder.Editabl
 Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder.OthersEditableBy(Moderato.Modules.MailTemplates.Domain.MailTextEditors editors) -> Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder!
 Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder.UseLanguages(params System.Collections.Generic.IEnumerable<string!>! languages) -> Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder!
 Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder!
-Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesTables
+Moderato.Modules.MailTemplates.Infrastructure.Database.MailTemplatesTables
 Moderato.Modules.MailTemplates.MailTemplatesModule
 Moderato.Modules.MailTemplates.MailTemplatesModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
 Moderato.Modules.MailTemplates.MailTemplatesModule.MailTemplatesModule() -> void
@@ -17,8 +17,8 @@ Moderato.Modules.MailTemplates.MailTemplatesModule.MapEndpoints(Microsoft.AspNet
 Moderato.Modules.MailTemplates.MailTemplatesModule.Name.get -> string!
 Moderato.Modules.MailTemplates.MailTemplatesModuleHostApplicationBuilderExtensions
 Moderato.Modules.MailTemplates.MailTemplatesPermissions
-const Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesTables.MailTextVersionsTableName = "MailTextVersions" -> string!
-const Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesTables.Schema = "mailTemplates" -> string!
+const Moderato.Modules.MailTemplates.Infrastructure.Database.MailTemplatesTables.MailTextVersionsTableName = "MailTextVersions" -> string!
+const Moderato.Modules.MailTemplates.Infrastructure.Database.MailTemplatesTables.Schema = "mailTemplates" -> string!
 const Moderato.Modules.MailTemplates.MailTemplatesModule.ModuleName = "mailTemplates" -> string!
 const Moderato.Modules.MailTemplates.MailTemplatesPermissions.ManagePlatform = "mail-templates.texts.manage-platform" -> string!
 const Moderato.Modules.MailTemplates.MailTemplatesPermissions.ManageTenant = "mail-templates.texts.manage-tenant" -> string!

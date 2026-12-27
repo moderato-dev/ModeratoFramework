@@ -2,10 +2,10 @@
 const Moderato.Migrations.FilesMigratorBuilderExtensions.ConnectionStringName = "Files" -> string!
 const Moderato.Modules.Files.Migrations.FilesMigrations.Schema = "files" -> string!
 Moderato.Migrations.FilesMigratorBuilderExtensions
-Moderato.Modules.Files.Migrations.CreateFiles
-Moderato.Modules.Files.Migrations.CreateFiles.CreateFiles() -> void
+Moderato.Modules.Files.Migrations.Migrations.M_20261224_0001_CreateFiles
+Moderato.Modules.Files.Migrations.Migrations.M_20261224_0001_CreateFiles.M_20261224_0001_CreateFiles() -> void
 Moderato.Modules.Files.Migrations.FilesMigrations
-override Moderato.Modules.Files.Migrations.CreateFiles.Down() -> void
-override Moderato.Modules.Files.Migrations.CreateFiles.Up() -> void
+override Moderato.Modules.Files.Migrations.Migrations.M_20261224_0001_CreateFiles.Down() -> void
+override Moderato.Modules.Files.Migrations.Migrations.M_20261224_0001_CreateFiles.Up() -> void
 static Moderato.Migrations.FilesMigratorBuilderExtensions.AddFiles(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Files") -> Moderato.Migrations.MigratorBuilder!
 static Moderato.Modules.Files.Migrations.FilesMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void

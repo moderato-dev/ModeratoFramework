@@ -1,9 +1,9 @@
+using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Bff;
 using Moderato.Modules.Identity.AccountMail;
-using Moderato.Modules.Identity.Infrastructure;
 
 namespace Moderato.Modules.Identity.Tests;
 

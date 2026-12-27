@@ -1,10 +1,10 @@
 # Moderato.Hosting
 
-The web host's `Program.cs` in one line per capability: `AddModeratoDefaults`, the capabilities, `UseModerato` builds the pipeline in its order for what was registered (ADR-0051).
+The web host in one line per capability: `AddModeratoDefaults`, the capabilities, `UseModerato` builds the pipeline in its order for what was registered (ADR-0051).
 
 ## Install
 1. `<PackageReference Include="Moderato.Hosting" />` in the web host (the app template has it); the sign-in package next to it: [Moderato.AspNetCore.Bff](Moderato.AspNetCore.Bff.md) for the cookie BFF.
-2. `builder.AddModeratoDefaults(cultures)`, one line per capability, `app.UseModerato()`.
+2. `builder.AddModeratoDefaults(cultures)`, one line per capability, `app.UseModerato()`. An app has the lines per part in `Setup/` ([api.md](../../dotnet-backend/references/api.md#host-pipeline)); in one file they are:
 
 ## Use
 ```csharp
@@ -14,7 +14,7 @@ builder.AddModeratoRateLimits(limits => limits.CountPerServer());   // how calls
 builder.AddModeratoMultiTenancy(tenants => tenants.UsePath("/t/{tenant}"));   // tenants from Moderato:MultiTenancy:Tenants; how a request names its tenant: no default
 builder.AddModeratoBff();                              // or builder.AddModeratoBearer(); without sign-in: builder.Services.AddModeratoNoSignIn()
 builder.AddModeratoFrontend();                         // the built web app, its /config.json and the environment (Moderato:Frontend)
-builder.AddAppModules();
+builder.AddReferencedModules();
 // after the modules: an OpenAPI document per module and a combined one; the XML comment generator intercepts AddOpenApi here
 builder.AddModeratoOpenApiDocuments((name, configure) => builder.Services.AddOpenApi(name, configure));
 

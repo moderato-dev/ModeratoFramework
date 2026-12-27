@@ -77,6 +77,7 @@ static Moderato.Testing.Architecture.MessagingConventions.EverySubscribedEventIs
 Moderato.Testing.Architecture.ModuleConventions.PermissionNamesFollowTheFormat(string! module) -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleAssemblies.Migrations(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
 Moderato.Testing.Architecture.ModuleConventions.MigrationsAssemblyIsMarked() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.MigrationsAreNumbered() -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ETagResponse
 Moderato.Testing.Architecture.ETagResponse.<Clone>$() -> Moderato.Testing.Architecture.ETagResponse!
 Moderato.Testing.Architecture.ETagResponse.Deconstruct(out string! Operation, out bool HasVersion) -> void

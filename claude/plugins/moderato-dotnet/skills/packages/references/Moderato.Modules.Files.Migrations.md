@@ -16,7 +16,7 @@ migrator.AddReferencedModules().AddFiles();   // ConnectionStrings:Files, else D
 |-|-|
 |`migrator.AddFiles(connectionStringName = "Files")`|The files migrations as a step of `ModeratoMigrator` ([Moderato.Migrations](Moderato.Migrations.md))|
 |`FilesMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending migrations · `files`|
-|`CreateFiles`|Version 1; public only because FluentMigrator finds exported migrations|
+|`M_20261224_0001_CreateFiles`|Version 1; public only because FluentMigrator finds exported migrations|
 
 ## Rules
 - The schema matches the module's DbContext (tested with `SchemaAssert`); a changed layout ships as a new migration in this package.

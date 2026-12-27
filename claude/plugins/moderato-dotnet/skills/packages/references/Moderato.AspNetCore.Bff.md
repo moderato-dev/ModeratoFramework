@@ -10,7 +10,7 @@ The server side of the cookie BFF of `@moderato-dev/shell` (`auth.ts`): OpenID C
 
 ## Use
 ```csharp
-// Host (templates/app/src/ModeratoApp.Host/Program.cs)
+// Host (templates/app/src/ModeratoApp.Host/Setup: Platform.cs, SignIn.cs)
 builder.AddModeratoDefaults(HostSettings.Cultures);
 builder.AddModeratoMultiTenancy(tenants => tenants.UseSessionChoice());   // or UsePath, UseSubdomain, ...
 builder.AddModeratoBff();            // the cookie BFF; bearer tokens instead: builder.AddModeratoBearer()

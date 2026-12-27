@@ -18,6 +18,7 @@ using Payments.Infrastructure.FakePsp;
 using Payments.IntegrationTests.Fixtures;
 using Reservations.Application.Contracts;
 using Ticketing.Host;
+using Ticketing.Host.Roles;
 using Ticketing.Host.Seeding;
 using Ticketing.Migrator;
 
@@ -129,9 +130,9 @@ public class TicketingApi(
             new AppUser(id, "Admin"),
             new UserLoginInfo("test", id.ToString(), "Test"),
             cancellationToken);
-        await users.SetRolesAsync(id, [AppRoles.Admin], cancellationToken);
+        await users.SetRolesAsync(id, [AdminRole.Name], cancellationToken);
         var permissions = await scope.ServiceProvider.GetRequiredService<IRolePermissions>().GetAsync(
-            [AppRoles.Admin],
+            [AdminRole.Name],
             cancellationToken);
         return Client(tenant, id.ToString(), [.. permissions]);
     }

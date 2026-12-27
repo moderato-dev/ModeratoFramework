@@ -79,10 +79,10 @@ builder.AddIdentityModule(identity => identity
         .UseTenantAdminRole("admin")          // required with users per tenant: the static role every tenant keeps
         .AllowOwnRoles(RoleLevels.Tenant)));  // opt-in; leave out: static roles only, no create or copy endpoints
 builder.AddModeratoIdentity(i => i
-    .AddRole("admin", RoleLevels.App | RoleLevels.Tenant, [.. IdentityPermissions.All, .. SchoolPermissions.All])
-    .AddRole("teacher", RoleLevels.Tenant | RoleLevels.Unit, SchoolPermissions.ListsRead));
+    .AddRole<AdminRole>()       // name "admin"; .. IdentityPermissions.All, .. SchoolPermissions.All
+    .AddRole<TeacherRole>());   // Levels = RoleLevels.Tenant | RoleLevels.Unit
 ```
-Host: add `IdentityModule.ModuleName` to `AuditedModules(...)`. Not with roles from claims (one role source): the host does not start; nor with a static role without a level.
+Which roles in code, which made by admins: [a role in code](Moderato.AspNetCore.Identity.md#a-role-in-code). Host: add `IdentityModule.ModuleName` to `AuditedModules(...)`. Not with roles from claims (one role source): the host does not start; nor with a static role without a level.
 
 |Level|Who|
 |-|-|

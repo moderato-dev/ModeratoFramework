@@ -10,6 +10,7 @@ import type {
   AssignableUnitsResponse,
   ChangeOwnPasswordRequest,
   ChangeSignInRequirementsRequest,
+  CopyRoleRequest,
   DefaultRolePreviewResponse,
   EditUserRequest,
   EndOwnSessionsParams,
@@ -39,6 +40,7 @@ import type {
   RoleListResponse,
   RoleResponse,
   SaveOwnProfileRequest,
+  SaveRoleRequest,
   SignInRequirementsResponse,
   SwitchUsersRequest,
   SwitchUsersResponse,
@@ -1104,6 +1106,27 @@ export const headListRoles = async ( options?: Parameters<typeof apiFetch>[1]): 
 );}
 
 
+export const getCreateRoleUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/roles`
+}
+
+/**
+ * @summary Creates an own role from the permissions of the app.
+ */
+export const createRole = async (saveRoleRequest: SaveRoleRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getCreateRoleUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', saveRoleRequest, options?.headers)
+  }
+);}
+
+
 export const getGetRoleUrl = (role: string,) => {
 
 
@@ -1144,6 +1167,51 @@ export const headRole = async (role: string, options?: Parameters<typeof apiFetc
   {
     ...options,
     method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getEditRoleUrl = (role: string,) => {
+
+
+
+
+  return `/api/moderato/identity/roles/${encodeURIComponent(String(role))}`
+}
+
+/**
+ * @summary Changes the name, description and permissions of an own role (If-Match required).
+ */
+export const editRole = async (role: string,
+    saveRoleRequest: SaveRoleRequest, options?: Parameters<typeof apiFetch>[1]): Promise<RoleResponse> => {
+
+  return apiFetch<RoleResponse>(getEditRoleUrl(role),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', saveRoleRequest, options?.headers)
+  }
+);}
+
+
+export const getDeleteRoleUrl = (role: string,) => {
+
+
+
+
+  return `/api/moderato/identity/roles/${encodeURIComponent(String(role))}`
+}
+
+/**
+ * @summary Deletes an own role; its users lose it.
+ */
+export const deleteRole = async (role: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getDeleteRoleUrl(role),
+  {
+    ...options,
+    method: 'DELETE'
 
 
   }
@@ -1525,6 +1593,28 @@ export const headListAssignableUnits = async (role: string,
     method: 'HEAD'
 
 
+  }
+);}
+
+
+export const getCopyRoleUrl = (role: string,) => {
+
+
+
+
+  return `/api/moderato/identity/roles/${encodeURIComponent(String(role))}/copy`
+}
+
+/**
+ * @summary Copies a role, static or own, to a new own role.
+ */
+export const copyRole = async (role: string,
+    copyRoleRequest: CopyRoleRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getCopyRoleUrl(role),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', copyRoleRequest, options?.headers)
   }
 );}
 

@@ -9,6 +9,7 @@ using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Infrastructure.Database;
 
 namespace Moderato.Modules.Identity.Infrastructure;
 

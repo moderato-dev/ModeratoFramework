@@ -28,7 +28,7 @@ export default defineConfig({
       '/api': proxy,
       '/bff': proxy,
       '/config.json': proxy, // the host adds the tenant and unit paths
-      '^/v/[^/]+/api/': proxy, // UsePath<Venue>("/v/{venue}") in Program.cs
+      '^/v/[^/]+/api/': proxy, // UsePath<Venue>("/v/{venue}") in Setup/Platform.cs
     },
   },
   test: { environment: 'jsdom', setupFiles: ['./test/setup.ts'], css: false },

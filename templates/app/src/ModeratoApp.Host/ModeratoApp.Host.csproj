@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <!--
-    The deployable web host: the HTTP pipeline; its modules and adapters in AppModules.cs (ADR-0044). Modules are referenced by
+    The deployable web host: the HTTP pipeline; its parts in Setup/ (ADR-0051). Modules are referenced by
     pattern: `dotnet new moderato-module` only adds projects; AddReferencedModules() picks them up at compile time.
     No migrations: ModeratoApp.Migrator runs them before the host starts (ADR-0005).
   -->

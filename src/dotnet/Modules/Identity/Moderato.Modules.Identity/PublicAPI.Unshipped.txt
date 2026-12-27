@@ -15,7 +15,7 @@ Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.ManageRoles(Syste
 Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
 Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
 Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseUsersPerTenant() -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
-Moderato.Modules.Identity.Infrastructure.IdentityModuleTables
+Moderato.Modules.Identity.Infrastructure.Database.IdentityModuleTables
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.DisplayName.get -> string!
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.DisplayName.set -> void
@@ -35,9 +35,9 @@ Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.AllowOwnRoles(Moder
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.LimitRolesPerUser(int maximum) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.UseTenantAdminRole(string! role) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
 const Moderato.Modules.Identity.IdentityModule.ModuleName = "identity" -> string!
-const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.LoginProviderMaxLength = 128 -> int
-const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.ProviderKeyMaxLength = 256 -> int
-const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.Schema = "identity" -> string!
+const Moderato.Modules.Identity.Infrastructure.Database.IdentityModuleTables.LoginProviderMaxLength = 128 -> int
+const Moderato.Modules.Identity.Infrastructure.Database.IdentityModuleTables.ProviderKeyMaxLength = 256 -> int
+const Moderato.Modules.Identity.Infrastructure.Database.IdentityModuleTables.Schema = "identity" -> string!
 static Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions.AddIdentityModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.ManageUsers() -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.RolesSyncedAt.get -> System.DateTimeOffset?

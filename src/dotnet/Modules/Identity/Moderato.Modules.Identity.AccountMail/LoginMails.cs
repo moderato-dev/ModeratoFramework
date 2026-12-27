@@ -1,9 +1,9 @@
+using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Moderato.AspNetCore.Identity;
 using Moderato.Mail.Abstractions;
 using Moderato.Modules.Identity.Application;
-using Moderato.Modules.Identity.Infrastructure;
 
 namespace Moderato.Modules.Identity.AccountMail;
 
