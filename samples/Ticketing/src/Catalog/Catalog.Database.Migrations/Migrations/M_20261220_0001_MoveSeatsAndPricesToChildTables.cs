@@ -7,7 +7,7 @@ namespace Catalog.Database.Migrations.Migrations;
 [Migration(2026_12_20_0001, "catalog: hall seats and performance prices as child tables")]
 public sealed class M_20261220_0001_MoveSeatsAndPricesToChildTables : Migration
 {
-    private const string SchemaName = CatalogNames.Schema;
+    private const string SchemaName = CatalogNames.Module;
 
     public override void Up()
     {

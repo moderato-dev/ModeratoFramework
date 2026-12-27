@@ -2,7 +2,7 @@ namespace Moderato.Migrations;
 
 /// <summary>
 /// The frozen DDL of a module's file records (<c>Moderato.Files.EntityFrameworkCore</c> maps the version 1 table), for
-/// the migration of the module that keeps them: <c>Execute.Sql(FileTableScripts.CreateV1(BankingNames.Schema))</c>.
+/// the migration of the module that keeps them: <c>Execute.Sql(FileTableScripts.CreateV1(BankingNames.Module))</c>.
 /// </summary>
 public static class FileTableScripts
 {

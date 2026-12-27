@@ -21,7 +21,7 @@ public sealed class PaymentsApi(
     public const string Globex = "0193f000-0000-7000-8000-000000000002";
     public const string WebhookSecret = "payments-tests-webhook-secret";
 
-    protected override string ConnectionStringName => PaymentsNames.ConnectionStringName;
+    protected override string ConnectionStringName => PaymentsNames.Module;
     public FakePspServer Psp { get; } = new();
     public ScriptedPayableOrders Orders { get; } = new();
 

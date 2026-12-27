@@ -13,5 +13,10 @@ public static class TenantsMigrations
     /// <param name="connectionString">The tenant database, with rights to run DDL.</param>
     /// <param name="loggerFactory">Logs the module and every applied migration; none: silent.</param>
     public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null) =>
-        ModuleMigrations.MigrateUp(connectionString, Schema, typeof(TenantsMigrations).Assembly, loggerFactory);
+        ModuleMigrations.MigrateUp(
+            connectionString,
+            Schema,
+            FrameworkTables.Outbox,
+            typeof(TenantsMigrations).Assembly,
+            loggerFactory);
 }

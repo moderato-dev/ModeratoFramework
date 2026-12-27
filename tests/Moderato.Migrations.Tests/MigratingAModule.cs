@@ -18,7 +18,11 @@ public sealed class MigratingAModule(
     [Fact]
     public async Task The_schema_its_history_and_the_tables_of_the_migrations_are_created()
     {
-        ModuleMigrations.MigrateUp(ConnectionString, OrdersMigrations.Schema, typeof(OrdersMigrations).Assembly);
+        ModuleMigrations.MigrateUp(
+            ConnectionString,
+            OrdersMigrations.Schema,
+            FrameworkTables.None,
+            typeof(OrdersMigrations).Assembly);
 
         Assert.Equal(
             1,
@@ -33,9 +37,17 @@ public sealed class MigratingAModule(
     [Fact]
     public async Task A_second_run_applies_nothing()
     {
-        ModuleMigrations.MigrateUp(ConnectionString, OrdersMigrations.Schema, typeof(OrdersMigrations).Assembly);
+        ModuleMigrations.MigrateUp(
+            ConnectionString,
+            OrdersMigrations.Schema,
+            FrameworkTables.None,
+            typeof(OrdersMigrations).Assembly);
 
-        ModuleMigrations.MigrateUp(ConnectionString, OrdersMigrations.Schema, typeof(OrdersMigrations).Assembly);
+        ModuleMigrations.MigrateUp(
+            ConnectionString,
+            OrdersMigrations.Schema,
+            FrameworkTables.None,
+            typeof(OrdersMigrations).Assembly);
 
         Assert.Equal(1, await Sql.ScalarAsync<int>(ConnectionString, "SELECT COUNT(*) FROM orders.VersionInfo"));
     }
@@ -46,6 +58,7 @@ public sealed class MigratingAModule(
         ModuleMigrations.MigrateUp(
             ConnectionString,
             BffSessionStoreMigrations.Schema,
+            FrameworkTables.None,
             typeof(CreateMarker).Assembly,   // also holds CreateOrders, in another namespace
             typeof(M_20261217_0001_CreateBffSessions).Namespace,
             loggerFactory: null,
@@ -62,7 +75,11 @@ public sealed class MigratingAModule(
     [InlineData("orders]; DROP TABLE x; --")]
     public void A_schema_that_is_not_a_plain_identifier_is_refused(string schema) =>
         Assert.ThrowsAny<ArgumentException>(
-            () => ModuleMigrations.MigrateUp("Server=unused", schema, typeof(OrdersMigrations).Assembly));
+            () => ModuleMigrations.MigrateUp(
+                "Server=unused",
+                schema,
+                FrameworkTables.None,
+                typeof(OrdersMigrations).Assembly));
 }
 
 /// <summary>The history table of one module.</summary>

@@ -1,6 +1,6 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.EntityFrameworkCore;
 using Moderato.Idempotency.EntityFrameworkCore;
 using Moderato.MultiTenancy.EntityFrameworkCore;
 using Reservations.Application.DiscountCodes;
@@ -21,17 +21,10 @@ public static class ReservationsDatabaseServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        ArgumentNullException.ThrowIfNull(configuration);
-
-        // Read when the first DbContext is built, not now: build-time OpenAPI generation runs Program without
-        // connection strings.
-        services.AddDbContext<ReservationsDbContext>(options => options
-            .UseSqlServer(configuration.GetConnectionString(ReservationsNames.ConnectionStringName)
-                ?? configuration.GetConnectionString(ReservationsNames.DefaultConnectionStringName)
-                ?? throw new InvalidOperationException(
-                    $"Connection string '{ReservationsNames.ConnectionStringName}' (or "
-                    + $"'{ReservationsNames.DefaultConnectionStringName}') is missing."))
-            .UseTenantIsolation());
+        services.AddModuleDbContext<ReservationsDbContext>(
+            configuration,
+            ReservationsNames.Module,
+            options => options.UseTenantIsolation());
         services.AddEntityFrameworkIdempotency<ReservationsDbContext>(ReservationsNames.Module);
         services.AddScoped<ISeatingRepository, SeatingRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();

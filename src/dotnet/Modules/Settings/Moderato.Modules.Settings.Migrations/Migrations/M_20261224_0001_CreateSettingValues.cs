@@ -1,17 +1,15 @@
 using FluentMigrator;
-using Moderato.Migrations;
 
 namespace Moderato.Modules.Settings.Migrations.Migrations;
 
-/// <summary>Version 1 of the settings module: the stored values, the revision every change increases, and the outbox of
-/// the audit records. Frozen. Public only because FluentMigrator finds exported migrations.</summary>
+/// <summary>Version 1 of the settings module: the stored values and the revision every change increases. Frozen. Public
+/// only because FluentMigrator finds exported migrations.</summary>
 [Migration(2026_12_24_0001, "settings: values")]
 public sealed class M_20261224_0001_CreateSettingValues : Migration
 {
     /// <inheritdoc />
     public override void Up()
     {
-        Execute.Sql(OutboxTableScripts.CreateV1(SettingsMigrations.Schema));
         Execute.Sql("""
             CREATE TABLE [settings].[SettingValues] (
                 [Layer] varchar(16) NOT NULL,

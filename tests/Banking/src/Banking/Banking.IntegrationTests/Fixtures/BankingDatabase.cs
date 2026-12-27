@@ -21,7 +21,7 @@ internal static class BankingDatabase
     public static async Task<IReadOnlyList<AuditRow>> ReadAuditTrailAsync(TestDatabase database, string entityId)
     {
         var messages = await database.ReadOutboxAsync(
-            BankingNames.Schema,
+            BankingNames.Module,
             AuditRecordedIntegrationEvent.MessageTypeOf(BankingNames.Module),
             TestContext.Current.CancellationToken);
         return [.. messages

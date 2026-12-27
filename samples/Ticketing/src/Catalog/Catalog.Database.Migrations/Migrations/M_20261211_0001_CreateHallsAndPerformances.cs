@@ -7,7 +7,7 @@ namespace Catalog.Database.Migrations.Migrations;
 [Migration(2026_12_11_0001, "catalog: halls, performances")]
 public sealed class M_20261211_0001_CreateHallsAndPerformances : Migration
 {
-    private const string SchemaName = CatalogNames.Schema;
+    private const string SchemaName = CatalogNames.Module;
 
     public override void Up()
     {

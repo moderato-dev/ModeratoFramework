@@ -17,5 +17,10 @@ public static class AuditMigrations
     /// <param name="loggerFactory">Logs the module and every applied migration (the Migrator's console); none:
     /// silent.</param>
     public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null) =>
-        ModuleMigrations.MigrateUp(connectionString, Schema, typeof(AuditMigrations).Assembly, loggerFactory);
+        ModuleMigrations.MigrateUp(
+            connectionString,
+            Schema,
+            FrameworkTables.Outbox,
+            typeof(AuditMigrations).Assembly,
+            loggerFactory);
 }

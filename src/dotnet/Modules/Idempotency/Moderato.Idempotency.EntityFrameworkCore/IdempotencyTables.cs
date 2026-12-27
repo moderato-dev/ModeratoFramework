@@ -1,8 +1,8 @@
 namespace Moderato.Idempotency.EntityFrameworkCore;
 
 /// <summary>The name of a module's idempotency table, as the EF Core model
-/// (<see cref="IdempotencyModelBuilderExtensions.ApplyModeratoIdempotency"/>) maps it. The module's migration creates
-/// it (<c>Moderato.Migrations</c>: <c>IdempotencyTableScripts.CreateV2(schema)</c>); the schema-vs-model test checks
+/// (<see cref="IdempotencyModelBuilderExtensions.ApplyModeratoIdempotency"/>) maps it.
+/// <c>ModuleMigrations.MigrateUp</c> creates it (<c>FrameworkTables.Idempotency</c>); the schema-vs-model test checks
 /// both agree.</summary>
 public static class IdempotencyTables
 {

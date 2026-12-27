@@ -18,7 +18,7 @@ public sealed class SharingTheSettingsWithTheMigrator
 
         Assert.Equal(
             [
-                BankingNames.ConnectionStringName,
+                BankingNames.Module,
                 HostSettings.AuditConnectionStringName,
                 HostSettings.JobsConnectionStringName
             ],

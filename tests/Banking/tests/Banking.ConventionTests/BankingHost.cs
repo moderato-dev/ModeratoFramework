@@ -11,7 +11,7 @@ public sealed class BankingHost : ModeratoWebApplicationFactory<Program>
     private const string Unused = "Server=unused;Database=unused;Integrated Security=true;TrustServerCertificate=true";
 
     public BankingHost() =>
-        this.WithConnectionString(BankingNames.ConnectionStringName, Unused)
+        this.WithConnectionString(BankingNames.Module, Unused)
             .WithConnectionString(HostSettings.AuditConnectionStringName, Unused)
             .WithSetting(
                 ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)),

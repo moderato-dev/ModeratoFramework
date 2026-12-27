@@ -20,9 +20,9 @@ public sealed class SharingTheSettingsWithTheMigrator
 
         Assert.Equal(
             [
-                CatalogNames.ConnectionStringName,
-                PaymentsNames.ConnectionStringName,
-                ReservationsNames.ConnectionStringName,
+                CatalogNames.Module,
+                PaymentsNames.Module,
+                ReservationsNames.Module,
                 HostSettings.AuditConnectionStringName,
                 HostSettings.SettingsConnectionStringName,
                 HostSettings.TenantsConnectionStringName,

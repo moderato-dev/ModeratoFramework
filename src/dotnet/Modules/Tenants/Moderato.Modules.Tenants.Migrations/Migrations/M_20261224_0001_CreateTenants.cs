@@ -1,9 +1,8 @@
 using FluentMigrator;
-using Moderato.Migrations;
 
 namespace Moderato.Modules.Tenants.Migrations.Migrations;
 
-/// <summary>Version 1 of the tenant module: its inbox and outbox, the tenants and the slugs they hold. Frozen: a later
+/// <summary>Version 1 of the tenant module: the tenants and the slugs they hold. Frozen: a later
 /// layout ships as a new migration. Public only because FluentMigrator finds exported migrations.</summary>
 [Migration(2026_12_24_0001, "tenants: tenants and slugs")]
 public sealed class M_20261224_0001_CreateTenants : Migration
@@ -11,7 +10,6 @@ public sealed class M_20261224_0001_CreateTenants : Migration
     /// <inheritdoc />
     public override void Up()
     {
-        Execute.Sql(OutboxTableScripts.CreateV1(TenantsMigrations.Schema));
         Execute.Sql("""
             CREATE TABLE [tenants].[Tenants] (
                 [Id] uniqueidentifier NOT NULL,

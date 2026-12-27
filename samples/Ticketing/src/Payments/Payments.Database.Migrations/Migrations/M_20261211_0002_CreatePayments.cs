@@ -8,7 +8,7 @@ namespace Payments.Database.Migrations.Migrations;
 [Migration(2026_12_11_0002, "payments: payments")]
 public sealed class M_20261211_0002_CreatePayments : Migration
 {
-    private const string SchemaName = PaymentsNames.Schema;
+    private const string SchemaName = PaymentsNames.Module;
 
     public override void Up()
     {

@@ -39,7 +39,7 @@ public sealed class ReservationsDbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema(ReservationsNames.Schema);
+        modelBuilder.HasDefaultSchema(ReservationsNames.Module);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
         modelBuilder.ApplyConfiguration(new SeatingEntityTypeConfiguration());

@@ -8,9 +8,6 @@ Source: `tests/Banking/src/Banking/Banking.Domain.Shared`, `Banking.Domain`. Con
 public static class BankingNames
 {
     public const string Module = "banking";
-    public const string Schema = "banking";
-    public const string ConnectionStringName = "Banking";
-    public const string DefaultConnectionStringName = "Default";
 }
 
 // Banking.Domain.Shared/Customers/CustomerId.cs — default: long identity.

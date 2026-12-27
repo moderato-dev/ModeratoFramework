@@ -1,10 +1,9 @@
 using FluentMigrator;
-using Moderato.Migrations;
 
 namespace Moderato.Modules.Audit.Migrations.Migrations;
 
 /// <summary>
-/// Version 1 of the audit module: its inbox and outbox (<see cref="OutboxTableScripts.CreateV1"/>) and the stored
+/// Version 1 of the audit module: the stored
 /// records with their search indexes. The schema comes with the history table. Frozen: a later layout ships as a new
 /// migration. Public only because FluentMigrator finds exported migrations.
 /// </summary>
@@ -14,7 +13,6 @@ public sealed class M_20260301_0001_CreateAuditRecords : Migration
     /// <inheritdoc />
     public override void Up()
     {
-        Execute.Sql(OutboxTableScripts.CreateV1(AuditMigrations.Schema));
         Execute.Sql("""
             CREATE TABLE [audit].[AuditRecords] (
                 [Sequence] bigint IDENTITY(1, 1) NOT NULL,

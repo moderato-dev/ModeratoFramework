@@ -25,7 +25,7 @@ public sealed class CatalogApi(
     public const string Globex = "0193f000-0000-7000-8000-000000000002";
     public const string ProbeModule = "catalogProbe";
 
-    protected override string ConnectionStringName => CatalogNames.ConnectionStringName;
+    protected override string ConnectionStringName => CatalogNames.Module;
     public CatalogEventsProbe Probe => Services.GetRequiredService<CatalogEventsProbe>();
     public ConcurrentWrites ConcurrentWrites => Services.GetRequiredService<ConcurrentWrites>();
 

@@ -28,7 +28,7 @@ override Moderato.Migrations.TenantIdMigration.Up() -> void
 static Moderato.Migrations.FileTableScripts.CreateV1(string! schema) -> string!
 static Moderato.Migrations.IdempotencyTableScripts.CreateV1(string! schema) -> string!
 static Moderato.Migrations.IdempotencyTableScripts.CreateV2(string! schema) -> string!
-static Moderato.Migrations.ModuleMigrations.MigrateUp(string! connectionString, string! schema, System.Reflection.Assembly! migrationsAssembly, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null, System.Collections.Generic.IReadOnlyCollection<string!>? tags = null) -> void
+static Moderato.Migrations.ModuleMigrations.MigrateUp(string! connectionString, string! schema, Moderato.Migrations.FrameworkTables tables, System.Reflection.Assembly! migrationsAssembly, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null, System.Collections.Generic.IReadOnlyCollection<string!>? tags = null) -> void
 static Moderato.Migrations.OutboxTableScripts.CreateV1(string! schema) -> string!
 static readonly Moderato.Migrations.ModuleMigrations.LockTimeout -> System.TimeSpan
 const Moderato.Migrations.BffSessionStoreMigrations.Schema = "bff" -> string!
@@ -60,3 +60,15 @@ Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions
 Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions.M_20261225_0001_CreateBffUserSessions() -> void
 override Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions.Down() -> void
 override Moderato.Migrations.Bff.Migrations.M_20261225_0001_CreateBffUserSessions.Up() -> void
+Moderato.Migrations.FrameworkTables
+Moderato.Migrations.FrameworkTables.Idempotency = 2 -> Moderato.Migrations.FrameworkTables
+Moderato.Migrations.FrameworkTables.None = 0 -> Moderato.Migrations.FrameworkTables
+Moderato.Migrations.FrameworkTables.Outbox = 1 -> Moderato.Migrations.FrameworkTables
+Moderato.Migrations.Framework.Migrations.M_20261227_0001_CreateOutbox
+Moderato.Migrations.Framework.Migrations.M_20261227_0001_CreateOutbox.M_20261227_0001_CreateOutbox(FluentMigrator.Runner.VersionTableInfo.IVersionTableMetaData! history) -> void
+override Moderato.Migrations.Framework.Migrations.M_20261227_0001_CreateOutbox.Down() -> void
+override Moderato.Migrations.Framework.Migrations.M_20261227_0001_CreateOutbox.Up() -> void
+Moderato.Migrations.Framework.Migrations.M_20261227_0002_CreateIdempotencyRecords
+Moderato.Migrations.Framework.Migrations.M_20261227_0002_CreateIdempotencyRecords.M_20261227_0002_CreateIdempotencyRecords(FluentMigrator.Runner.VersionTableInfo.IVersionTableMetaData! history) -> void
+override Moderato.Migrations.Framework.Migrations.M_20261227_0002_CreateIdempotencyRecords.Down() -> void
+override Moderato.Migrations.Framework.Migrations.M_20261227_0002_CreateIdempotencyRecords.Up() -> void

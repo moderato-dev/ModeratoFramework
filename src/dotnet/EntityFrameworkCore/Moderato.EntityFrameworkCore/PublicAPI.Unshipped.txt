@@ -1,0 +1,12 @@
+#nullable enable
+Moderato.EntityFrameworkCore.ModuleDbContextServiceCollectionExtensions
+static Moderato.EntityFrameworkCore.ModuleDbContextServiceCollectionExtensions.AddModuleDbContext<TDbContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration, string! module, System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>? options = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.EntityFrameworkCore.ModuleTablesOptions
+Moderato.EntityFrameworkCore.ModuleTablesOptions.CleanupInterval.get -> System.TimeSpan
+Moderato.EntityFrameworkCore.ModuleTablesOptions.CleanupInterval.set -> void
+Moderato.EntityFrameworkCore.ModuleTablesOptions.InboxRetention.get -> System.TimeSpan
+Moderato.EntityFrameworkCore.ModuleTablesOptions.InboxRetention.set -> void
+Moderato.EntityFrameworkCore.ModuleTablesOptions.ModuleTablesOptions() -> void
+Moderato.EntityFrameworkCore.ModuleTablesServiceCollectionExtensions
+const Moderato.EntityFrameworkCore.ModuleTablesOptions.Section = "Moderato:ModuleTables" -> string!
+static Moderato.EntityFrameworkCore.ModuleTablesServiceCollectionExtensions.AddModuleTableCleanup<TDbContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<TDbContext!, Moderato.EntityFrameworkCore.ModuleTablesOptions!, System.DateTimeOffset, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! clean) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

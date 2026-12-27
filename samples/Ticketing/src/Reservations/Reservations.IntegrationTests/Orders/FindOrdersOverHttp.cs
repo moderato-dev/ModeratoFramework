@@ -76,7 +76,7 @@ public sealed class FindOrdersOverHttp(
     public async Task When_the_store_fails_the_caller_gets_a_generic_500_with_a_trace_id_and_no_details()
     {
         await using var failing = await ModuleHostBuilder.For<ReservationsModule>()
-            .WithConnectionString(ReservationsNames.ConnectionStringName, api.Database.ConnectionString)
+            .WithConnectionString(ReservationsNames.Module, api.Database.ConnectionString)
             .WithTenants(ReservationsApi.Acme)
             .ConfigureServices(services => services
                 .AddSingleton(api.Catalog)

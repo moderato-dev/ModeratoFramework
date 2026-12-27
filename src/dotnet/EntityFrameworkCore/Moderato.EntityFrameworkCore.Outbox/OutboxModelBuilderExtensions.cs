@@ -6,8 +6,8 @@ namespace Moderato.EntityFrameworkCore.Outbox;
 public static class OutboxModelBuilderExtensions
 {
     /// <summary>Maps the outbox and inbox tables and <see cref="OutboxTables.SequenceName"/> into the model's default
-    /// schema. Call it in <c>OnModelCreating</c>; the tables come from the module's migration
-    /// (<c>OutboxTableScripts.CreateV1</c>).</summary>
+    /// schema. Call it in <c>OnModelCreating</c>; <c>ModuleMigrations.MigrateUp</c> creates
+    /// the tables (<c>FrameworkTables.Outbox</c>).</summary>
     /// <param name="modelBuilder">The module's model builder.</param>
     public static ModelBuilder ApplyModeratoOutbox(this ModelBuilder modelBuilder)
     {

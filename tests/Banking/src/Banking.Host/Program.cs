@@ -58,7 +58,7 @@ builder.AddModeratoJobs(jobs =>
     else
         jobs.UseHangfire(
             HostSettings.JobsConnectionStringName,
-            fallbackName: BankingNames.DefaultConnectionStringName);
+            fallbackName: HostSettings.DefaultConnectionStringName);
 });
 // </snippet:adapters-chosen-in-code>
 
@@ -73,7 +73,7 @@ builder.AddAuditModule(audit => audit
     .AuditedModules(BankingNames.Module)
     .UseSqlServerConnectionString(
         HostSettings.AuditConnectionStringName,
-        fallbackName: BankingNames.DefaultConnectionStringName));
+        fallbackName: HostSettings.DefaultConnectionStringName));
 
 // <snippet:openapi-documents>
 // One document per module and a combined one, after the last module. AddOpenApi is called here, in the host project:

@@ -2,16 +2,15 @@ using Banking.Domain.Shared;
 using Banking.Domain.Shared.Customers;
 using FluentMigrator;
 using Moderato.Contracts;
-using Moderato.Migrations;
 
 namespace Banking.Database.Migrations.Migrations;
 
 // <snippet:create-banking-tables>
-// FluentMigrator; framework tables from their frozen V1 scripts.
-[Migration(2026_03_01_0001, "banking: customers, accounts, outbox, inbox, idempotency")]
+// FluentMigrator. The framework creates its own tables: FrameworkTables in BankingMigrations.
+[Migration(2026_03_01_0001, "banking: customers, accounts")]
 public sealed class M_20260301_0001_CreateBankingTables : Migration
 {
-    private const string SchemaName = BankingNames.Schema;
+    private const string SchemaName = BankingNames.Module;
 
     public override void Up()
     {
@@ -54,9 +53,6 @@ public sealed class M_20260301_0001_CreateBankingTables : Migration
             .WithColumn("ChangedBy").AsString(128).Nullable();
         Create.Index("IX_Accounts_TenantId_CustomerId").OnTable("Accounts").InSchema(SchemaName)
             .OnColumn("TenantId").Ascending().OnColumn("CustomerId").Ascending();
-
-        Execute.Sql(OutboxTableScripts.CreateV1(SchemaName));
-        Execute.Sql(IdempotencyTableScripts.CreateV2(SchemaName));
     }
 
     public override void Down() => throw new NotSupportedException("Forward only: restore a backup instead.");

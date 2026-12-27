@@ -2,7 +2,8 @@ namespace Moderato.Migrations;
 
 /// <summary>
 /// The frozen DDL of a module's outbox and inbox (<c>Moderato.EntityFrameworkCore.Outbox</c> maps exactly these
-/// tables), for the module's migration: <c>Execute.Sql(OutboxTableScripts.CreateV1(BankingNames.Schema))</c>.
+/// tables). <c>ModuleMigrations.MigrateUp</c> runs it for <see cref="FrameworkTables.Outbox"/>; a module's migration
+/// does not.
 /// </summary>
 public static class OutboxTableScripts
 {

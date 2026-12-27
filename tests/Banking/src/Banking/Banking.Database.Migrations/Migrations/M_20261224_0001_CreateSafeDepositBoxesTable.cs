@@ -7,7 +7,7 @@ namespace Banking.Database.Migrations.Migrations;
 [Migration(2026_12_24_0001, "banking: regions, branches and safe deposit boxes")]
 public sealed class M_20261224_0001_CreateSafeDepositBoxesTable : Migration
 {
-    private const string SchemaName = BankingNames.Schema;
+    private const string SchemaName = BankingNames.Module;
 
     // <snippet:unit-migration>
     public override void Up()

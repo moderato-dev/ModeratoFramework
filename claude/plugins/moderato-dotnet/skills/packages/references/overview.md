@@ -75,10 +75,11 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.Identity`|App users + logins on the BFF session: sign-in policies, `IAppUserResolver`, one role source, role providers, role refresh, persona sign-in (ADR-0036); opt-in in the host|`.Bff`|
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.AspNetCore.Bff.SqlServer`|The BFF session store in SQL Server (keyed `IDistributedCache`, table `bff.Sessions`; ADR-0047); opt-in in the host|`.Bff`, Microsoft SQL Server cache|
+|`Moderato.EntityFrameworkCore`|`AddModuleDbContext`: a module's DbContext on its connection string, else `Default`; clean-up of the framework tables|EF Core (SQL Server), `Modularity`|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency` · `.Querying`|One concern each|EF Core (SQL Server)|
 |`Moderato.Files.EntityFrameworkCore` · `Moderato.Files.AspNetCore`|File records, malware scan, pick-up, audited downloads, cleanup · upload endpoints, download result; opt-in in the module (not in a layer package)|EF Core (SQL Server), `.Files`, `.Auditing`, `.Messaging` · `.Files.Abstractions`|
 |`Moderato.Units.EntityFrameworkCore`|`IsOwnedBy<TUnit>()`: key column, filter and save guard per unit, lists over units (ADR-0065); opt-in|EF Core, `Units`, `.MultiTenancy`|
-|`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
+|`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`) and the framework tables per schema; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
 |`Moderato.Hosting`|The web host: `AddModeratoDefaults`, `AddModeratoRateLimits` (calls per user and per application), `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, `Settings`, ASP.NET Core JwtBearer|
 |`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
@@ -119,7 +120,7 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`….Contracts`|Results, StronglyTypedValues (+generator), Contracts|
 |`….Application`|Results, Context, Authorization, `Auditing`/`Jobs`/`Messaging`/`Settings.Abstractions`, Localization|
 |`….Api`|`AspNetCore.*` (Endpoints, ProblemDetails, OpenApi, ETags; not Bff) + `Idempotency.AspNetCore`, `Auditing.AspNetCore`|
-|`….Infrastructure.EfCore`|`EntityFrameworkCore.*` (Concurrency, Outbox, Querying) + `StronglyTypedValues.EntityFrameworkCore`, `Auditing.EntityFrameworkCore`, `Idempotency.EntityFrameworkCore`, Messaging|
+|`….Infrastructure.EfCore`|`EntityFrameworkCore` + `.*` (Concurrency, Outbox, Querying) + `StronglyTypedValues.EntityFrameworkCore`, `Auditing.EntityFrameworkCore`, `Idempotency.EntityFrameworkCore`, Messaging|
 |`….Module`|Modularity, Messaging, Jobs, Auditing, Settings, Localization|
 |`….Host`|Modularity (+generator), ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
 |`….Testing`|all `Testing.*` + xunit.v3|

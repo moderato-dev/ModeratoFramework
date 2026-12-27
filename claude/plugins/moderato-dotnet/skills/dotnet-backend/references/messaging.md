@@ -114,7 +114,7 @@ services.AddMessaging(Name, messaging => messaging
 - The module name passed to `AddMessaging` matches `^[a-z][a-zA-Z0-9]*$` (no hyphen: it fails at start).
 - One subscription per module per message type (`<module>.<type>`). Another module subscribes to the publisher's contract type with its own handler.
 - Host: `builder.AddModeratoMessaging(m => m.UseInProcess())` (Development and Testing) or `m.UseAzureServiceBus()`, chosen in code by an environment branch (no `Host:*` key; snippet in [jobs.md](jobs.md#host-adapter-chosen-in-code)); the host references only the transport it chose (`--messaging azureservicebus`). Exactly one transport. A test on Service Bus replaces it in its fixture: `services.ReplaceModeratoMessagingTransport(m => m.UseAzureServiceBus())`.
-- Outbox is a queue: sent rows are deleted, dead letters stay; order key = HiLo sequence. Inbox retention: a recurring job per module (`PurgeExpiredRecordsJob`: `DeleteInboxMessagesProcessedBeforeAsync`).
+- Outbox is a queue: sent rows are deleted, dead letters stay; order key = HiLo sequence. Inbox rows are deleted after 30 days, without code in the module (`Moderato:ModuleTables:InboxRetention`).
 - Operators see dead letters through `IDeadLetters` and `IDeadJobs`, not SQL: the platform module lists them (no content; content has its own permission and is audited), replays them in the tenant of the message and discards them ([Moderato.Modules.Platform](../../packages/references/Moderato.Modules.Platform.md)). Replay and discard are `[OnlyInApp]`.
 
 ## Audit records travel the same way

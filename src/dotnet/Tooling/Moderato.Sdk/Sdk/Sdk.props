@@ -92,6 +92,7 @@
     <PackageVersion Include="Moderato.StronglyTypedValues.EntityFrameworkCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Idempotency.EntityFrameworkCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Querying" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.EntityFrameworkCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Files.EntityFrameworkCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Units.EntityFrameworkCore" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Http" Version="$(ModeratoVersion)" />

@@ -13,5 +13,10 @@ public static class FilesMigrations
     /// <param name="connectionString">The files database, with rights to run DDL.</param>
     /// <param name="loggerFactory">Logs every applied migration; none: silent.</param>
     public static void MigrateUp(string connectionString, ILoggerFactory? loggerFactory = null) =>
-        ModuleMigrations.MigrateUp(connectionString, Schema, typeof(FilesMigrations).Assembly, loggerFactory);
+        ModuleMigrations.MigrateUp(
+            connectionString,
+            Schema,
+            FrameworkTables.Outbox,
+            typeof(FilesMigrations).Assembly,
+            loggerFactory);
 }
