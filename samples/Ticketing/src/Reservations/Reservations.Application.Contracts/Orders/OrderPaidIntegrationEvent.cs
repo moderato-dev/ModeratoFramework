@@ -9,7 +9,7 @@ namespace Reservations.Application.Contracts.Orders;
 /// </summary>
 /// <param name="OrderId">The order.</param>
 /// <param name="PerformanceId">The performance.</param>
-/// <param name="PaymentId">The payment.</param>
+/// <param name="PaymentId">The payment, or <see langword="null"/> for a free order.</param>
 /// <param name="AmountInCents">The amount paid.</param>
 /// <param name="Currency">ISO 4217, <c>EUR</c>.</param>
 /// <param name="Seats">The seat labels sold.</param>
@@ -17,7 +17,7 @@ namespace Reservations.Application.Contracts.Orders;
 public sealed record OrderPaidIntegrationEvent(
     OrderId OrderId,
     PerformanceId PerformanceId,
-    Guid PaymentId,
+    Guid? PaymentId,
     int AmountInCents,
     string Currency,
     IReadOnlyList<string> Seats,

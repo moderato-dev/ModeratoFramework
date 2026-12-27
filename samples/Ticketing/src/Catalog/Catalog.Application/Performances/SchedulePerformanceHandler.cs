@@ -33,7 +33,7 @@ public sealed class SchedulePerformanceHandler(
         if (scheduled.IsFailure)
             return scheduled.Failure;
 
-        var saved = await performances.SaveScheduledAsync(scheduled.Value, hall, cancellationToken);
+        var saved = await performances.SaveAsync(scheduled.Value, cancellationToken);
         if (saved.IsFailure)
             return saved.Failure;
 

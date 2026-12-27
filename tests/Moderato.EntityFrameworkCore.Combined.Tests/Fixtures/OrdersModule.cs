@@ -27,6 +27,8 @@ public readonly partial record struct OrderLineId(long Value);
 [StronglyTypedId]
 public readonly partial record struct BasketId(long Value);
 
+public sealed record BasketOrdered(string Customer) : IDomainEvent;
+
 /// <summary>An aggregate EF Core maps directly (ADR-0050): no row class; its lines are an owned child table.</summary>
 public sealed class Basket : AggregateRoot
 {
@@ -43,6 +45,10 @@ public sealed class Basket : AggregateRoot
     public IReadOnlyList<BasketLine> Lines => _lines;
 
     public static Basket Open(string customer) => new() { Customer = customer };
+
+    public void GuardAnother() => MarkChanged();
+
+    public void Order() => Raise(new BasketOrdered(Customer));
 
     public void Rename(string customer) => Customer = customer;
 

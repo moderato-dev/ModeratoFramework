@@ -13,6 +13,7 @@ namespace Moderato.Domain;
 public abstract class AggregateRoot : IVersionedAggregate
 {
     private readonly List<IDomainEvent> _events = [];
+    private bool _isMarkedChanged;
 
     /// <summary>Creates a new aggregate that is not stored yet (version 0).</summary>
     protected AggregateRoot()
@@ -50,5 +51,16 @@ public abstract class AggregateRoot : IVersionedAggregate
         _events.Add(domainEvent);
     }
 
-    void IVersionedAggregate.AcceptStoredVersion(long version) => Version = version;
+    /// <summary>Marks this aggregate as changed though none of its own data is: the save of another aggregate then
+    /// raises its version too, so of two saves at once the second conflicts. For a rule this aggregate guards over
+    /// others (no two performances overlap in a hall).</summary>
+    protected void MarkChanged() => _isMarkedChanged = true;
+
+    bool IVersionedAggregate.IsMarkedChanged => _isMarkedChanged;
+
+    void IVersionedAggregate.AcceptStoredVersion(long version)
+    {
+        Version = version;
+        _isMarkedChanged = false;
+    }
 }

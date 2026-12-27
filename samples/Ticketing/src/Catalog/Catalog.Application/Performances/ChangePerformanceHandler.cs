@@ -48,27 +48,29 @@ public sealed class ChangePerformanceHandler(
         if (times.IsFailure)
             return times.Failure;
 
-        if (times.Value == performance.Times)
+        if (times.Value != performance.Times)
         {
-            var saved = await performances.SaveAsync(performance, cancellationToken);
-            if (saved.IsFailure)
-                return saved.Failure;
-
-            return performance.ToResponse();
+            var moved = await RescheduleAsync(performance, times.Value, cancellationToken);
+            if (moved.IsFailure)
+                return moved.Failure;
         }
 
-        // before its schedule: the version of the hall guards the schedule
-        var hall = await halls.GetAsync(performance.HallId, cancellationToken) ?? throw new InvalidOperationException(
-            $"Performance {performanceId} has no hall {performance.HallId}.");
-        var schedule = await performances.GetHallScheduleAsync(hall.Id, times.Value, cancellationToken);
-        var moved = performance.Reschedule(times.Value, schedule, time);
-        if (moved.IsFailure)
-            return moved.Failure;
-
-        var rescheduled = await performances.SaveScheduledAsync(performance, hall, cancellationToken);
-        if (rescheduled.IsFailure)
-            return rescheduled.Failure;
+        var saved = await performances.SaveAsync(performance, cancellationToken);
+        if (saved.IsFailure)
+            return saved.Failure;
 
         return performance.ToResponse();
+    }
+
+    private async Task<Result<ReschedulePerformanceRuleError>> RescheduleAsync(
+        Performance performance,
+        PerformanceTimes times,
+        CancellationToken cancellationToken)
+    {
+        // before its schedule: the version of the hall guards the schedule
+        var hall = await halls.GetAsync(performance.HallId, cancellationToken) ?? throw new InvalidOperationException(
+            $"Performance {performance.Id} has no hall {performance.HallId}.");
+        var schedule = await performances.GetHallScheduleAsync(hall.Id, times, cancellationToken);
+        return performance.Reschedule(times, hall, schedule, time);
     }
 }

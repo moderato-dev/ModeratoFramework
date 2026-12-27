@@ -57,7 +57,8 @@ new SaveErrors<Order, SaveOrderError>(conflict => conflict).OnUniqueIndex(...)  
 |`SaveAggregateAsync(aggregate, ct)`|Adds an untracked aggregate of version 0 (another untracked one throws), then as below|
 |`SaveAggregateAsync(aggregate, errors, ct)`|`SaveAggregateAsync(aggregate, ct)` that returns `Result<TError>`: a registered unique index or the version conflict as `TError`|
 |`SaveErrors<TAggregate, TError>`|`new(conflict => …)`, without argument for `AddAsync` only; `.OnUniqueIndex(name, aggregate => error)` per index or unique constraint|
-|`AddAggregate(aggregate)`|Adds a new aggregate (version 1) without saving; the `SaveAggregateAsync` of the changed aggregate stores both or, on a conflict, neither. Dispatch its events too|
+|`AddAggregate(aggregate)`|Adds a new aggregate (version 1) without saving; the `SaveAggregateAsync` of the changed aggregate stores both or, on a conflict, neither|
+|`DequeueEvents(aggregate)`|The events of the aggregate and of every other tracked aggregate (added, marked): for the repository whose save stores more than one|
 |`SaveAggregateAsync(row, aggregate, ct)`|`SaveChangesAsync` guarded by `aggregate.Version`; success → `AcceptStoredVersion(new)`|
 |`SaveVersionedAsync(row, loadedVersion, ct)`|Same, without an aggregate: `Result<long, ConcurrencyConflictError>` with the stored version|
 
@@ -67,12 +68,14 @@ new SaveErrors<Order, SaveOrderError>(conflict => conflict).OnUniqueIndex(...)  
 |Added|`loaded + 1` (1 for a new aggregate)|—|—|
 |Loaded, changed or not|`loaded + 1`, always written|`Version = loaded`|Someone saved or deleted since the aggregate was loaded|
 |Removed|—|`Version = loaded`|Someone saved since; deleting a deleted row|
+|Another loaded aggregate, marked by the domain (`MarkChanged()`)|`loaded + 1`|`Version = loaded`|Someone saved it since: nothing of the save is stored|
 |Child row changed only (owned child table)|Root `loaded + 1`|`Version = loaded`|As above: one version per aggregate|
 
 - Every `DbUpdateConcurrencyException` of the save (any row) becomes `ConcurrencyConflictError`; the transaction is rolled back.
 - The loaded version comes from the aggregate (with a separate row: not from the row reloaded in `SaveAsync`, so a stale aggregate fails).
 - Violated unique index (SQL Server 2601, 2627) of `SaveErrors`: its error; nothing of that save is stored, the caller's transaction stays usable, the context tracks nothing any more (staged events included). Not registered: `DbUpdateException` (500).
 - `SaveErrors` with an index name the model does not have, or without a conflict error on a stored aggregate: `InvalidOperationException` (a bug), on every save.
+- Another added or marked aggregate still has events at the save: `InvalidOperationException` (they would be lost; a bug).
 - Untracked row, or a row type without `HasVersion`: `InvalidOperationException` (a bug).
 - ETag = `Version` (`"3"`): see [Moderato.AspNetCore.ETags](Moderato.AspNetCore.ETags.md).
 

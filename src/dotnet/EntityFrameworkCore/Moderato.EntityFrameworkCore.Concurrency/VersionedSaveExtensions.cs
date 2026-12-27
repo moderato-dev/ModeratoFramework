@@ -6,9 +6,9 @@ using Moderato.Results;
 namespace Moderato.EntityFrameworkCore.Concurrency;
 
 /// <summary>
-/// Saves an aggregate with optimistic concurrency: the root's version (<c>HasVersion</c>)
-/// must still be the version the aggregate was loaded with. Every save increments it, also when only child rows
-/// changed. A conflict, including a concurrent delete, is a <see cref="ConcurrencyConflictError"/>.
+/// Saves an aggregate with optimistic concurrency: the root's version (<c>HasVersion</c>) must still be the version it
+/// was loaded with. Every save increments it, also for child-row changes and every aggregate marked
+/// (<c>MarkChanged</c>). A conflict, including a concurrent delete, is a <see cref="ConcurrencyConflictError"/>.
 /// </summary>
 public static class VersionedSaveExtensions
 {
@@ -103,8 +103,8 @@ public static class VersionedSaveExtensions
     }
 
     /// <summary>Adds a new, directly mapped aggregate without saving: the save of the aggregate the use case changes
-    /// (<c>SaveAggregateAsync</c>) stores both, this one as version 1. For a repository method that saves a change and
-    /// the aggregate created with it in one transaction (ADR-0021).</summary>
+    /// (<c>SaveAggregateAsync</c>) stores both, this one as version 1. For the <c>Add</c> of the created aggregate's
+    /// repository; the save of the other one sends its events (<see cref="DequeueEvents"/>) (ADR-0021).</summary>
     /// <exception cref="InvalidOperationException">The aggregate is stored already (a bug).</exception>
     public static void AddAggregate<TAggregate>(this DbContext context, TAggregate aggregate)
         where TAggregate : AggregateRoot
@@ -121,10 +121,25 @@ public static class VersionedSaveExtensions
         VersionOf(context.Add(aggregate)).CurrentValue = 1;
     }
 
+    /// <summary>Takes the events of <paramref name="aggregate"/> and of every other aggregate its save stores: added
+    /// (<c>AddAggregate</c>), marked (<c>MarkChanged</c>) or changed. Dispatch them before the save.</summary>
+    /// <returns>The events of <paramref name="aggregate"/> first.</returns>
+    public static IReadOnlyList<IDomainEvent> DequeueEvents(this DbContext context, AggregateRoot aggregate)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(aggregate);
+
+        var others = context.ChangeTracker.Entries<AggregateRoot>()
+            .Select(entry => entry.Entity)
+            .Where(other => !ReferenceEquals(other, aggregate))
+            .ToArray();
+        return [.. aggregate.DequeueEvents(), .. others.SelectMany(other => other.DequeueEvents())];
+    }
+
     /// <summary>Saves all changes of <paramref name="context"/> only if the stored version is still
     /// <paramref name="loadedVersion"/>; the row then gets <c>loadedVersion + 1</c> (1 for a new aggregate).</summary>
-    /// <exception cref="InvalidOperationException">The row is not tracked, or its type has no version (a
-    /// bug).</exception>
+    /// <exception cref="InvalidOperationException">The row is not tracked, its type has no version, or an aggregate
+    /// added or marked for this save still has events (a bug).</exception>
     public static async Task<Result<long, ConcurrencyConflictError>> SaveVersionedAsync<TRow>(
         this DbContext context, TRow row, long loadedVersion, CancellationToken cancellationToken)
         where TRow : class
@@ -156,15 +171,56 @@ public static class VersionedSaveExtensions
                     + "before saving it.");
         }
 
+        var marked = RaiseMarkedVersions(context, row);
+        var isSaved = false;
         try
         {
             await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            isSaved = true;
             return storedVersion;
         }
         catch (DbUpdateConcurrencyException)
         {
             return new ConcurrencyConflictError();
         }
+        finally
+        {
+            foreach (var (other, otherVersion) in marked)
+            {
+                if (isSaved)
+                    ((IVersionedAggregate)other.Entity).AcceptStoredVersion(otherVersion + 1);
+                else
+                    VersionOf(other).CurrentValue = otherVersion;
+            }
+        }
+    }
+
+    private static List<(EntityEntry<AggregateRoot> Entry, long LoadedVersion)> RaiseMarkedVersions(
+        DbContext context, object saved)
+    {
+        var marked = new List<(EntityEntry<AggregateRoot> Entry, long LoadedVersion)>();
+        foreach (var entry in context.ChangeTracker.Entries<AggregateRoot>().ToArray())
+        {
+            var isMarked = ((IVersionedAggregate)entry.Entity).IsMarkedChanged;
+            if (ReferenceEquals(entry.Entity, saved) || (!isMarked && entry.State != EntityState.Added))
+                continue;
+
+            if (entry.Entity.Events.Count > 0)
+            {
+                throw new InvalidOperationException(
+                    $"The {entry.Metadata.DisplayName()} aggregate is stored by this save, but its events are not "
+                    + "sent: dispatch db.DequeueEvents(aggregate) instead of aggregate.DequeueEvents().");
+            }
+
+            if (entry.State is not (EntityState.Unchanged or EntityState.Modified))
+                continue;
+
+            var version = VersionOf(entry);
+            marked.Add((entry, version.CurrentValue));
+            version.CurrentValue++;
+        }
+
+        return marked;
     }
 
     private static PropertyEntry<TRow, long> VersionOf<TRow>(EntityEntry<TRow> entry)

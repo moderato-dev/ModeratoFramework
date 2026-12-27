@@ -62,6 +62,9 @@ internal static class Stored
     public static Order Pending(int seats = 2, AppliedDiscountCode? code = null) =>
         StoredOrder(OrderState.Pending, Lines(seats), code, buyer: null, paymentId: null);
 
+    public static Order Free() =>
+        StoredOrder(OrderState.Pending, Lines(2, unitPrice: 0), code: null, buyer: null, paymentId: null);
+
     public static Order AwaitingPayment(int seats = 2, AppliedDiscountCode? code = null) =>
         StoredOrder(OrderState.AwaitingPayment, Lines(seats), code, Buyer(), paymentId: null);
 

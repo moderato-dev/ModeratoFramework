@@ -1,6 +1,5 @@
 using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Performances;
-using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Performances;
@@ -29,19 +28,9 @@ public sealed class InterleavingPerformanceRepository(
         ArgumentNullException.ThrowIfNull(performance);
         if (writes.Take(performance.Id))
             await SaveConcurrentChangeAsync(performance.Id, cancellationToken);
-        return await inner.SaveAsync(performance, cancellationToken);
-    }
-
-    public async Task<Result<ConcurrencyConflictError>> SaveScheduledAsync(
-        Performance performance,
-        Hall hall,
-        CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(performance);
-        ArgumentNullException.ThrowIfNull(hall);
-        if (writes.TakeSchedulingIn(hall.Id))
+        if (writes.TakeSchedulingIn(performance.HallId))
             await ScheduleAtTheSameTimeAsync(performance, cancellationToken);
-        return await inner.SaveScheduledAsync(performance, hall, cancellationToken);
+        return await inner.SaveAsync(performance, cancellationToken);
     }
 
     public Task<IReadOnlyList<ScheduledSlot>> GetHallScheduleAsync(

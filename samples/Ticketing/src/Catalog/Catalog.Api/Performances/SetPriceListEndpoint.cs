@@ -24,6 +24,9 @@ public sealed class SetPriceListEndpoint : IEndpoint
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
+                        PerformanceErrors.InvalidPrice e => Problems.Validation(
+                            e,
+                            nameof(SetPriceListRequest.Prices)),
                         PerformanceErrors.DuplicatePrice e => Problems.Validation(
                             e,
                             nameof(SetPriceListRequest.Prices)),

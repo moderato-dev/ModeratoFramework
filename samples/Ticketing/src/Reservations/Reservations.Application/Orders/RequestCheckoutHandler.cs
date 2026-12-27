@@ -29,12 +29,12 @@ public sealed class RequestCheckoutHandler(
         if (order is null || !await authorization.CanAsync(user.Principal, order, OrderOperations.Change))
             return new OrderErrors.NotFound(orderId);
 
-        var wasAwaitingPayment = order.State == OrderState.AwaitingPayment;
+        var wasPending = order.State == OrderState.Pending;
         var requested = order.RequestCheckout(buyer.Value, time);
         if (requested.IsFailure)
             return requested.Failure;
 
-        if (wasAwaitingPayment)
+        if (!wasPending)
             return Result.Ok();   // the same checkout again: nothing changed
 
         var saved = await orders.SaveAsync(order, cancellationToken);

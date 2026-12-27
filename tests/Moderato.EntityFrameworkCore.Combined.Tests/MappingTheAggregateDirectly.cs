@@ -153,6 +153,76 @@ public sealed class MappingTheAggregateDirectly(
     }
 
     [Fact]
+    public async Task A_marked_aggregate_gets_a_new_version_with_the_save_of_another_once()
+    {
+        await using var app = await OrdersApp.StartAsync(database.ConnectionString);
+        var (guardId, _) = await OpenAsync(app, "Guard", lines: 1);
+        var (basketId, _) = await OpenAsync(app, "Annie", lines: 1);
+
+        var version = await app.InTenantAsync(TestTenants.Acme, async (db, _) =>
+        {
+            var guard = await db.Baskets.SingleAsync(b => b.Id == guardId, Token);
+            var basket = await db.Baskets.SingleAsync(b => b.Id == basketId, Token);
+            guard.GuardAnother();
+            basket.Rename("Annie Easley");
+            (await db.SaveAggregateAsync(basket, Token)).AssertSuccess();
+            (await db.SaveAggregateAsync(basket, Token)).AssertSuccess();
+            return guard.Version;
+        });
+
+        Assert.Equal((2L, 2L), (version, await RootAsync<long>("Version", guardId)));
+        Assert.Equal(3L, await RootAsync<long>("Version", basketId));
+    }
+
+    [Fact]
+    public async Task Of_two_saves_that_mark_the_same_aggregate_the_second_conflicts_and_stores_nothing()
+    {
+        await using var app = await OrdersApp.StartAsync(database.ConnectionString);
+        var (guardId, _) = await OpenAsync(app, "Guard", lines: 1);
+
+        var (second, version) = await app.InTenantAsync(TestTenants.Acme, async (db, _) =>
+        {
+            var guard = await db.Baskets.SingleAsync(b => b.Id == guardId, Token);
+            (await ChangeAsync(app, guardId, other => other.GuardAnother())).Result.AssertSuccess();
+            guard.GuardAnother();
+            return (await db.SaveAggregateAsync(Basket.Open("Too late"), Token), guard.Version);
+        });
+
+        second.AssertFailure().Is<ConcurrencyConflictError>();
+        Assert.Equal((1L, 2L), (version, await RootAsync<long>("Version", guardId)));
+        Assert.Equal(
+            0,
+            await database.ScalarAsync<int>("SELECT COUNT(*) FROM orders.Baskets WHERE Customer = 'Too late'"));
+    }
+
+    [Fact]
+    public async Task The_events_of_every_aggregate_in_the_save_are_taken_and_forgotten_ones_stop_the_save()
+    {
+        await using var app = await OrdersApp.StartAsync(database.ConnectionString);
+        var (guardId, _) = await OpenAsync(app, "Guard", lines: 1);
+
+        await app.InTenantAsync(TestTenants.Acme, async (db, _) =>
+        {
+            var guard = await db.Baskets.SingleAsync(b => b.Id == guardId, Token);
+            var saved = Basket.Open("Saved");
+            var added = Basket.Open("Added");
+            guard.GuardAnother();
+            foreach (var basket in (Basket[])[added, guard, saved])
+                basket.Order();
+            db.AddAggregate(added);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveAggregateAsync(saved, Token));
+
+            var events = db.DequeueEvents(saved).Cast<BasketOrdered>().Select(e => e.Customer).ToArray();
+            Assert.Equal("Saved", events[0]);
+            Assert.Equal(["Added", "Guard", "Saved"], events.Order(StringComparer.Ordinal));
+            Assert.Empty(db.DequeueEvents(saved));
+            (await db.SaveAggregateAsync(saved, Token)).AssertSuccess();
+            return saved.Version;
+        });
+    }
+
+    [Fact]
     public async Task Another_tenant_does_not_see_the_aggregate()
     {
         await using var app = await OrdersApp.StartAsync(database.ConnectionString);
