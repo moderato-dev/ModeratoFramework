@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity;
+using Ticketing.Host.Roles;
 
 namespace Ticketing.Host.Seeding;
 
@@ -20,11 +21,11 @@ public static class PlatformAdmin
         var login = new UserLoginInfo($"{BffDefaults.OpenIdConnectScheme}|{issuer}", Subject, Name);
         var users = scope.ServiceProvider.GetRequiredService<IAppUserStore>();
         var id = AppUserId.New(scope.ServiceProvider.GetRequiredService<TimeProvider>());
-        var admin = new AppUser(id, Name) { Roles = [AppRoles.Platform] };
+        var admin = new AppUser(id, Name) { Roles = [PlatformRole.Name] };
         if (await users.CreateAsync(admin, login, cancellationToken))
             return;
 
         var existing = await users.FindByLoginAsync(login.LoginProvider, login.ProviderKey, cancellationToken);
-        await users.SetRolesAsync(existing!.Id, [AppRoles.Platform], cancellationToken);
+        await users.SetRolesAsync(existing!.Id, [PlatformRole.Name], cancellationToken);
     }
 }

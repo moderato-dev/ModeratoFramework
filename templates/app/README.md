@@ -85,7 +85,7 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Setup/Sig
 <!--#if (appUsers) -->
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`.
 - App users (`--user-scope per-tenant`): who signs in is stored per tenant (`AddIdentityModule` in `Setup/SignIn.cs`, connection string `Identity`, else `Default`) and gets the role `viewer`; roles are given in the app (`/api/moderato/identity`),
-  not by the identity provider. Roles: `src/ModeratoApp.Host/AppRoles.cs`; their permissions: there or in `Moderato:Identity:RolePermissions`
+  not by the identity provider. Roles: a class each in `src/ModeratoApp.Host/Roles/`, only what the app cannot do without (`AllowOwnRoles` in `Setup/SignIn.cs`: admins make the others); their permissions: there or in `Moderato:Identity:RolePermissions`
   (replace the `example.*` placeholders). `seed` names `admin@<tenant>.example` the first admin of each tenant: run it before the first sign-in.
   Screen: `/users` (`@moderato-dev/module-identity`), for roles with `identity.users.read`: search, filter, block and unblock; one page per user: profile, sign-in methods, roles, sessions and sign-in history; with own roles, `/roles` for roles and their permissions.
 <!--#else -->

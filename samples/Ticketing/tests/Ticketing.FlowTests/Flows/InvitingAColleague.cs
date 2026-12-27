@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Catalog.Application.Contracts;
 using Moderato.Testing.Integration;
 using Ticketing.FlowTests.Fixtures;
-using Ticketing.Host;
+using Ticketing.Host.Roles;
 
 namespace Ticketing.FlowTests.Flows;
 
@@ -23,7 +23,7 @@ public sealed partial class InvitingAColleague(
         using var invited = await admin.SendAsync(
             HttpMethod.Post,
             "/api/moderato/identity/invitations",
-            new { email = Nora, roles = new[] { AppRoles.Admin } });
+            new { email = Nora, roles = new[] { AdminRole.Name } });
         await invited.AssertStatusAsync(HttpStatusCode.NoContent);
         await api.SettleAsync(() => Task.FromResult(api.Mail.LastTo(Nora) is not null), Cancellation);
         var link = new Uri(Link().Match(api.Mail.LastTo(Nora)!.Text).Value);

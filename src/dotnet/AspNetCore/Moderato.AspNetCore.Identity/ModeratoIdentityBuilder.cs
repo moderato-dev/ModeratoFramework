@@ -117,6 +117,13 @@ public sealed class ModeratoIdentityBuilder
         return this;
     }
 
+    /// <summary>A role in a class of its own: name, levels and permissions (the Code role provider).</summary>
+    /// <typeparam name="TRole">The role.</typeparam>
+    /// <returns>This builder.</returns>
+    public ModeratoIdentityBuilder AddRole<TRole>()
+        where TRole : IStaticRole =>
+        AddRole(TRole.Name, TRole.Levels, TRole.Permissions);
+
     /// <summary>A role and its permissions in code (the Code role provider), e.g. a fixed system role.</summary>
     /// <param name="role">The role.</param>
     /// <param name="permissions">Its permissions, e.g. <c>BankingPermissions.AccountsOpen</c>.</param>

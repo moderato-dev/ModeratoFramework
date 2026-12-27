@@ -9,7 +9,7 @@ For clients of the platform module ([Moderato.Modules.Platform](Moderato.Modules
 ## Use
 ```csharp
 // Roles: platform only; seeing content is its own right (src/dotnet/Modules/Platform/Moderato.Modules.Platform.Contracts/PlatformPermissions.cs)
-.AddRole("platform", RoleLevels.App, PlatformPermissions.All)
+.AddRole<PlatformRole>()   // Levels = RoleLevels.App; Permissions = PlatformPermissions.All
 ```
 
 |Type|Meaning|

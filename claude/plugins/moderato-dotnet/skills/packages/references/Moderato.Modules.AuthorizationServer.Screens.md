@@ -1,6 +1,6 @@
 # Screens and messages (Moderato.Modules.AuthorizationServer)
 
-Who works as which user, and ending that: for admins, and for users on their account page. Example: `samples/Ticketing` (`features.ts`, `AppRoles.cs`).
+Who works as which user, and ending that: for admins, and for users on their account page. Example: `samples/Ticketing` (`features.ts`, `Roles/AdminRole.cs`).
 
 ## Web
 `@moderato-dev/module-authorization-server` (en, nl, fr, de); `applicationsMessages` in `featureMessages`.

@@ -12,7 +12,7 @@ Moderato 0.0.0-dev (local packs until the first release, #77). Conventions come 
 |Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/Ticketing.Migrator` before the host starts (never at app start); expand → contract|
 |Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in the tenant module; an organiser creates one with `POST /api/sign-up` (`src/Ticketing.Host/SigningUp/`)|
 |Identity provider · sign-in|<Entra ID> · <BFF>|
-|App users|identity module, one per tenant; roles managed in the app (`ManageRoles`), defined in `AppRoles.cs`|
+|App users|identity module, one per tenant; roles managed in the app (`ManageRoles`), fixed ones in `src/Ticketing.Host/Roles/`, admins add their own|
 |AI clients (MCP)|`/mcp`, tools of the modules (`IModuleWithMcp`); own authorization server, clients, permission groups and consent in `src/Ticketing.Host/Setup/SignIn.cs`; tool list `src/Ticketing.Host/mcp/tools.json` (write: `MODERATO_WRITE_MCP_TOOLS=1 dotnet test --project tests/Ticketing.ConventionTests`)|
 |Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature|
 |Default time zone|Europe/Brussels|

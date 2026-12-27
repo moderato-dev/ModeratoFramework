@@ -1,3 +1,6 @@
+#if (appUsers)
+using ModeratoApp.Host.Roles;
+#endif
 #if (bff)
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Bff.SqlServer;
@@ -81,9 +84,15 @@ public static class SignIn
                 HostSettings.IdentityConnectionStringName,
                 fallbackName: HostSettings.DefaultConnectionStringName)
             .UseUsersPerTenant()
-            .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin)));
+            // Admins of a tenant make their own roles: add .AllowOwnRoles(RoleLevels.Tenant).
+            .ManageRoles(roles => roles.UseTenantAdminRole(AdminRole.Name)));
         builder.AddModeratoIdentity(identity => identity
-            .AddAppRoles()
+            // Only the roles the app cannot do without; permissions also in Moderato:Identity:RolePermissions.
+            .AddRole<AdminRole>()
+#if (tenantDb)
+            .AddRole<PlatformRole>()
+#endif
+            .AddRole<ViewerRole>()
             // Refuse: tell the person to sign in the way they did before. CodeByMail or OldSignIn links the new login
             // after proof; those need AddLoginLinks() (package Moderato.Modules.Identity.AccountMail) and mail.
             .WhenEmailIsKnown(BffDefaults.OpenIdConnectScheme, KnownEmailLinking.Refuse));

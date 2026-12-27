@@ -44,7 +44,7 @@ The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/opena
 ## Sign-in
 The cookie BFF: `builder.AddModeratoBff()` in `Setup/SignIn.cs`; bearer tokens only (a frontend hosted elsewhere): `builder.AddModeratoBearer()` instead, without the `Moderato.AspNetCore.Bff` package.
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
-  `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; roles and their permissions: `AppRoles.cs`.
+  `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; fixed roles and their permissions: a class per role in `src/Ticketing.Host/Roles/`; an admin of an organisation adds own roles at `/roles`.
 - App users (`Moderato.Modules.Identity`, ADR-0062): who signs in is stored in schema `identity`, per tenant, and keeps the same app user id
   after a restart (`ICurrentUser.UserId`, the customer of an order). The app manages the roles (`ManageRoles`, `/api/moderato/identity`): who signs in first is `viewer`,
   the address named at the creation of a tenant is its `admin`. Screen: `/users` (`@moderato-dev/module-identity`): search, filter, block and unblock; one page per user; roles: `/roles`. Reservations cancels the unpaid orders of a user without any role left.

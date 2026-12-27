@@ -502,7 +502,7 @@
         {
           "condition": "(!appUsers)",
           "exclude": [
-            "src/ModeratoApp.Host/AppRoles.cs"
+            "src/ModeratoApp.Host/Roles/**"
           ]
         },
         {
@@ -514,6 +514,7 @@
         {
           "condition": "(!appUsers || !tenantDb)",
           "exclude": [
+            "src/ModeratoApp.Host/Roles/PlatformRole.cs",
             "src/ModeratoApp.Host/Seeding/PlatformAdmin.cs"
           ]
         },

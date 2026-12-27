@@ -33,7 +33,7 @@ public sealed class SeedingTheDemoData(
 
         await using var scope = api.Factory.Services.CreateAsyncScope();
         var permissions = await scope.ServiceProvider.GetRequiredService<IRolePermissions>().GetAsync(
-            [ModeratoApp.Host.AppRoles.Platform],
+            [ModeratoApp.Host.Roles.PlatformRole.Name],
             TestContext.Current.CancellationToken);
         Assert.Contains("tenants.read", permissions);
     }

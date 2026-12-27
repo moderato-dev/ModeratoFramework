@@ -8,7 +8,7 @@ A new app: `dotnet new moderato-app … --tenant-catalog database` does all of t
 2. `builder.AddTenantsModule(...)`; its catalog replaces the configured one, before or after `AddModeratoMultiTenancy`. `Moderato:MultiTenancy:Tenants` is then not read: delete it.
 3. Migration: `.AddTenants()` in the app's Migrator ([Moderato.Modules.Tenants.Migrations](Moderato.Modules.Tenants.Migrations.md)).
 4. Audit: add `TenantsModule.ModuleName` to `AuditedModules(...)` ([Moderato.Modules.Audit](Moderato.Modules.Audit.md)).
-5. Give the permissions of [Moderato.Modules.Tenants.Contracts](Moderato.Modules.Tenants.Contracts.md) to platform roles: `.AddRole("platform", RoleLevels.App, TenantsPermissions.Platform)`; the tenant admin role only `ProfileRead` and `ProfileEdit` (the own organisation); the platform role gets neither (it has no tenant of its own).
+5. Give the permissions of [Moderato.Modules.Tenants.Contracts](Moderato.Modules.Tenants.Contracts.md) to platform roles: `TenantsPermissions.Platform` in a `PlatformRole` with `RoleLevels.App`; the tenant admin role only `ProfileRead` and `ProfileEdit` (the own organisation); the platform role gets neither (it has no tenant of its own).
 6. Screens: npm package `@moderato-dev/module-tenants` ([below](#screens)).
 
 ## Use

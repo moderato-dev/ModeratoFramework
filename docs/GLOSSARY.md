@@ -16,7 +16,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Provider-managed users|Users and roles live in the identity provider; the app keeps a minimal stored app user and maps claims to static roles in code|-|ADR-0062 (`UseProviderManagedUsers`, with `ManageUsers` also a screen)|
 |Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`, `UseProviderManagedUsers`)|
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
-|Static role|A role from code or configuration: read-only in the app; it can be switched off or copied|-|ADR-0061 (`AddRole`, `IStaticRoles`)|
+|Static role|A role from code or configuration: read-only in the app; it can be switched off or copied|-|ADR-0061 (`IStaticRole`, `AddRole<TRole>`, `IStaticRoles`)|
 |Own role|A role an administrator composes in the app from its permissions ("dynamic role"), per tenant; opt-in|-|ADR-0061 (`ManageRoles`, `AllowOwnRoles`)|
 |Tenant admin|A user with the one static role every tenant keeps at least once; manages the users and roles of the own tenant|-|ADR-0062 (`UseTenantAdminRole`, `ITenantAdmins`)|
 |First tenant admin|Added by the app when it creates the tenant, or named by e-mail address: the first sign-in with that verified address|-|ADR-0062, ADR-0064 (`NameFirstAsync`)|
