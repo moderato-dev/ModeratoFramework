@@ -118,7 +118,6 @@
   "settings.loading": "Loading the settings…",
   "settings.save": "Save",
   "settings.cancel": "Cancel",
-  "settings.useDefault": "Use the default",
   "settings.orders": "Orders",
   "settings.orders.description": "Seats per order",
   "settings.orders.seats": "Most seats in one order",

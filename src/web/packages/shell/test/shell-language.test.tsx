@@ -22,7 +22,7 @@ describe('The shell texts', () => {
   });
 
   it('fall back to the English defaults in a language the shell has no texts for', async () => {
-    const messages = shellMessagesOf(await i18nIn('de'));
+    const messages = shellMessagesOf(await i18nIn('es'));
 
     expect(JSON.stringify(messages)).toBe(JSON.stringify(defaultShellMessages));
     expect(messages.error.reference('abc')).toBe('Reference: abc');

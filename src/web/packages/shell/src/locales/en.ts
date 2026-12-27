@@ -63,6 +63,8 @@ export const en = {
   'settings.lockedByPlatform':
     'The platform locked this setting: it is the same for every organisation.',
   'settings.lockedByTenant': 'Your organisation locked this setting: it is the same for everyone.',
+  'settings.save': 'Save',
+  'settings.useDefault': 'Use the default',
   'settings.secretSet': 'A value is set and never shown. Type a new one to replace it.',
   'settings.secretNotSet': 'Not set yet.',
   'settings.secretRemoved': 'The value is removed when you save.',

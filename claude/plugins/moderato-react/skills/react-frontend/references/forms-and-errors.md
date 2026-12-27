@@ -49,7 +49,7 @@ const form = useSchemaForm({
 |`bindCheckbox(field, serverErrors?)`|The same for `Checkbox` / `Switch` (`isSelected`). Several choices of one field: one `Checkbox` per choice, all with `name={field.name}`, the error on the last|
 |`<FormErrorSummary form={form.api} title={…} />`|What `problemsTitle` shows, for a form with its own `Form`: every wrong field of the last submit, in field order (test id `error-summary`); nothing before a submit|
 |`<FileUploadField path={…} … />`|A file in a form: the value is the file ID, `''` while it is not ready or refused, `null` without a file ([shell.md](shell.md))|
-|`<SecretSettingField isSet={…} … />` · `useSettingField()`|A write-only secret · where a setting comes from ([settings-screens.md](settings-screens.md))|
+|`<SettingsForm … />` · `<SettingField … />`|The form of a settings section · a field that says where its value comes from ([settings-screens.md](settings-screens.md))|
 |`canSave(form)`|Not default values and not submitting|
 |`<FormProblem error={save.error} />`|The failed save as one message (`Alert`, `live="assertive"`, `traceId` reference); scrolls into view on each new failure, so a button far below it needs nothing extra; nothing without an error|
 

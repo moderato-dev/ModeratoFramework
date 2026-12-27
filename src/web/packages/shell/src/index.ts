@@ -83,20 +83,7 @@ export {
 } from './routing.js';
 export { AccountSections, type AccountSection } from './account-sections.js';
 export { adminArea, type AdminPart } from './admin/admin-area.js';
-export {
-  platformSettings,
-  tenantSettings,
-  type SettingsSection,
-} from './settings/settings-features.js';
-export {
-  SecretSettingField,
-  type SecretSettingFieldProps,
-} from './settings/secret-setting-field.js';
-export {
-  useSettingChoice,
-  useSettingField,
-  type SettingOrigin,
-} from './settings/use-setting-field.js';
+export * from './settings/index.js';
 export {
   listDefaults,
   listSearch,

@@ -46,7 +46,6 @@
   "settings.contactName": "Contact person",
   "settings.contactEmail": "Contact email",
   "settings.emailInvalid": "Enter a valid email address.",
-  "settings.save": "Save",
   "settings.loading": "Loading the organisation",
   "@settings.title": "Name of the section in the settings of an organisation (the tenant), and its card title."
 }

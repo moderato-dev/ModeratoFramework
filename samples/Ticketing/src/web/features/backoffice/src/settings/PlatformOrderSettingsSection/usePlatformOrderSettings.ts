@@ -8,14 +8,17 @@ import {
 type Change = Model.ChangePlatformOrderSettingsRequest;
 
 /** Saves the settings; `toCorrect` is the change that waits for a choice, because a tenant is above its limit. */
-export function usePlatformOrderSettings(onSaved: () => void) {
+export function usePlatformOrderSettings() {
   const save = useApiMutation(changePlatformOrderSettingsMutation(), {
     invalidates: [reservationsQueries.all()],
   });
   const isToCorrect = save.error?.messageKey === 'settings.correction-required';
   return {
-    change: (request: Change) => {
-      save.mutate(request, { onSuccess: onSaved });
+    mutate: save.mutate,
+    correct: (correction: Change['correction'], onSuccess: () => void) => {
+      if (save.variables) {
+        save.mutate({ ...save.variables, correction }, { onSuccess });
+      }
     },
     isPending: save.isPending,
     error: isToCorrect ? null : save.error,

@@ -257,6 +257,5 @@
   "signInRequirements.description": "Welke rollen een tweede stap nodig hebben",
   "signInRequirements.help": "Deze rollen melden zich aan met een tweede stap, zoals een code van een authenticator-app. Wie er nog geen heeft, stelt die in bij de volgende aanmelding. Je hebt zelf een tweede stap nodig om dit te wijzigen.",
   "signInRequirements.fixed": "De app vraagt dit altijd.",
-  "signInRequirements.loading": "De vereisten worden geladen",
-  "signInRequirements.save": "Bewaren"
+  "signInRequirements.loading": "De vereisten worden geladen"
 }
