@@ -77,7 +77,9 @@ public sealed class ReadingAnAccount(
         Task<bool> CanReadAsync(string tenant) => api.InTenantAsync(tenant, async scope =>
         {
             scope.GetRequiredService<CurrentUserAccessor>().RunAsSystem(SystemActors.Job("banking.export"));
-            return (await scope.GetRequiredService<GetAccountHandler>().HandleAsync(accountId, Cancellation)).IsSuccess;
+            return (await scope.GetRequiredService<GetAccountHandler>().HandleAsync(
+                new GetAccountQuery(accountId),
+                Cancellation)).IsSuccess;
         });
     }
 

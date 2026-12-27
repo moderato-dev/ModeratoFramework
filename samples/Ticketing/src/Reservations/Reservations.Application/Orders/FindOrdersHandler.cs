@@ -9,7 +9,7 @@ public sealed class FindOrdersHandler(
     IOrderReadStore readStore,
     CatalogTitles catalogTitles,
     ICurrentUser user
-)
+) : IQueryHandler<FindOrdersQuery, PagedResult<OrderListItem>>
 {
     public async Task<PagedResult<OrderListItem>> HandleAsync(
         FindOrdersQuery query,

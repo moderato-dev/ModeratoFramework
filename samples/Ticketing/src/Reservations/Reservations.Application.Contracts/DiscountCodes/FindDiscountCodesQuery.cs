@@ -6,7 +6,7 @@ using Reservations.Domain.Shared.Seatings;
 namespace Reservations.Application.Contracts.DiscountCodes;
 
 /// <summary>A page of discount codes (HTTP <c>QUERY</c>), by code (then ID); every filter is optional.</summary>
-public sealed record FindDiscountCodesQuery : PageRequest
+public sealed record FindDiscountCodesQuery : PageRequest, IQuery<PagedResult<DiscountCodeListItem>>
 {
     /// <summary>Only codes starting with this text (case does not matter).</summary>
     /// <example>SPR</example>

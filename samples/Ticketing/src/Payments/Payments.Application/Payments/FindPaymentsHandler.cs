@@ -5,7 +5,7 @@ namespace Payments.Application.Payments;
 
 public sealed class FindPaymentsHandler(
     IPaymentReadStore readStore
-)
+) : IQueryHandler<FindPaymentsQuery, PagedResult<PaymentListItem>>
 {
     public Task<PagedResult<PaymentListItem>> HandleAsync(
         FindPaymentsQuery query,

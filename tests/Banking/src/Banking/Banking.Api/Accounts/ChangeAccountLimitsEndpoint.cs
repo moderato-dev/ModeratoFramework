@@ -20,7 +20,9 @@ public sealed class ChangeAccountLimitsEndpoint : IEndpoint
                 [FromBody] ChangeAccountLimitsRequest request,
                 [FromServices] ChangeAccountLimitsHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(SettingLayer.Tenant, request, cancellationToken).ToNoContent(
+                handler.HandleAsync(
+                    new ChangeAccountLimitsCommand(SettingLayer.Tenant, request),
+                    cancellationToken).ToNoContent(
                     error => error switch
                     {
                         SettingsErrors.Invalid e => Problems.Validation(e, nameof(request.MaxAccountsPerCustomer)),

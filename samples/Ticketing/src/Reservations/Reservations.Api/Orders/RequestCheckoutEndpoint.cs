@@ -22,7 +22,9 @@ public sealed class RequestCheckoutEndpoint : IEndpoint
                 [FromBody] RequestCheckoutRequest request,
                 [FromServices] RequestCheckoutHandler handler,
                 CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, request, cancellationToken).ToNoContent(error => error switch
+                await handler.HandleAsync(
+                    new RequestCheckoutCommand(orderId, request),
+                    cancellationToken).ToNoContent(error => error switch
                 {
                     OrderErrors.InvalidBuyer e => Problems.Validation(e, e.Reason == BuyerProblem.EmailInvalid
                         ? nameof(RequestCheckoutRequest.BuyerEmail) : nameof(RequestCheckoutRequest.BuyerName)),

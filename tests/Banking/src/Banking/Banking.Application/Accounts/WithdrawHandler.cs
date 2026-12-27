@@ -2,24 +2,28 @@ using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Banking.Application.Accounts;
 
+public sealed record WithdrawCommand(AccountId AccountId, MoneyRequest Request);
+
 public sealed class WithdrawHandler(
     IAccountRepository accounts
-)
+) : ICommandHandler<WithdrawCommand, Result<BalanceResponse, WithdrawError>>
 {
     public async Task<Result<BalanceResponse, WithdrawError>> HandleAsync(
-        AccountId accountId, MoneyRequest request, CancellationToken cancellationToken)
+        WithdrawCommand command,
+        CancellationToken cancellationToken)
     {
-        var amount = Amount.Create(request.Amount);
+        var amount = Amount.Create(command.Request.Amount);
         if (amount.IsFailure)
             return amount.Failure;
 
-        var account = await accounts.GetAsync(accountId, cancellationToken);
+        var account = await accounts.GetAsync(command.AccountId, cancellationToken);
         if (account is null)
-            return new AccountErrors.NotFound(accountId);
+            return new AccountErrors.NotFound(command.AccountId);
 
         var withdrawn = account.Withdraw(amount.Value);
         if (withdrawn.IsFailure)

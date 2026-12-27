@@ -6,7 +6,7 @@ using Reservations.Domain.Shared.Seatings;
 namespace Reservations.Application.Contracts.Orders;
 
 /// <summary>A page of orders (HTTP <c>QUERY</c>), newest first (then ID); every filter is optional.</summary>
-public sealed record FindOrdersQuery : PageRequest
+public sealed record FindOrdersQuery : PageRequest, IQuery<PagedResult<OrderListItem>>
 {
     /// <summary>Only this performance.</summary>
     /// <example>0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48</example>

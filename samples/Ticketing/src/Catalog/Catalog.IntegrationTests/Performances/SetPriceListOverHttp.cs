@@ -119,12 +119,13 @@ public sealed class SetPriceListOverHttp(
         await using var scope = api.TenantScope(CatalogApi.Acme);
 
         var result = await scope.ServiceProvider.GetRequiredService<SetPriceListHandler>().HandleAsync(
-            performanceId,
-            new SetPriceListRequest
-            {
-                Prices = [new() { Zone = zone, TicketType = TicketType.Adult, PriceInCents = cents }],
-            },
-            expectedVersion: 1,
+            new SetPriceListCommand(
+                performanceId,
+                new SetPriceListRequest
+                {
+                    Prices = [new() { Zone = zone, TicketType = TicketType.Adult, PriceInCents = cents }],
+                },
+                ExpectedVersion: 1),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(expected, result.AssertFailure().Is<PerformanceErrors.InvalidPrice>().Reason);

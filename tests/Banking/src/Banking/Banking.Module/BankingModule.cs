@@ -175,6 +175,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints, IModuleWithMc
         .AddScoped<GetAccountHandler>()
         .AddScoped<CustomerAccountsHandler>()
         .AddScoped<RenameAccountHandler>()
+        .AddScoped<GetAccountPatchHandler>()
         .AddScoped<ChangeAccountSettingsHandler>()
         .AddScoped<ChangeAccountLimitsHandler>()
         .AddScoped<GetAccountLimitsHandler>()

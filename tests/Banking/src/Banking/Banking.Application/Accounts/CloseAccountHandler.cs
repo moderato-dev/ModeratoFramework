@@ -2,21 +2,24 @@ using Banking.Application.Contracts.Accounts;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Banking.Application.Accounts;
 
+public sealed record CloseAccountCommand(AccountId AccountId);
+
 public sealed class CloseAccountHandler(
     IAccountRepository accounts
-)
+) : ICommandHandler<CloseAccountCommand, Result<AccountResponse, CloseAccountError>>
 {
     public async Task<Result<AccountResponse, CloseAccountError>> HandleAsync(
-        AccountId accountId,
+        CloseAccountCommand command,
         CancellationToken cancellationToken)
     {
-        var account = await accounts.GetAsync(accountId, cancellationToken);
+        var account = await accounts.GetAsync(command.AccountId, cancellationToken);
         if (account is null)
-            return new AccountErrors.NotFound(accountId);
+            return new AccountErrors.NotFound(command.AccountId);
 
         var closed = account.Close();
         if (closed.IsFailure)

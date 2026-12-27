@@ -48,7 +48,9 @@ public static class DeadLettersCommand
                 ignoreCase: true,
                 out DeadLetterKind parsed):
                 var result = await scope.ServiceProvider.GetRequiredService<ReplayDeadLetter>()
-                    .HandleAsync(new DeadLetterRef { Kind = parsed, Id = id }, cancellationToken);
+                    .HandleAsync(
+                        new ReplayDeadLetterCommand(new DeadLetterRef { Kind = parsed, Id = id }),
+                        cancellationToken);
                 await Say(
                     output,
                     result.IsSuccess ? "Replayed." : "Not found: already handled or unknown.",

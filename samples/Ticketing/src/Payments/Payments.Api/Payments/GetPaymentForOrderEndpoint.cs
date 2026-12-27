@@ -17,7 +17,7 @@ public sealed class GetPaymentForOrderEndpoint : IEndpoint
         app.MapGetAndHead("/orders/{orderId}/payment",
             async ([FromRoute] OrderId orderId, [FromServices] GetPaymentForOrderHandler handler,
                    HttpContext context, CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, cancellationToken)
+                await handler.HandleAsync(new GetPaymentForOrderQuery(orderId), cancellationToken)
                     .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetPaymentForOrder")
            .WithSummary(

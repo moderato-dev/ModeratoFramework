@@ -19,7 +19,7 @@ public sealed class CreateBranchEndpoint : IEndpoint
         app.MapPost("/regions/{regionId}/branches",
             ([FromRoute] UnitId regionId, [FromBody] CreateBranchRequest request,
              [FromServices] CreateBranchHandler handler, CancellationToken cancellationToken) =>
-                handler.HandleAsync(regionId, request, cancellationToken).ToResult(
+                handler.HandleAsync(new CreateBranchCommand(regionId, request), cancellationToken).ToResult(
                     ok => TypedResults.Created((string?)null, ok),
                     error => error switch
                     {

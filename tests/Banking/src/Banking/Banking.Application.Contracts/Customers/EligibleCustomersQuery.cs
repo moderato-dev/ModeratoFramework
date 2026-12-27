@@ -7,7 +7,7 @@ namespace Banking.Application.Contracts.Customers;
 /// <summary>
 /// Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP <c>QUERY</c>.
 /// </summary>
-public sealed record EligibleCustomersQuery : PageRequest
+public sealed record EligibleCustomersQuery : PageRequest, IQuery<PagedResult<CustomerLookupItem>>
 {
     /// <summary>Part of the name, case-insensitive.</summary>
     /// <example>love</example>

@@ -65,7 +65,7 @@ public sealed class KeepingBoxesInTheirBranch(
             return await new BoxesInRegionHandler(
                     new FixedAccess(access(tree)),
                     services.GetRequiredService<IBoxesInRegionReadStore>())
-                .HandleAsync(new PageRequest(), Cancellation);
+                .HandleAsync(new BoxesInRegionQuery(new PageRequest()), Cancellation);
         });
 
     private Task<bool> IsVisibleAsync(UnitId region, UnitId branch, SafeDepositBoxId box) =>

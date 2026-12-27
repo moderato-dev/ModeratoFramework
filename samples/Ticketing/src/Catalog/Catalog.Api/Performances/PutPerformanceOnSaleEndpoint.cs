@@ -19,7 +19,7 @@ public sealed class PutPerformanceOnSaleEndpoint : IEndpoint
                 [FromRoute] PerformanceId performanceId,
                 [FromServices] PutPerformanceOnSaleHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(performanceId, cancellationToken).ToNoContent())
+                handler.HandleAsync(new PutPerformanceOnSaleCommand(performanceId), cancellationToken).ToNoContent())
            .WithName("PutPerformanceOnSale")
            .WithSummary("Puts a draft on sale: its price list covers every zone × ticket type and it has not started.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)

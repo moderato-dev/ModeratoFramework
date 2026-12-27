@@ -1,46 +1,50 @@
-using System.Diagnostics.CodeAnalysis;
 using ModeratoModule.Application.Contracts.ModeratoArea;
-//#if (isPage)
-using Moderato.Contracts;
-//#else
-using Moderato.Results;
-//#endif
 //#if (isGet)
 using ModeratoModule.Domain.Shared;
 //#endif
 //#if (!isPage)
 using ModeratoModule.Domain.Shared.ModeratoArea.Errors;
 //#endif
+using Moderato.Contracts;
+//#if (!isPage)
+using Moderato.Results;
+//#endif
 
 namespace ModeratoModule.Application.ModeratoArea;
 
-public sealed class ModeratoFeatureHandler
-{
 //#if (isCommand)
-    [SuppressMessage("Performance", "CA1822:Mark members as static",
-        Justification = "Skeleton: the handler gets its repository and TimeProvider when it is implemented.")]
+public sealed class ModeratoFeatureHandler
+    : ICommandHandler<ModeratoFeatureRequest, Result<ModeratoFeatureResponse, ModeratoFeatureError>>
+{
     public Task<Result<ModeratoFeatureResponse, ModeratoFeatureError>> HandleAsync(
-        ModeratoFeatureRequest request,
+        ModeratoFeatureRequest command,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         throw new NotImplementedException(
             "ModeratoFeature is specified by ModeratoFeatureRules and ModeratoFeatureOverHttp: make them pass.");
     }
+}
 //#elseif (isGet)
-    [SuppressMessage("Performance", "CA1822:Mark members as static",
-        Justification = "Skeleton: the handler gets its repository when it is implemented.")]
+public sealed record ModeratoFeatureQuery(
+    ModeratoAggregateId ModeratoAggregateId
+) : IQuery<Result<ModeratoFeatureResponse, ModeratoAggregateErrors.NotFound>>;
+
+public sealed class ModeratoFeatureHandler
+    : IQueryHandler<ModeratoFeatureQuery, Result<ModeratoFeatureResponse, ModeratoAggregateErrors.NotFound>>
+{
     public Task<Result<ModeratoFeatureResponse, ModeratoAggregateErrors.NotFound>> HandleAsync(
-        ModeratoAggregateId moderatoAggregateId,
+        ModeratoFeatureQuery query,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         throw new NotImplementedException(
             "ModeratoFeature is specified by ModeratoFeatureOverHttp: make it pass.");
     }
+}
 //#else
-    [SuppressMessage("Performance", "CA1822:Mark members as static",
-        Justification = "Skeleton: the handler gets its read store when it is implemented.")]
+public sealed class ModeratoFeatureHandler : IQueryHandler<ModeratoFeatureQuery, PagedResult<ModeratoFeatureItem>>
+{
     public Task<PagedResult<ModeratoFeatureItem>> HandleAsync(
         ModeratoFeatureQuery query,
         CancellationToken cancellationToken)
@@ -49,5 +53,5 @@ public sealed class ModeratoFeatureHandler
         throw new NotImplementedException(
             "ModeratoFeature is specified by ModeratoFeatureOverHttp: make it pass.");
     }
-//#endif
 }
+//#endif

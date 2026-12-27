@@ -1,11 +1,13 @@
 using System.Reflection;
+using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Testing.Architecture;
 
 public sealed partial class ModuleConventions
 {
-    private const string HandlersRule = "Handlers take a CancellationToken.";
+    private const string HandlersRule = "A use-case handler implements IQueryHandler<TQuery, TResult> or "
+        + "ICommandHandler<TCommand, TResult> and has no other public method (ADR-0072).";
     private const string OneRepositoryRule = "A use-case handler writes through one repository: one SaveChanges per "
         + "use case (ADR-0021). Change another aggregate from an integration event.";
 
@@ -14,34 +16,26 @@ public sealed partial class ModuleConventions
     // By name: this package stays free of ASP.NET Core.
     private const string AuthorizationHandler = "Microsoft.AspNetCore.Authorization.IAuthorizationHandler";
 
-    /// <summary>Rule: every public method of a handler (a non-abstract class named <c>*Handler</c> in the Application
-    /// assembly) takes a <see cref="CancellationToken"/>. Forwarding it is checked by <c>CA2016</c>. An ASP.NET Core
-    /// authorization handler (<c>IAuthorizationHandler</c>) is no use-case handler: it is skipped.</summary>
+    /// <summary>Rule: a handler (a non-abstract class named <c>*Handler</c> in the Application assembly) implements
+    /// <see cref="IQueryHandler{TQuery, TResult}"/> or <see cref="ICommandHandler{TCommand, TResult}"/>, and nothing
+    /// else is public (ADR-0072). An ASP.NET Core authorization handler is skipped, as are
+    /// <paramref name="exceptions"/>.</summary>
     /// <returns>This object, to chain.</returns>
-    public ModuleConventions HandlersTakeCancellationToken()
+    public ModuleConventions HandlersImplementTheContract(params Type[] exceptions)
     {
-        var assemblies = Need(_assemblies.ApplicationAssemblies, "Application", HandlersRule);
-        var offenders = TypesOf(assemblies)
-            .Where(
-                type => type is { IsClass: true, IsAbstract: false } && type.Name.EndsWith(
-                    "Handler",
-                    StringComparison.Ordinal))
+        ArgumentNullException.ThrowIfNull(exceptions);
+        var offenders = TypesOf(Need(_assemblies.ApplicationAssemblies, "Application", HandlersRule))
+            .Where(type => type is { IsClass: true, IsAbstract: false } && !exceptions.Contains(type))
+            .Where(type => type.Name.EndsWith("Handler", StringComparison.Ordinal))
             .Where(type => type.GetInterfaces().All(contract => contract.FullName != AuthorizationHandler))
-            .SelectMany(type => type
-                .GetMethods(
-                    BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
-                .Where(method => !method.IsSpecialName)
-                .Where(
-                    method => method.GetParameters().All(
-                        parameter => parameter.ParameterType != typeof(CancellationToken)))
-                .Select(method => $"{Describe(type)}.{method.Name}"));
+            .SelectMany(ContractProblems);
 
         Convention.Require(HandlersRule, offenders);
         return this;
     }
 
-    /// <summary>Rule: a use-case handler (<c>*Handler</c> or <c>IIntegrationEventHandler&lt;T&gt;</c> in the
-    /// Application assembly) writes through one repository, so one <c>SaveChanges</c> (ADR-0021). Private methods and
+    /// <summary>Rule: a use-case handler (<c>IQueryHandler</c>, <c>ICommandHandler</c> or
+    /// <c>IIntegrationEventHandler&lt;T&gt;</c> in the Application assembly) writes through one repository, so one <c>SaveChanges</c> (ADR-0021). Private methods and
     /// lambdas count; two saves in one method: analyzer MOD0405. <paramref name="exceptions"/> save more on
     /// purpose.</summary>
     /// <returns>This object, to chain.</returns>
@@ -59,10 +53,28 @@ public sealed partial class ModuleConventions
         return this;
     }
 
+    private static IEnumerable<string> ContractProblems(Type handler)
+    {
+        var contracts = handler.GetInterfaces().Where(IsHandlerContract).ToList();
+        if (contracts.Count == 0)
+            return [$"{Describe(handler)} implements neither"];
+
+        var fromContract = contracts
+            .SelectMany(contract => handler.GetInterfaceMap(contract).TargetMethods)
+            .ToHashSet();
+        return handler
+            .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
+            .Where(method => !method.IsSpecialName && !fromContract.Contains(method))
+            .Select(method => $"{Describe(handler)}.{method.Name} is beside the contract");
+    }
+
+    private static bool IsHandlerContract(Type contract) => contract.IsGenericType
+        && (contract.GetGenericTypeDefinition() == typeof(IQueryHandler<,>)
+        || contract.GetGenericTypeDefinition() == typeof(ICommandHandler<,>));
+
     private static bool IsUseCaseHandler(Type type) =>
-        type.Name.EndsWith("Handler", StringComparison.Ordinal)
-        || type.GetInterfaces().Any(contract => contract.IsGenericType
-            && contract.GetGenericTypeDefinition() == typeof(IIntegrationEventHandler<>));
+        type.GetInterfaces().Any(contract => IsHandlerContract(contract)
+            || (contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IIntegrationEventHandler<>)));
 
     private static List<string> WrittenRepositories(Type handler) =>
     [

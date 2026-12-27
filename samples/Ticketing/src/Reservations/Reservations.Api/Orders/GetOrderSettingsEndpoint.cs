@@ -17,7 +17,7 @@ public sealed class GetOrderSettingsEndpoint : IEndpoint
             async (
                 [FromServices] GetOrderSettingsHandler handler,
                 CancellationToken cancellationToken) =>
-                TypedResults.Ok(await handler.HandleAsync(cancellationToken)))
+                TypedResults.Ok(await handler.HandleAsync(new GetOrderSettingsQuery(), cancellationToken)))
            .WithName("GetOrderSettings")
            .WithSummary("Reads the order settings that apply to this tenant.")
            .RequireAuthorization(ReservationsPermissions.SettingsManageTenant)

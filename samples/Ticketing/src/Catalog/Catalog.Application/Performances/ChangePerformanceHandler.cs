@@ -3,37 +3,35 @@ using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Catalog.Application.Performances;
+
+public sealed record ChangePerformanceCommand(
+    PerformanceId PerformanceId,
+    PerformancePatch Patched,
+    long ReadVersion
+);
 
 public sealed class ChangePerformanceHandler(
     IPerformanceRepository performances,
     IHallRepository halls,
     TimeProvider time
-)
+) : ICommandHandler<ChangePerformanceCommand, Result<PerformanceResponse, ChangePerformanceError>>
 {
-    public async Task<Result<PerformancePatchModel, PerformanceErrors.NotFound>> GetPatchModelAsync(
-        PerformanceId performanceId, CancellationToken cancellationToken)
-    {
-        var performance = await performances.GetAsync(performanceId, cancellationToken);
-        if (performance is null)
-            return new PerformanceErrors.NotFound(performanceId);
-
-        return new PerformancePatchModel(performance.ToPatch(), performance.Version);
-    }
-
     public async Task<Result<PerformanceResponse, ChangePerformanceError>> HandleAsync(
-        PerformanceId performanceId, PerformancePatch patched, long readVersion, CancellationToken cancellationToken)
+        ChangePerformanceCommand command,
+        CancellationToken cancellationToken)
     {
-        var performance = await performances.GetAsync(performanceId, cancellationToken);
+        var performance = await performances.GetAsync(command.PerformanceId, cancellationToken);
         if (performance is null)
-            return new PerformanceErrors.NotFound(performanceId);
+            return new PerformanceErrors.NotFound(command.PerformanceId);
 
-        if (performance.Version != readVersion)
+        if (performance.Version != command.ReadVersion)
             return new ConcurrencyConflictError();
 
-        var title = PerformanceTitle.Create(patched.Title);
+        var title = PerformanceTitle.Create(command.Patched.Title);
         if (title.IsFailure)
             return title.Failure;
 
@@ -44,7 +42,7 @@ public sealed class ChangePerformanceHandler(
                 return retitled.Failure;
         }
 
-        var times = PerformanceTimes.Create(patched.StartsAt, patched.EndsAt);
+        var times = PerformanceTimes.Create(command.Patched.StartsAt, command.Patched.EndsAt);
         if (times.IsFailure)
             return times.Failure;
 

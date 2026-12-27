@@ -22,7 +22,9 @@ public sealed class RenameAccountEndpoint : IEndpoint
         app.MapPut("/accounts/{accountId}",
             ([FromRoute] AccountId accountId, [FromBody] RenameAccountRequest request, IfMatchVersion expected,
              [FromServices] RenameAccountHandler handler, HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(accountId, request, expected.Version, cancellationToken).ToResult(
+                handler.HandleAsync(
+                    new RenameAccountCommand(accountId, request, expected.Version),
+                    cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {

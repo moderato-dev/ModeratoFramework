@@ -20,7 +20,9 @@ public sealed class SetPriceListEndpoint : IEndpoint
         app.MapPut("/performances/{performanceId}/price-list",
             ([FromRoute] PerformanceId performanceId, [FromBody] SetPriceListRequest request, IfMatchVersion expected,
              [FromServices] SetPriceListHandler handler, HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(performanceId, request, expected.Version, cancellationToken).ToResult(
+                handler.HandleAsync(
+                    new SetPriceListCommand(performanceId, request, expected.Version),
+                    cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {

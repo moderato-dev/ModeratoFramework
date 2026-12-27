@@ -40,7 +40,7 @@ public sealed class ManagingVenues(
             new FixedAccess(VisibleUnits.Of(tree, [managed])),
             services.GetRequiredService<IUnitRepository<Venue>>());
         var request = new RenameVenueRequest { Slug = UnitSlug.Parse(NewSlug(), null), Name = "Mine" };
-        return await handler.HandleAsync(venueId, request, Cancellation);
+        return await handler.HandleAsync(new RenameVenueCommand(venueId, request), Cancellation);
     }
 
     [Fact]

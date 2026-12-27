@@ -1,3 +1,4 @@
+using Moderato.Contracts;
 using Moderato.Results;
 using Reservations.Domain.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes;
@@ -5,17 +6,19 @@ using Reservations.Domain.Shared.DiscountCodes.Errors;
 
 namespace Reservations.Application.DiscountCodes;
 
+public sealed record DeactivateDiscountCodeCommand(DiscountCodeId DiscountCodeId);
+
 public sealed class DeactivateDiscountCodeHandler(
     IDiscountCodeRepository discountCodes
-)
+) : ICommandHandler<DeactivateDiscountCodeCommand, Result<DeactivateDiscountCodeError>>
 {
     public async Task<Result<DeactivateDiscountCodeError>> HandleAsync(
-        DiscountCodeId discountCodeId,
+        DeactivateDiscountCodeCommand command,
         CancellationToken cancellationToken)
     {
-        var discountCode = await discountCodes.GetAsync(discountCodeId, cancellationToken);
+        var discountCode = await discountCodes.GetAsync(command.DiscountCodeId, cancellationToken);
         if (discountCode is null)
-            return new DiscountCodeErrors.NotFound(discountCodeId);
+            return new DiscountCodeErrors.NotFound(command.DiscountCodeId);
 
         if (!discountCode.IsActive)
             return Result.Ok();

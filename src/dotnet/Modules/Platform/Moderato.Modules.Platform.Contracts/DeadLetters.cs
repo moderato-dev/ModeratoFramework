@@ -16,7 +16,7 @@ public enum DeadLetterKind
 }
 
 /// <summary>The body of <c>QUERY /api/moderato/platform/dead-letters</c>.</summary>
-public sealed record DeadLettersQuery : PageRequest
+public sealed record DeadLettersQuery : PageRequest, IQuery<PagedResult<DeadLetterListItem>>
 {
     /// <summary>Only messages or only jobs; empty: both.</summary>
     public DeadLetterKind? Kind { get; init; }

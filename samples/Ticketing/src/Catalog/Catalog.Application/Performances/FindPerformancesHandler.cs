@@ -5,7 +5,7 @@ namespace Catalog.Application.Performances;
 
 public sealed class FindPerformancesHandler(
     IPerformanceReadStore readStore
-)
+) : IQueryHandler<FindPerformancesQuery, PagedResult<PerformanceListItem>>
 {
     public Task<PagedResult<PerformanceListItem>> HandleAsync(
         FindPerformancesQuery query,

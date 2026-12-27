@@ -23,11 +23,11 @@ public sealed class CountTenantsToCorrectEndpoint : IEndpoint
                 [FromServices] CountTenantsToCorrectHandler handler,
                 CancellationToken cancellationToken) =>
                 handler.HandleAsync(
-                    new()
+                    new CountTenantsToCorrectQuery(new()
                     {
                         MaxSeatsPerOrder = maxSeatsPerOrder,
                         HighestMaxSeatsPerOrder = highestMaxSeatsPerOrder,
-                    },
+                    }),
                     cancellationToken).ToOk(
                     error => error switch
                     {

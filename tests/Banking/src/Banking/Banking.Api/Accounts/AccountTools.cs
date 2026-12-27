@@ -28,7 +28,7 @@ public sealed class AccountTools(
         CustomerId customerId,
         CustomerAccountsQuery query,
         CancellationToken cancellationToken) =>
-        customerAccounts.HandleAsync(customerId, query, cancellationToken);
+        customerAccounts.HandleAsync(new ListCustomerAccountsQuery(customerId, query), cancellationToken);
 
     [McpServerTool]
     [Description("Opens an account for a customer. A customer has a maximum number of open accounts.")]
@@ -37,7 +37,7 @@ public sealed class AccountTools(
         CustomerId customerId,
         OpenAccountRequest request,
         CancellationToken cancellationToken) =>
-        openAccount.HandleAsync(customerId, request, cancellationToken)
+        openAccount.HandleAsync(new OpenAccountCommand(customerId, request), cancellationToken)
             .WithArgument(error => error is AccountErrors.InvalidName ? "request.name" : null);
 }
 // </snippet:account-tools>

@@ -19,7 +19,7 @@ public sealed class BlockCustomerEndpoint : IEndpoint
         app.MapPost("/customers/{customerId}/block",
             ([FromRoute] CustomerId customerId, [FromServices] BlockCustomerHandler handler, HttpContext context,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(customerId, cancellationToken).ToResult(
+                handler.HandleAsync(new BlockCustomerCommand(customerId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("BlockCustomer")
            .WithSummary("Blocks a customer: no new accounts.")

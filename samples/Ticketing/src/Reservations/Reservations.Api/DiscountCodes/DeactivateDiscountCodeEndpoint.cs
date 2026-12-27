@@ -19,7 +19,7 @@ public sealed class DeactivateDiscountCodeEndpoint : IEndpoint
                 [FromRoute] DiscountCodeId discountCodeId,
                 [FromServices] DeactivateDiscountCodeHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(discountCodeId, cancellationToken).ToNoContent())
+                handler.HandleAsync(new DeactivateDiscountCodeCommand(discountCodeId), cancellationToken).ToNoContent())
            .WithName("DeactivateDiscountCode")
            .WithSummary("Deactivates a discount code: orders that hold it keep it, no new order can apply it.")
            .RequireAuthorization(ReservationsPermissions.DiscountsManage)

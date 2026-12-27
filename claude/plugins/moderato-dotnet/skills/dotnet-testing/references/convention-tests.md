@@ -65,7 +65,7 @@ public sealed class DeclaringTheUnitOfEveryEntity(
 |-|-|-|
 |Modules reference only other modules' `Application.Contracts`, a framework module's `.Contracts`, nothing of the audit module|`ModulesReferenceOnlyContracts()`|MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|MOD0503/0504|
-|Handlers take `CancellationToken` (not an `AuthorizationHandler<,>`)|`HandlersTakeCancellationToken()`|CA2016 forwards|
+|A `*Handler` implements `IQueryHandler` or `ICommandHandler`, nothing else public (not an `AuthorizationHandler<,>`); on purpose not: pass the type|`HandlersImplementTheContract(params exceptions)`|ADR-0072; CA2016 forwards the token|
 |A use-case handler writes through one repository (ADR-0021); on purpose more: pass the type|`HandlersWriteThroughOneRepository(params exceptions)`|MOD0405 (two saves on one path)|
 |Endpoints leave resource checks to the handler (no `IAuthorizationService`/`ICurrentUser` in `*.Api`)|`EndpointsLeaveResourceChecksToHandlers()`|ADR-0049|
 |A use case with `[OnlyInApp]` has no tool for AI clients and takes no access token|`OnlyInAppUseCasesStayInTheApp()`|also refused at run time|

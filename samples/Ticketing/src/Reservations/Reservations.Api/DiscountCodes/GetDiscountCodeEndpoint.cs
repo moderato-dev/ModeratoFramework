@@ -20,7 +20,7 @@ public sealed class GetDiscountCodeEndpoint : IEndpoint
                 [FromRoute] DiscountCodeId discountCodeId,
                 [FromServices] GetDiscountCodeHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(discountCodeId, cancellationToken).ToOk())
+                handler.HandleAsync(new GetDiscountCodeQuery(discountCodeId), cancellationToken).ToOk())
            .WithName("GetDiscountCode")
            .WithSummary(
                "Reads a discount code: validity, redemptions used and remaining, its status now and the paid orders "

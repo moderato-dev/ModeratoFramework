@@ -21,7 +21,7 @@ public sealed class GetPerformanceEndpoint : IEndpoint
                 [FromServices] GetPerformanceHandler handler,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(performanceId, cancellationToken).ToResult(
+                handler.HandleAsync(new GetPerformanceQuery(performanceId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetPerformance")
            .WithSummary("Reads a performance with its price list; ETag = version.")

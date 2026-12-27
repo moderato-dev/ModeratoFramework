@@ -31,5 +31,5 @@ public sealed class PerformanceTools(
     public Task<Result<PerformanceResponse, PerformanceErrors.NotFound>> GetPerformance(
         PerformanceId performanceId,
         CancellationToken cancellationToken) =>
-        getPerformance.HandleAsync(performanceId, cancellationToken);
+        getPerformance.HandleAsync(new GetPerformanceQuery(performanceId), cancellationToken);
 }

@@ -1,3 +1,4 @@
+using Moderato.Contracts;
 using Moderato.Results;
 using Payments.Domain.Payments;
 
@@ -6,24 +7,24 @@ namespace Payments.Application.Payments;
 public sealed class RecordProviderNotificationHandler(
     IPaymentRepository payments,
     TimeProvider time
-)
+) : ICommandHandler<ProviderNotification, Result<NotificationOutcome, ConcurrencyConflictError>>
 {
     public async Task<Result<NotificationOutcome, ConcurrencyConflictError>> HandleAsync(
-        ProviderNotification notification,
+        ProviderNotification command,
         CancellationToken cancellationToken)
     {
-        var payment = await payments.GetAsync(notification.PaymentId, cancellationToken);
+        var payment = await payments.GetAsync(command.PaymentId, cancellationToken);
         if (payment is null)
             return NotificationOutcome.UnknownPayment;
 
-        if (payment.ProviderEvents.Contains(notification.EventId))
+        if (payment.ProviderEvents.Contains(command.EventId))
             return NotificationOutcome.Duplicate;
 
-        var isChanged = notification.Kind == ProviderNotificationKind.Succeeded
-            ? payment.Succeed(notification.EventId, time)
-            : payment.Fail(notification.EventId, string.IsNullOrWhiteSpace(notification.Reason)
+        var isChanged = command.Kind == ProviderNotificationKind.Succeeded
+            ? payment.Succeed(command.EventId, time)
+            : payment.Fail(command.EventId, string.IsNullOrWhiteSpace(command.Reason)
                 ? "failed"
-                : notification.Reason, time);
+                : command.Reason, time);
         // also when ignored: the event ID is recorded
         var saved = await payments.SaveAsync(payment, cancellationToken);
         if (saved.IsFailure)

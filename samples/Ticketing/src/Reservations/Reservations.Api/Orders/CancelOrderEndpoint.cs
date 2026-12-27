@@ -19,7 +19,7 @@ public sealed class CancelOrderEndpoint : IEndpoint
                 [FromRoute] OrderId orderId,
                 [FromServices] CancelOrderHandler handler,
                 CancellationToken cancellationToken) =>
-                await handler.HandleAsync(orderId, cancellationToken).ToNoContent())
+                await handler.HandleAsync(new CancelOrderCommand(orderId), cancellationToken).ToNoContent())
            .WithName("CancelOrder")
            .WithSummary(
                "Cancels a pending or checked-out order (its customer or the back office) and releases its seats.")

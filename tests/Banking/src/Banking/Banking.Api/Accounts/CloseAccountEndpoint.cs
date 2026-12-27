@@ -19,7 +19,7 @@ public sealed class CloseAccountEndpoint : IEndpoint
         app.MapPost("/accounts/{accountId}/close",
             ([FromRoute] AccountId accountId, [FromServices] CloseAccountHandler handler, HttpContext context,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(accountId, cancellationToken).ToResult(
+                handler.HandleAsync(new CloseAccountCommand(accountId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("CloseAccount")
            .WithSummary("Closes an empty account.")

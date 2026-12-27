@@ -8,7 +8,7 @@ namespace Banking.Application.Customers;
 public sealed class EligibleCustomersLookupHandler(
     IEligibleCustomersReadStore store,
     IOptionsSnapshot<AccountLimitSettings> limits
-)
+) : IQueryHandler<EligibleCustomersQuery, PagedResult<CustomerLookupItem>>
 {
     public Task<PagedResult<CustomerLookupItem>> HandleAsync(
         EligibleCustomersQuery query,

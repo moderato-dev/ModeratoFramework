@@ -18,7 +18,9 @@ internal sealed class RenameTenantEndpoint : IEndpoint
         app.MapPut("/{tenantId}",
             ([FromRoute] TenantId tenantId, [FromBody] RenameTenantRequest request, IfMatchVersion expected,
              [FromServices] RenameTenant handler, HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(tenantId, request, expected.Version, cancellationToken).ToResult(
+                handler.HandleAsync(
+                    new RenameTenantCommand(tenantId, request, expected.Version),
+                    cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {

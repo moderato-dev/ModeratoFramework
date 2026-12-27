@@ -4,7 +4,7 @@ using Moderato.Contracts;
 namespace Catalog.Application.Contracts.Halls;
 
 /// <summary>A page of halls, by name unless asked otherwise (then ID); bound from the query string.</summary>
-public sealed record ListHallsQuery : PageRequest
+public sealed record ListHallsQuery : PageRequest, IQuery<PagedResult<HallListItem>>
 {
     /// <summary>Part of the name, case-insensitive.</summary>
     /// <example>main</example>

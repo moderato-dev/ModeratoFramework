@@ -8,7 +8,7 @@ namespace Reservations.Application.DiscountCodes;
 public sealed class FindDiscountCodesHandler(
     IDiscountCodeReadStore readStore,
     CatalogTitles catalogTitles
-)
+) : IQueryHandler<FindDiscountCodesQuery, PagedResult<DiscountCodeListItem>>
 {
     public async Task<PagedResult<DiscountCodeListItem>> HandleAsync(
         FindDiscountCodesQuery query,

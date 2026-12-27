@@ -54,6 +54,7 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints, IModuleWithMc
         services.AddScoped<SchedulePerformanceHandler>();
         services.AddScoped<GetPerformanceHandler>();
         services.AddScoped<SetPriceListHandler>();
+        services.AddScoped<GetPerformancePatchHandler>();
         services.AddScoped<ChangePerformanceHandler>();
         services.AddScoped<PutPerformanceOnSaleHandler>();
         services.AddScoped<CancelPerformanceHandler>();

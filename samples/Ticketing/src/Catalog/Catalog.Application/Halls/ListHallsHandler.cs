@@ -5,9 +5,11 @@ namespace Catalog.Application.Halls;
 
 public sealed class ListHallsHandler(
     IHallReadStore readStore
-)
+) : IQueryHandler<ListHallsQuery, PagedResult<HallListItem>>
 {
-    public Task<PagedResult<HallListItem>> HandleAsync(ListHallsQuery query, CancellationToken cancellationToken)
+    public Task<PagedResult<HallListItem>> HandleAsync(
+        ListHallsQuery query,
+        CancellationToken cancellationToken)
     {
         return readStore.ListAsync(query, cancellationToken);
     }

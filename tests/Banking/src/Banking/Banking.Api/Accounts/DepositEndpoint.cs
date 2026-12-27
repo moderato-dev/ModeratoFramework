@@ -20,7 +20,9 @@ public sealed class DepositEndpoint : IEndpoint
         app.MapPost("/accounts/{accountId}/deposits",
             ([FromRoute] AccountId accountId, [FromBody] MoneyRequest request, [FromServices] DepositHandler handler,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(accountId, request, cancellationToken).ToOk(error => error switch
+                handler.HandleAsync(
+                    new DepositCommand(accountId, request),
+                    cancellationToken).ToOk(error => error switch
                 {
                     AccountErrors.InvalidAmount e => Problems.Validation(e, nameof(MoneyRequest.Amount)),
                     _ => Problems.From(error),

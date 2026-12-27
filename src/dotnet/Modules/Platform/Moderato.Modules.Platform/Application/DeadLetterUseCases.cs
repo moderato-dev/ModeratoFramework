@@ -32,7 +32,7 @@ internal static class DeadLetterAudit
 
 internal sealed class SearchDeadLetters(
     DeadLetterSources sources
-)
+) : IQueryHandler<DeadLettersQuery, PagedResult<DeadLetterListItem>>
 {
     public async Task<PagedResult<DeadLetterListItem>> HandleAsync(
         DeadLettersQuery query,
@@ -53,60 +53,68 @@ internal sealed class SearchDeadLetters(
     }
 }
 
+internal sealed record ViewDeadLetterContentQuery(
+    DeadLetterRef Reference
+) : IQuery<Result<DeadLetterContentResponse, DeadLetterNotFoundError>>;
+
 // The view is recorded first: no record, no content.
 internal sealed class ViewDeadLetterContent(
     DeadLetterSources sources,
     [FromKeyedServices(PlatformModule.ModuleName)] IAuditRecorder audit
-)
+) : IQueryHandler<ViewDeadLetterContentQuery, Result<DeadLetterContentResponse, DeadLetterNotFoundError>>
 {
     public async Task<Result<DeadLetterContentResponse, DeadLetterNotFoundError>> HandleAsync(
-        DeadLetterRef reference,
+        ViewDeadLetterContentQuery query,
         CancellationToken cancellationToken)
     {
-        if (await sources.ContentAsync(reference, cancellationToken).ConfigureAwait(false) is not { } content)
-            return new DeadLetterNotFoundError(reference.Id);
+        if (await sources.ContentAsync(query.Reference, cancellationToken).ConfigureAwait(false) is not { } content)
+            return new DeadLetterNotFoundError(query.Reference.Id);
 
-        await audit.RecordAsync(DeadLetterAudit.ContentViewed, AuditCategory.Read, reference, cancellationToken)
+        await audit.RecordAsync(DeadLetterAudit.ContentViewed, AuditCategory.Read, query.Reference, cancellationToken)
             .ConfigureAwait(false);
         return content;
     }
 }
+
+internal sealed record ReplayDeadLetterCommand(DeadLetterRef Reference);
 
 // Critical action: only a person, in the app (ADR-0067).
 [OnlyInApp]
 internal sealed class ReplayDeadLetter(
     DeadLetterSources sources,
     [FromKeyedServices(PlatformModule.ModuleName)] IAuditRecorder audit
-)
+) : ICommandHandler<ReplayDeadLetterCommand, Result<DeadLetterNotFoundError>>
 {
     public async Task<Result<DeadLetterNotFoundError>> HandleAsync(
-        DeadLetterRef reference,
+        ReplayDeadLetterCommand command,
         CancellationToken cancellationToken)
     {
-        if (!await sources.ReplayAsync(reference, cancellationToken).ConfigureAwait(false))
-            return new DeadLetterNotFoundError(reference.Id);
+        if (!await sources.ReplayAsync(command.Reference, cancellationToken).ConfigureAwait(false))
+            return new DeadLetterNotFoundError(command.Reference.Id);
 
-        await audit.RecordAsync(DeadLetterAudit.Replayed, AuditCategory.Change, reference, cancellationToken)
+        await audit.RecordAsync(DeadLetterAudit.Replayed, AuditCategory.Change, command.Reference, cancellationToken)
             .ConfigureAwait(false);
         return new Success();
     }
 }
+
+internal sealed record DiscardDeadLetterCommand(DeadLetterRef Reference);
 
 // Critical action: only a person, in the app (ADR-0067).
 [OnlyInApp]
 internal sealed class DiscardDeadLetter(
     DeadLetterSources sources,
     [FromKeyedServices(PlatformModule.ModuleName)] IAuditRecorder audit
-)
+) : ICommandHandler<DiscardDeadLetterCommand, Result<DeadLetterNotFoundError>>
 {
     public async Task<Result<DeadLetterNotFoundError>> HandleAsync(
-        DeadLetterRef reference,
+        DiscardDeadLetterCommand command,
         CancellationToken cancellationToken)
     {
-        if (!await sources.DiscardAsync(reference, cancellationToken).ConfigureAwait(false))
-            return new DeadLetterNotFoundError(reference.Id);
+        if (!await sources.DiscardAsync(command.Reference, cancellationToken).ConfigureAwait(false))
+            return new DeadLetterNotFoundError(command.Reference.Id);
 
-        await audit.RecordAsync(DeadLetterAudit.Discarded, AuditCategory.Change, reference, cancellationToken)
+        await audit.RecordAsync(DeadLetterAudit.Discarded, AuditCategory.Change, command.Reference, cancellationToken)
             .ConfigureAwait(false);
         return new Success();
     }

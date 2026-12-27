@@ -1,6 +1,6 @@
 # Moderato.Contracts
 
-Paging and sorting contracts for list endpoints, the origin of a setting, shared string lengths and the integration-event marker. BCL only.
+The contract of use-case handlers, paging and sorting for list endpoints, the origin of a setting, shared string lengths and the integration-event marker. BCL only.
 
 ## Install
 1. `<PackageReference Include="Moderato.Contracts" />` (or via `Moderato.Layer.Contracts`, `Moderato.Layer.Domain.Shared`)
@@ -8,7 +8,7 @@ Paging and sorting contracts for list endpoints, the origin of a setting, shared
 
 ## Use
 ```csharp
-public sealed record EligibleCustomersQuery : PageRequest
+public sealed record EligibleCustomersQuery : PageRequest, IQuery<PagedResult<CustomerLookupItem>>
 {
     public bool OnlyActive { get; init; }
 }
@@ -36,6 +36,7 @@ public sealed record AccountOpenedIntegrationEvent(Guid AccountId) : IIntegratio
 `SettingOrigin` (`SetIn`, `LockedBy`: `SettingSource` = `App`, `Platform`, `Tenant`): why a setting has its value, in the response of a settings screen; from `SettingState.ToOrigin()` ([Moderato.Settings.Abstractions](Moderato.Settings.Abstractions.md)).
 
 ## Rules
+- Every use-case handler implements `IQueryHandler<TQuery, TResult>` (`TQuery : IQuery<TResult>`) or `ICommandHandler<TCommand, TResult>`: one `HandleAsync(input, ct)` ([handlers](../../dotnet-backend/references/architecture.md#handlers), ADR-0072).
 - Text lengths come from `StringLengths`; a module constant (`<Entity>Constants`) only where a length differs.
 - `PagedResult<T>`: `Items`, `Page`, `PageSize`, `TotalItems` (long), `TotalPages` (0 without items).
 - A page out of range is an empty list with correct metadata, not an error. Handlers pass the empty list to `PagedResult.Create`.

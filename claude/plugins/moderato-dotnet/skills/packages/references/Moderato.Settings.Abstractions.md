@@ -9,19 +9,20 @@ What a handler uses to change a module's settings (ADR-0058). Reading needs no M
 <!-- snippet: change-settings-handler -->
 ```csharp
 // Banking.Application/Accounts/ChangeAccountLimitsHandler.cs
+public sealed record ChangeAccountLimitsCommand(SettingLayer Layer, ChangeAccountLimitsRequest Request);
+
 public sealed class ChangeAccountLimitsHandler(
     ISettingsWriter settings
-)
+) : ICommandHandler<ChangeAccountLimitsCommand, Result<ChangeSettingsError>>
 {
     public Task<Result<ChangeSettingsError>> HandleAsync(
-        SettingLayer layer,
-        ChangeAccountLimitsRequest request,
+        ChangeAccountLimitsCommand command,
         CancellationToken cancellationToken) =>
         settings.ChangeAsync<AccountLimitSettings>(
-            layer,
+            command.Layer,
             change =>
             {
-                if (request.MaxAccountsPerCustomer is { } maximum)
+                if (command.Request.MaxAccountsPerCustomer is { } maximum)
                     change.Set(s => s.MaxAccountsPerCustomer, maximum);
                 else
                     change.Reset(s => s.MaxAccountsPerCustomer); // follow the layer below again

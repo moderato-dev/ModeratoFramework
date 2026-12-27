@@ -11,7 +11,7 @@ public sealed class GetAccountEndpoint : IEndpoint
         app.MapGetAndHead("/accounts/{accountId}",
             async ([FromRoute] AccountId accountId, [FromServices] GetAccountHandler handler, HttpContext context,
                    CancellationToken cancellationToken) =>
-                await handler.HandleAsync(accountId, cancellationToken)
+                await handler.HandleAsync(new GetAccountQuery(accountId), cancellationToken)
                     .ToResult(ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetAccount")
            .WithSummary("Reads an account.")
@@ -38,7 +38,9 @@ public sealed class RenameAccountEndpoint : IEndpoint
         app.MapPut("/accounts/{accountId}",
             ([FromRoute] AccountId accountId, [FromBody] RenameAccountRequest request, IfMatchVersion expected,
              [FromServices] RenameAccountHandler handler, HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(accountId, request, expected.Version, cancellationToken).ToResult(
+                handler.HandleAsync(
+                    new RenameAccountCommand(accountId, request, expected.Version),
+                    cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
@@ -63,23 +65,26 @@ public sealed class RenameAccountEndpoint : IEndpoint
 <!-- snippet: rename-account-handler -->
 ```csharp
 // Banking.Application/Accounts/RenameAccountHandler.cs — Load, compare the version, one domain method, save.
+public sealed record RenameAccountCommand(AccountId AccountId, RenameAccountRequest Request, long ExpectedVersion);
+
 public sealed class RenameAccountHandler(
     IAccountRepository accounts
-)
+) : ICommandHandler<RenameAccountCommand, Result<AccountResponse, RenameAccountError>>
 {
     public async Task<Result<AccountResponse, RenameAccountError>> HandleAsync(
-        AccountId accountId, RenameAccountRequest request, long expectedVersion, CancellationToken cancellationToken)
+        RenameAccountCommand command,
+        CancellationToken cancellationToken)
     {
-        var name = AccountName.Create(request.Name);
+        var name = AccountName.Create(command.Request.Name);
         if (name.IsFailure)
             return name.Failure;
 
-        var account = await accounts.GetAsync(accountId, cancellationToken);
+        var account = await accounts.GetAsync(command.AccountId, cancellationToken);
         if (account is null)
-            return new AccountErrors.NotFound(accountId);
+            return new AccountErrors.NotFound(command.AccountId);
 
-        if (account.Version != expectedVersion)
-            return new StaleVersionError(expectedVersion, account.Version);
+        if (account.Version != command.ExpectedVersion)
+            return new StaleVersionError(command.ExpectedVersion, account.Version);
 
         var renamed = account.Rename(name.Value);
         if (renamed.IsFailure)
@@ -105,11 +110,12 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
             async (
                 [FromRoute] AccountId accountId,
                 [FromBody] JsonPatchDocument<AccountPatch> patch,
+                [FromServices] GetAccountPatchHandler reader,
                 [FromServices] ChangeAccountSettingsHandler handler,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
             {
-                var current = await handler.GetPatchModelAsync(accountId, cancellationToken);
+                var current = await reader.HandleAsync(new GetAccountPatchQuery(accountId), cancellationToken);
                 if (current.IsFailure)
                     return Problems.From(current.Error);
 
@@ -118,18 +124,15 @@ public sealed class ChangeAccountSettingsEndpoint : IEndpoint
                     return Problems.From(patched.Error);
 
                 return await handler.HandleAsync(
-                    accountId,
-                    patched.Value,
-                    current.Value.Version,
+                    new ChangeAccountSettingsCommand(accountId, patched.Value, current.Value.Version),
                     cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {
                         // Override: a patched value the domain refuses is 422 (the patch document itself was valid).
                         AccountErrors.InvalidName e => Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
-                        AccountErrors.InvalidWithdrawalLimit e => Problems.Create(
-                            e,
-                            StatusCodes.Status422UnprocessableEntity),
+                        AccountErrors.InvalidWithdrawalLimit e =>
+                            Problems.Create(e, StatusCodes.Status422UnprocessableEntity),
                         _ => Problems.From(error),
                     });
             })

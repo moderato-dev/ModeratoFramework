@@ -24,7 +24,7 @@ public sealed class OpenAccountEndpoint : IEndpoint
                 [FromBody] OpenAccountRequest request,
                 [FromServices] OpenAccountHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(customerId, request, cancellationToken).ToCreated(
+                handler.HandleAsync(new OpenAccountCommand(customerId, request), cancellationToken).ToCreated(
                     "GetAccount",
                     ok => new { accountId = ok.AccountId },
                     error => error switch

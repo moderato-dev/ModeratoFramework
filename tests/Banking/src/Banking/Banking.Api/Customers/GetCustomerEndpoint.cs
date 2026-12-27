@@ -18,7 +18,7 @@ public sealed class GetCustomerEndpoint : IEndpoint
         app.MapGetAndHead("/customers/{customerId}",
             ([FromRoute] CustomerId customerId, [FromServices] GetCustomerHandler handler, HttpContext context,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(customerId, cancellationToken).ToResult(
+                handler.HandleAsync(new GetCustomerQuery(customerId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetCustomer")
            .WithSummary("Reads a customer.")

@@ -75,7 +75,9 @@ Framework problem codes (`precondition.*`, `idempotency.*`, `tenancy.*`, `bff.*`
 <!-- snippet: withdraw-errors -->
 ```csharp
 // Banking.Api/Accounts/WithdrawEndpoint.cs
-handler.HandleAsync(accountId, request, cancellationToken).ToOk(error => error switch
+handler.HandleAsync(
+    new WithdrawCommand(accountId, request),
+    cancellationToken).ToOk(error => error switch
 {
     AccountErrors.InvalidAmount e => Problems.Validation(e, nameof(MoneyRequest.Amount)),
     AccountErrors.WithdrawalLimitExceeded e => Problems.From(e, nameof(MoneyRequest.Amount)),

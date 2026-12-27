@@ -5,31 +5,35 @@ using Banking.Domain.Shared.Accounts.Errors;
 using Banking.Domain.Shared.Customers;
 using Banking.Domain.Shared.Customers.Errors;
 using Microsoft.Extensions.Options;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Banking.Application.Accounts;
 
 // <snippet:open-account-handler>
 // coordinates only: check input, load, call the aggregate, save.
+public sealed record OpenAccountCommand(CustomerId CustomerId, OpenAccountRequest Request);
+
 public sealed class OpenAccountHandler(
     ICustomerRepository customers,
     IAccountRepository accounts,
     IOptionsSnapshot<AccountLimitSettings> limits,
     TimeProvider time
-)
+) : ICommandHandler<OpenAccountCommand, Result<OpenAccountResponse, OpenAccountError>>
 {
     public async Task<Result<OpenAccountResponse, OpenAccountError>> HandleAsync(
-        CustomerId customerId, OpenAccountRequest request, CancellationToken cancellationToken)
+        OpenAccountCommand command,
+        CancellationToken cancellationToken)
     {
-        var name = AccountName.Create(request.Name);
+        var name = AccountName.Create(command.Request.Name);
         if (name.IsFailure)
             return name.Failure;
 
-        var customer = await customers.GetAsync(customerId, cancellationToken);
+        var customer = await customers.GetAsync(command.CustomerId, cancellationToken);
         if (customer is null)
-            return new CustomerErrors.NotFound(customerId);
+            return new CustomerErrors.NotFound(command.CustomerId);
 
-        var openAccounts = await accounts.CountOpenAsync(customerId, cancellationToken);
+        var openAccounts = await accounts.CountOpenAsync(command.CustomerId, cancellationToken);
         var opened = Account.Open(
             customer, openAccounts, limits.Value.MaxAccountsPerCustomer, name.Value, time);
         if (opened.IsFailure)

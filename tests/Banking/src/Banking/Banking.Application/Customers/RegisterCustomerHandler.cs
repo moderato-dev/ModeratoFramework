@@ -2,6 +2,7 @@ using Banking.Application.Contracts.Customers;
 using Banking.Domain.Customers;
 using Banking.Domain.Shared.Customers;
 using Banking.Domain.Shared.Customers.Errors;
+using Moderato.Contracts;
 using Moderato.Results;
 
 namespace Banking.Application.Customers;
@@ -9,19 +10,20 @@ namespace Banking.Application.Customers;
 public sealed class RegisterCustomerHandler(
     ICustomerRepository customers,
     ISanctionsScreening screening
-)
+) : ICommandHandler<RegisterCustomerRequest, Result<RegisterCustomerResponse, RegisterCustomerError>>
 {
     public async Task<Result<RegisterCustomerResponse, RegisterCustomerError>> HandleAsync(
-        RegisterCustomerRequest request, CancellationToken cancellationToken)
+        RegisterCustomerRequest command,
+        CancellationToken cancellationToken)
     {
-        var name = CustomerName.Create(request.Name);
+        var name = CustomerName.Create(command.Name);
         if (name.IsFailure)
             return name.Failure;
 
         if (await screening.IsListedAsync(name.Value, cancellationToken))
             return new CustomerErrors.Sanctioned();
 
-        var customer = Customer.Register(name.Value, request.OnlineBankingUserId);
+        var customer = Customer.Register(name.Value, command.OnlineBankingUserId);
         var customerId = await customers.AddAsync(customer, cancellationToken);
         return new RegisterCustomerResponse { CustomerId = customerId };
     }

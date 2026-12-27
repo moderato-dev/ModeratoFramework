@@ -19,7 +19,7 @@ public sealed class CancelPerformanceEndpoint : IEndpoint
                 [FromRoute] PerformanceId performanceId,
                 [FromServices] CancelPerformanceHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(performanceId, cancellationToken).ToNoContent())
+                handler.HandleAsync(new CancelPerformanceCommand(performanceId), cancellationToken).ToNoContent())
            .WithName("CancelPerformance")
            .WithSummary("Cancels a draft or a performance on sale, until it starts.")
            .RequireAuthorization(CatalogPermissions.PerformancesManage)

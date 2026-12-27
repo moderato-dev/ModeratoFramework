@@ -1,19 +1,24 @@
+using Moderato.Contracts;
 using Moderato.Results;
 using Moderato.Settings.Abstractions;
 using Reservations.Application.Contracts.Orders;
 
 namespace Reservations.Application.Orders;
 
+public sealed record CountTenantsToCorrectQuery(
+    ChangePlatformOrderSettingsRequest Planned
+) : IQuery<Result<TenantsToCorrectResponse, ChangeSettingsError>>;
+
 public sealed class CountTenantsToCorrectHandler(
     ISettingsWriter settings
-)
+) : IQueryHandler<CountTenantsToCorrectQuery, Result<TenantsToCorrectResponse, ChangeSettingsError>>
 {
     public async Task<Result<TenantsToCorrectResponse, ChangeSettingsError>> HandleAsync(
-        ChangePlatformOrderSettingsRequest planned,
+        CountTenantsToCorrectQuery query,
         CancellationToken cancellationToken)
     {
         var tenants = await settings.CountTenantsToCorrectAsync<OrderSettings>(
-            change => change.Apply(planned),
+            change => change.Apply(query.Planned),
             cancellationToken);
         return tenants.Map(count => new TenantsToCorrectResponse { Tenants = count });
     }

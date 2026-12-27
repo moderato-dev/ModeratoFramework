@@ -21,7 +21,7 @@ public sealed class GetSeatMapEndpoint : IEndpoint
                 [FromServices] GetSeatMapHandler handler,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(performanceId, cancellationToken).ToResult(
+                handler.HandleAsync(new GetSeatMapQuery(performanceId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetSeatMap")
            .WithSummary(

@@ -18,7 +18,7 @@ public sealed class GetPlatformOrderSettingsEndpoint : IEndpoint
             async (
                 [FromServices] GetPlatformOrderSettingsHandler handler,
                 CancellationToken cancellationToken) =>
-                TypedResults.Ok(await handler.HandleAsync(cancellationToken)))
+                TypedResults.Ok(await handler.HandleAsync(new GetPlatformOrderSettingsQuery(), cancellationToken)))
            .WithName("GetPlatformOrderSettings")
            .WithSummary("Reads the default order settings of every tenant, and what a tenant may set.")
            .RequireAuthorization(ReservationsPermissions.SettingsManagePlatform)

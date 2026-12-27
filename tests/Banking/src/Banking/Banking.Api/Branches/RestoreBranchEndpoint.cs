@@ -16,7 +16,9 @@ public sealed class RestoreBranchEndpoint : IEndpoint
         app.MapPost("/branches/{branchId}/restore",
             ([FromRoute] UnitId branchId, [FromServices] RestoreBranchHandler handler,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(branchId, cancellationToken).ToNoContent(error => Problems.From(error)))
+                handler.HandleAsync(
+                    new RestoreBranchCommand(branchId),
+                    cancellationToken).ToNoContent(error => Problems.From(error)))
            .WithName("RestoreBranch")
            .WithSummary("Brings an archived branch back.")
            .RequireAuthorization()   // the handler asks the permission on the branch

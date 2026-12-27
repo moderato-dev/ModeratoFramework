@@ -18,7 +18,7 @@ public sealed class GetTransferEndpoint : IEndpoint
         app.MapGetAndHead("/transfers/{transferId}",
             ([FromRoute] TransferId transferId, [FromServices] GetTransferHandler handler, HttpContext context,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(transferId, cancellationToken).ToResult(
+                handler.HandleAsync(new GetTransferQuery(transferId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("GetTransfer")
            .WithSummary("Reads a transfer and how far it is.")

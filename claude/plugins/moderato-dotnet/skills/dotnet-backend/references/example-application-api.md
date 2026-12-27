@@ -27,25 +27,28 @@ public sealed record OpenAccountResponse
 <!-- snippet: open-account-handler -->
 ```csharp
 // Banking.Application/Accounts/OpenAccountHandler.cs — coordinates only: check input, load, call the aggregate, save.
+public sealed record OpenAccountCommand(CustomerId CustomerId, OpenAccountRequest Request);
+
 public sealed class OpenAccountHandler(
     ICustomerRepository customers,
     IAccountRepository accounts,
     IOptionsSnapshot<AccountLimitSettings> limits,
     TimeProvider time
-)
+) : ICommandHandler<OpenAccountCommand, Result<OpenAccountResponse, OpenAccountError>>
 {
     public async Task<Result<OpenAccountResponse, OpenAccountError>> HandleAsync(
-        CustomerId customerId, OpenAccountRequest request, CancellationToken cancellationToken)
+        OpenAccountCommand command,
+        CancellationToken cancellationToken)
     {
-        var name = AccountName.Create(request.Name);
+        var name = AccountName.Create(command.Request.Name);
         if (name.IsFailure)
             return name.Failure;
 
-        var customer = await customers.GetAsync(customerId, cancellationToken);
+        var customer = await customers.GetAsync(command.CustomerId, cancellationToken);
         if (customer is null)
-            return new CustomerErrors.NotFound(customerId);
+            return new CustomerErrors.NotFound(command.CustomerId);
 
-        var openAccounts = await accounts.CountOpenAsync(customerId, cancellationToken);
+        var openAccounts = await accounts.CountOpenAsync(command.CustomerId, cancellationToken);
         var opened = Account.Open(
             customer, openAccounts, limits.Value.MaxAccountsPerCustomer, name.Value, time);
         if (opened.IsFailure)
@@ -71,7 +74,7 @@ public sealed class OpenAccountEndpoint : IEndpoint
                 [FromBody] OpenAccountRequest request,
                 [FromServices] OpenAccountHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(customerId, request, cancellationToken).ToCreated(
+                handler.HandleAsync(new OpenAccountCommand(customerId, request), cancellationToken).ToCreated(
                     "GetAccount",
                     ok => new { accountId = ok.AccountId },
                     error => error switch
@@ -98,7 +101,7 @@ public sealed class OpenAccountEndpoint : IEndpoint
 /// <summary>
 /// Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP <c>QUERY</c>.
 /// </summary>
-public sealed record EligibleCustomersQuery : PageRequest
+public sealed record EligibleCustomersQuery : PageRequest, IQuery<PagedResult<CustomerLookupItem>>
 {
     /// <summary>Part of the name, case-insensitive.</summary>
     /// <example>love</example>

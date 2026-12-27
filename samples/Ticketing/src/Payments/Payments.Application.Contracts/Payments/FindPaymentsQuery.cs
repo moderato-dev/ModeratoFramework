@@ -5,7 +5,7 @@ using Payments.Domain.Shared.Payments;
 namespace Payments.Application.Contracts.Payments;
 
 /// <summary>A page of payments (HTTP <c>QUERY</c>), newest first (then ID); every filter is optional.</summary>
-public sealed record FindPaymentsQuery : PageRequest
+public sealed record FindPaymentsQuery : PageRequest, IQuery<PagedResult<PaymentListItem>>
 {
     /// <summary>Only this state.</summary>
     /// <example>Succeeded</example>

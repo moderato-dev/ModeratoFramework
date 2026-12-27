@@ -22,7 +22,7 @@ public sealed class RefundPaymentEndpoint : IEndpoint
                 [FromBody] RefundPaymentRequest request,
                 [FromServices] RefundPaymentHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(paymentId, request, cancellationToken)
+                handler.HandleAsync(new RefundPaymentCommand(paymentId, request), cancellationToken)
                     .ToResult(
                         ok => TypedResults.AcceptedAtRoute(ok, "GetPaymentForOrder", new { orderId = ok.OrderId })))
            .WithName("RefundPayment")

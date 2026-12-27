@@ -5,7 +5,7 @@ using Moderato.Contracts;
 namespace Catalog.Application.Contracts.Performances;
 
 /// <summary>A page of performances (HTTP <c>QUERY</c>), by start (then ID); every filter is optional.</summary>
-public sealed record FindPerformancesQuery : PageRequest
+public sealed record FindPerformancesQuery : PageRequest, IQuery<PagedResult<PerformanceListItem>>
 {
     /// <summary>Only this hall.</summary>
     /// <example>0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47</example>

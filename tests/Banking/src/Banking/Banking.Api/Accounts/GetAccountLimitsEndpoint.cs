@@ -17,7 +17,7 @@ public sealed class GetAccountLimitsEndpoint : IEndpoint
             async (
                 [FromServices] GetAccountLimitsHandler handler,
                 CancellationToken cancellationToken) =>
-                TypedResults.Ok(await handler.HandleAsync(cancellationToken)))
+                TypedResults.Ok(await handler.HandleAsync(new GetAccountLimitsQuery(), cancellationToken)))
            .WithName("GetAccountLimits")
            .WithSummary("Reads the account limits that apply to this tenant.")
            .RequireAuthorization(BankingPermissions.SettingsManageTenant)

@@ -1,3 +1,4 @@
+using Moderato.Contracts;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Domain;
 using Moderato.MultiTenancy.Primitives;
@@ -5,35 +6,35 @@ using Moderato.Results;
 
 namespace Moderato.Modules.Tenants.Application;
 
+internal sealed record RenameTenantCommand(TenantId TenantId, RenameTenantRequest Request, long ExpectedVersion);
+
 internal sealed class RenameTenant(
     ITenantStore tenants,
     GetTenant reader,
     OldSlugPolicy oldSlugs,
     TimeProvider time
-)
+) : ICommandHandler<RenameTenantCommand, Result<TenantResponse, RenameTenantError>>
 {
     public async Task<Result<TenantResponse, RenameTenantError>> HandleAsync(
-        TenantId tenantId,
-        RenameTenantRequest request,
-        long expectedVersion,
+        RenameTenantCommand command,
         CancellationToken cancellationToken)
     {
-        if (!Tenant.IsValidName(request.Name))
+        if (!Tenant.IsValidName(command.Request.Name))
             return new InvalidTenantNameError();
 
-        var tenant = await tenants.GetAsync(tenantId, cancellationToken).ConfigureAwait(false);
+        var tenant = await tenants.GetAsync(command.TenantId, cancellationToken).ConfigureAwait(false);
         if (tenant is null)
-            return new TenantNotFoundError(tenantId);
+            return new TenantNotFoundError(command.TenantId);
 
-        if (tenant.Version != expectedVersion)
-            return new StaleVersionError(expectedVersion, tenant.Version);
+        if (tenant.Version != command.ExpectedVersion)
+            return new StaleVersionError(command.ExpectedVersion, tenant.Version);
 
         var oldSlug = tenant.Slug;
-        tenant.Rename(request.Slug, request.Name);
-        if (request.Slug != oldSlug)
+        tenant.Rename(command.Request.Slug, command.Request.Name);
+        if (command.Request.Slug != oldSlug)
         {
             if (!await TryClaimAsync(tenant, cancellationToken).ConfigureAwait(false))
-                return new TenantSlugTakenError(request.Slug);
+                return new TenantSlugTakenError(command.Request.Slug);
 
             await RetireAsync(oldSlug, cancellationToken).ConfigureAwait(false);
         }

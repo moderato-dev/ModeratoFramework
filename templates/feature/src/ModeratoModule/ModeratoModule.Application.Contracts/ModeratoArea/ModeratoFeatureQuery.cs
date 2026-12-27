@@ -10,7 +10,7 @@ namespace ModeratoModule.Application.Contracts.ModeratoArea;
 /// ModeratoFeature: a page of ModeratoArea; bound from the query string. Add the filters as properties.
 //#endif
 /// </summary>
-public sealed record ModeratoFeatureQuery : PageRequest
+public sealed record ModeratoFeatureQuery : PageRequest, IQuery<PagedResult<ModeratoFeatureItem>>
 {
     /// <summary>Part of the name, case-insensitive.</summary>
     /// <example>exam</example>

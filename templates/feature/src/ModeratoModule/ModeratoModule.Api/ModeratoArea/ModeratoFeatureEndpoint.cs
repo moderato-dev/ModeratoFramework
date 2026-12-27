@@ -78,7 +78,7 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
                 [FromServices] ModeratoFeatureHandler handler,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(moderatoAggregateId, cancellationToken).ToResult(
+                handler.HandleAsync(new ModeratoFeatureQuery(moderatoAggregateId), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("ModeratoFeature")
            .WithSummary("ModeratoFeature.")

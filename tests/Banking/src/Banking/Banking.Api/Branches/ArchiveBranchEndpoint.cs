@@ -16,7 +16,9 @@ public sealed class ArchiveBranchEndpoint : IEndpoint
         app.MapPost("/branches/{branchId}/archive",
             ([FromRoute] UnitId branchId, [FromServices] ArchiveBranchHandler handler,
              CancellationToken cancellationToken) =>
-                handler.HandleAsync(branchId, cancellationToken).ToNoContent(error => Problems.From(error)))
+                handler.HandleAsync(
+                    new ArchiveBranchCommand(branchId),
+                    cancellationToken).ToNoContent(error => Problems.From(error)))
            .WithName("ArchiveBranch")
            .WithSummary("Archives a branch: read-only and hidden, until it is restored.")
            .RequireAuthorization()   // the handler asks the permission on the branch

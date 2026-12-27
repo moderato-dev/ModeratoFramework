@@ -17,7 +17,7 @@ internal sealed class SaveOwnProfileEndpoint : IEndpoint
         app.MapPut("/account/profile",
             ([FromBody] SaveOwnProfileRequest request, IfMatchVersion expected, [FromServices] SaveOwnProfile handler,
              HttpContext context, CancellationToken cancellationToken) =>
-                handler.HandleAsync(request, expected.Version, cancellationToken).ToResult(
+                handler.HandleAsync(new SaveOwnProfileCommand(request, expected.Version), cancellationToken).ToResult(
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context),
                     error => error switch
                     {

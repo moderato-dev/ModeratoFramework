@@ -78,19 +78,20 @@ Each module has its own endpoints: no generic settings endpoint. One handler ser
 <!-- snippet: change-settings-handler -->
 ```csharp
 // Banking.Application/Accounts/ChangeAccountLimitsHandler.cs
+public sealed record ChangeAccountLimitsCommand(SettingLayer Layer, ChangeAccountLimitsRequest Request);
+
 public sealed class ChangeAccountLimitsHandler(
     ISettingsWriter settings
-)
+) : ICommandHandler<ChangeAccountLimitsCommand, Result<ChangeSettingsError>>
 {
     public Task<Result<ChangeSettingsError>> HandleAsync(
-        SettingLayer layer,
-        ChangeAccountLimitsRequest request,
+        ChangeAccountLimitsCommand command,
         CancellationToken cancellationToken) =>
         settings.ChangeAsync<AccountLimitSettings>(
-            layer,
+            command.Layer,
             change =>
             {
-                if (request.MaxAccountsPerCustomer is { } maximum)
+                if (command.Request.MaxAccountsPerCustomer is { } maximum)
                     change.Set(s => s.MaxAccountsPerCustomer, maximum);
                 else
                     change.Reset(s => s.MaxAccountsPerCustomer); // follow the layer below again
@@ -113,7 +114,9 @@ public sealed class ChangePlatformAccountLimitsEndpoint : IEndpoint
                 [FromBody] ChangeAccountLimitsRequest request,
                 [FromServices] ChangeAccountLimitsHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(SettingLayer.Platform, request, cancellationToken).ToNoContent(
+                handler.HandleAsync(
+                    new ChangeAccountLimitsCommand(SettingLayer.Platform, request),
+                    cancellationToken).ToNoContent(
                     error => error switch
                     {
                         SettingsErrors.Invalid e => Problems.Validation(e, nameof(request.MaxAccountsPerCustomer)),
