@@ -201,7 +201,7 @@ public sealed class Performance : AggregateRoot
         {
             // The same instance is the same row: its ID, audit columns and history stay.
             if (_prices.Find(price.IsForSameTicketAs) is { } current)
-                current.ChangeAmount(price.AmountInCents);
+                current.ChangeAmountTo(price);
             else
                 _prices.Add(price with { });
         }

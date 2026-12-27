@@ -4,6 +4,8 @@ using Moderato.Results;
 
 namespace Banking.Domain.Accounts;
 
+// <snippet:amount>
+// hand-written value object: Create for every value from outside, FromStorage does not check again.
 public readonly record struct Amount
 {
     private Amount(decimal value) => Value = value;
@@ -26,3 +28,4 @@ public readonly record struct Amount
 
     public static Amount FromStorage(decimal value) => new(value);
 }
+// </snippet:amount>

@@ -89,19 +89,16 @@ public sealed class Payment : AggregateRoot
     public static Payment Start(
         OrderId orderId,
         string customerId,
-        int amountInCents,
-        string currency,
+        Money amount,
         TimeProvider time)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(customerId);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amountInCents);
-        ArgumentException.ThrowIfNullOrWhiteSpace(currency);
         var payment = new Payment(
             PaymentId.New(time),
             orderId,
             customerId,
-            amountInCents,
-            currency,
+            amount.AmountInCents,
+            amount.Currency,
             PaymentState.Pending,
             time.GetUtcNow(),
             providerReference: null,

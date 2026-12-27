@@ -95,6 +95,18 @@ public sealed class StartingAPaymentAtCheckout(
     }
 
     [Fact]
+    public async Task A_checkout_without_an_amount_to_pay_is_rejected_with_the_reason()
+    {
+        var (orderId, checkout) = Order(amountInCents: 0);
+
+        var delivered = await api.DeliverAsync(checkout);
+
+        Assert.Equal(DeliveryStatus.Rejected, delivered.Status);
+        Assert.Contains("payments.money-invalid", delivered.Reason, StringComparison.Ordinal);
+        Assert.Null(await api.PaymentForOrderAsync(new OrderId(orderId.Value)));
+    }
+
+    [Fact]
     public async Task A_checkout_for_an_order_that_no_longer_awaits_payment_or_does_not_exist_is_rejected()
     {
         var (expiredId, expired) = Order(state: ReservationsOrderState.Expired);

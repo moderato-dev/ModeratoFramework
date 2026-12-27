@@ -27,12 +27,11 @@ public sealed class StartPaymentForCheckout(
         if (payable.IsFailure || !Matches(payable.Value, integrationEvent))
             return MessageOutcome.From(new PaymentErrors.OrderNotPayable(orderId));
 
-        var payment = Payment.Start(
-            orderId,
-            payable.Value.CustomerId,
-            payable.Value.AmountInCents,
-            payable.Value.Currency,
-            time);
+        var amount = Money.Create(payable.Value.AmountInCents, payable.Value.Currency);
+        if (amount.IsFailure)
+            return MessageOutcome.From(amount.Error);
+
+        var payment = Payment.Start(orderId, payable.Value.CustomerId, amount.Value, time);
         var saved = await payments.SaveAsync(payment, cancellationToken);
 
         return saved.Match(

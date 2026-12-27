@@ -15,9 +15,12 @@ public sealed class BookTransferEntry(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
+        // <snippet:invalid-value-in-a-message>
+        // an event handler: no endpoint checked this value; an invalid one is dead-lettered with its reason
         var amount = Amount.Create(integrationEvent.Amount);
         if (amount.IsFailure)
             return MessageOutcome.From(amount.Error);
+        // </snippet:invalid-value-in-a-message>
 
         var account = await accounts.GetAsync(integrationEvent.AccountId, cancellationToken);
         if (account is null)

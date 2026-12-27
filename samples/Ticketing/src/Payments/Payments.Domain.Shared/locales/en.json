@@ -1,4 +1,6 @@
 {
+  "payments.money-invalid": "{reason, select, notPositive {The amount to pay must be more than zero.} other {The currency is not a three-letter code.}}",
+  "@payments.money-invalid": { "description": "PaymentErrors.InvalidMoney: dead-letter reason of a rejected checkout." },
   "payments.not-found": "The payment does not exist.",
   "@payments.not-found": { "description": "PaymentErrors.NotFound." },
   "payments.not-refundable": "{state, select, pending {The payment is not completed yet.} failed {The payment failed: there is nothing to refund.} cancelled {The payment was cancelled: there is nothing to refund.} other {The payment cannot be refunded.}}",
