@@ -67,7 +67,8 @@ public sealed partial class ModuleConventions
     private static List<string> WrittenRepositories(Type handler) =>
     [
         .. TypeUsage.Calls(handler)
-            .Where(call => call.DeclaringType is { } type && RepositoryName(type).EndsWith("Repository", StringComparison.Ordinal))
+            .Where(call => call.DeclaringType is { } type
+                && RepositoryName(type).EndsWith("Repository", StringComparison.Ordinal))
             .Where(call => call.Name.EndsWith("Async", StringComparison.Ordinal)
                 && WritePrefixes.Any(prefix => call.Name.StartsWith(prefix, StringComparison.Ordinal)))
             .Select(call => call.DeclaringType!)
