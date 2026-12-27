@@ -22,10 +22,10 @@ internal sealed class TryMailText(
         CancellationToken ct)
     {
         if (mails.Find(mailType, language, scope.Editor) is null)
-            return (TryMailTextError)new MailTextNotFoundError(mailType, language);
+            return new MailTextNotFoundError(mailType, language);
 
         if (editing.Check(mailType, text) is [var problem, ..])
-            return (TryMailTextError)new InvalidMailTextError(problem);
+            return new InvalidMailTextError(problem);
 
         // Without an address of its own the preview still has a name in "Hello ...".
         var reader = await ownAddress.FindAsync(ct) ?? new MailRecipient("user", "", "you@example.com");
@@ -35,7 +35,7 @@ internal sealed class TryMailText(
         }
         catch (MailTextException exception)
         {
-            return (TryMailTextError)new InvalidMailTextError(exception.Problem);
+            return new InvalidMailTextError(exception.Problem);
         }
     }
 
@@ -48,11 +48,11 @@ internal sealed class TryMailText(
         CancellationToken ct)
     {
         if (await ownAddress.FindAsync(ct) is not { } self)
-            return (SendTestMailError)new NoOwnMailAddressError();
+            return new NoOwnMailAddressError();
 
         var preview = await PreviewAsync(scope, mailType, language, text, ct);
         if (preview.IsFailure)
-            return (SendTestMailError)preview.Error;
+            return preview.Failure;
 
         var content = preview.Value;
         mail.To(self)

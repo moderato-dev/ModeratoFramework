@@ -33,11 +33,25 @@ public readonly struct Result<TError> : IEquatable<Result<TError>>
     /// <summary>The error. Throws <see cref="InvalidOperationException"/> on a success or <c>default</c>.</summary>
     public TError Error => State == ResultState.Failure ? _error! : throw ResultGuard.NoError(ToString());
 
+    /// <summary>The error, to pass on from a caller whose error type lists it too: <c>return saved.Failure;</c>.
+    /// Throws <see cref="InvalidOperationException"/> on a success or <c>default</c>.</summary>
+    public Failure Failure => new(DomainError.From(Error));
+
     private ResultState State => _state != ResultState.Default ? _state : throw ResultGuard.Uninitialized();
 
     /// <summary>A failure with <paramref name="error"/>. Throws when the error is null or an empty union.</summary>
     /// <param name="error">The error.</param>
     public static implicit operator Result<TError>(TError error) => Failed(error);
+
+    /// <summary>A failure with <paramref name="error"/>, a case of the union <typeparamref name="TError"/>. Throws
+    /// <see cref="ArgumentException"/> when the union does not list it; MOD0109 reports that in the build.</summary>
+    /// <param name="error">The error.</param>
+    public static implicit operator Result<TError>(DomainError error) => Failed(UnionCase<TError>.From(error));
+
+    /// <summary>A failure with the error of another result, from <c>Failure</c>. Throws
+    /// <see cref="ArgumentException"/> when <typeparamref name="TError"/> does not list it.</summary>
+    /// <param name="failure">The failure of the other result.</param>
+    public static implicit operator Result<TError>(Failure failure) => Failed(UnionCase<TError>.From(failure.Error));
 
     /// <summary>A success, from <see cref="Result.Ok()"/>.</summary>
     /// <param name="success">The success marker.</param>

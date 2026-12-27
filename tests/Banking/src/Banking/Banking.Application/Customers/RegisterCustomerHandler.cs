@@ -16,10 +16,10 @@ public sealed class RegisterCustomerHandler(
     {
         var name = CustomerName.Create(request.Name);
         if (name.IsFailure)
-            return (RegisterCustomerError)name.Error;
+            return name.Failure;
 
         if (await screening.IsListedAsync(name.Value, cancellationToken))
-            return (RegisterCustomerError)new CustomerErrors.Sanctioned();
+            return new CustomerErrors.Sanctioned();
 
         var customer = Customer.Register(name.Value, request.OnlineBankingUserId);
         var customerId = await customers.AddAsync(customer, cancellationToken);

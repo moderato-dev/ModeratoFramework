@@ -25,19 +25,19 @@ internal sealed class ResetTwoFactorOfUser(
             IdentityPermissions.UsersResetTwoFactor,
             cancellationToken);
         if (allowed.IsFailure)
-            return (ResetTwoFactorError)allowed.Error;
+            return allowed.Failure;
 
         if (currentUser.UserId == userId.ToString())
-            return (ResetTwoFactorError)new OwnSecondStepError();
+            return new OwnSecondStepError();
 
         if (await steps.FindUserAsync(userId.ToString()) is not { } user)
-            return (ResetTwoFactorError)new UserNotFoundError(userId.Value);
+            return new UserNotFoundError(userId.Value);
 
         if (!user.TwoFactorEnabled)
-            return (ResetTwoFactorError)new TwoFactorOffError();
+            return new TwoFactorOffError();
 
         return await resets.ResetAsync(user, TwoFactorResets.ByAdministrator, currentUser.UserId, cancellationToken)
             ? new Success()
-            : (ResetTwoFactorError)new ConcurrencyConflictError();
+            : new ConcurrencyConflictError();
     }
 }

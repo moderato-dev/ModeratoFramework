@@ -89,7 +89,7 @@ internal sealed class ManageInvitations(
         CancellationToken cancellationToken)
     {
         if (!EmailAddress.TryParse(request.Email, out var email))
-            return (InvitationError)new InvalidInvitationEmailError();
+            return new InvalidInvitationEmailError();
 
         string[] given = [.. request.Roles.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
         var allowed = await roles.CheckAsync(given, request.UnitId, cancellationToken);
@@ -101,11 +101,11 @@ internal sealed class ManageInvitations(
             user => user.NormalizedEmail == normalized || user.NormalizedUserName == normalized,
             cancellationToken))
         {
-            return (InvitationError)new AlreadyUserError();
+            return new AlreadyUserError();
         }
 
         if (await db.Invitations.AnyAsync(row => row.Email == email, cancellationToken))
-            return (InvitationError)new AlreadyInvitedError();
+            return new AlreadyInvitedError();
 
         var now = time.GetUtcNow();
         var token = InvitationToken.Create();
@@ -129,7 +129,7 @@ internal sealed class ManageInvitations(
         }
         catch (DbUpdateException exception) when (IdentityAppUserStore.IsDuplicate(exception))
         {
-            return (InvitationError)new AlreadyInvitedError();
+            return new AlreadyInvitedError();
         }
     }
 
@@ -140,7 +140,7 @@ internal sealed class ManageInvitations(
         CancellationToken cancellationToken)
     {
         if (await FindAsync(id, cancellationToken) is not { } invitation)
-            return (InvitationError)new InvitationNotFoundError(id);
+            return new InvitationNotFoundError(id);
 
         var allowed = await roles.CheckAsync(invitation.Roles, invitation.UnitId, cancellationToken);
         if (allowed.IsFailure)
@@ -158,14 +158,14 @@ internal sealed class ManageInvitations(
         }
         catch (DbUpdateConcurrencyException)
         {
-            return (InvitationError)new ConcurrencyConflictError();
+            return new ConcurrencyConflictError();
         }
     }
 
     public async Task<Result<WithdrawInvitationError>> WithdrawAsync(Guid id, CancellationToken cancellationToken)
     {
         if (await FindAsync(id, cancellationToken) is not { } invitation)
-            return (WithdrawInvitationError)new InvitationNotFoundError(id);
+            return new InvitationNotFoundError(id);
 
         db.Invitations.Remove(invitation);
         try
@@ -175,7 +175,7 @@ internal sealed class ManageInvitations(
         }
         catch (DbUpdateConcurrencyException)
         {
-            return (WithdrawInvitationError)new ConcurrencyConflictError();
+            return new ConcurrencyConflictError();
         }
     }
 

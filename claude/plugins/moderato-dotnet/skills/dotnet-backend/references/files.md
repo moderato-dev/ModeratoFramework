@@ -72,18 +72,12 @@ public sealed class SetFloorplanHandler(
     {
         var @event = await events.GetAsync(id, cancellationToken);
         if (@event is null)
-            return (SetFloorplanError)new EventErrors.NotFound(id);
+            return new EventErrors.NotFound(id);
 
         var owner = EventFiles.OwnerOf(id);
         var pickedUp = await files.PickUpAsync(EventFiles.Floorplan, request.FileId, owner, cancellationToken);
         if (pickedUp.IsFailure)
-        {
-            return pickedUp.Error switch
-            {
-                FileErrors.Unknown unknown => (SetFloorplanError)unknown,
-                FileErrors.NotClean notClean => (SetFloorplanError)notClean,
-            };
-        }
+            return pickedUp.Failure;
 
         if (@event.FloorplanId is { } replaced && replaced != request.FileId)
             files.Remove(owner, replaced);

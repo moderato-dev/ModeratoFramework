@@ -31,22 +31,7 @@ internal union EditUserError(
     PermissionsNotHeldError,
     ProfileReadOnlyError,
     LastTenantAdminError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator EditUserError(UserGuardError error) => error switch
-    {
-        UserNotFoundError e => e,
-        UserOnOtherUnitsError e => e,
-        PermissionsNotHeldError e => e,
-    };
-
-    public static implicit operator EditUserError(SaveUserError error) => error switch
-    {
-        UserNotFoundError e => e,
-        LastTenantAdminError e => e,
-        ConcurrencyConflictError e => e,
-    };
-}
+    ConcurrencyConflictError);
 
 internal union OneTimePasswordError(
     UserNotFoundError,
@@ -55,22 +40,7 @@ internal union OneTimePasswordError(
     OwnPasswordError,
     NoLocalAccountError,
     LastTenantAdminError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator OneTimePasswordError(UserGuardError error) => error switch
-    {
-        UserNotFoundError e => e,
-        UserOnOtherUnitsError e => e,
-        PermissionsNotHeldError e => e,
-    };
-
-    public static implicit operator OneTimePasswordError(SaveUserError error) => error switch
-    {
-        UserNotFoundError e => e,
-        LastTenantAdminError e => e,
-        ConcurrencyConflictError e => e,
-    };
-}
+    ConcurrencyConflictError);
 
 internal union SwitchUserError(
     UserNotFoundError,
@@ -78,22 +48,7 @@ internal union SwitchUserError(
     UserOnOtherUnitsError,
     PermissionsNotHeldError,
     LastTenantAdminError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator SwitchUserError(UserGuardError error) => error switch
-    {
-        UserNotFoundError e => e,
-        UserOnOtherUnitsError e => e,
-        PermissionsNotHeldError e => e,
-    };
-
-    public static implicit operator SwitchUserError(SaveUserError error) => error switch
-    {
-        UserNotFoundError e => e,
-        LastTenantAdminError e => e,
-        ConcurrencyConflictError e => e,
-    };
-}
+    ConcurrencyConflictError);
 
 internal union RoleError(
     RoleNotFoundError,
@@ -109,16 +64,7 @@ internal union RoleError(
     DefaultRoleUsersChangedError,
     TooManyRolesError,
     StaleVersionError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator RoleError(SaveRoleError error) => error switch
-    {
-        RoleNameTakenError e => e,
-        DefaultRoleUsersChangedError e => e,
-        TooManyRolesError e => e,
-        ConcurrencyConflictError e => e,
-    };
-}
+    ConcurrencyConflictError);
 
 internal union AssignRoleError(
     RoleNotFoundError,
@@ -129,12 +75,4 @@ internal union AssignRoleError(
     UnitNotFoundError,
     TooManyRolesError,
     LastTenantAdminError,
-    ExternalRolesError)
-{
-    public static implicit operator AssignRoleError(SaveAssignmentError error) => error switch
-    {
-        UserNotFoundError e => e,
-        TooManyRolesError e => e,
-        LastTenantAdminError e => e,
-    };
-}
+    ExternalRolesError);

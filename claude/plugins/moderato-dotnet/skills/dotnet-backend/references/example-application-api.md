@@ -39,17 +39,17 @@ public sealed class OpenAccountHandler(
     {
         var name = AccountName.Create(request.Name);
         if (name.IsFailure)
-            return (OpenAccountError)name.Error;
+            return name.Failure;
 
         var customer = await customers.GetAsync(customerId, cancellationToken);
         if (customer is null)
-            return (OpenAccountError)new CustomerErrors.NotFound(customerId);
+            return new CustomerErrors.NotFound(customerId);
 
         var openAccounts = await accounts.CountOpenAsync(customerId, cancellationToken);
         var opened = Account.Open(
             customer, openAccounts, limits.Value.MaxAccountsPerCustomer, name.Value, time);
         if (opened.IsFailure)
-            return (OpenAccountError)opened.Error;   // widening operator on the union
+            return opened.Failure;
 
         var saved = await accounts.SaveAsync(opened.Value, cancellationToken);
         return saved.IsFailure

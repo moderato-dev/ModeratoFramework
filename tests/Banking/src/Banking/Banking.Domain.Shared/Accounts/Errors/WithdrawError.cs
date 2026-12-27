@@ -8,12 +8,4 @@ public union WithdrawError(
     AccountErrors.Closed,
     AccountErrors.InsufficientFunds,
     AccountErrors.WithdrawalLimitExceeded,
-    ConcurrencyConflictError)
-{
-    public static implicit operator WithdrawError(WithdrawRuleError error) => error switch
-    {
-        AccountErrors.Closed e => e,
-        AccountErrors.InsufficientFunds e => e,
-        AccountErrors.WithdrawalLimitExceeded e => e,
-    };
-}
+    ConcurrencyConflictError);

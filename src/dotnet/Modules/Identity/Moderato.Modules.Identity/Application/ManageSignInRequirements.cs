@@ -56,18 +56,18 @@ internal sealed class ManageSignInRequirements(
         var known = (await catalog.GetAllAsync(cancellationToken)).Select(role => role.Key).ToList();
         string[] unknown = [.. request.SecondStepRoles.Except(known, StringComparer.Ordinal)];
         if (unknown.Length > 0)
-            return (ChangeSignInRequirementsError)new UnknownRolesError(unknown);
+            return new UnknownRolesError(unknown);
 
         var above = requirements.SecondStepRolesAbove(Tenant);
         string[] leftOut = [.. known.Where(above.Contains).Except(request.SecondStepRoles, StringComparer.Ordinal)];
         if (leftOut.Length > 0)
-            return (ChangeSignInRequirementsError)new SignInRequirementFixedError(leftOut);
+            return new SignInRequirementFixedError(leftOut);
 
         string[] added = [.. request.SecondStepRoles.Distinct(StringComparer.Ordinal).Where(r => !above.Contains(r))];
         var saved = await settings.ChangeAsync<SignInRequirementSettings>(
             Tenant is null ? SettingLayer.Platform : SettingLayer.Tenant,
             change => change.Set(s => s.SecondStepRoles, added),
             cancellationToken);
-        return saved.IsSuccess ? new Success() : (ChangeSignInRequirementsError)saved.Error;
+        return saved.IsSuccess ? new Success() : saved.Failure;
     }
 }

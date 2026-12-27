@@ -30,7 +30,7 @@ internal sealed class TenantUsers(
         _ = tenant.RequiredTenantId;
         var current = await users.IsEnabledAsync(appUserId, cancellationToken);
         if (current is null)
-            return (SwitchTenantUserError)new UserNotFoundError(appUserId);
+            return new UserNotFoundError(appUserId);
 
         // Blocking again is a retry: ending the tokens of the user may have failed.
         if (isEnabled && current.Value)

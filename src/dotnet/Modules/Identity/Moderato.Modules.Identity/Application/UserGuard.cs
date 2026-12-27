@@ -19,20 +19,20 @@ internal sealed class UserGuard(
         CancellationToken cancellationToken)
     {
         if (await assignments.GetAsync(userId, cancellationToken) is not { } roles)
-            return (UserGuardError)new UserNotFoundError(userId);
+            return new UserNotFoundError(userId);
 
         if (await reach.GetAsync(permission, cancellationToken) is { } units)
         {
             var given = roles.Where(role => role.UnitId is not null).Select(role => role.UnitId!.Value).ToList();
             if (!given.Exists(units.Contains))
-                return (UserGuardError)new UserNotFoundError(userId);
+                return new UserNotFoundError(userId);
 
             if (await reach.GetHeldAsync(permission, cancellationToken) is { } held && !given.TrueForAll(held.Contains))
-                return (UserGuardError)new UserOnOtherUnitsError(userId);
+                return new UserOnOtherUnitsError(userId);
         }
 
         return await NotHeldAsync(roles, cancellationToken) is { Count: > 0 } missing
-            ? (UserGuardError)new PermissionsNotHeldError(missing)
+            ? new PermissionsNotHeldError(missing)
             : new Success();
     }
 

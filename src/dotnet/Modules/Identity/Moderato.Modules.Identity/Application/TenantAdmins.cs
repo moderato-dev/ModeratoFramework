@@ -24,8 +24,8 @@ internal sealed class TenantAdmins(
             cancellationToken);
         return saved.IsSuccess ? new Success() : saved.Error switch
         {
-            UserNotFoundError e => (AddTenantAdminError)e,
-            TooManyRolesError e => (AddTenantAdminError)e,
+            UserNotFoundError e => e,
+            TooManyRolesError e => e,
             LastTenantAdminError => throw new InvalidOperationException("Adding a tenant admin takes none away."),
         };
     }

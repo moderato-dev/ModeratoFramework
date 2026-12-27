@@ -43,7 +43,7 @@ internal sealed class RoleAssignmentStore(
                     return new Success();
 
                 if (rows.Count >= settings.MaxRolesPerUser)
-                    return (SaveAssignmentError)new TooManyRolesError(settings.MaxRolesPerUser);
+                    return new TooManyRolesError(settings.MaxRolesPerUser);
 
                 db.AppUserRoles.Add(new AppUserRoleRow { UserId = userId, Role = role, UnitId = unitId });
                 // The tenant has an admin now: the address of the named one is no longer needed.
@@ -87,7 +87,7 @@ internal sealed class RoleAssignmentStore(
                 if (await db.Users.SingleOrDefaultAsync(
                     row => row.Id == userId && row.MergedIntoId == null,
                     ct) is not { } user)
-                    return (SaveAssignmentError)new UserNotFoundError(userId);
+                    return new UserNotFoundError(userId);
 
                 // The limit counts per level: all units together, or the tenant.
                 var rows = await db.AppUserRoles
@@ -104,7 +104,7 @@ internal sealed class RoleAssignmentStore(
             catch (LastTenantAdminException)
             {
                 db.ChangeTracker.Clear();
-                return (SaveAssignmentError)new LastTenantAdminError();
+                return new LastTenantAdminError();
             }
             catch (DbUpdateException exception)
                 when (attempt < MaxAttempts && (exception is DbUpdateConcurrencyException

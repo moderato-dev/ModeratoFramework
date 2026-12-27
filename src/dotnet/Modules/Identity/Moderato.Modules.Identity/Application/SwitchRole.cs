@@ -45,13 +45,13 @@ internal sealed class SwitchRole(
         CancellationToken cancellationToken)
     {
         if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
-            return (RoleError)new RoleNotFoundError(key);
+            return new RoleNotFoundError(key);
 
         if (entry.IsDisabled)
-            return (RoleError)new RoleDisabledError(key);
+            return new RoleDisabledError(key);
 
         if (!entry.Levels.HasFlag(catalog.Level))
-            return (RoleError)new RoleLevelError(key);
+            return new RoleLevelError(key);
 
         if (await NotHeldAsync(entry, cancellationToken) is { } refusal)
             return refusal;
@@ -62,7 +62,7 @@ internal sealed class SwitchRole(
             role.MakeDefault();
             var saved = await roles.SaveForEveryUserAsync(role, confirmedUsers, cancellationToken);
             if (saved.IsFailure)
-                return (RoleError)saved.Error;
+                return saved.Failure;
         }
 
         return await RespondAsync(key, cancellationToken);
@@ -75,7 +75,7 @@ internal sealed class SwitchRole(
         CancellationToken cancellationToken)
     {
         if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
-            return (RoleError)new RoleNotFoundError(key);
+            return new RoleNotFoundError(key);
 
         if (await refuse(entry) is { } refusal)
             return refusal;
@@ -87,7 +87,7 @@ internal sealed class SwitchRole(
         {
             var saved = await roles.SaveAsync(role, cancellationToken);
             if (saved.IsFailure)
-                return (RoleError)saved.Error;
+                return saved.Failure;
         }
 
         return await RespondAsync(key, cancellationToken);
@@ -101,6 +101,6 @@ internal sealed class SwitchRole(
     private async Task<Result<RoleResponse, RoleError>> RespondAsync(string key, CancellationToken cancellationToken)
     {
         var response = await reader.GetAsync(key, cancellationToken);
-        return response.IsSuccess ? response.Value : (RoleError)response.Error;
+        return response.IsSuccess ? response.Value : response.Failure;
     }
 }

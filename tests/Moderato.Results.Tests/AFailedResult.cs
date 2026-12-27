@@ -5,7 +5,7 @@ namespace Moderato.Results.Tests;
 
 public sealed class AFailedResult
 {
-    private readonly Result<int, OpenAccountError> _result = (OpenAccountError)new CustomerNotFoundError(9);
+    private readonly Result<int, OpenAccountError> _result = new CustomerNotFoundError(9);
 
     [Fact]
     public void Is_a_failure()

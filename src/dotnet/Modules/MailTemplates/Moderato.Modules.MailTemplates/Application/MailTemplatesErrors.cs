@@ -31,28 +31,14 @@ internal union TryMailTextError(
 internal union SendTestMailError(
     MailTextNotFoundError,
     InvalidMailTextError,
-    NoOwnMailAddressError)
-{
-    public static implicit operator SendTestMailError(TryMailTextError error) => error switch
-    {
-        MailTextNotFoundError e => e,
-        InvalidMailTextError e => e,
-    };
-}
+    NoOwnMailAddressError);
 
 internal union ChangeMailTextError(
     MailTextNotFoundError,
     MailTextNotEditableError,
     InvalidMailTextError,
     StaleVersionError,
-    ConcurrencyConflictError)
-{
-    public static implicit operator ChangeMailTextError(TryMailTextError error) => error switch
-    {
-        MailTextNotFoundError e => e,
-        InvalidMailTextError e => e,
-    };
-}
+    ConcurrencyConflictError);
 
 // The parameters of the texts in locales/*.json.
 internal static class MailTemplatesErrorMessages

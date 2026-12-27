@@ -15,19 +15,19 @@ public sealed class DepositHandler(
     {
         var amount = Amount.Create(request.Amount);
         if (amount.IsFailure)
-            return (DepositError)amount.Error;
+            return amount.Failure;
 
         var account = await accounts.GetAsync(accountId, cancellationToken);
         if (account is null)
-            return (DepositError)new AccountErrors.NotFound(accountId);
+            return new AccountErrors.NotFound(accountId);
 
         var deposited = account.Deposit(amount.Value);
         if (deposited.IsFailure)
-            return (DepositError)deposited.Error;
+            return deposited.Failure;
 
         var saved = await accounts.SaveAsync(account, cancellationToken);
         if (saved.IsFailure)
-            return (DepositError)saved.Error;
+            return saved.Failure;
 
         return account.ToBalance();
     }

@@ -33,16 +33,16 @@ internal sealed class LoginStore(
         var logins = await LoginsOfAsync(userId, cancellationToken);
         var login = logins.Find(row => LoginId.Of(row.LoginProvider, row.ProviderKey) == loginId);
         if (user is null || login is null)
-            return (SaveLoginError)new LoginNotFoundError(loginId);
+            return new LoginNotFoundError(loginId);
 
         if (logins.Count == 1 && user.PasswordHash is null)
-            return (SaveLoginError)new LastLoginError();
+            return new LastLoginError();
 
         db.UserLogins.Remove(login);
         Touch(user);   // of two logins removed at the same moment one stays
         return await TrySaveAsync(cancellationToken)
             ? new Success()
-            : (SaveLoginError)new ConcurrencyConflictError();
+            : new ConcurrencyConflictError();
     }
 
     async Task<bool> IAppUserMerger.MergeAsync(AppUserId surviving, AppUserId merged, CancellationToken ct) =>
@@ -54,21 +54,21 @@ internal sealed class LoginStore(
         CancellationToken cancellationToken)
     {
         if (await FindAsync(survivingId, cancellationToken) is not { } surviving)
-            return (SaveMergeError)new UserNotFoundError(survivingId);
+            return new UserNotFoundError(survivingId);
 
         if (await FindAsync(mergedId, cancellationToken) is not { } merged)
-            return (SaveMergeError)new UserNotFoundError(mergedId);
+            return new UserNotFoundError(mergedId);
 
         if (!surviving.IsEnabled || !merged.IsEnabled)
-            return (SaveMergeError)new MergeBlockedUserError(surviving.IsEnabled ? mergedId : survivingId);
+            return new MergeBlockedUserError(surviving.IsEnabled ? mergedId : survivingId);
 
         if (merged.PasswordHash is not null)
-            return (SaveMergeError)new MergeLocalAccountError(mergedId);
+            return new MergeLocalAccountError(mergedId);
 
         if (!await MoveRolesAsync(survivingId, mergedId, cancellationToken))
         {
             db.ChangeTracker.Clear();
-            return (SaveMergeError)new TooManyRolesError(settings.MaxRolesPerUser);
+            return new TooManyRolesError(settings.MaxRolesPerUser);
         }
 
         await MoveLoginsAsync(surviving, mergedId, cancellationToken);
@@ -85,7 +85,7 @@ internal sealed class LoginStore(
         try
         {
             if (!await TrySaveAsync(cancellationToken))
-                return (SaveMergeError)new ConcurrencyConflictError();
+                return new ConcurrencyConflictError();
         }
         finally
         {

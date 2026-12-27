@@ -14,7 +14,7 @@ public sealed class ArchiveBranchHandler(
     {
         var visible = await access.GetAsync(BankingPermissions.BranchesManage, cancellationToken);
         if (!visible.Contains(branchId))
-            return (ChangeUnitStatusError)new UnitNotFoundError(branchId);
+            return new UnitNotFoundError(branchId);
 
         return await units.ArchiveAsync(branchId, cancellationToken);
     }

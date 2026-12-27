@@ -76,11 +76,11 @@ internal sealed class FileUploads(
         if (await FindRowAsync(upload, fileId, cancellationToken).ConfigureAwait(false) is not { } file
             || file.UploadExpiresAt <= time.GetUtcNow())
         {
-            return (FileContentError)new FileErrors.NotFound(fileId);
+            return new FileErrors.NotFound(fileId);
         }
 
         if (file.State != FileState.Pending)
-            return (FileContentError)new FileErrors.AlreadyUploaded();
+            return new FileErrors.AlreadyUploaded();
 
         var path = FilePath.Parse(file.Path, null);
         var hashing = new HashingStream(content, file.Size);
@@ -92,12 +92,12 @@ internal sealed class FileUploads(
                 if (!await storage.TryCreateAsync(FileUploadOptions.ZoneContainer, path, hashing, cancellationToken)
                     .ConfigureAwait(false))
                 {
-                    return (FileContentError)new FileErrors.AlreadyUploaded();
+                    return new FileErrors.AlreadyUploaded();
                 }
             }
             catch (Exception) when (hashing.IsTooLong)
             {
-                return (FileContentError)new FileErrors.SizeMismatch(file.Size);
+                return new FileErrors.SizeMismatch(file.Size);
             }
 
             return await AcceptAsync(upload, file, path, hashing, cancellationToken).ConfigureAwait(false);
@@ -110,7 +110,7 @@ internal sealed class FileUploads(
         CancellationToken cancellationToken)
     {
         if (await FindRowAsync(upload, fileId, cancellationToken).ConfigureAwait(false) is not { } file)
-            return (FileContentError)new FileErrors.NotFound(fileId);
+            return new FileErrors.NotFound(fileId);
 
         if (file.State != FileState.Pending)
             return file.ToStoredFile();
@@ -119,7 +119,7 @@ internal sealed class FileUploads(
         if (await storage.OpenReadAsync(FileUploadOptions.ZoneContainer, path, cancellationToken)
             .ConfigureAwait(false) is not { } content)
         {
-            return (FileContentError)new FileErrors.NotUploaded();
+            return new FileErrors.NotUploaded();
         }
 
         await using var stream = content.Stream.ConfigureAwait(false);
@@ -189,7 +189,7 @@ internal sealed class FileUploads(
         catch (DbUpdateConcurrencyException)
         {
             // Another request accepted or refused the content first.
-            return (FileContentError)new FileErrors.AlreadyUploaded();
+            return new FileErrors.AlreadyUploaded();
         }
 
         scans.Notify();
@@ -223,7 +223,7 @@ internal sealed class FileUploads(
         }
         catch (DbUpdateConcurrencyException)
         {
-            return (FileContentError)new FileErrors.AlreadyUploaded();
+            return new FileErrors.AlreadyUploaded();
         }
 
         await storage.DeleteAsync(FileUploadOptions.ZoneContainer, path, cancellationToken).ConfigureAwait(false);

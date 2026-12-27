@@ -45,10 +45,10 @@ internal sealed class ManageTenantUsers(
             async users =>
             {
                 var changed = await change(users).ConfigureAwait(false);
-                return changed.IsSuccess ? new Success() : (TenantUsersError)changed.Error;
+                return changed.IsSuccess ? new Success() : changed.Failure;
             },
             cancellationToken).ConfigureAwait(false);
-        return switched.IsSuccess ? new Success() : switched.Error;
+        return switched.IsSuccess ? new Success() : switched.Failure;
     }
 
     private async Task<Result<T, TenantUsersError>> InTenantAsync<T>(
@@ -58,14 +58,14 @@ internal sealed class ManageTenantUsers(
         where T : notnull
     {
         if (await tenants.GetAsync(tenantId, cancellationToken).ConfigureAwait(false) is not { } tenant)
-            return (TenantUsersError)new TenantNotFoundError(tenantId);
+            return new TenantNotFoundError(tenantId);
 
         var scope = scopes.Open(new TenantInfo(tenant.Id, tenant.Slug, tenant.Name) { Status = tenant.Status });
         await using (scope.ConfigureAwait(false))
         {
             return scope.ServiceProvider.GetService<ITenantUsers>() is { } users
                 ? await work(users).ConfigureAwait(false)
-                : (TenantUsersError)new TenantUsersNotSupportedError();
+                : new TenantUsersNotSupportedError();
         }
     }
 }

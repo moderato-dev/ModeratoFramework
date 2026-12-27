@@ -19,28 +19,28 @@ internal sealed class RenameTenant(
         CancellationToken cancellationToken)
     {
         if (!Tenant.IsValidName(request.Name))
-            return (RenameTenantError)new InvalidTenantNameError();
+            return new InvalidTenantNameError();
 
         var tenant = await tenants.GetAsync(tenantId, cancellationToken).ConfigureAwait(false);
         if (tenant is null)
-            return (RenameTenantError)new TenantNotFoundError(tenantId);
+            return new TenantNotFoundError(tenantId);
 
         if (tenant.Version != expectedVersion)
-            return (RenameTenantError)new StaleVersionError(expectedVersion, tenant.Version);
+            return new StaleVersionError(expectedVersion, tenant.Version);
 
         var oldSlug = tenant.Slug;
         tenant.Rename(request.Slug, request.Name);
         if (request.Slug != oldSlug)
         {
             if (!await TryClaimAsync(tenant, cancellationToken).ConfigureAwait(false))
-                return (RenameTenantError)new TenantSlugTakenError(request.Slug);
+                return new TenantSlugTakenError(request.Slug);
 
             await RetireAsync(oldSlug, cancellationToken).ConfigureAwait(false);
         }
 
         var saved = await tenants.SaveAsync(tenant, cancellationToken).ConfigureAwait(false);
         if (saved.IsFailure)
-            return (RenameTenantError)saved.Error;
+            return saved.Failure;
 
         return await reader.RespondAsync(tenant, cancellationToken).ConfigureAwait(false);
     }

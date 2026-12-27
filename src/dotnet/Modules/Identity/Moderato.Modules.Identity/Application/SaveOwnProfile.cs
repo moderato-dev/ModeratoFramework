@@ -16,10 +16,10 @@ internal sealed class SaveOwnProfile(
         CancellationToken cancellationToken)
     {
         if (await accounts.FindAsync(reader.UserId, cancellationToken) is not { } account)
-            return (SaveOwnProfileError)new UserNotFoundError(reader.UserId);
+            return new UserNotFoundError(reader.UserId);
 
         if (account.Profile.Version != expectedVersion)
-            return (SaveOwnProfileError)new StaleVersionError(expectedVersion, account.Profile.Version);
+            return new StaleVersionError(expectedVersion, account.Profile.Version);
 
         var name = request.Name.Trim();
         var fields = page.Fields.ToDictionary(
@@ -32,10 +32,10 @@ internal sealed class SaveOwnProfile(
         account.Profile.Edit(Normalized(request.Language), Normalized(request.TimeZone), fields);
         var saved = await accounts.SaveAsync(account, name, cancellationToken);
         if (saved.IsFailure)
-            return (SaveOwnProfileError)saved.Error;
+            return saved.Failure;
 
         var response = await reader.GetAsync(cancellationToken);
-        return response.IsSuccess ? response.Value : (SaveOwnProfileError)response.Error;
+        return response.IsSuccess ? response.Value : response.Failure;
     }
 
     private SaveOwnProfileError? RefusalOf(

@@ -31,7 +31,7 @@ internal sealed class SettingsWriter(
             var revision = await store.RefreshAsync(cancellationToken).ConfigureAwait(false);
             var check = definition.Check(services, layer, scope, changes);
             if (check.IsFailure)
-                return check.Error;
+                return check.Failure;
 
             var toCorrect = TenantsToCorrect(definition, layer, check.Value);
             var undecided = toCorrect.Where(tenants => HasNewLimit(check.Value, tenants.Key)
@@ -68,7 +68,7 @@ internal sealed class SettingsWriter(
         await store.RefreshAsync(cancellationToken).ConfigureAwait(false);
         var check = definition.Check(services, SettingLayer.Platform, ScopeOf(SettingLayer.Platform), changes);
         if (check.IsFailure)
-            return check.Error;
+            return check.Failure;
 
         return Count(TenantsToCorrect(definition, SettingLayer.Platform, check.Value));
     }

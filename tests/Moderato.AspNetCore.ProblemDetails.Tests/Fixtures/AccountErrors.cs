@@ -30,13 +30,6 @@ public enum AccountNameProblem
 public union OpenAccountRuleError(MaxAccountsReachedError, CustomerBlockedError);
 
 public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
-    MaxAccountsReachedError, CustomerBlockedError, ConcurrencyConflictError)
-{
-    public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch
-    {
-        MaxAccountsReachedError e => e,
-        CustomerBlockedError e => e,
-    };
-}
+    MaxAccountsReachedError, CustomerBlockedError, ConcurrencyConflictError);
 
 public union RenameError(InvalidAccountNameError, CustomerNotFoundError);

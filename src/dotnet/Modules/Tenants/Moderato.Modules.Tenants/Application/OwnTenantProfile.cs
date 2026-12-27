@@ -26,23 +26,24 @@ internal sealed class OwnTenantProfile(
         CancellationToken cancellationToken)
     {
         if (!Tenant.IsValidName(request.Name))
-            return (ChangeTenantProfileError)new InvalidTenantNameError();
+            return new InvalidTenantNameError();
 
         if (!Tenant.IsValidContactEmail(request.ContactEmail))
-            return (ChangeTenantProfileError)new InvalidTenantContactError();
+            return new InvalidTenantContactError();
 
         var tenantId = context.RequiredTenantId;
         var tenant = await tenants.GetAsync(tenantId, cancellationToken).ConfigureAwait(false);
         if (tenant is null)
-            return (ChangeTenantProfileError)new TenantNotFoundError(tenantId);
+            return new TenantNotFoundError(tenantId);
 
         if (tenant.Version != expectedVersion)
-            return (ChangeTenantProfileError)new StaleVersionError(expectedVersion, tenant.Version);
+            return new StaleVersionError(expectedVersion, tenant.Version);
 
         tenant.ChangeProfile(request.Name, request.ContactName, request.ContactEmail);
         var saved = await tenants.SaveAsync(tenant, cancellationToken).ConfigureAwait(false);
+        // The slug does not change here, so only a concurrent change can fail the save.
         if (saved.IsFailure)
-            return (ChangeTenantProfileError)saved.Error;
+            return new ConcurrencyConflictError();
 
         return tenant.ToProfile();
     }

@@ -4,7 +4,7 @@ Roslyn analyzers that turn Moderato conventions into build errors: results never
 
 ## Install
 1. Nothing: `Moderato.Sdk` adds it to every project. Opt out per project with `<ModeratoAnalyzers>false</ModeratoAnalyzers>` (reason in the project file, human approval).
-2. Severity Warning; Moderato builds treat warnings as errors.
+2. Severity Warning (MOD0109: Error); Moderato builds treat warnings as errors.
 
 ## Rules
 |Id|Reports|Why|Fix|
@@ -17,6 +17,8 @@ Roslyn analyzers that turn Moderato conventions into build errors: results never
 |<a id="MOD0106"></a>MOD0106|Type deriving from `DomainError` is not a sealed record|Value equality; no hierarchy a switch can catch at once|`sealed record`|
 |<a id="MOD0107"></a>MOD0107|Domain error derives from no error kind (`NotFoundError`, `InvalidReferenceError`, `StateConflictError`, `RuleViolationError`, `InvalidError`, `ConcurrencyError`)|A boundary maps the kind (ADR-0018)|`sealed record X(…) : RuleViolationError("area.code")`|
 |<a id="MOD0108"></a>MOD0108|`Match` on a `Result` without `success:` / `failure:` named, each on its own line, `)` on its own line|Two lambdas on one line hide which runs on success|Code fix|
+|<a id="MOD0109"></a>MOD0109|An error, or `.Failure` of another result, that becomes a `Result` whose error type does not list it; also an error typed as `DomainError` and a `Failure` from a local|It compiles, and throws when it runs|Add the error to the union, or return another one|
+|<a id="MOD0110"></a>MOD0110|A cast to the union (`(OpenAccountError)new …`) or `other.Error` returned as a result|The short form does the same and also widens|Code fix: the error itself, or `other.Failure`|
 |<a id="MOD0201"></a>MOD0201|`bool`/`bool?` property, field or parameter not starting with `Is`/`Has`/`Can`/`Was`/`Had` (`IsBlocked`, `isBlocked`, `_isBlocked`, `WasOnSale`)|Booleans read as a question|Rename|
 |<a id="MOD0301"></a>MOD0301|`DateTime.Now`/`UtcNow`/`Today`, `DateTimeOffset.Now`/`UtcNow`|Tests control time (`FakeTimeProvider`)|Code fix when a `TimeProvider` is in scope|
 |<a id="MOD0302"></a>MOD0302|`TimeProvider.System` in a test project (production code not checked: the host registers it)|A real clock next to a fixture's fixed fake clock breaks once the calendar passes the fake date|The fixture's `FakeTimeProvider`; real time on purpose → suppress with a justification|
@@ -73,7 +75,7 @@ Recognised as a check of the same `r` (local, parameter, or field/property chain
 
 ```csharp
 if (r.IsFailure)
-    return r.Error;          // also throw, break, continue, goto, yield break; block ending in one
+    return r.Failure;          // also throw, break, continue, goto, yield break; block ending in one
 if (!r.IsSuccess || other) { …; return; } // || on a guard, && inside a branch
 if (r.IsSuccess) { use(r.Value); }        // also else of if (r.IsFailure), while (r.IsSuccess)
 var v = r.IsFailure ? 0 : r.Value;        // ternary, &&, ||, == true/false, is true, is { IsSuccess: true }

@@ -27,6 +27,12 @@ public static class DiagnosticIds
     /// <summary>A <c>Match</c> call on a result without named arguments, each on its own line.</summary>
     public const string MatchLayout = "MOD0108";
 
+    /// <summary>An error that becomes a result whose error type does not list it.</summary>
+    public const string UnlistedError = "MOD0109";
+
+    /// <summary>An error cast to its union, or <c>Error</c> of another result, returned as a result.</summary>
+    public const string LongErrorReturn = "MOD0110";
+
     /// <summary>A boolean does not start with Is, Has, Can, Was or Had.</summary>
     public const string BooleanName = "MOD0201";
 

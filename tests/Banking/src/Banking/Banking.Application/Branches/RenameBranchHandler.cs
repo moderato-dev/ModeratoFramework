@@ -18,7 +18,7 @@ public sealed class RenameBranchHandler(
     {
         var visible = await access.GetAsync(BankingPermissions.BranchesManage, cancellationToken);
         if (!visible.Contains(branchId))
-            return (RenameUnitError)new UnitNotFoundError(branchId);
+            return new UnitNotFoundError(branchId);
 
         return await units.RenameAsync(branchId, request.Slug, request.Name, cancellationToken);
     }

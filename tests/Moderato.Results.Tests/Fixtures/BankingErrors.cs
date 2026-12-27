@@ -18,17 +18,12 @@ public sealed record NotADomainError(string Reason);
 public union OpenAccountRuleError(MaxAccountsReachedError, CustomerBlockedError);
 
 public union OpenAccountError(InvalidAccountNameError, CustomerNotFoundError,
-    MaxAccountsReachedError, CustomerBlockedError, ConcurrencyConflictError)
-{
-    /// <summary>Widening: exhaustive, so a new rule error fails the build here until it is added above.</summary>
-    public static implicit operator OpenAccountError(OpenAccountRuleError error) => error switch
-    {
-        MaxAccountsReachedError e => e,
-        CustomerBlockedError e => e,
-    };
-}
+    MaxAccountsReachedError, CustomerBlockedError, ConcurrencyConflictError);
 
 /// <summary>A union with a union case: <see cref="DomainError.From{TError}"/> unwraps both levels.</summary>
 public union NestedError(OpenAccountRuleError, CustomerNotFoundError);
 
 public union NotADomainUnion(NotADomainError, CustomerNotFoundError);
+
+/// <summary>Lists one error and the kind it derives from.</summary>
+public union BaseCaseError(CustomerBlockedError, RuleViolationError);

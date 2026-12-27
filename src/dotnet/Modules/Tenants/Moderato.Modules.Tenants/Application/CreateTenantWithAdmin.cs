@@ -26,7 +26,7 @@ internal sealed class CreateTenantWithAdmin(
             async (services, token) =>
             {
                 if (services.GetService<ITenantAdmins>() is not { } admins)
-                    return (CreateTenantWithAdminError)new FirstAdminNotSupportedError();
+                    return new FirstAdminNotSupportedError();
 
                 var named = await admins.NameFirstAsync(request.FirstAdminEmail, token).ConfigureAwait(false);
                 return named.MapError(error => (CreateTenantWithAdminError)error);
