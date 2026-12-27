@@ -157,8 +157,9 @@ public static partial class DemoData
             if (venue.IsFailure)
                 throw Failed(slug, venue.Error);
 
-            // Another host that seeds at the same moment can have added it.
-            _ = await venues.AddAsync(venue.Value, cancellationToken);
+            var added = await venues.AddAsync(venue.Value, cancellationToken);
+            if (added.IsFailure)
+                throw Failed(slug, added.Error);
         }
     }
 
