@@ -40,7 +40,7 @@ public sealed class CatalogDbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema(CatalogNames.Schema);
+        modelBuilder.HasDefaultSchema(CatalogNames.Module);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
         // Venues are the unit type; halls and performances are the same in every venue.

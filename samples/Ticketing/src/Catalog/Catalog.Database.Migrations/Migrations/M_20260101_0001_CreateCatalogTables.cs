@@ -7,7 +7,7 @@ namespace Catalog.Database.Migrations.Migrations;
 [Migration(2026_01_01_0001, "catalog: outbox, inbox, idempotency")]
 public sealed class M_20260101_0001_CreateCatalogTables : Migration
 {
-    private const string SchemaName = CatalogNames.Schema;
+    private const string SchemaName = CatalogNames.Module;
 
     public override void Up()
     {

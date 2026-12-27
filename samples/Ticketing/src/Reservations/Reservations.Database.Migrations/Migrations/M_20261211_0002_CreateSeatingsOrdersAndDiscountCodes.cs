@@ -9,7 +9,7 @@ namespace Reservations.Database.Migrations.Migrations;
 [Migration(2026_12_11_0002, "reservations: seatings, orders, discount codes")]
 public sealed class M_20261211_0002_CreateSeatingsOrdersAndDiscountCodes : Migration
 {
-    private const string SchemaName = ReservationsNames.Schema;
+    private const string SchemaName = ReservationsNames.Module;
 
     public override void Up()
     {

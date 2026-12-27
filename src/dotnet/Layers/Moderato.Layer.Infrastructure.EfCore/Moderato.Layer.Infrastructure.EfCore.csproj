@@ -8,6 +8,7 @@
   <!-- For <M>.Infrastructure.Database: the EF Core packages and the messaging runtime the outbox plugs into. -->
   <ItemGroup>
     <ProjectReference Include="../../Core/Moderato.StronglyTypedValues.EntityFrameworkCore/Moderato.StronglyTypedValues.EntityFrameworkCore.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../EntityFrameworkCore/Moderato.EntityFrameworkCore/Moderato.EntityFrameworkCore.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../EntityFrameworkCore/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../Modules/Audit/Moderato.Auditing.EntityFrameworkCore/Moderato.Auditing.EntityFrameworkCore.csproj" PrivateAssets="none" />

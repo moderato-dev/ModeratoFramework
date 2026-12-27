@@ -29,7 +29,7 @@ public sealed class BankingApi(
 
     public ConcurrentWrites ConcurrentWrites { get; } = new();
 
-    protected override string ConnectionStringName => BankingNames.ConnectionStringName;
+    protected override string ConnectionStringName => BankingNames.Module;
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {

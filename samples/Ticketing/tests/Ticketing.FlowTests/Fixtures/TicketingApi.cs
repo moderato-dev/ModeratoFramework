@@ -36,7 +36,7 @@ public class TicketingApi(
 
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);
 
-    protected override string ConnectionStringName => PaymentsNames.ConnectionStringName;
+    protected override string ConnectionStringName => PaymentsNames.Module;
     public CaughtMail Mail { get; } = new();
 
     public FakePspServer Psp { get; } = new();

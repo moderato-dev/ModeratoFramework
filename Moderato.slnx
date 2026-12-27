@@ -97,6 +97,7 @@
     <Project Path="src/dotnet/EntityFrameworkCore/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" />
     <Project Path="src/dotnet/EntityFrameworkCore/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <Project Path="src/dotnet/EntityFrameworkCore/Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
+    <Project Path="src/dotnet/EntityFrameworkCore/Moderato.EntityFrameworkCore/Moderato.EntityFrameworkCore.csproj" />
     <Project Path="src/dotnet/Modules/Audit/Moderato.Auditing.AspNetCore/Moderato.Auditing.AspNetCore.csproj" />
     <Project Path="src/dotnet/Modules/Audit/Moderato.Auditing.EntityFrameworkCore/Moderato.Auditing.EntityFrameworkCore.csproj" />
     <Project Path="src/dotnet/Modules/Files/Moderato.Files.AspNetCore/Moderato.Files.AspNetCore.csproj" />
@@ -135,6 +136,7 @@
     <Project Path="tests/Moderato.EntityFrameworkCore.Concurrency.Tests/Moderato.EntityFrameworkCore.Concurrency.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Outbox.Tests/Moderato.EntityFrameworkCore.Outbox.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Querying.Tests/Moderato.EntityFrameworkCore.Querying.Tests.csproj" />
+    <Project Path="tests/Moderato.EntityFrameworkCore.Tests/Moderato.EntityFrameworkCore.Tests.csproj" />
     <Project Path="tests/Moderato.Files.AzureBlob.Tests/Moderato.Files.AzureBlob.Tests.csproj" />
     <Project Path="tests/Moderato.Files.EntityFrameworkCore.Tests/Moderato.Files.EntityFrameworkCore.Tests.csproj" />
     <Project Path="tests/Moderato.Files.S3.Tests/Moderato.Files.S3.Tests.csproj" />

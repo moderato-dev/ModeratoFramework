@@ -1,0 +1,3 @@
+#nullable enable
+Moderato.EntityFrameworkCore.ModuleDbContextServiceCollectionExtensions
+static Moderato.EntityFrameworkCore.ModuleDbContextServiceCollectionExtensions.AddModuleDbContext<TDbContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration, string! module, System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>? options = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

@@ -7,7 +7,7 @@ namespace Reservations.Database.Migrations.Migrations;
 [Migration(2026_01_01_0001, "reservations: outbox, inbox, idempotency")]
 public sealed class M_20260101_0001_CreateReservationsTables : Migration
 {
-    private const string SchemaName = ReservationsNames.Schema;
+    private const string SchemaName = ReservationsNames.Module;
 
     public override void Up()
     {

@@ -31,7 +31,7 @@ public sealed class PaymentsDbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema(PaymentsNames.Schema);
+        modelBuilder.HasDefaultSchema(PaymentsNames.Module);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
         modelBuilder.ApplyConfiguration(new PaymentEntityTypeConfiguration());

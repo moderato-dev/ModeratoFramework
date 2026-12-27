@@ -7,7 +7,7 @@ namespace Banking.Database.Migrations.Migrations;
 [Migration(2026_12_23_0001, "banking: transfers")]
 public sealed class M_20261223_0001_CreateTransfersTable : Migration
 {
-    private const string SchemaName = BankingNames.Schema;
+    private const string SchemaName = BankingNames.Module;
 
     public override void Up() =>
         Create.Table("Transfers").InSchema(SchemaName)

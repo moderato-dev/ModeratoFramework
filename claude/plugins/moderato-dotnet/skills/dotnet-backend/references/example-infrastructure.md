@@ -45,7 +45,7 @@ public sealed partial class BankingDbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema(BankingNames.Schema);
+        modelBuilder.HasDefaultSchema(BankingNames.Module);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
         // … units (units.md); Customer (PrimaryAccount as a complex property), Transfer: the same shape
@@ -79,15 +79,10 @@ Read store (filters, the user's sort, one page projected in SQL): `CustomerAccou
 // Banking.Infrastructure.Database/BankingDatabaseServiceCollectionExtensions.cs
 public static IServiceCollection AddBankingDatabase(this IServiceCollection services, IConfiguration configuration)
 {
-    ArgumentNullException.ThrowIfNull(configuration);
-
-    // Read at the first DbContext, not now: build-time OpenAPI generation runs Program without connection strings.
-    services.AddDbContext<BankingDbContext>(options => options
-        .UseSqlServer(configuration.GetConnectionString(BankingNames.ConnectionStringName)
-            ?? configuration.GetConnectionString(BankingNames.DefaultConnectionStringName)
-            ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName} "
-                + $"or {BankingNames.DefaultConnectionStringName}."))
-        .UseTenantIsolation().UseUnitIsolation());   // units: only in an app that has them
+    services.AddModuleDbContext<BankingDbContext>(
+        configuration,
+        BankingNames.Module,
+        options => options.UseTenantIsolation().UseUnitIsolation());   // units: only in an app that has them
     services.AddScoped<ICustomerRepository, CustomerRepository>();
     services.AddScoped<IAccountRepository, AccountRepository>();
     // … the transfer repository and the read stores: the same shape
@@ -110,7 +105,7 @@ public static ModuleMessagingBuilder UseBankingDatabase(this ModuleMessagingBuil
 [Migration(2026_03_01_0001, "banking: customers, accounts, outbox, inbox, idempotency")]
 public sealed class M_20260301_0001_CreateBankingTables : Migration
 {
-    private const string SchemaName = BankingNames.Schema;
+    private const string SchemaName = BankingNames.Module;
 
     public override void Up()
     {

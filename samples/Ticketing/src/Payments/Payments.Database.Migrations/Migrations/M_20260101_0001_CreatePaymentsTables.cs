@@ -7,7 +7,7 @@ namespace Payments.Database.Migrations.Migrations;
 [Migration(2026_01_01_0001, "payments: outbox, inbox, idempotency")]
 public sealed class M_20260101_0001_CreatePaymentsTables : Migration
 {
-    private const string SchemaName = PaymentsNames.Schema;
+    private const string SchemaName = PaymentsNames.Module;
 
     public override void Up()
     {

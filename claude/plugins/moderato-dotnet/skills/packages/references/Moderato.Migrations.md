@@ -4,7 +4,7 @@ Database migrations per module on FluentMigrator (ADR-0005): the app's Migrator 
 
 ## Install
 1. `<PackageReference Include="Moderato.Migrations" />` in `<M>.Database.Migrations` (next to a reference to `<M>.Domain.Shared`, never the DbContext).
-2. One runner class per module, marked for the Migrator with `[assembly: ModuleMigrationsAssembly(typeof(<M>Migrations), <M>Names.ConnectionStringName)]`; the app's Migrator (`<App>.Migrator`) adds every marked module with the generated `migrator.AddReferencedModules()` ([Moderato.Modularity.Generators](Moderato.Modularity.Generators.md)), the integration tests run the Migrator's steps.
+2. One runner class per module, marked for the Migrator with `[assembly: ModuleMigrationsAssembly(typeof(<M>Migrations), <M>Names.Module)]`; the app's Migrator (`<App>.Migrator`) adds every marked module with the generated `migrator.AddReferencedModules()` ([Moderato.Modularity.Generators](Moderato.Modularity.Generators.md)), the integration tests run the Migrator's steps.
 
 ## Use
 ```csharp
@@ -24,10 +24,10 @@ public static void Configure(MigratorBuilder migrator) => migrator
 ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure, ct);
 
 // Banking.Database.Migrations/BankingMigrations.cs
-[assembly: ModuleMigrationsAssembly(typeof(Banking.Database.Migrations.BankingMigrations), BankingNames.ConnectionStringName)]
+[assembly: ModuleMigrationsAssembly(typeof(Banking.Database.Migrations.BankingMigrations), BankingNames.Module)]
 
 public static void MigrateUp(string connectionString) =>
-    ModuleMigrations.MigrateUp(connectionString, BankingNames.Schema, typeof(BankingMigrations).Assembly);
+    ModuleMigrations.MigrateUp(connectionString, BankingNames.Module, typeof(BankingMigrations).Assembly);
 
 // The module's first migration: its own tables, then the framework's
 Execute.Sql(OutboxTableScripts.CreateV1(SchemaName));
@@ -35,7 +35,7 @@ Execute.Sql(IdempotencyTableScripts.CreateV2(SchemaName));
 
 // Only a module that ever stored text tenant ids: varchar "acme" → the GUID of tenant "acme" (ADR-0064)
 [Migration(2026_12_23_0001, "banking: tenant ids become GUIDs")]
-public sealed class M_20261223_0001_ConvertTenantIds() : TenantIdMigration(BankingNames.Schema);
+public sealed class M_20261223_0001_ConvertTenantIds() : TenantIdMigration(BankingNames.Module);
 ```
 Full migration: [example-infrastructure.md](../../dotnet-backend/references/example-infrastructure.md).
 
@@ -55,7 +55,7 @@ Full migration: [example-infrastructure.md](../../dotnet-backend/references/exam
 |`BffSessionStoreMigrations.MigrateUp(connectionString)`|The BFF session tables: `bff.Sessions` (layout of `dotnet sql-cache create`) and `bff.UserSessions` ( [Moderato.AspNetCore.Bff.SqlServer](Moderato.AspNetCore.Bff.SqlServer.md)), history `bff.VersionInfo`; in the Migrator: `.AddBffSessions()`|
 
 ## Connection strings
-- One per database: `ConnectionStrings:<Module>` (the name in `<M>Names.ConnectionStringName`; `Audit`, `Identity`, `Tenants`, `Jobs` for the framework), else `ConnectionStrings:Default`. One database for the whole app: only `Default`. The host reads the same names: every registration passes the fallback (`UseHangfire("Jobs", fallbackName: "Default")`, `UseSqlServerConnectionString("Audit", fallbackName: "Default")`).
+- One per database: `ConnectionStrings:<Module>` (the module name, `<M>Names.Module`; case does not matter; `Audit`, `Identity`, `Tenants`, `Jobs` for the framework), else `ConnectionStrings:Default`. One database for the whole app: only `Default`. The host reads the same names: every registration passes the fallback (`UseHangfire("Jobs", fallbackName: "Default")`, `UseSqlServerConnectionString("Audit", fallbackName: "Default")`).
 - Authentication is part of the connection string, native to SqlClient; no code per kind:
 
 |Runner|Connection string|

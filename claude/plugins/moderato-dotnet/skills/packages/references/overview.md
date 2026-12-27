@@ -75,6 +75,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.Identity`|App users + logins on the BFF session: sign-in policies, `IAppUserResolver`, one role source, role providers, role refresh, persona sign-in (ADR-0036); opt-in in the host|`.Bff`|
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.AspNetCore.Bff.SqlServer`|The BFF session store in SQL Server (keyed `IDistributedCache`, table `bff.Sessions`; ADR-0047); opt-in in the host|`.Bff`, Microsoft SQL Server cache|
+|`Moderato.EntityFrameworkCore`|`AddModuleDbContext`: a module's DbContext on its connection string, else `Default`|EF Core (SQL Server), `Modularity`|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency` · `.Querying`|One concern each|EF Core (SQL Server)|
 |`Moderato.Files.EntityFrameworkCore` · `Moderato.Files.AspNetCore`|File records, malware scan, pick-up, audited downloads, cleanup · upload endpoints, download result; opt-in in the module (not in a layer package)|EF Core (SQL Server), `.Files`, `.Auditing`, `.Messaging` · `.Files.Abstractions`|
 |`Moderato.Units.EntityFrameworkCore`|`IsOwnedBy<TUnit>()`: key column, filter and save guard per unit, lists over units (ADR-0065); opt-in|EF Core, `Units`, `.MultiTenancy`|
@@ -119,7 +120,7 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`….Contracts`|Results, StronglyTypedValues (+generator), Contracts|
 |`….Application`|Results, Context, Authorization, `Auditing`/`Jobs`/`Messaging`/`Settings.Abstractions`, Localization|
 |`….Api`|`AspNetCore.*` (Endpoints, ProblemDetails, OpenApi, ETags; not Bff) + `Idempotency.AspNetCore`, `Auditing.AspNetCore`|
-|`….Infrastructure.EfCore`|`EntityFrameworkCore.*` (Concurrency, Outbox, Querying) + `StronglyTypedValues.EntityFrameworkCore`, `Auditing.EntityFrameworkCore`, `Idempotency.EntityFrameworkCore`, Messaging|
+|`….Infrastructure.EfCore`|`EntityFrameworkCore` + `.*` (Concurrency, Outbox, Querying) + `StronglyTypedValues.EntityFrameworkCore`, `Auditing.EntityFrameworkCore`, `Idempotency.EntityFrameworkCore`, Messaging|
 |`….Module`|Modularity, Messaging, Jobs, Auditing, Settings, Localization|
 |`….Host`|Modularity (+generator), ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
 |`….Testing`|all `Testing.*` + xunit.v3|

@@ -230,9 +230,9 @@ try {
   if (!anonymousEndpoint.includes('.AllowAnonymous()') || anonymousEndpoint.includes('RequireAuthorization') || existsSync(noSignInModule(`${WORDS_MODULE}.Application.Contracts`, 'Products', 'ListProductsPermissions.cs'))) throw new Error('moderato-feature --allow-anonymous still requires a permission');
   const noSignInBuild = run('dotnet', ['build', '-m:1', ...lockFree], inNoSignIn);
   if (!/\b0 Warning\(s\)/.test(noSignInBuild)) { console.error(noSignInBuild); throw new Error('--auth none app + module + anonymous feature: build has warnings'); }
+  // The build ran the host to write its OpenAPI document: a module name it refuses fails here.
   const wordsRoute = `/api/${kebab(WORDS_MODULE)}/products`;
   if (!readFileSync(noSignIn('src', 'NoSignIn.Host', 'openapi', 'NoSignIn.Host.json'), 'utf8').includes(`"${wordsRoute}`)) throw new Error(`module ${WORDS_MODULE}: the host does not serve ${wordsRoute}, the route its generated tests and features call`);
-  run('dotnet', ['test', ...lockFree, built, '--project', join('src', WORDS_MODULE, `${WORDS_MODULE}.Domain.Tests`), '--filter-class', '*NamingTheModule'], inNoSignIn);
   // The module ships messages and en + nl: write the emulator topology (the app's languages are en, nl), then the conventions pass.
   run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
   const noSignInGreen = run('dotnet', ['test', ...lockFree, ...noSignInConventions], inNoSignIn);

@@ -40,7 +40,7 @@ public sealed partial class BankingDbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema(BankingNames.Schema);
+        modelBuilder.HasDefaultSchema(BankingNames.Module);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
         // <snippet-hide> units (units.md); Customer (PrimaryAccount as a complex property), Transfer: the same shape

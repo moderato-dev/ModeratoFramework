@@ -11,7 +11,7 @@ namespace Banking.Database.Migrations.Migrations;
 [Migration(2026_03_01_0001, "banking: customers, accounts, outbox, inbox, idempotency")]
 public sealed class M_20260301_0001_CreateBankingTables : Migration
 {
-    private const string SchemaName = BankingNames.Schema;
+    private const string SchemaName = BankingNames.Module;
 
     public override void Up()
     {

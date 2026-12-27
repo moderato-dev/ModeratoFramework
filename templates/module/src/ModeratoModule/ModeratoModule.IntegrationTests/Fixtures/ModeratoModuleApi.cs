@@ -20,7 +20,7 @@ public sealed class ModeratoModuleApi(
     public const string Tenant = "0193f000-0000-7000-8000-000000000001";
 
 //#endif
-    protected override string ConnectionStringName => ModeratoModuleNames.ConnectionStringName;
+    protected override string ConnectionStringName => ModeratoModuleNames.Module;
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {

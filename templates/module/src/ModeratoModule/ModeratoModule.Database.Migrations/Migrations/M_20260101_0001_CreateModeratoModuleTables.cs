@@ -7,7 +7,7 @@ namespace ModeratoModule.Database.Migrations.Migrations;
 [Migration(2026_01_01_0001, "moderatoModule: outbox, inbox, idempotency")]
 public sealed class M_20260101_0001_CreateModeratoModuleTables : Migration
 {
-    private const string SchemaName = ModeratoModuleNames.Schema;
+    private const string SchemaName = ModeratoModuleNames.Module;
 
     public override void Up()
     {

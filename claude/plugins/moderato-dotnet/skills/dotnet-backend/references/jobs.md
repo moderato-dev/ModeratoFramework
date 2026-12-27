@@ -103,7 +103,7 @@ builder.AddModeratoJobs(jobs =>
     else
         jobs.UseHangfire(
             HostSettings.JobsConnectionStringName,
-            fallbackName: BankingNames.DefaultConnectionStringName);
+            fallbackName: HostSettings.DefaultConnectionStringName);
 });
 ```
 
