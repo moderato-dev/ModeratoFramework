@@ -5,7 +5,7 @@ The Payments module (`payments`): one payment per order, paid at a PSP (here the
 ## Payment
 |State|From|How|
 |-|-|-|
-|Pending|—|Reservations' `order-checkout-requested`, checked against `IPayableOrders` (amount, currency, `AwaitingPayment`); one per order|
+|Pending|—|Reservations' `order-checkout-requested`, checked against `GetPayableOrderQuery` (amount, currency, `AwaitingPayment`); one per order|
 |Succeeded|Pending, Cancelled|Webhook `session.paid` (a late success after a cancel still succeeds: the PSP has the money; Reservations rejects it → refund)|
 |Failed|Pending|Webhook `session.declined`|
 |Cancelled|Pending|Order expired/cancelled before payment; cancelled at the PSP first (already completed there → stays Pending for the webhook)|

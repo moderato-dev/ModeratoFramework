@@ -9,6 +9,8 @@ using Banking.Application.Accounts.Jobs;
 using Banking.Application.Branches;
 using Banking.Application.Contracts;
 using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Customers.Queries;
+using Banking.Application.Contracts.Customers;
 using Banking.Application.Contracts.Transfers;
 using Banking.Application.Customers;
 using Banking.Application.SafeDepositBoxes;
@@ -17,6 +19,7 @@ using Banking.Application.Transfers;
 using Banking.Application.Transfers.EventHandlers;
 using Banking.Application.Transfers.Jobs;
 using Banking.Domain.Accounts.Events;
+using Banking.Domain.Shared.Customers.Errors;
 using Banking.Domain.Shared;
 using Banking.Domain.Transfers.Events;
 using Banking.Infrastructure.Database;
@@ -30,11 +33,13 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Mcp;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
+using Moderato.Contracts;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
+using Moderato.Results;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 using Moderato.StronglyTypedValues;
@@ -169,6 +174,11 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints, IModuleWithMc
         .AddScoped<RegisterCustomerHandler>()
         // <snippet-hide> one per use case
         .AddScoped<GetCustomerHandler>()
+        // <snippet:query-for-other-modules>
+        .AddScoped<
+            IQueryHandler<GetCustomerQuery, Result<CustomerResponse, CustomerErrors.NotFound>>,
+            GetCustomerHandler>()
+        // </snippet:query-for-other-modules>
         .AddScoped<BlockCustomerHandler>()
         .AddScoped<EligibleCustomersLookupHandler>()
         .AddScoped<OpenAccountHandler>()

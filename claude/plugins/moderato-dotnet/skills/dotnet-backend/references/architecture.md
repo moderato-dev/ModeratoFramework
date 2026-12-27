@@ -2,8 +2,8 @@
 
 ## Modules
 - Split by business domain; the module owns its schema (camelCase, e.g. `banking`), migrations, DbContext, outbox and idempotency store.
-- Need data from another module → call its contract. Something happened others react to → integration event ([messaging.md](messaging.md)).
-- A module can later become a service: contracts → HTTP, events → broker.
+- Need data from another module → ask its query ([Reading another module](#reading-another-module)). Something happened others react to → integration event ([messaging.md](messaging.md)).
+- A module can later become a service: queries → an `IQueryHandler` over HTTP, events → broker.
 - Module names: one constant per module in `Domain.Shared` (`BankingNames.Module` = `"banking"`). The name is the schema and the connection string name, and keys the outbox, idempotency store, jobs, audit policy and message types: camelCase (`customerCare`); routes and permissions use its kebab-case (`customer-care`).
 
 ## Projects per module (`dotnet new moderato-module` creates them)
@@ -85,6 +85,37 @@ Keep projects small (cacheable builds); a change should touch few projects. Laye
   - PATCH = two handlers: a query for the patch model, a command that saves it.
   - No mediator: inject the handler class, register it with `AddScoped<XHandler>()`.
 - No business logic, no generic services/managers. Reuse via value objects or small classes named after the rule.
+
+## Reading another module
+- No interface per caller (ADR-0072). The owner puts the query and its answer in `Application.Contracts` and registers its handler as `IQueryHandler<TQuery, TResult>`; read-only, in the caller's scope, so tenant and unit filters hold.
+<!-- snippet: get-customer-query get-customer-handler query-for-other-modules -->
+```csharp
+// Banking.Application.Contracts/Customers/Queries/GetCustomerQuery.cs
+public sealed record GetCustomerQuery(
+    CustomerId CustomerId
+) : IQuery<Result<CustomerResponse, CustomerErrors.NotFound>>;
+
+// Banking.Application/Customers/GetCustomerHandler.cs
+public sealed class GetCustomerHandler(
+    ICustomerRepository customers
+) : IQueryHandler<GetCustomerQuery, Result<CustomerResponse, CustomerErrors.NotFound>>
+{
+    public async Task<Result<CustomerResponse, CustomerErrors.NotFound>> HandleAsync(
+        GetCustomerQuery query,
+        CancellationToken cancellationToken) =>
+        await customers.GetAsync(query.CustomerId, cancellationToken) is { } customer
+            ? customer.ToResponse()
+            : new CustomerErrors.NotFound(query.CustomerId);
+}
+
+// Banking.Module/BankingModule.cs
+.AddScoped<
+    IQueryHandler<GetCustomerQuery, Result<CustomerResponse, CustomerErrors.NotFound>>,
+    GetCustomerHandler>()
+```
+- The caller injects `IQueryHandler<GetCustomerQuery, Result<CustomerResponse, CustomerErrors.NotFound>>`, never the handler class, and converts the answer to its own types in one small class (`CatalogPriceLists` in Ticketing).
+- The owner becomes its own service → register an `IQueryHandler<…>` that calls it over HTTP; the caller does not change.
+- Several rows at once: a query with the IDs (`GetTitlesQuery(PerformanceIds)`), never one call per row.
 
 ## Events
 - Event = past tense (`AccountOpened`); command = imperative. Domain events stay in the module ([messaging.md](messaging.md)); integration events leave it.

@@ -41,7 +41,7 @@ Endpoints that accept several permissions use `RequireAnyPermission`.
 Jobs: `reservations.expire-hold` (delayed), `reservations.cancel-order` (enqueued), `reservations.recalculate-price-levels` (every 5 min, per tenant, Europe/Brussels).
 
 ## Payments
-- Read by Payments: `IPayableOrders.GetAsync(orderId, ct)` → `PayableOrder(OrderId, AmountInCents, Currency, State, ExpiresAt, CustomerId)` (`Reservations.Application.Contracts/Orders`; `CustomerId` = who may see the payment).
+- Read by Payments: `GetPayableOrderQuery(orderId)` → `PayableOrder(OrderId, AmountInCents, Currency, State, ExpiresAt, CustomerId)` (`Reservations.Application.Contracts/Orders`; `CustomerId` = who may see the payment).
 - Subscribed in `ReservationsModule.Install` (thin `IIntegrationEventHandler`s in `Orders/RecordPayment`: `RecordSucceededPayment`, `RecordFailedPayment`; tested in `src/Reservations/Reservations.IntegrationTests/Payments` and `tests/Ticketing.FlowTests`):
 
 |Event|Calls|Effect|

@@ -1,11 +1,14 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
+using Moderato.Results;
 using Moderato.Testing.Integration;
 using Moderato.Testing;
 using Reservations.Application.Contracts.DiscountCodes;
+using Reservations.Application.Contracts.Orders.Queries;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Orders;
+using Reservations.Domain.Shared.Orders.Errors;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.IntegrationTests.Fixtures;
@@ -156,17 +159,19 @@ public sealed class RecordingPaymentsFromPayments(
         await customer.CheckedOutAsync(placed.OrderId);
 
         await using var acme = api.TenantScope();
-        var payable = await acme.ServiceProvider.GetRequiredService<IPayableOrders>().GetAsync(
-            placed.OrderId,
-            Cancellation);
+        var payable = await PayableAsync(acme, placed.OrderId);
         await using var globex = api.TenantScope(ReservationsApi.Globex);
-        var elsewhere = await globex.ServiceProvider.GetRequiredService<IPayableOrders>().GetAsync(
-            placed.OrderId,
-            Cancellation);
+        var elsewhere = await PayableAsync(globex, placed.OrderId);
 
         Assert.Equal(
             new PayableOrder(placed.OrderId, 2500, "EUR", OrderState.AwaitingPayment, placed.ExpiresAt, "customer-1"),
             payable.AssertSuccess());
         elsewhere.AssertFailure();
     }
+
+    private static Task<Result<PayableOrder, OrderErrors.NotFound>> PayableAsync(
+        AsyncServiceScope scope,
+        OrderId orderId) => scope.ServiceProvider
+        .GetRequiredService<IQueryHandler<GetPayableOrderQuery, Result<PayableOrder, OrderErrors.NotFound>>>()
+        .HandleAsync(new GetPayableOrderQuery(orderId), Cancellation);
 }

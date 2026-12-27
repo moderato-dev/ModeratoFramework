@@ -3,7 +3,7 @@ using Reservations.Domain.Shared.Orders;
 namespace Reservations.Application.Contracts.Orders;
 
 /// <summary>
-/// An order as Payments sees it (<see cref="IPayableOrders"/>): payable while <see cref="OrderState.AwaitingPayment"/>
+/// An order as Payments sees it: payable while <see cref="OrderState.AwaitingPayment"/>
 /// and before <paramref name="ExpiresAt"/>.
 /// </summary>
 /// <param name="OrderId">The order.</param>

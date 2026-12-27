@@ -49,8 +49,7 @@ public sealed class ReservationsApi(
             settings => settings.UseSqlServerConnectionString(ReservationsNames.Module)))
         .ConfigureServices(services =>
         {
-            services.AddSingleton(Catalog);
-            services.AddScoped<ICatalogPerformances, ScriptedCatalogPerformances>();
+            services.AddScriptedCatalog(Catalog);
             services.AddSingleton<ConcurrentHolds>();
             services.AddScoped<SeatingRepository>();
             services.AddScoped<ISeatingRepository, InterleavingSeatingRepository>();

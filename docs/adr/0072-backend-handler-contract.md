@@ -14,6 +14,10 @@ Accepted · backend · 2026-12-27
 - No mediator (ADR-0001 stands): endpoints, jobs and event handlers inject the handler class; registration stays `AddScoped<XHandler>()`.
 - `HandlersImplementTheContract()` checks it: every `*Handler` in `Application` implements the contract and has no other public method. It replaces `HandlersTakeCancellationToken()`.
 
+**Between modules** (#550)
+- A module asks another module's query: it injects `IQueryHandler<TQuery, TResult>`; no interface per caller. The owner registers its handler under that interface.
+- The owner becomes its own service: an HTTP version of the same handler is registered instead.
+
 **Exceptions**
 |What|Why|
 |-|-|

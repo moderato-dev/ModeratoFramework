@@ -1,4 +1,5 @@
 using Banking.Application.Contracts.Customers;
+using Banking.Application.Contracts.Customers.Queries;
 using Banking.Domain.Customers;
 using Banking.Domain.Shared.Customers;
 using Banking.Domain.Shared.Customers.Errors;
@@ -7,10 +8,7 @@ using Moderato.Results;
 
 namespace Banking.Application.Customers;
 
-public sealed record GetCustomerQuery(
-    CustomerId CustomerId
-) : IQuery<Result<CustomerResponse, CustomerErrors.NotFound>>;
-
+// <snippet:get-customer-handler>
 public sealed class GetCustomerHandler(
     ICustomerRepository customers
 ) : IQueryHandler<GetCustomerQuery, Result<CustomerResponse, CustomerErrors.NotFound>>
@@ -22,3 +20,4 @@ public sealed class GetCustomerHandler(
             ? customer.ToResponse()
             : new CustomerErrors.NotFound(query.CustomerId);
 }
+// </snippet:get-customer-handler>

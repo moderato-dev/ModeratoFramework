@@ -3,6 +3,7 @@ using Catalog.Api.Performances;
 using Catalog.Api.Venues;
 using Catalog.Application.Contracts;
 using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Performances.Queries;
 using Catalog.Application.Halls;
 using Catalog.Application.Performances;
 using Catalog.Application.Performances.EventHandlers;
@@ -10,6 +11,8 @@ using Catalog.Application.Performances.Jobs;
 using Catalog.Application.Venues;
 using Catalog.Domain.Performances.Events;
 using Catalog.Domain.Shared;
+using Catalog.Domain.Shared.Performances;
+using Catalog.Domain.Shared.Performances.Errors;
 using Catalog.Infrastructure.Database;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
@@ -18,11 +21,13 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Mcp;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
+using Moderato.Contracts;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
+using Moderato.Results;
 using Moderato.StronglyTypedValues;
 
 namespace Catalog.Module;
@@ -59,7 +64,13 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints, IModuleWithMc
         services.AddScoped<PutPerformanceOnSaleHandler>();
         services.AddScoped<CancelPerformanceHandler>();
         services.AddScoped<FindPerformancesHandler>();
-        services.AddScoped<ICatalogPerformances, CatalogPerformances>();   // the synchronous contract for other modules
+        // for other modules
+        services.AddScoped<
+            IQueryHandler<GetPriceListQuery, Result<PerformancePriceList, PerformanceErrors.NotFound>>,
+            GetPriceListHandler>();
+        services.AddScoped<
+            IQueryHandler<GetTitlesQuery, IReadOnlyDictionary<PerformanceId, string>>,
+            GetTitlesHandler>();
 
         services.AddMessaging(Name, messaging => messaging
             .Publishes<PerformancePutOnSaleIntegrationEvent>()

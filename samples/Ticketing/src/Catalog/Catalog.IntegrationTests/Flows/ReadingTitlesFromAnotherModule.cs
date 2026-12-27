@@ -1,7 +1,9 @@
+using Catalog.Application.Contracts.Performances.Queries;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Contracts;
 
 namespace Catalog.IntegrationTests.Flows;
 
@@ -20,9 +22,9 @@ public sealed class ReadingTitlesFromAnotherModule(
         var theirs = await globex.ScheduleAsync(await globex.CreateHallAsync(), nextWeek, title: "Macbeth");
         await using var scope = api.TenantScope(CatalogApi.Acme);
 
-        var titles = await scope.ServiceProvider.GetRequiredService<ICatalogPerformances>().GetTitlesAsync(
-            [mine, theirs],
-            TestContext.Current.CancellationToken);
+        var titles = await scope.ServiceProvider
+            .GetRequiredService<IQueryHandler<GetTitlesQuery, IReadOnlyDictionary<PerformanceId, string>>>()
+            .HandleAsync(new GetTitlesQuery([mine, theirs]), TestContext.Current.CancellationToken);
 
         Assert.Equal(new Dictionary<PerformanceId, string> { [mine] = "Hamlet" }, titles);
     }

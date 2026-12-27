@@ -78,9 +78,7 @@ public sealed class FindOrdersOverHttp(
         await using var failing = await ModuleHostBuilder.For<ReservationsModule>()
             .WithConnectionString(ReservationsNames.Module, api.Database.ConnectionString)
             .WithTenants(ReservationsApi.Acme)
-            .ConfigureServices(services => services
-                .AddSingleton(api.Catalog)
-                .AddScoped<ICatalogPerformances, ScriptedCatalogPerformances>())
+            .ConfigureServices(services => services.AddScriptedCatalog(api.Catalog))
             .ReplaceService<IOrderReadStore>(new FailingOrderReadStore())
             .StartAsync(TestContext.Current.CancellationToken);
         using var reader = failing.CreateClientAs(
