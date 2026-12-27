@@ -5,7 +5,6 @@ export const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** Pinned like the rest of the workspace (save-exact): bump with the framework. */
 export const toolVersions = {
-  '@tanstack/react-form': '1.33.6',
   '@tanstack/react-query': '5.108.7',
   '@tanstack/react-router': '1.171.0',
   '@testing-library/jest-dom': '8.0.0',
@@ -48,7 +47,6 @@ export function packageJson(n: FeatureNames, o: FeatureOptions) {
       '@moderato-dev/i18n': m,
       '@moderato-dev/shell': m,
       '@moderato-dev/ui-contracts': m,
-      '@tanstack/react-form': '^1.33.0',
       '@tanstack/react-query': '^5.108.0',
       '@tanstack/react-router': '^1.171.0',
       react: '^19.0.0',

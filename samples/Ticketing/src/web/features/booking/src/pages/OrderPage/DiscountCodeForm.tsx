@@ -1,8 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation, type Translation } from '@moderato-dev/i18n';
-import { bindField, FormProblem, schemaValidation, useFieldErrors } from '@moderato-dev/shell';
-import { Button, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
-import { useForm } from '@tanstack/react-form';
+import { FormField, SchemaForm, useSchemaForm } from '@moderato-dev/shell';
+import { Button, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useMemo } from 'react';
 import { z } from 'zod/mini';
 import { applyDiscountCodeMutation, getOrderQuery } from '@ticketing/api/reservations';
@@ -25,44 +24,39 @@ export function DiscountCodeForm({ orderId }: { orderId: string }) {
   const apply = useApiMutation(applyDiscountCodeMutation(orderId), {
     invalidates: [getOrderQuery(orderId).queryKey],
   });
-  const serverErrors = useFieldErrors(apply.error);
   const schema = useMemo(() => discountCodeSchema(t), [t]);
-  const form = useForm({
-    defaultValues: { code: '' },
+  const form = useSchemaForm({
+    schema,
     // The code is optional for the order: checked on apply only, never on leaving the field.
-    ...schemaValidation(schema, { mode: 'submit' }),
-    onSubmit: ({ value, formApi }) => {
-      apply.mutate(schema.parse(value), {
+    mode: 'submit',
+    defaultValues: { code: '' },
+    error: apply.error,
+    onSubmit: (code) => {
+      apply.mutate(code, {
         onSuccess: () => {
-          formApi.reset();
+          form.api.reset();
         },
       });
     },
   });
 
   return (
-    <Form
-      aria-label={t('code.form')}
-      onSubmit={() => void form.handleSubmit()}
-      summary={<FormProblem error={apply.error} testId="code-problem" />}
-    >
+    <SchemaForm of={form} title={t('code.form')} testId="code">
       <Stack direction="row" align="end">
-        <form.Field name="code">
-          {(field) => (
-            <TextField
-              {...bindField<string>(field, serverErrors)}
-              maxLength={discountCodeMaxLength}
-              label={t('code.label')}
-              description={t('code.description')}
-              autoComplete="off"
-              testId="discount-code"
-            />
-          )}
-        </form.Field>
+        <FormField
+          of={form}
+          as={TextField}
+          name="code"
+          isRequired={false}
+          label={t('code.label')}
+          description={t('code.description')}
+          autoComplete="off"
+          testId="discount-code"
+        />
         <Button type="submit" variant="secondary" isPending={apply.isPending} testId="apply-code">
           {t('code.apply')}
         </Button>
       </Stack>
-    </Form>
+    </SchemaForm>
   );
 }

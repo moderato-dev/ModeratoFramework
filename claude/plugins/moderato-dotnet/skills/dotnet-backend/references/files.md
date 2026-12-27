@@ -117,18 +117,15 @@ const floorplanMaxSize = 10 * 1024 * 1024;
 // Schema: '' = still uploading, being checked or refused; null = no file
 fileId: z.uuid(t('floorplan.notReady')),   // optional: z.nullable(z.uuid(…))
 
-<form.Field name="fileId">
-  {(field) => (
-    <FileUploadField
-      label={t('floorplan.label')}
-      path={getStartEventsFloorplanUploadUrl(eventId)}
-      types={floorplanTypes}
-      maxSize={floorplanMaxSize}
-      {...fieldConstraints(schema.shape.fileId)}
-      {...bindField<string | null>(field)}
-    />
-  )}
-</form.Field>
+<FormField
+  of={form} // useSchemaForm
+  as={FileUploadField}
+  name="fileId"
+  label={t('floorplan.label')}
+  path={getStartEventsFloorplanUploadUrl(eventId)}
+  types={floorplanTypes}
+  maxSize={floorplanMaxSize}
+/>
 
 <FileList
   label={t('floorplan.label')}

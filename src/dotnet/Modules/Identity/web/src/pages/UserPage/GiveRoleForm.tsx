@@ -1,14 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
-import {
-  bindField,
-  FormErrorSummary,
-  FormProblem,
-  schemaValidation,
-  useFieldErrors,
-} from '@moderato-dev/shell';
-import { Button, Form, Select, Stack } from '@moderato-dev/ui-contracts/components';
-import { useForm } from '@tanstack/react-form';
+import { bindField, FormField, SchemaForm, useSchemaForm } from '@moderato-dev/shell';
+import { Button, Select, Stack } from '@moderato-dev/ui-contracts/components';
 import { useMemo } from 'react';
 import {
   assignRole,
@@ -30,68 +23,58 @@ export function GiveRoleForm({ userId, roles }: GiveRoleFormProps) {
       assignRole(userId, role, unitId ? { unitId } : undefined, init),
     { invalidates: [identityQueries.all()] },
   );
-  const serverErrors = useFieldErrors(give.error);
   const schema = useMemo(() => giveRoleSchema(t, roles), [t, roles]);
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: { role: null as string | null, unitId: null as string | null },
-    ...schemaValidation(schema),
-    onSubmit: ({ value, formApi }) => {
-      give.mutate(schema.parse(value), {
+    error: give.error,
+    onSubmit: (role) => {
+      give.mutate(role, {
         onSuccess: () => {
-          formApi.reset();
+          form.api.reset();
         },
       });
     },
   });
   return (
-    <Form
-      aria-label={t('give.title')}
-      onSubmit={() => void form.handleSubmit()}
-      summary={
-        <>
-          <FormProblem error={give.error} testId="give-role-problem" />
-          <FormErrorSummary form={form} title={t('give.title')} />
-        </>
-      }
+    <SchemaForm
+      of={form}
+      title={t('give.title')}
+      problemsTitle={t('give.title')}
+      testId="give-role"
     >
-      <Stack gap="md">
-        <form.Field
-          name="role"
-          listeners={{
-            onChange: () => {
-              form.setFieldValue('unitId', null);
-            },
-          }}
-        >
-          {(field) => (
-            <Select
-              {...bindField<string | null>(field, serverErrors)}
-              isRequired
-              label={t('roles.role')}
-              description={t('give.consequence')}
-              options={roles.map(({ role, name }) => ({ value: role, label: name }))}
-              testId="give-role"
-            />
-          )}
-        </form.Field>
-        <form.Subscribe selector={(state) => state.values.role}>
-          {(chosen) => {
-            const role = roles.find((item) => item.role === chosen);
-            return role?.isAssignableToUnits ? (
-              <form.Field name="unitId" key={role.role}>
-                {(field) => (
-                  <UnitCombobox role={role} field={bindField<string | null>(field, serverErrors)} />
-                )}
-              </form.Field>
-            ) : null;
-          }}
-        </form.Subscribe>
-        <Stack direction="row">
-          <Button type="submit" isPending={give.isPending} testId="give-role-submit">
-            {t('give.submit')}
-          </Button>
-        </Stack>
+      <form.api.Field
+        name="role"
+        listeners={{
+          onChange: () => {
+            form.api.setFieldValue('unitId', null);
+          },
+        }}
+      >
+        {(field) => (
+          <Select
+            {...bindField<string | null>(field, form.serverErrors)}
+            isRequired
+            label={t('roles.role')}
+            description={t('give.consequence')}
+            options={roles.map(({ role, name }) => ({ value: role, label: name }))}
+            testId="give-role"
+          />
+        )}
+      </form.api.Field>
+      <form.api.Subscribe selector={(state) => state.values.role}>
+        {(chosen) => {
+          const role = roles.find((item) => item.role === chosen);
+          return role?.isAssignableToUnits ? (
+            <FormField of={form} as={UnitCombobox} name="unitId" key={role.role} role={role} />
+          ) : null;
+        }}
+      </form.api.Subscribe>
+      <Stack direction="row">
+        <Button type="submit" isPending={give.isPending} testId="give-role-submit">
+          {t('give.submit')}
+        </Button>
       </Stack>
-    </Form>
+    </SchemaForm>
   );
 }

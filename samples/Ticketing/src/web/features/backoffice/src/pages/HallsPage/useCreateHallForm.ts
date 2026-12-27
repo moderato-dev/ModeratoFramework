@@ -1,7 +1,6 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
-import { schemaValidation } from '@moderato-dev/shell';
-import { useForm } from '@tanstack/react-form';
+import { useSchemaForm, type SchemaFormApi } from '@moderato-dev/shell';
 import { useMemo } from 'react';
 import { catalogQueries, createHallMutation } from '@ticketing/api/catalog';
 import { createHallSchema } from './createHallSchema.js';
@@ -17,22 +16,22 @@ export function useCreateHallForm() {
   const { t } = useTranslation('backoffice');
   const create = useApiMutation(createHallMutation(), { invalidates: [catalogQueries.all()] });
   const schema = useMemo(() => createHallSchema(t), [t]);
-  const form = useForm({
+  const form = useSchemaForm({
+    schema,
     defaultValues: { name: '', zones: [emptyZone] },
-    ...schemaValidation(schema),
-    onSubmit: ({ value, formApi }) => {
-      const hall = schema.parse(value);
+    error: create.error,
+    onSubmit: ({ name, zones }) => {
       create.mutate(
-        { name: hall.name, zones: zonesOf(hall.zones) },
+        { name, zones: zonesOf(zones) },
         {
           onSuccess: () => {
-            formApi.reset();
+            form.api.reset();
           },
         },
       );
     },
   });
-  return { form, schema, create };
+  return { form, create };
 }
 
-export type CreateHallFormApi = ReturnType<typeof useCreateHallForm>['form'];
+export type CreateHallFormApi = SchemaFormApi<{ name: string; zones: (typeof emptyZone)[] }>;

@@ -10,8 +10,8 @@ Accepted · frontend · 2026-12-21
 ## Decision
 - **Zod 4 mini** (`zod/mini`, tree-shakable functions): one schema per form, written by hand beside the form. No orval Zod output.
 - **Messages** from the feature's `t`: the schema is a factory `(t) => z.object(…)`; no English in a schema.
-- **Limits** are named constants beside the schema; field contracts read `isRequired` and `maxLength` from the field's schema (`fieldConstraints`), no literals in JSX.
-- **Shell glue** (`@moderato-dev/shell`): `schemaValidation(schema, { mode })` = the schema at form level (`onDynamic` + `revalidateLogic`: on leaving a field or on submit, then on every change); `FormErrorSummary` (the errors of the last submit) and `bindField` read Standard Schema issues; `bindField` shows only errors of fields left or after a submit attempt. `rules` is removed.
+- **Limits** are named constants beside the schema; `FormField` reads `isRequired` and `maxLength` from the field's schema, no literals in JSX.
+- **Shell glue** (`@moderato-dev/shell`): `useSchemaForm`, `SchemaForm` and `FormField` (a field is a name and a label, checked by the compiler) on top of `schemaValidation(schema, { mode })` = the schema at form level (`onDynamic` + `revalidateLogic`: on leaving a field or on submit, then on every change); `FormErrorSummary` (the errors of the last submit) and `bindField` read Standard Schema issues; `bindField` shows only errors of fields left or after a submit attempt. `rules` is removed.
 - **Server stays authoritative**: it still rejects; a failed save is one message above the form (ADR-0055).
 
 ## Rejected

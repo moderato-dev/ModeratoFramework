@@ -1,5 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { bindField, fieldConstraints, type ServerFieldErrors } from '@moderato-dev/shell';
+import { FormField } from '@moderato-dev/shell';
 import {
   Button,
   Heading,
@@ -7,20 +7,17 @@ import {
   Stack,
   TextField,
 } from '@moderato-dev/ui-contracts/components';
-import { useMemo } from 'react';
-import { rowsMax, seatsPerRowMax, zoneSchema } from './createHallSchema.js';
+import { rowsMax, seatsPerRowMax } from './createHallSchema.js';
 import type { CreateHallFormApi } from './useCreateHallForm.js';
 
 interface Props {
   form: CreateHallFormApi;
   index: number;
-  serverErrors: ServerFieldErrors;
   onRemove?: (() => void) | undefined;
 }
 
-export function ZoneFields({ form, index, serverErrors, onRemove }: Props) {
+export function ZoneFields({ form, index, onRemove }: Props) {
   const { t } = useTranslation('backoffice');
-  const { shape } = useMemo(() => zoneSchema(t), [t]);
   const number = index + 1;
   return (
     <Stack gap="md">
@@ -37,42 +34,33 @@ export function ZoneFields({ form, index, serverErrors, onRemove }: Props) {
           </Button>
         ) : null}
       </Stack>
-      <form.Field name={`zones[${index}].name`}>
-        {(field) => (
-          <TextField
-            {...bindField<string>(field, serverErrors)}
-            {...fieldConstraints(shape.name)}
-            label={t('hall.zone')}
-            testId={`hall-zone-${String(index)}`}
-          />
-        )}
-      </form.Field>
-      <form.Field name={`zones[${index}].rows`}>
-        {(field) => (
-          <NumberField
-            {...bindField<number | null>(field, serverErrors)}
-            {...fieldConstraints(shape.rows)}
-            label={t('hall.rows')}
-            minValue={1}
-            maxValue={rowsMax}
-            step={1}
-            testId={`hall-rows-${String(index)}`}
-          />
-        )}
-      </form.Field>
-      <form.Field name={`zones[${index}].seatsPerRow`}>
-        {(field) => (
-          <NumberField
-            {...bindField<number | null>(field, serverErrors)}
-            {...fieldConstraints(shape.seatsPerRow)}
-            label={t('hall.seatsPerRow')}
-            minValue={1}
-            maxValue={seatsPerRowMax}
-            step={1}
-            testId={`hall-seats-${String(index)}`}
-          />
-        )}
-      </form.Field>
+      <FormField
+        of={form}
+        as={TextField}
+        name={`zones[${index}].name`}
+        label={t('hall.zone')}
+        testId={`hall-zone-${String(index)}`}
+      />
+      <FormField
+        of={form}
+        as={NumberField}
+        name={`zones[${index}].rows`}
+        label={t('hall.rows')}
+        minValue={1}
+        maxValue={rowsMax}
+        step={1}
+        testId={`hall-rows-${String(index)}`}
+      />
+      <FormField
+        of={form}
+        as={NumberField}
+        name={`zones[${index}].seatsPerRow`}
+        label={t('hall.seatsPerRow')}
+        minValue={1}
+        maxValue={seatsPerRowMax}
+        step={1}
+        testId={`hall-seats-${String(index)}`}
+      />
     </Stack>
   );
 }

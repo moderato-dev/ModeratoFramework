@@ -14,7 +14,7 @@ Accepted · frontend · 2026-12-21 · amended 2026-12-25: the message also stand
 - **At the field too** (amended 2026-12-25, #238, #179, #427): the message above the form stays; a field the server names shows its message as well.
   - One format on the wire for a failed check and a business rule: `fieldErrors: [{ field, messageKey, parameters, detail }]`, next to `errors`. A rule names its fields at the boundary: `Problems.From(e, nameof(Request.Email))`, more than one when it is about more, `Zones[1].Name` for a list row; the status stays the one of its kind. Domain errors never know a field (ADR-0018).
   - A failed data annotation has a framework key (`validation.required`, `validation.too-long`, …); an own `ErrorMessage` has none: its text is the `detail`.
-  - Form: `const serverErrors = useFieldErrors(save.error)`, `bindField(field, serverErrors)` on every field. Text from the app's catalogue, else `detail`. No state: the next `mutate` clears it, so a retry needs no code.
+  - Form: `error: save.error` in `useSchemaForm`; `FormField` shows it at its field (special field: `bindField(field, form.serverErrors)`). Text from the app's catalogue, else `detail`. No state: the next `mutate` clears it, so a retry needs no code.
   - A field the form does not have: only the message above the form.
 - **Telemetry**: `ShellProvider` subscribes to the query client's mutation cache; a failed mutation with a validation problem → `validation-mismatch` event (field names and `traceId`, never values) on the shell's telemetry sink.
 - Removed: `applyServerErrors` (shell), `problemText`, `isBusinessProblem` (api).
