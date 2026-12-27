@@ -22,7 +22,7 @@ public sealed class RunningEveryBackgroundWork
                     HostSettings.ConnectionStringsSection,
                     HostSettings.DefaultConnectionStringName)] = Unused,
         });
-        builder.AddPlatform();
+        builder.AddMessagingAndJobs();
         builder.AddTicketingModules();
         builder.AddModeratoModules();
         using var host = builder.Build();

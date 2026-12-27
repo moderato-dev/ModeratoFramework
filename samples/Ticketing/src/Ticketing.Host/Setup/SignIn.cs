@@ -1,5 +1,6 @@
 using Catalog.Application.Contracts;
 using Moderato.AspNetCore.Bff;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Mcp;
 using Moderato.Modules.AuthorizationServer;

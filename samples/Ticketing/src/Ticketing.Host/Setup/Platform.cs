@@ -29,7 +29,7 @@ public static class Platform
         return builder.AddModeratoFrontend();
     }
 
-    private static void AddMessagingAndJobs(this IHostApplicationBuilder builder)
+    public static IHostApplicationBuilder AddMessagingAndJobs(this IHostApplicationBuilder builder)
     {
         var host = WebHostOptions.Read(builder.Configuration);
 
@@ -53,5 +53,7 @@ public static class Platform
                     HostSettings.JobsConnectionStringName,
                     fallbackName: HostSettings.DefaultConnectionStringName);
         });
+
+        return builder;
     }
 }
