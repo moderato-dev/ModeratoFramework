@@ -96,7 +96,9 @@ public static ModuleMessagingBuilder UseBankingDatabase(this ModuleMessagingBuil
     .UseEntityFrameworkAuditing<BankingDbContext>(audit => audit
         .Entity<Customer>("customer", customer => customer.Id)
         // … Account, Transfer: the same
-        .Entity<SafeDepositBox>("safe-deposit-box", box => box.Id));
+        .Entity<SafeDepositBox>("safe-deposit-box", box => box.Id)
+        .Entity<Region>("region", region => region.Id)      // unit types: aggregates too
+        .Entity<Branch>("branch", branch => branch.Id));
 ```
 
 <!-- snippet: create-banking-tables -->

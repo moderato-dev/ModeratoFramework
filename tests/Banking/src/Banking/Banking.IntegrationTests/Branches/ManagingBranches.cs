@@ -66,6 +66,19 @@ public sealed class ManagingBranches(
     }
 
     [Fact]
+    public async Task Opening_a_branch_is_audited()
+    {
+        using var teller = api.Teller();
+        var region = await RegionAsync();
+
+        var branchId = await OpenAsync(teller, region, "ghent");
+
+        var record = Assert.Single(
+            await BankingDatabase.ReadAuditTrailAsync(api.Database, branchId.Value.ToString()));
+        Assert.Equal(("branch", "audit.branches.created"), (record.EntityType, record.ScopeKey));
+    }
+
+    [Fact]
     public async Task A_slug_is_used_once_in_a_region()
     {
         using var teller = api.Teller();
