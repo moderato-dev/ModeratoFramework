@@ -107,15 +107,19 @@ internal sealed class OpenIdConnectRecheck(
         OpenIdConnectOptions oidc,
         OpenIdConnectConfiguration configuration)
     {
-        var kept = tokens with
+        var rotated = tokens with
         {
             RefreshToken = TextOf(answer!.Value, "refresh_token") ?? tokens.RefreshToken,
-            CheckedAt = time.GetUtcNow(),
         };
-        await store.KeepTokensAsync(sessionId, kept, CancellationToken.None);
+        var kept = rotated with { CheckedAt = time.GetUtcNow() };
         if (TextOf(answer.Value, "id_token") is not { } idToken)
+        {
+            await store.KeepTokensAsync(sessionId, kept, CancellationToken.None);
             return AnswerOf(kept);   // allowed; the roles stay as they were
+        }
 
+        // Not checked yet: another instance would take over the roles of before.
+        await store.KeepTokensAsync(sessionId, rotated, CancellationToken.None);
         var validated = await oidc.TokenHandler.ValidateTokenAsync(idToken, ParametersOf(oidc, configuration));
         if (!validated.IsValid)
         {
@@ -134,18 +138,20 @@ internal sealed class OpenIdConnectRecheck(
     // Two instances asked at once: the token works once, so the slower one is refused although the user is not.
     private async Task<RecheckResult?> OfOtherInstanceAsync(string sessionId, ProviderTokens used)
     {
+        var isRotated = false;
         for (var attempt = 0; attempt < OtherInstanceAttempts; attempt++)
         {
             if (await store.FindTokensAsync(sessionId, CancellationToken.None) is not { } tokens)
                 return null;
 
-            if (tokens.RefreshToken != used.RefreshToken)
+            isRotated = tokens.RefreshToken != used.RefreshToken;
+            if (isRotated && tokens.CheckedAt != used.CheckedAt)
                 return AnswerOf(tokens);
 
             await Task.Delay(OtherInstancePause);
         }
 
-        return null;
+        return isRotated ? RecheckResult.NotNow : null;
     }
 
     public static TokenValidationParameters ParametersOf(
