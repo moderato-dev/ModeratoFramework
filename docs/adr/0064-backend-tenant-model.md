@@ -59,7 +59,7 @@ Accepted · backend · 2026-12-23
 - Someone without a tenant can sign in and gets a page that says so; the app can put its own there.
 
 **Creating a tenant**
-- Amendment (#270): the sign-up is the client app's process; the framework gives the blocks. A tenant, its first admin and the app's first data are created in one transaction over the modules (`ITenants.CreateAsync(…, setUp)`): half a tenant would need clean-up by hand. The only exception to "never a transaction across modules" (ADR-0021); it needs one connection string for those modules, so a tenant with its own database (#274) needs another way.
+- Amendment (#270): the sign-up is the client app's process; the framework gives the blocks. A tenant, its first admin and the app's first data are created in one transaction over the modules (`ITenantCreator.CreateAsync(…, setUp)`): half a tenant would need clean-up by hand. The only exception to "never a transaction across modules" (ADR-0021); it needs one connection string for those modules, so a tenant with its own database (#274) needs another way.
 
 **The tenant in code**
 - `ITenantResolver` finds the tenant once at the edge; code reads it from `ITenantContext`: `TenantId?`, null = host scope (start-up, platform admin, work across tenants), or `RequiredTenantId`, which throws a clear error. The same in a request, a message and a job. Kept as it is; a plain nullable, no own `Option<T>`.

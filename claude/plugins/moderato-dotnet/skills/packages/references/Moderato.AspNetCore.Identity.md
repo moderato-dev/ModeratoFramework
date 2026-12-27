@@ -17,7 +17,7 @@ builder.AddIdentityModule(identity => identity       // the store; tests: i.UseI
 builder.AddModeratoIdentity(i => i
     .UseAppUserResolver<StudentNumberResolver>()     // optional: unknown login → existing app user
     .WhenEmailIsKnown(BffDefaults.OpenIdConnectScheme, KnownEmailLinking.CodeByMail)   // required, see below
-    .AddRole("admin", BankingPermissions.All)        // Code role provider (fixed system roles)
+    .AddRole<AdminRole>()                            // a role in code, one class each (IStaticRole)
     .AddPersonaSignIn());                            // integration tests: /bff/login?scheme=persona&persona=<id>
 ```
 ```json
@@ -96,7 +96,28 @@ One role source per app; never two together.
 
 Refresh through `CookieAuthenticationEvents.OnValidatePrincipal`: `Interval` (default, every `RoleRefreshInterval` = 15 min, re-issues the cookie each check) or `EveryRequest` (re-issues the cookie only when the claims changed). A changed role reaches the session then; a deleted or disabled app user loses the session. With the identity module a block, or other roles for the user, ends every session at once; `IUserAccessEnder`: called on a block, and after another password, for what lets a user in besides a session. When the BFF [asked the provider again](Moderato.AspNetCore.Bff.md#asked-again-at-the-provider), the claims of now (`RecheckedSignIn`) go through the role source at once; roles that change this way end no session.
 
-Static roles: `AddRole(role, permissions)`, or `AddRole(role, RoleLevels.Tenant | RoleLevels.Unit, permissions)` in an app that manages its roles; all of them: `IStaticRoles`. `IRolePermissions.GetAsync(roles)` = the permissions over all role providers; a provider that answers `true` to `IsRoleDisabledAsync` switches the role off for all. A caller without a session: `IAppUserPermissions.GetAsync(user, scheme)` asks the role source again.
+### A role in code
+```csharp
+// Ticketing.Host/Roles/ViewerRole.cs (samples/Ticketing)
+public sealed class ViewerRole : IStaticRole
+{
+    public static string Name => "viewer";                      // stored with its users: never changes
+
+    public static RoleLevels Levels => RoleLevels.Tenant;       // where it can be given; None: roles are not managed in the app
+
+    public static IEnumerable<string> Permissions => [CatalogPermissions.Read, ReservationsPermissions.OrdersPlace];
+}
+```
+`AddRole<ViewerRole>()`; without a class (tests): `AddRole(role, levels, permissions)`; all of them: `IStaticRoles`.
+
+|A role in|For|
+|-|-|
+|Code (`IStaticRole`)|Only what the app cannot do without: tenant admin, platform admin, the default role, a role that code names|
+|Configuration (`RolePermissions`)|Permissions that differ per environment; adds to a code role with the same name|
+|Database (own roles)|Everything else: admins make them, `AllowOwnRoles` of the [identity module](Moderato.Modules.Identity.md#manage-roles-in-the-app)|
+
+Roles live in the host that signs users in (`<App>.Host/Roles/`), also when a module becomes its own service: only that host turns roles into permissions, the service gets permissions. It then ships its `<M>.Application.Contracts` (the permission constants) to that host. A module has no roles (ADR-0039).
+`IRolePermissions.GetAsync(roles)` = the permissions over all role providers; a provider that answers `true` to `IsRoleDisabledAsync` switches the role off for all. A caller without a session: `IAppUserPermissions.GetAsync(user, scheme)` asks the role source again.
 
 ## Persona sign-in
 `personas.json` in the content root (the fake OIDC provider reads the same file): `[{ "id", "name", "tenant", "tenantId", "roles": [], "email" }]` (`tenant` = the slug, shown; `tenantId` = the GUID, issued as claim; a tenant without its tenantId refuses to start). Optional `"hasSecondStep": true` ([sign-in requirements](Moderato.AspNetCore.Bff.SignInRequirements.md)); for the fake provider `"claims": { "amr": ["pwd", "mfa"] }`. `GET /bff/login?scheme=persona&persona=<id>&returnUrl=/x` signs in and redirects; unknown id 400 `identity.unknown-persona`. Allowed only in `Personas:Environments` (default `Development`, `Testing`) and never in Production, whatever the list says: elsewhere the host refuses to start (`OptionsValidationException`). The sign-in is a plain `GET`, so a link on another site can sign a test environment's browser in as a persona (login CSRF): acceptable for test environments only, one more reason it never runs in Production.

@@ -38,6 +38,7 @@ Extended by ADR-0068 (#221): permissions do not travel; messages and jobs run as
 |Database|Identity module tables (`IEditableRoleProvider` for non-system roles)|Multi-tenant apps with tenant-defined roles|
 
 - The roles themselves come from the one role source (ADR-0036); the provider only maps role → permissions. Unmapped roles grant nothing.
+- Amendment (#537): a role in code is one class (`IStaticRole`, `AddRole<TRole>()`) in the host that signs users in. Code holds only the roles the app cannot do without; all others are data (`AllowOwnRoles`). Not a project of its own and not in a module: only that host turns roles into permissions, other services see permissions.
 - The providers map roles for the BFF cookie session, where every sign-in scheme ends (ADR-0036). `JwtBearer` (clients hosted elsewhere) gets no mapping: its policies check the `permission` claim, so the token must carry it, or the app adds a claims transformation that calls the same provider (`platform.md`, Authorization).
 - A framework module ships permissions (and categories/levels), never roles: the app decides which role gets which permission.
 

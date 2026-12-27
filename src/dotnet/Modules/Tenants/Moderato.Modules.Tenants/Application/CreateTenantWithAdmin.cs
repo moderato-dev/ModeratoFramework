@@ -6,7 +6,7 @@ using Moderato.Results;
 namespace Moderato.Modules.Tenants.Application;
 
 internal sealed class CreateTenantWithAdmin(
-    ITenants tenants
+    ITenantCreator tenantCreator
 )
 {
     public async Task<Result<TenantResponse, CreateTenantWithAdminError>> HandleAsync(
@@ -16,11 +16,11 @@ internal sealed class CreateTenantWithAdmin(
         var tenant = new NewTenant(request.Slug, request.Name);
         if (string.IsNullOrWhiteSpace(request.FirstAdminEmail))
         {
-            var created = await tenants.CreateAsync(tenant, cancellationToken).ConfigureAwait(false);
+            var created = await tenantCreator.CreateAsync(tenant, cancellationToken).ConfigureAwait(false);
             return created.MapError(error => (CreateTenantWithAdminError)error);
         }
 
-        return await tenants.CreateAsync<CreateTenantWithAdminError>(
+        return await tenantCreator.CreateAsync<CreateTenantWithAdminError>(
             tenant,
             error => error,
             async (services, token) =>

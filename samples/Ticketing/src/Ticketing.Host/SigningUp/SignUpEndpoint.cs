@@ -17,7 +17,7 @@ public sealed class SignUpEndpoint : IEndpoint
         app.MapPost("/sign-up",
             (
                 [FromBody] SignUpRequest request,
-                [FromServices] SignUpHandler handler,
+                [FromServices] SignUpOrganisationHandler handler,
                 CancellationToken cancellationToken) =>
                 handler.HandleAsync(request, cancellationToken).ToOk(
                     error => error switch

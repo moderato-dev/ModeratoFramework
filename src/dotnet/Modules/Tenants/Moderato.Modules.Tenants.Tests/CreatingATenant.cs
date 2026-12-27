@@ -112,12 +112,12 @@ public sealed class CreatingATenant(
         await using var app = await TenantsApp.StartAsync(database.ConnectionString);
         var id = TenantId.New(app.Time);
         await using var scope = app.Services.CreateAsyncScope();
-        var tenants = scope.ServiceProvider.GetRequiredService<ITenants>();
+        var tenantCreator = scope.ServiceProvider.GetRequiredService<ITenantCreator>();
 
-        var created = await tenants.CreateAsync(
+        var created = await tenantCreator.CreateAsync(
             new NewTenant(TenantSlug.From(TenantsApp.NewSlug()), "Signed up") { Id = id },
             Token);
-        var again = await tenants.CreateAsync(
+        var again = await tenantCreator.CreateAsync(
             new NewTenant(TenantSlug.From(TenantsApp.NewSlug()), "Signed up") { Id = id },
             Token);
 
@@ -134,7 +134,7 @@ public sealed class CreatingATenant(
         scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().RunAsSystem(SystemActors.Job("sign-up"));
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => scope.ServiceProvider.GetRequiredService<ITenants>().CreateAsync(
+            () => scope.ServiceProvider.GetRequiredService<ITenantCreator>().CreateAsync(
                 new NewTenant(slug, "Refused"),
                 Token));
 

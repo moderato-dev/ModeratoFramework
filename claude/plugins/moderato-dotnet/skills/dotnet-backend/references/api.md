@@ -8,7 +8,7 @@
 - Code: [example-application-api.md](example-application-api.md).
 
 ## Host pipeline
-`Program.cs` of the web host = one line per capability, then `app.UseModerato()` ([Moderato.Hosting](../../packages/references/Moderato.Hosting.md), ADR-0051):
+`Program.cs` of the web host = one line per part, then `app.UseModerato()` ([Moderato.Hosting](../../packages/references/Moderato.Hosting.md), ADR-0051): `builder.AddPlatform()`, `.AddSignIn()`, `.Add<App>Modules()`, `.AddModeratoModules()`, in this order: the audit reads the modules registered before it. Each part is a file in `<App>.Host/Setup/` with one line per capability:
 <!-- snippet: host-one-line-per-capability -->
 ```csharp
 // Banking.Host/Program.cs
@@ -20,11 +20,11 @@ builder.AddModeratoMultiTenancy(tenants => tenants    // tenants from configurat
 // Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
 builder.AddModeratoBearer();
 ```
-- Capabilities: `AddModeratoMultiTenancy(...)` with its [tenant resolvers](../../packages/references/Moderato.MultiTenancy.AspNetCore.md#choose-the-resolvers); sign-in: `AddModeratoBff()` (cookie BFF, `Moderato.AspNetCore.Bff`, [security skill](../../../../moderato-engineering/skills/security/SKILL.md)) or `AddModeratoBearer()` or `Services.AddModeratoNoSignIn()`; switch = change that line (+ package). Then `builder.AddAppModules()` (`AppModules.cs`: messaging, jobs, modules, `AddAuditModule`).
+- Capabilities: `AddModeratoMultiTenancy(...)` with its [tenant resolvers](../../packages/references/Moderato.MultiTenancy.AspNetCore.md#choose-the-resolvers); sign-in: `AddModeratoBff()` (cookie BFF, `Moderato.AspNetCore.Bff`, [security skill](../../../../moderato-engineering/skills/security/SKILL.md)) or `AddModeratoBearer()` or `Services.AddModeratoNoSignIn()`; switch = change that line (+ package). Where: `Platform.cs` = defaults, rate limits, multi-tenancy, units, messaging, jobs, frontend; `SignIn.cs` = tenant and identity module, BFF or bearer, AI clients; `<App>Modules.cs` = `AddReferencedModules()` and the app's own services and endpoints; `ModeratoModules.cs` = settings, audit, mail, OpenAPI documents.
 - `UseModerato()` builds the pipeline in its order for what was registered; never hand-write it. To change the order, eject: the exact list and the reasons are in [Moderato.Hosting](../../packages/references/Moderato.Hosting.md), What UseModerato does.
 
 ## OpenAPI
-- One OpenAPI 3.2 document per module (`/openapi/<module>.json`, `/scalar/<module>`; `<module>` = its kebab-case name) and a combined `v1` for consumers outside the app (ADR-0031). Example on every property (`/// <example>`), data annotations for constraints; descriptions and examples come from the native XML comment generator, so `AddOpenApi` is called in the host project, after the last module (start-up fails otherwise):
+- One OpenAPI 3.2 document per module (`/openapi/<module>.json`, `/scalar/<module>`; `<module>` = its kebab-case name) and a combined `v1` for consumers outside the app (ADR-0031). Example on every property (`/// <example>`), data annotations for constraints; descriptions and examples come from the native XML comment generator, so `AddOpenApi` is called in the host project (`Setup/ModeratoModules.cs`), after the last module (start-up fails otherwise):
 <!-- snippet: openapi-documents -->
 ```csharp
 // Banking.Host/Program.cs — One document per module and a combined one, after the last module. AddOpenApi is called here, in the host project: the native XML comment generator intercepts it.

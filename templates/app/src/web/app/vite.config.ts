@@ -51,7 +51,7 @@ export default defineConfig({
       '/bff': proxy,
       '/config.json': proxy, // the host adds the tenant and unit paths
 //#if (byPath && !singleTenant)
-      '^/t/[^/]+/(api|bff)/': proxy, // tenants.UsePath("/t/{tenant}") in Program.cs
+      '^/t/[^/]+/(api|bff)/': proxy, // tenants.UsePath("/t/{tenant}") in Setup/Platform.cs
 //#endif
     },
   },

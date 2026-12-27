@@ -5,7 +5,7 @@ namespace Moderato.Modules.Tenants.Contracts;
 
 /// <summary>The tenant module for the app's own code, such as a sign-up of its own. It checks no permission: the caller
 /// decides who may call it.</summary>
-public interface ITenants
+public interface ITenantCreator
 {
     /// <summary>Creates a tenant: the same use case as <c>POST /api/moderato/tenants</c>. The tenant is usable as
     /// soon as the call returns.</summary>

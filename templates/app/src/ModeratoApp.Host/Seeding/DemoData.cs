@@ -54,7 +54,7 @@ public static class DemoData
         await using var scope = services.CreateAsyncScope();
         foreach (var tenant in Tenants)
         {
-            var created = await scope.ServiceProvider.GetRequiredService<ITenants>().CreateAsync(
+            var created = await scope.ServiceProvider.GetRequiredService<ITenantCreator>().CreateAsync(
                 tenant,
                 cancellationToken);
             if (created.IsFailure && created.Error is not TenantExistsError)

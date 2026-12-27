@@ -7,15 +7,15 @@ Incremental source generators, found at compile time (no runtime scanning: ADR-0
 
 ## Install
 1. Via `Moderato.Layer.Host` in each host project (web host, worker host), or `<PackageReference Include="Moderato.Modularity.Generators" />` (the Migrator).
-2. The host references the module projects (`<ProjectReference Include="../*/*.Module/*.Module.csproj" />`); its `AppModules.cs` calls the method.
+2. The host references the module projects (`<ProjectReference Include="../*/*.Module/*.Module.csproj" />`); its `Setup/<App>Modules.cs` (a worker: `AppModules.cs`) calls the method.
 3. The Migrator references the modules' migrations (`<ProjectReference Include="../*/*.Database.Migrations/*.Database.Migrations.csproj" />`), each marked `[assembly: ModuleMigrationsAssembly(...)]` ([Moderato.Migrations](Moderato.Migrations.md)); its `DatabaseMigrations.Configure` calls the method before the audit module.
 
 ## Use
 ```csharp
-// <App>.Host/AppModules.cs — Program.cs calls builder.AddAppModules()
-internal static class AppModules
+// Shop.Host/Setup/ShopModules.cs — Program.cs calls builder.AddShopModules()
+public static class ShopModules
 {
-    public static IHostApplicationBuilder AddAppModules(this IHostApplicationBuilder builder)
+    public static IHostApplicationBuilder AddShopModules(this IHostApplicationBuilder builder)
     {
         builder.AddReferencedModules();   // generated: AppModules.g.cs
         return builder;
@@ -60,7 +60,7 @@ public static MigratorBuilder AddReferencedModules(this MigratorBuilder migrator
 
 ## Eject
 A Migrator that runs a subset: copy the generated `migrator.Add(...)` lines into `DatabaseMigrations.cs` in place of the `AddReferencedModules()` call.
-A host that runs a subset of the modules: copy the generated body into `AppModules.cs` in place of the `AddReferencedModules()` call and delete the lines it does not run. `HostConventions.EverySubscriptionAndJobHasAHost` (`Moderato.Testing.Architecture`) checks that every subscription and job still has a host.
+A host that runs a subset of the modules: copy the generated body into `Setup/<App>Modules.cs` (a worker: `AppModules.cs`) in place of the `AddReferencedModules()` call and delete the lines it does not run. `HostConventions.EverySubscriptionAndJobHasAHost` (`Moderato.Testing.Architecture`) checks that every subscription and job still has a host.
 
 ## Rules
 - [Architecture: wiring](../../dotnet-backend/references/architecture.md)

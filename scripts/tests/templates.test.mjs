@@ -202,12 +202,12 @@ describe('moderato-app --tenant-resolvers (ADR-0064)', () => {
     assert.equal(symbols.tenantResolvers.isRequired, '(!singleTenant)');
     assert.equal(symbols.tenantResolvers.defaultValue, undefined);
   });
-  test('each name in the list switches on its line in Program.cs', () => {
-    const program = readFileSync(new URL('../../templates/app/src/ModeratoApp.Host/Program.cs', import.meta.url), 'utf8');
+  test('each name in the list switches on its line in Setup/Platform.cs', () => {
+    const platform = readFileSync(new URL('../../templates/app/src/ModeratoApp.Host/Setup/Platform.cs', import.meta.url), 'utf8');
     assert.deepEqual(chosen('path'), ['byPath']);
     assert.deepEqual(chosen('subdomain, header'), ['bySubdomain', 'byHeader']);
     assert.deepEqual(chosen('path,subdomain,header,session,claim'), ['byPath', 'bySubdomain', 'byHeader', 'bySession', 'byClaim']);
-    for (const symbol of chosen('path,subdomain,header,session,claim')) assert.match(program, new RegExp(`#if \\(${symbol}\\b`));
+    for (const symbol of chosen('path,subdomain,header,session,claim')) assert.match(platform, new RegExp(`#if \\(${symbol}\\b`));
   });
   test('another word switches on nothing: the app says so when it starts', () => assert.deepEqual(chosen('paths,none'), []));
 });
@@ -256,7 +256,7 @@ test('app template locale files parse with the conditional blocks removed (no tr
 });
 
 test('app template requires the first password pepper in Development only, so it can be removed after a change (#232)', () => {
-  const host = readFileSync(new URL('../../templates/app/src/ModeratoApp.Host/Program.cs', import.meta.url), 'utf8');
+  const host = readFileSync(new URL('../../templates/app/src/ModeratoApp.Host/Setup/SignIn.cs', import.meta.url), 'utf8');
   assert.match(host, /if \(builder\.Environment\.IsDevelopment\(\)\)\r?\n\s+builder\.AddModeratoSharedSecret\(IdentityModuleBuilder\.PasswordPepperKey\);/);
   assert.equal(host.match(/PasswordPepperKey/g).length, 1);
 });
